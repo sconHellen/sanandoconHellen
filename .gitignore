@@ -14,3 +14,8 @@ next-env.d.ts
 preview/
 media-out/
 media-local/
+
+# Raw media packages from the design team (hundreds of MB, never committed)
+Espacios/
+*.zip
+*.rar
