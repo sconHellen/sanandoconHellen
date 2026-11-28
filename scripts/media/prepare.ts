@@ -3,9 +3,10 @@
  *
  *   npm run media:prepare -- <folder-with-the-original-files>
  *
- * Looks (recursively) for intros-v5.mp3, palabras-v3.mp3 and the 13 background songs,
- * cuts each intro and the closing words LOSSLESSLY (whole MP3 frames copied byte-for-byte),
- * writes everything to ./media-out and updates content/breathing-audio.json.
+ * Looks (recursively) for intros-v5.mp3, palabras-v3.mp3, the 13 background songs, the
+ * meditation voices (meditations.json) and the .mp4 ambience backgrounds; cuts each breathing
+ * intro and the closing words LOSSLESSLY (whole MP3 frames copied byte-for-byte), copies the
+ * rest unchanged, writes everything to ./media-out and updates content/breathing-audio.json.
  */
 import { createHash } from "node:crypto";
 import { copyFileSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
@@ -36,7 +37,14 @@ if (!src) {
   process.exit(1);
 }
 const files = findAll(src);
-const need = [SOURCE_INTROS, SOURCE_WORDS, ...SONGS.map((s) => s.file)];
+// Read the meditation data directly (Node cannot import JSON modules without attributes).
+const meditationData = JSON.parse(readFileSync("content/meditations.json", "utf8")) as {
+  meditations: Record<string, { file: string }>;
+  sounds: { file: string }[];
+};
+const VOICES = Object.values(meditationData.meditations).map((m) => m.file);
+const AMBIENCES = meditationData.sounds.map((s) => s.file).filter((f) => f.endsWith(".mp4"));
+const need = [SOURCE_INTROS, SOURCE_WORDS, ...SONGS.map((s) => s.file), ...VOICES, ...AMBIENCES];
 const missing = need.filter((n) => !files.has(n));
 if (missing.length) {
   console.error("Faltan estos archivos en la carpeta indicada:\n  " + missing.join("\n  "));
@@ -73,14 +81,18 @@ for (const b of BREATHINGS) {
 const close = cutMp3(info, introBytes, CLOSE_SOURCE[0], CLOSE_SOURCE[1]);
 write("respiraciones/cierre.mp3", close.bytes);
 
-// Background songs: unchanged.
+// Background songs: unchanged (shared by breathings and meditations).
 for (const s of SONGS) copy(files.get(s.file)!, `respiraciones/fondos/${s.file}`);
+
+// Meditations: voices and .mp4 ambience backgrounds (audio-only AAC), unchanged.
+for (const f of VOICES) copy(files.get(f)!, `meditaciones/voz/${f}`);
+for (const f of AMBIENCES) copy(files.get(f)!, `meditaciones/fondos/${f}`);
 
 const manifest = {
   generatedFrom: { intros: SOURCE_INTROS, words: SOURCE_WORDS },
   intros,
   close: { clip: close.clip },
-  files: outputs,
+  files: Object.fromEntries(Object.entries(outputs).filter(([k]) => !k.startsWith("meditaciones/"))),
 };
 writeFileSync("content/breathing-audio.json", JSON.stringify(manifest, null, 2) + "\n");
 

@@ -18,7 +18,7 @@ test.describe("catalogue with dialogs", () => {
   test("breathings have their own section, separate from the meditations", async ({ page }) => {
     await page.goto("/");
     const groups = await page.locator("#que-incluye article h3").allInnerTexts();
-    expect(groups).toEqual(["Sanar heridas", "Propósito y nueva vida", "Amor", "Mañanas cortas", "Calma y estrés", "Dormir"]);
+    expect(groups).toEqual(["Entrar en calma", "Sanar", "Manifestar", "Espacio divino", "Mañanas cortas", "Noches"]);
     const breathing = page.locator("#respiraciones");
     await expect(breathing.getByRole("heading", { name: "22 respiraciones guiadas" })).toBeVisible();
     await expect(breathing.locator("li")).toHaveCount(22);
@@ -120,7 +120,33 @@ test.describe("catalogue with dialogs", () => {
   test("the gift meditation opens and announces its video", async ({ page }) => {
     await unlockGift(page);
     await item(page, "Gratitud antes de abrir los ojos").click();
-    await expect(dialog(page).getByText(/El video llega muy pronto/)).toBeVisible();
+    await expect(dialog(page).getByText(/Muy pronto podrás escucharla aquí/)).toBeVisible();
+    await expect(dialog(page).getByText("Lo que te puede regalar")).toBeVisible();
+  });
+
+  test("meditations show their real data; pending groups are 'Próximamente'", async ({ page }) => {
+    await page.goto("/");
+    const calma = page.locator("#que-incluye article", { hasText: "Entrar en calma" });
+    await expect(calma.locator("li")).toHaveCount(4);
+    await expect(calma.getByText("Próximamente")).toHaveCount(4);
+    await expect(item(page, "Sanando a mamá")).toContainText("21 min · Soltar y comprender");
+    await item(page, "Sanando a mamá").click();
+    await expect(dialog(page).getByRole("heading", { name: "Sanando a mamá" })).toBeVisible();
+    await expect(dialog(page).getByText("Un dato curioso")).toBeVisible();
+    await expect(dialog(page).getByRole("link", { name: "Ver los planes" })).toBeVisible();
+  });
+
+  test("meditation audio access is enforced by the server", async ({ page, request }) => {
+    expect((await request.get("/api/media/meditaciones/voz/gratitud")).status()).toBe(403);
+    expect((await request.get("/api/media/meditaciones/voz/escalera")).status()).toBe(404); // pending: no audio yet
+    expect((await request.get("/api/media/meditaciones/escenas/gratitud")).status()).toBe(404);
+    await unlockGift(page);
+    for (const path of ["voz/gratitud", "fondo/amanecer"]) {
+      const res = await page.request.get(`/api/media/meditaciones/${path}`);
+      expect(res.status(), path).toBe(200);
+      expect(res.headers()["content-type"]).toBe("audio/mp4");
+    }
+    expect((await page.request.get("/api/media/meditaciones/voz/mama")).status()).toBe(403);
   });
 
   test("a returning visitor keeps the gift unlocked", async ({ page }) => {

@@ -16,6 +16,11 @@ Navegador ──► /api/media/respiraciones/<audio> ──► ¿tiene acceso? �
 | `respiraciones/intros/<id>.mp3` (22) | Explicación de cada respiración, **cortada sin pérdida** del original | `cuadrada`: regalo. Las demás: planes |
 | `respiraciones/fondos/<canción>.mp3` (13) | Canciones de fondo | `rio-sereno`: regalo. Las demás: planes |
 | `originales/intros-v5.mp3`, `originales/palabras-v3.mp3` | Copias maestras | **Nadie** (el sitio no tiene ruta hacia ellas) |
+| `meditaciones/voz/<archivo>.mp4` (12) | Voz de cada meditación (audio AAC en contenedor MP4), tal cual la entregó el equipo | `gratitud`: regalo. Las demás: planes |
+| `meditaciones/fondos/<sonido>.mp4` (9) | Sonidos ambientales de las meditaciones (audio AAC, sin imagen; comprobado) | El sugerido de Gratitud (`amanecer-con-pajaros`): regalo. Los demás: planes |
+
+Las canciones `.mp3` de `respiraciones/fondos/` las comparten respiraciones y meditaciones (se suben una sola vez).
+Ruta pública de las meditaciones: `/api/media/meditaciones/voz/<id>` y `/api/media/meditaciones/fondo/<id>` (mismas reglas, mismo enlace de 5 minutos).
 
 "Sin pérdida" significa que cada explicación es una copia exacta, byte por byte, de los bloques de audio del original: misma calidad, mismo formato (MP3 96 kbps, 44,1 kHz). El corte compensa además el retardo del codificador, así que la voz empieza en el mismo instante que en el original (comprobado: diferencia menor a 1 ms).
 
@@ -73,9 +78,9 @@ Después: **Redeploy** de Production (y de la Preview que quieras probar).
 
 **No los subas a mano por el panel de Cloudflare**: el script corta las 22 explicaciones y pone cada archivo en la ruta que el sitio espera.
 
-1. Junta en **una carpeta** los audios que envió el equipo de diseño. Pueden estar en subcarpetas; el script los busca por nombre:
-   - `intros-v5.mp3`, `palabras-v3.mp3`
-   - las 13 canciones: `rio-sereno.mp3`, `sueno-de-seda.mp3`, … (las del paquete *fondos*)
+1. Usa la carpeta con los paquetes descomprimidos del equipo de diseño (por ejemplo `F:\Hellen\Espacios`, **fuera** del proyecto). Pueden estar en subcarpetas; el script busca cada archivo por nombre y toma una sola copia de los repetidos:
+   - respiraciones: `intros-v5.mp3`, `palabras-v3.mp3` y las 13 canciones `.mp3`
+   - meditaciones: las 12 voces de las carpetas `voz\` y los 9 sonidos `.mp4` de `fondos\`
 2. En VS Code, en la carpeta del proyecto (con `git pull` hecho para tener esta versión):
 
    ```powershell
@@ -86,7 +91,7 @@ Después: **Redeploy** de Production (y de la Preview que quieras probar).
    npm run media:prepare -- "C:\ruta\a\la\carpeta-de-audios"
    ```
 
-   Debe decir **`Listo: 39 archivos en ./media-out (49.1 MB)`**. Si falta un archivo, te dice cuál.
+   Debe decir **`Listo: 60 archivos en ./media-out (≈ 270 MB)`**. Si falta un archivo, te dice cuál.
 3. Crea en la raíz del proyecto un archivo **`.env.local`** (git lo ignora; nunca se sube) con:
 
    ```
@@ -103,7 +108,7 @@ Después: **Redeploy** de Production (y de la Preview que quieras probar).
    npm run media:upload
    ```
 
-   Verás una línea `✓` por archivo y al final **`Subidos 39 de 39 archivos a sch-media`**.
+   Verás `✓` por cada archivo subido y `=` por los que ya estaban idénticos en R2 (no se vuelven a subir). Al final: **`Listos 60 de 60 archivos …`**.
    Si algo está mal configurado, el script se detiene en el primer error y explica qué revisar (por ejemplo `NoSuchBucket` = nombre o jurisdicción del bucket). Los cortes de red se reintentan solos.
 5. En Cloudflare → `sch-media` → **Objects** deben aparecer las carpetas `respiraciones/` y `originales/`.
 
@@ -114,7 +119,17 @@ En la Preview o en Production, después del Redeploy:
 - [ ] Sin dejar el correo: la Respiración cuadrada muestra **"Ábrela con tu regalo gratis"**; las demás, **"Ábrela con un plan"**.
 - [ ] Deja el correo en el regalo → **Respirar ahora** → **Empezar**: se oye la explicación, luego "Inhala", la campana y "Río sereno" de fondo.
 - [ ] **Saltar intro**, **Pausar**, **Continuar** y **Terminar** funcionan.
-- [ ] Si no suena: abre las herramientas del navegador (F12) → **Consola**. Un error de *CORS* = falta el paso 2; un 503 en `/api/media/...` = faltan variables del paso 4.
+- [ ] Si no suena: abre las herramientas del navegador (F12) → **Consola** (los mensajes del reproductor empiezan con `[respirar]`) y Vercel → **Logs** (los del servidor empiezan con `[media]`).
+
+### Problemas que ya nos pasaron
+
+| Síntoma | Causa | Solución |
+|---|---|---|
+| Consola: *blocked by CORS policy* **y** `400 (Bad Request)` en `…r2.cloudflarestorage.com` | El 400 es la causa real; R2 no añade CORS a sus errores. Pasó con `R2_BUCKET=sch_bucket` (guion bajo) cuando el bucket es `sch-bucket`: R2 no admite `_` en nombres de bucket | Escribir a mano el nombre exacto en `R2_BUCKET` (Vercel, los tres entornos) y **Redeploy** |
+| Consola: *blocked by CORS policy* sin 400 | Falta la política CORS del bucket (paso 2), o no se pulsó **Save** | Paso 2 |
+| `NoSuchBucket` al subir o 404 en R2 | El bucket tiene jurisdicción EU y falta `R2_JURISDICTION=eu` | Agregarla en `.env.local` y en Vercel |
+| `/api/media/...` responde 503 | Faltan variables R2 o `VIDEO_PROVIDER` no es `r2`; los Logs dicen cuál (`[media] …`) | Paso 4 |
+| Ver el detalle de un error de R2 | El navegador lo oculta cuando hay CORS | F12 → Network → clic derecho en la línea roja → **Open in new tab** (antes de 5 min) |
 
 ---
 

@@ -1,0 +1,303 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}.chaps[hidden]{display:none!important}.about{border-top:1px solid rgba(255,255,255,.1);padding-top:12px;margin-top:4px}.about b{display:block;font-weight:500;font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--haze,#aab3c9);margin-bottom:6px}.about ul{margin:0;padding-left:18px;display:grid;gap:4px}.about p{margin:0}
+</style></head><body>
+<meta charset="utf-8">
+<title>Manifestar</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=Figtree:wght@400;500;600&display=swap">
+<style>
+/* Mismo lenguaje que el Espacio para respirar: escenario nocturno con luz, controles e información debajo, biblioteca al final. */
+:root{
+  --night:#0f1424; --dusk:#171e33; --mist:#2b3552; --linen:#f4efe6; --haze:#aab3c9;
+  --sage:#f2c46d;
+  --display:"Instrument Serif","Iowan Old Style",Georgia,serif;
+  --body:"Figtree","Segoe UI",system-ui,sans-serif;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{background:var(--night);color:var(--linen);font-family:var(--body);font-size:15px;line-height:1.55;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:24px 48px}
+.wrap{max-width:1080px;margin:0 auto;display:grid;gap:28px}
+header{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:8px 24px}
+h1{font-family:var(--display);font-weight:400;font-size:clamp(32px,4.6vw,46px);margin:0;line-height:1.05}
+h1 em{font-style:normal;color:var(--sage);transition:color 1.2s}
+.sub{color:var(--haze);margin:0;max-width:56ch}
+.player{display:grid;gap:14px}
+.stage{position:relative;border-radius:22px;overflow:hidden;aspect-ratio:16/9;max-width:100%;background:var(--dusk);box-shadow:0 30px 80px #0009}
+@media (max-width:640px){.stage{aspect-ratio:4/5}}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.stage iframe.scn{position:absolute;inset:0;width:100%;height:100%;border:0;pointer-events:none;background:var(--dusk)}
+.shade{position:absolute;left:0;right:0;bottom:0;height:55%;background:linear-gradient(to top,#0b0d18cc,transparent);pointer-events:none}
+.stage.drawn .cap{justify-items:start;text-align:left;padding:0 clamp(18px,4vw,40px)}
+.stage.drawn .line{max-width:20ch}
+.meta{position:absolute;top:14px;left:18px;right:18px;display:flex;justify-content:space-between;gap:12px;font-size:13px;color:var(--haze);font-variant-numeric:tabular-nums;letter-spacing:.04em}
+.cap{position:absolute;left:0;right:0;bottom:84px;padding:0 28px;display:grid;gap:6px;justify-items:center;text-align:center;pointer-events:none}
+.chap{font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:var(--sage);transition:color 1.2s}
+.line{font-family:var(--display);font-size:clamp(24px,3.6vw,40px);line-height:1.15;max-width:26ch;text-wrap:balance;text-shadow:0 2px 18px #000a;transition:opacity .7s}
+.line em{font-style:italic;color:var(--sage)}
+.line.out{opacity:0}
+.actions{position:absolute;left:0;right:0;bottom:18px;display:flex;justify-content:center;gap:10px;z-index:2;flex-wrap:wrap;padding:0 12px}
+.go{font:inherit;font-weight:600;font-size:16px;border:0;border-radius:999px;padding:12px 28px;background:var(--linen);color:var(--night);cursor:pointer;box-shadow:0 10px 30px #0007;min-height:44px}
+.ghost{font:inherit;font-size:14px;border:1px solid rgba(244,239,230,.35);background:rgba(15,20,36,.45);color:var(--linen);border-radius:999px;padding:10px 16px;cursor:pointer;backdrop-filter:blur(4px);min-height:44px}
+.bar{position:relative;height:28px;cursor:pointer;touch-action:none}
+.bar .track{position:absolute;left:0;right:0;top:12px;height:4px;border-radius:4px;background:var(--mist)}
+.bar .fill{position:absolute;left:0;top:12px;height:4px;border-radius:4px;background:var(--sage);width:0}
+.bar .tick{position:absolute;top:8px;width:2px;height:12px;background:rgba(244,239,230,.35);border-radius:2px}
+.times{display:flex;justify-content:space-between;font-size:13px;color:var(--haze);font-variant-numeric:tabular-nums}
+.panel{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;align-items:start}
+@media (max-width:760px){.panel{grid-template-columns:1fr}}
+.info{display:grid;gap:10px;min-width:0}
+.eyebrow{font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--sage);transition:color 1.2s}
+.info h2{font-family:var(--display);font-weight:400;font-size:clamp(28px,3.6vw,38px);margin:2px 0 0;line-height:1.05}
+.info p{margin:0;max-width:60ch}
+.dur{color:var(--haze);font-variant-numeric:tabular-nums}
+.chaps{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:2px;border-top:1px solid var(--mist);padding-top:10px}
+.chaps button{font:inherit;font-size:14px;width:100%;text-align:left;background:none;border:0;color:var(--haze);padding:6px 8px;border-radius:8px;cursor:pointer;display:flex;justify-content:space-between;gap:12px;min-height:36px;align-items:center}
+.chaps button:hover{background:rgba(244,239,230,.05);color:var(--linen)}
+.chaps button[aria-current="true"]{color:var(--linen);background:color-mix(in srgb,var(--sage) 14%,transparent)}
+.chaps .tm{font-variant-numeric:tabular-nums;font-size:13px}
+.controls{display:grid;gap:14px;min-width:0}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.row .lab{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--haze);width:72px}
+.chip{font:inherit;font-size:14px;border:1px solid var(--mist);background:transparent;color:var(--haze);border-radius:999px;padding:6px 14px;cursor:pointer;min-height:36px}
+.chip[aria-pressed="true"]{border-color:var(--sage);color:var(--linen);background:color-mix(in srgb,var(--sage) 18%,transparent)}
+.sel{font:inherit;font-size:14px;color:var(--linen);background:var(--dusk);border:1px solid var(--mist);border-radius:999px;padding:7px 14px;max-width:100%;min-width:0;flex:1 1 200px;min-height:36px}
+.hint{margin:0;font-size:13px;color:var(--haze)}
+.vol{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--haze)}
+.vol input{accent-color:var(--sage);width:120px}
+.chip:focus-visible,.go:focus-visible,.ghost:focus-visible,.card:focus-visible,.sel:focus-visible,.chaps button:focus-visible{outline:2px solid var(--sage);outline-offset:2px}
+.lib h3{font-family:var(--display);font-weight:400;font-size:clamp(26px,3vw,32px);margin:0 0 4px}
+.lib .sub{margin-bottom:16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
+.card{--c:#f2c46d;--t:#1a1a2e;text-align:left;font:inherit;color:var(--linen);background:linear-gradient(160deg,color-mix(in srgb,var(--t) 75%,var(--dusk)),var(--dusk) 75%);border:1px solid var(--mist);border-radius:16px;padding:14px 16px;cursor:pointer;display:grid;gap:4px;align-content:start;min-width:0;transition:border-color .4s,box-shadow .4s}
+.card:hover{border-color:color-mix(in srgb,var(--c) 50%,var(--mist))}
+.card .dot{width:9px;height:9px;border-radius:50%;background:var(--c);box-shadow:0 0 10px var(--c)}
+.card .top{display:flex;align-items:center;gap:8px}
+.card .n{font-family:var(--display);font-size:20px;line-height:1.1;flex:1}
+.card .r{font-size:13px;color:var(--haze);font-variant-numeric:tabular-nums}
+.card .p{font-size:14px;color:var(--linen);opacity:.85;margin-top:6px}
+.card[aria-current="true"]{border-color:var(--c);box-shadow:0 0 0 1px var(--c),0 0 26px color-mix(in srgb,var(--c) 30%,transparent)}
+.coll{font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--haze);margin:18px 0 8px}
+@media (prefers-reduced-motion:reduce){*{scroll-behavior:auto;transition:none!important}}
+</style>
+
+<style>
+:root{--display:"Cormorant Garamond","Iowan Old Style",Georgia,serif;--night:#07061a;--mist:rgba(255,255,255,.10)}
+body{background:#07061a}
+#sky{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
+.wrap,#home{position:relative;z-index:1}
+header{flex-direction:column;align-items:center;text-align:center}
+h1{font-weight:400}
+.stage{border:1px solid var(--mist);box-shadow:0 30px 90px #0009,0 0 60px color-mix(in srgb,var(--sage) 12%,transparent)}
+.info,.controls{background:rgba(255,255,255,.04);border:1px solid var(--mist);border-radius:20px;padding:18px;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.sel{background:#141030}
+.lib h3,.lib .sub{text-align:center}.lib .sub{margin-inline:auto}.coll{text-align:center}
+.card{position:relative;overflow:hidden;background:rgba(255,255,255,.045);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);border-radius:18px}
+.card::before{content:"";position:absolute;inset:-50%;background:radial-gradient(circle at 20% 25%,color-mix(in srgb,var(--c) 35%,transparent) 0%,transparent 40%);opacity:.5;pointer-events:none}
+.card>*{position:relative}
+.card .dot{width:14px;height:14px;background:radial-gradient(circle at 40% 35%,#fff 0%,var(--c) 55%);box-shadow:0 0 14px 4px color-mix(in srgb,var(--c) 45%,transparent);animation:pd 6s ease-in-out infinite}
+@keyframes pd{0%,100%{transform:scale(.85)}50%{transform:scale(1.15)}}
+.card .n{font-size:21px;font-weight:500}
+.backl{align-self:center;font:inherit;font-size:13px;color:var(--haze);background:none;border:1px solid var(--mist);border-radius:999px;padding:6px 14px;cursor:pointer;text-decoration:none;margin-bottom:6px}
+#home{max-width:460px;margin:0 auto;padding:30px 4px 20px}
+#home .moon{width:86px;height:86px;margin:0 auto 18px;border-radius:50%;background:radial-gradient(circle at 38% 36%,#fff8ea 0%,#f6dfb4 38%,rgba(246,223,180,.15) 64%,transparent 70%);box-shadow:0 0 60px 18px rgba(255,214,150,.22),0 0 140px 40px rgba(190,160,255,.12);animation:mb 10s ease-in-out infinite}
+@keyframes mb{0%,100%{transform:scale(.94);opacity:.85}50%{transform:scale(1.04);opacity:1}}
+#home h1{text-align:center;font-size:40px}#home h1 em{color:#f3d6a0}
+#home .hsub{text-align:center;color:#bdb4d2;font-size:14px;margin:8px 0 30px}
+.sp{position:relative;display:block;width:100%;text-align:left;font:inherit;color:inherit;margin:0 0 14px;padding:18px 20px 18px 70px;border-radius:20px;text-decoration:none;cursor:pointer;background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.09);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);overflow:hidden;transition:transform .5s cubic-bezier(.2,.8,.2,1),border-color .5s;animation:rise .9s both}
+.sp:hover{transform:translateY(-3px);border-color:var(--c)}
+.sp::before{content:"";position:absolute;inset:-40%;background:radial-gradient(circle at 20% 30%,var(--g) 0%,transparent 45%);opacity:.55;animation:drift 14s ease-in-out infinite alternate}
+.sp .orb{position:absolute;left:18px;top:50%;width:36px;height:36px;margin-top:-18px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#fff 0%,var(--c) 45%,transparent 72%);box-shadow:0 0 22px 6px var(--g);animation:pd 6s ease-in-out infinite}
+.sp h2{position:relative;font-family:var(--display);font-weight:500;font-size:25px;line-height:1.1;margin:0}
+.sp p{position:relative;color:#c9c0dc;font-size:13px;margin:4px 0 0}
+.sp .k{position:absolute;right:18px;top:50%;transform:translateY(-50%);font-size:12px;color:var(--c)}
+.sp:nth-child(2){animation-delay:.15s}.sp:nth-child(3){animation-delay:.3s}.sp:nth-child(4){animation-delay:.45s}.sp:nth-child(5){animation-delay:.6s}.sp:nth-child(6){animation-delay:.75s}
+#resp{position:fixed;inset:0;z-index:50;background:#07061a}#resp iframe{width:100%;height:100%;border:0;display:block}#resp .backl{position:absolute;top:calc(10px + env(safe-area-inset-top,0px));left:12px;z-index:2;background:rgba(7,6,26,.6);backdrop-filter:blur(6px)}
+@keyframes rise{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+@keyframes drift{from{transform:translate(0,0)}to{transform:translate(18%,10%)}}
+#home .foot{text-align:center;color:#8f86a6;margin-top:22px;font-style:italic;font-family:var(--display);font-size:17px}
+.grid{grid-template-columns:1fr!important;gap:10px}
+.card{display:flex!important;align-items:center;gap:14px;padding:16px 18px!important}
+.card .tx{flex:1;min-width:0;display:grid;gap:3px}
+.card .tx .n{font-family:var(--display);font-size:22px;line-height:1.15}
+.card .tx .m{font-size:14px;color:var(--haze)}
+.card .pl{flex:none;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:var(--c);color:#14102a;box-shadow:0 0 16px color-mix(in srgb,var(--c) 50%,transparent)}
+.card .pl svg{width:14px;height:14px;margin-left:2px}
+.card[aria-current="true"] .pl{background:#f4efe6}
+@media (prefers-reduced-motion:reduce){#home *,.card .dot{animation:none!important}}
+</style>
+<canvas id="sky" aria-hidden="true"></canvas>
+<div class="wrap">
+  <header><a class="backl" href="https://claude.ai/artifact/9LeTJASMe9mjgyE6vEkgTv" target="_blank" rel="noopener">← Espacio para meditar</a>
+    <h1><em>Manifestar</em></h1>
+    <p class="sub">Elige una meditación, decide si quieres escuchar la introducción, la velocidad de la voz y la música. Cada meditación trae su canción sugerida.</p>
+  </header>
+
+  <section class="player" aria-label="Reproductor">
+    <div class="stage">
+      <canvas id="cv" aria-hidden="true"></canvas>
+      <iframe id="scn" class="scn" title="Escena" aria-hidden="true" tabindex="-1" hidden></iframe><div class="shade" aria-hidden="true"></div>
+      <div class="meta"><span id="left">20:00</span><span id="chapNo"></span></div>
+      <div class="cap"><span class="chap" id="chap"></span><span class="line" id="line">Lista para empezar</span></div>
+      <div class="actions">
+        <button class="ghost" id="back" hidden aria-label="Retroceder 15 segundos">−15 s</button>
+        <button class="go" id="go">Empezar</button>
+        <button class="ghost" id="fwd" hidden aria-label="Adelantar 15 segundos">+15 s</button>
+        <button class="ghost" id="skip" hidden>Saltar intro</button>
+      </div>
+    </div>
+    <div class="bar" id="bar" role="slider" aria-label="Avance" tabindex="0" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="track"></div><div class="fill" id="fill"></div></div>
+    <div class="times"><span id="now">0:00</span><span id="tot">0:00</span></div>
+    <div class="panel">
+      <div class="info">
+        <div class="eyebrow" id="coll">Sanar</div>
+        <h2 id="name">Meditación</h2>
+        <div class="dur" id="dur"></div>
+        <p id="desc"></p>
+        <ul class="chaps" id="chaps" aria-label="Capítulos" hidden></ul>
+        <div class="about"><b>Lo que te puede regalar</b><ul id="benl"></ul></div>
+        <div class="about"><b>Un dato curioso</b><p id="dato"></p></div>
+      </div>
+      <div class="controls">
+        <div class="row" role="group" aria-label="Inicio"><span class="lab">Inicio</span>
+          <button class="chip" data-intro="on" aria-pressed="true">Con introducción</button>
+          <button class="chip" data-intro="off" aria-pressed="false">Directo a la meditación</button></div>
+        <div class="row" role="group" aria-label="Velocidad de la voz"><span class="lab">Velocidad</span>
+          <button class="chip" data-rate="0.75" aria-pressed="false">0.75×</button>
+          <button class="chip" data-rate="1" aria-pressed="true">1×</button>
+          <button class="chip" data-rate="1.25" aria-pressed="false">1.25×</button>
+          <button class="chip" data-rate="1.5" aria-pressed="false">1.5×</button>
+          <button class="chip" data-rate="2" aria-pressed="false">2×</button></div>
+        <div class="row"><label class="lab" for="bgsel">Música</label><select id="bgsel" class="sel"></select></div>
+        <p class="hint" id="sughint"></p>
+        <div class="row"><span class="lab">Volumen</span>
+          <label class="vol" for="vv">Voz<input id="vv" type="range" min="0" max="1" step="0.01" value="1"></label>
+          <label class="vol" for="bgv">Música<input id="bgv" type="range" min="0" max="1" step="0.01" value="0.45"></label></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="lib" aria-label="Meditaciones">
+    <h3>Manifestar</h3>
+    <p class="sub">Todas con la voz de Hellen. Poco a poco se irán sumando más.</p>
+    <div id="lib"></div>
+  </section>
+</div>
+<audio id="voz" preload="metadata"></audio>
+<script>
+const MEDS=[{"id": "salto", "n": "Un salto cuántico", "c": "Manifestar", "p": "Saltar a tu versión futura", "d": "¿Y si hoy pudieras encontrarte con la persona que quieres llegar a ser? Te invito a respirar, a entrar en un espacio vacío y a cruzar un puente de luz hacia esa versión tuya que ya te está esperando.", "sug": "cosmos", "top": [7, 6, 26], "bot": [26, 18, 54], "a": "#c9b6ff", "voz": "clonada", "f": "voz/salto.mp4", "sc": "escenas/salto.html", "end": 1099.5, "ch": [[0, "Un salto a otra realidad"], [62.56, "Aire hasta lo alto"], [283.9, "Soltar el cuerpo"], [345.29, "El piloto automático"], [438.14, "El espacio vacío"], [511.82, "Elegir una emoción"], [583.41, "Tu versión futura"], [698.04, "El salto"], [791.32, "Un día completo"], [905.36, "Un pequeño paso"], [961.52, "Tu gesto"], [1048.11, "Volver"]], "ln": [[0, "Un salto <em>a otra realidad</em>."], [10.25, "Tu versión futura <em>ya existe</em>."], [28.59, "Soltar el piloto automático, <em>y dar el salto</em>."], [42.19, "Espalda apoyada, <em>manos abiertas</em>."], [62.56, "De la base del cuerpo <em>a lo alto de la cabeza</em>."], [98, "Soltar por la boca, <em>como por una pajilla</em>."], [126.15, "Toma aire… <em>aprieta y sube</em>."], [152, "Sostén… <em>y suelta</em>."], [167.19, "Una vez más."], [203.95, "Tres veces más, <em>cada vez más alto</em>."], [267.89, "Siente lo que se mueve <em>en lo alto de la cabeza</em>."], [283.9, "Afloja la frente, <em>la mandíbula</em>."], [301.65, "Brazos pesados, <em>manos tibias</em>."], [314.95, "Todo el cuerpo, <em>sostenido</em>."], [345.29, "La persona que vive <em>en piloto automático</em>."], [364, "Decir que sí <em>cuando quieres decir que no</em>."], [397.3, "Te ha cuidado. <em>Ya no decide por ti</em>."], [421.56, "Suelta tu nombre, <em>tu historia</em>."], [438.14, "Un espacio inmenso, <em>oscuro y tranquilo</em>."], [455, "Solo un punto <em>de conciencia</em>."], [489.7, "Donde nacen <em>todas las posibilidades</em>."], [511.82, "¿Qué quiero <em>crear en mi vida</em>?"], [530, "Elige <em>una sola emoción</em>."], [559.91, "Una luz <em>que se enciende en el pecho</em>."], [583.41, "Un puente de luz. <em>Tu versión futura</em>."], [612.48, "Su cara tranquila, <em>el pecho abierto</em>."], [643.04, "¿Cómo te sientes <em>al despertar</em>?"], [657.06, "¿Cómo cuidas tu cuerpo, <em>tu tiempo, tu dinero</em>?"], [680.37, "¿Qué dejaste atrás <em>para llegar hasta aquí</em>?"], [698.04, "A la cuenta de tres, <em>das el salto</em>."], [713.01, "Uno."], [715.54, "Dos."], [718.34, "Tres. <em>Salta</em>."], [724.66, "Estás dentro."], [740, "Como si <em>ya estuviera pasando</em>."], [769.94, "Gracias, <em>porque esto ya es mío</em>."], [791.32, "Un día completo <em>desde esta versión</em>."], [812.75, "Te preparas <em>con calma</em>."], [827.3, "Hablas desde <em>la confianza</em>."], [846.37, "Algo difícil. <em>Esta vez, eliges</em>."], [883.65, "En paz con tu día, <em>a gusto con tu camino</em>."], [905.36, "¿Qué pequeño paso <em>puedo dar hoy</em>?"], [947.77, "Tu compromiso <em>con quien eliges ser</em>."], [961.52, "Las palmas juntas <em>delante del pecho</em>."], [988.85, "Di conmigo por dentro."], [992.57, "Ya soy la persona <em>que elijo ser</em>."], [1001.27, "Mi futuro empieza <em>en este instante</em>."], [1010.77, "Lo que elijo con el corazón <em>ya está en camino</em>."], [1020.13, "Cada día elijo <em>esta nueva versión de mí</em>."], [1029.46, "Gracias, <em>porque ya está pasando</em>."], [1042.22, "Suelta las manos <em>despacio</em>."], [1048.11, "Trayendo contigo <em>a tu nueva versión</em>."], [1057.99, "El peso del cuerpo, <em>los sonidos</em>."], [1075.07, "Mueve los dedos, <em>toma aire profundo</em>."], [1089.43, "Vive como la persona <em>que ya eres</em>."]], "ben": ["Conectar con quien eliges ser", "Soltar creencias que te frenan", "Volver con energía, claridad y ganas"], "dato": "La glándula pineal, la protagonista de la respiración de esta meditación, produce la melatonina que te ayuda a dormir. El filósofo Descartes la llamó «el asiento del alma»."}, {"id": "trabajo", "n": "El trabajo de tus sueños", "c": "Manifestar", "p": "Claridad y confianza", "d": "Súbete conmigo a un tren de noche que llega a un amanecer dorado. En el camino vas a ver con claridad tus talentos, imaginar con detalle el trabajo de tus sueños y descubrir el primer paso para llegar ahí.", "sug": "voces", "top": [30, 20, 8], "bot": [110, 74, 28], "a": "#f4c66e", "voz": "clonada", "f": "voz/trabajo-v3.mp4", "sc": "escenas/trabajo-v3.html", "end": 1055.94, "ch": [[0, "Para empezar"], [73.93, "Respiración de suspiros"], [248.62, "El tren de la noche"], [407.17, "El baúl de tus talentos"], [559.53, "Tu trabajo soñado"], [768.1, "Las palabras de alguien"], [852.5, "Los primeros pasos"], [918.54, "Tu señal"], [995.41, "El regreso"]], "ln": [[0, "El trabajo de <em>tus sueños</em>."], [11.99, "Horas que te llenen y <em>te emocionen</em>."], [36.68, "Sin interrupciones, el teléfono en silencio."], [47.2, "Siéntate o acuéstate y <em>afloja el cuerpo</em>."], [65.65, "Baja los párpados <em>con suavidad</em>."], [73.93, "Unos <em>suspiros</em>."], [118.2, "Toma aire… un sorbo más… y <em>suelta</em>."], [162.91, "Cinco suspiros más, <em>a tu paso</em>."], [227.25, "Tu cuerpo, <em>más suelto y tranquilo</em>."], [248.62, "Un tren que viaja <em>de noche</em>."], [274.53, "El traqueteo parejo de las vías."], [318.4, "Primera estación: <em>la calma</em>."], [330.14, "Segunda: se bajan las preocupaciones."], [354.97, "Tercera: los párpados pesan."], [373.39, "Cuarta: <em>silencio profundo</em>."], [407.17, "Un baúl con <em>tu nombre</em>."], [430.89, "¿Qué habilidad estabas usando?"], [474.85, "¿Qué talento aparece?"], [505.34, "El tiempo se te pasó <em>volando</em>."], [533.74, "Tus talentos, <em>únicos en ti</em>."], [559.53, "Amanece. La estación tiene <em>tu nombre</em>."], [585.6, "Una oficina, un taller, tu casa: <em>donde quieras</em>."], [619.38, "Personas que <em>valoran lo que aportas</em>."], [647.93, "Haces lo que <em>te apasiona</em>."], [689.98, "Tiempo para descansar <em>y para los tuyos</em>."], [717.39, "El dinero llega <em>con facilidad</em>."], [768.1, "Alguien a quien <em>tu trabajo ayudó</em>."], [794.29, "Escucha su gratitud."], [825.41, "Lo que haces <em>tiene sentido</em>."], [852.5, "Los primeros pasos."], [860.42, "Esta semana: <em>una acción concreta</em>."], [894.59, "El próximo mes: <em>una puerta se abre</em>."], [918.54, "Las yemas contra la palma: <em>tu acuerdo</em>."], [945.98, "Conozco mis talentos."], [956.09, "Las oportunidades llegan <em>en movimiento</em>."], [965.68, "Merezco un trabajo <em>que me haga feliz</em>."], [975.54, "Comparto <em>lo mejor de mí</em>."], [995.41, "De vuelta en el tren."], [1034.51, "Ya sabes <em>hacia dónde vas</em>."], [1045.75, "Da hoy <em>el primer paso</em>."]], "ben": ["Reconocer todo lo que sabes hacer", "Ganar confianza para dar el primer paso", "Ver tu trabajo soñado como algo posible"], "dato": "Muchos atletas olímpicos ensayan su competencia con la imaginación antes de vivirla. Imaginar algo con detalle activa en el cerebro zonas parecidas a las de hacerlo de verdad."}, {"id": "proposito", "n": "Encontrando tu propósito", "c": "Manifestar", "p": "Encontrar la chispa que te mueve", "d": "A veces sentimos que nos falta un para qué. Te invito a un campo al amanecer, a encontrar la chispa que vive en tu pecho y a recibir una llave dorada con la palabra de tu propósito.", "sug": "campo", "top": [28, 30, 52], "bot": [110, 140, 90], "a": "#d8e6a8", "voz": "clonada", "f": "voz/proposito.mp4", "sc": "escenas/proposito.html", "end": 833.2, "ch": [[0, "Tu propósito ya está en ti"], [49.74, "Respiración completa"], [189.51, "Descansar el cuerpo"], [238.58, "Soltar lo que no es tuyo"], [310.48, "El campo al amanecer"], [353.44, "La chispa"], [429.69, "Las preguntas"], [494.24, "Tu manera de estar en la vida"], [540.93, "La llave dorada"], [613.95, "Tu vida dentro de un año"], [707.18, "Tu gesto"], [793.35, "Volver"]], "ln": [[0, "Encontrar <em>tu propósito</em>."], [9, "Hoy no tienes que <em>inventar nada</em>."], [27.18, "Palmas hacia el cielo, <em>párpados abajo</em>."], [49.74, "Vientre, costillas, <em>pecho</em>."], [91.4, "Toma aire… <em>y suelta</em>."], [114.58, "Una vez más."], [122.96, "Cuatro veces más, <em>a tu paso</em>."], [179.98, "El aire entra y sale <em>solo</em>."], [189.51, "Afloja la frente, <em>la mandíbula</em>."], [214.3, "Que el cuerpo <em>descanse por completo</em>."], [238.58, "Soltar <em>lo que no es tuyo</em>."], [255, "Las expectativas <em>de los demás</em>."], [290.13, "Suelta <em>la prisa</em>."], [310.48, "Un campo abierto, <em>al amanecer</em>."], [330, "Solo el campo, la luz <em>y tú</em>."], [353.44, "Una chispa <em>en el centro del pecho</em>."], [375, "Cuidar, crear, enseñar, <em>escuchar</em>."], [412.01, "¿Qué hacías? <em>¿Cómo te sentías?</em>"], [429.69, "¿Qué harías <em>aunque nadie te pagara</em>?"], [449.61, "¿Qué te hace sentir <em>con vida</em>?"], [461.68, "¿Qué das <em>con naturalidad</em>?"], [478.16, "¿Qué te gustaría <em>ayudar a sanar</em>?"], [494.24, "Tu propósito no siempre <em>es algo enorme</em>."], [512, "Tu manera <em>de estar en la vida</em>."], [540.93, "Una llave dorada <em>entre tus manos</em>."], [565, "Una palabra <em>escrita en la llave</em>."], [603.43, "Guárdala <em>junto a la chispa</em>."], [613.95, "Tu vida <em>dentro de un año</em>."], [654.9, "¿Cuál es <em>el primer paso</em>?"], [696.9, "Tu propósito <em>en movimiento</em>."], [707.18, "La llave guardada <em>en el pecho</em>."], [735.78, "Di conmigo por dentro."], [739.57, "Mi propósito <em>ya vive en mí</em>."], [747.97, "Sigo mi chispa <em>con confianza</em>."], [756.6, "Cada paso pequeño <em>cuenta</em>."], [764.93, "Comparto lo que soy <em>con el mundo</em>."], [777.69, "Abre la mano <em>despacio</em>."], [793.35, "Trayendo tu palabra <em>y tu llave</em>."], [820.08, "Anota tu palabra <em>y tu primer paso</em>."]], "ben": ["Escuchar lo que de verdad te mueve", "Conectar con tu voz interior", "Sentir que tu vida tiene dirección y sentido"], "dato": "En Japón le llaman ikigai: la razón por la que te levantas cada mañana. En Okinawa, donde vive mucha gente de más de cien años, es una palabra de todos los días."}, {"id": "suenos", "n": "La vida de tus sueños", "c": "Manifestar", "p": "Imaginarla con todo detalle", "d": "¿Cómo sería un día en la vida que sueñas? Te invito a caminar por un sendero de luz hasta una puerta, abrirla y vivir ese día con todos los sentidos: tu casa, tu trabajo, las personas que amas y la persona que ya eres ahí.", "sug": "campo", "top": [40, 30, 70], "bot": [120, 70, 80], "a": "#ffd28c", "voz": "clonada", "f": "voz/suenos.mp4", "sc": "escenas/suenos.html", "ben": ["Ver con claridad lo que de verdad deseas", "Sentir en el cuerpo que es posible", "Volver con un primer paso concreto"], "dato": "Cuando imaginas algo con mucho detalle, tu cerebro lo vive casi como si estuviera pasando. Por eso, imaginar la vida que deseas no es perder el tiempo: es empezar a entrenarte para ella.", "end": 836.5, "ch": [[0, "La vida de tus sueños"], [41.18, "Por una fosa y por la otra"], [221.16, "Soltar el cuerpo"], [259.65, "Un camino de luz"], [313.69, "Tu casa soñada"], [390.76, "Quién está contigo"], [418.07, "Tu trabajo"], [469.38, "Calma y bienestar"], [549.22, "Tu yo del futuro"], [613.53, "Celebrar"], [698.02, "El primer paso"], [739.86, "Tus palabras"], [788.16, "Volver"]], "ln": [[0, "Un viaje <em>a la vida de tus sueños</em>."], [22.69, "Espalda apoyada, <em>párpados abajo</em>."], [41.18, "Por una fosa, <em>y luego por la otra</em>."], [84.6, "Toma aire… cambia… <em>suelta</em>."], [136.07, "Cinco vueltas más, <em>a tu paso</em>."], [208.82, "El aire entra y sale <em>solo</em>."], [221.16, "Afloja la frente, <em>los ojos</em>."], [244.2, "Los pies <em>tibios</em>."], [259.65, "Un camino <em>de luz dorada</em>."], [275.36, "Dejas atrás <em>las dudas</em>."], [294.97, "Del otro lado, <em>la vida de tus sueños</em>."], [313.69, "Despiertas <em>en tu casa soñada</em>."], [340.75, "Los colores, <em>las plantas</em>."], [367.27, "Un desayuno <em>sin prisa</em>."], [390.76, "¿Quién está <em>contigo</em>?"], [418.07, "¿A qué <em>te dedicas</em>?"], [439.84, "Algo <em>que tiene sentido para ti</em>."], [469.38, "El dinero fluye <em>con calma</em>."], [501.51, "Tu cuerpo, <em>con energía</em>."], [524.07, "Tiempo <em>para ti</em>."], [549.22, "Tu yo del futuro, <em>a tu lado</em>."], [593.53, "Una palabra <em>para llevar contigo</em>."], [613.53, "Celebras <em>un logro importante</em>."], [633.82, "¿Qué sientes <em>en el cuerpo</em>?"], [664.31, "Eres tú, <em>con más confianza</em>."], [698.02, "Un primer paso, <em>pequeño</em>."], [723.25, "Es <em>posible</em>."], [739.86, "Di conmigo por dentro."], [746.34, "Merezco una vida <em>que me haga feliz</em>."], [755.64, "Confío <em>en el camino</em>."], [763.6, "Cada día doy un paso <em>hacia mis sueños</em>."], [773.06, "La vida de mis sueños <em>ya me está esperando</em>."], [788.16, "La puerta <em>queda abierta</em>."], [814.9, "Toma aire <em>profundo</em>."], [829.41, "Hoy, <em>da tu primer paso</em>."]]}];
+const SCN=['escalera','ansiedad','volver','salto','divino','proposito','angel','piedra','trabajo','mama','papa','gratitud','alegria','arcangeles','amor','suenos'];
+// ---------- música ----------
+const SONGS=[{id:'rio',n:'Río sereno',f:'fondos/rio-sereno.mp3'},{id:'seda',n:'Sueño de seda',f:'fondos/sueno-de-seda.mp3'},{id:'silencio',n:'Silencio que abraza',f:'fondos/silencio-que-abraza.mp3'},{id:'tierra',n:'Pies en la tierra',f:'fondos/pies-en-la-tierra.mp3'},{id:'voces',n:'Voces que acompañan',f:'fondos/voces-que-acompanan.mp3'},{id:'raiz',n:'Raíz tibia',f:'fondos/raiz-tibia.mp3'},{id:'lago',n:'Lago dorado',f:'fondos/lago-dorado.mp3'},{id:'muelle',n:'Muelle al atardecer',f:'fondos/muelle-al-atardecer.mp3'},{id:'casa',n:'Casa que se apaga',f:'fondos/casa-que-se-apaga.mp3'},{id:'tormenta',n:'Después de la tormenta',f:'fondos/despues-de-la-tormenta.mp3'},{id:'oro',n:'Cicatriz de oro',f:'fondos/cicatriz-de-oro.mp3'},{id:'amanecer',n:'Amanecer con pájaros',f:'fondos/amanecer-con-pajaros.mp4'},{id:'mar',n:'Mar en calma',f:'fondos/mar-en-calma.mp4'},{id:'luz',n:'Luz tranquila',f:'fondos/luz-tranquila.mp4'},{id:'ola',n:'Ola serena',f:'fondos/ola-serena.mp4'},{id:'atardecer',n:'Atardecer sereno',f:'fondos/atardecer-sereno.mp4'},{id:'cosmos',n:'Cielo profundo',f:'fondos/cielo-profundo.mp4'},{id:'cuencos',n:'Cuencos y luz',f:'fondos/cuencos-y-luz.mp4'},{id:'campo',n:'Campo al amanecer',f:'fondos/campo-al-amanecer.mp4'},{id:'alas',n:'Alas de luz',f:'fondos/alas-de-luz.mp4'},{id:'despegue',n:'Luz de despegue',f:'fondos/luz-de-despegue.mp3',energia:1},{id:'manana',n:'Mañana que baila',f:'fondos/manana-que-baila.mp3',energia:1}];
+// ---------- estado ----------
+const $=id=>document.getElementById(id);
+const voz=$('voz');
+const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+let rate=+(store.get('medrate')||1)||1,cur=MEDS[0],introOn=true,bgChoice='rio',ctx=null,bgGain=null,bgBufs={},bgCur=null,bgTimer=0,playing=false,started=false,lineIdx=-1,chIdx=-1,P0=null,P1=null,palT=0;
+const fmt=s=>{s=Math.max(0,Math.round(s));const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=String(s%60).padStart(2,'0');return h?h+':'+String(m).padStart(2,'0')+':'+x:m+':'+x;};
+// ---------- biblioteca ----------
+const lib=$('lib');const COLLS=[...new Set(MEDS.map(m=>m.c))];
+COLLS.forEach(c=>{const h=document.createElement('div');h.className='coll';h.hidden=true;h.textContent=c;lib.appendChild(h);const gr=document.createElement('div');gr.className='grid';lib.appendChild(gr);
+  MEDS.filter(m=>m.c===c).forEach(m=>{const b=document.createElement('button');b.className='card';b.dataset.id=m.id;b.style.setProperty('--c',m.a);b.style.setProperty('--t','rgb('+m.bot.join(',')+')');
+    b.innerHTML=`<span class="tx"><span class="n">${m.n}</span><span class="m">${Math.round(m.end/60)} min · ${m.p}</span></span><span class="pl" aria-hidden="true"><svg viewBox="0 0 10 12"><path d="M0 0L10 6L0 12Z" fill="currentColor"/></svg></span>`;
+    b.onclick=()=>{select(m.id,true);document.querySelector('.player').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});};gr.appendChild(b);});});
+function select(id,user){stopAll();cur=MEDS.find(m=>m.id===id)||MEDS[0];store.set('med',cur.id);
+  document.documentElement.style.setProperty('--sage',cur.a);P0=P1||cur;P1=cur;palT=performance.now()/1000;
+  $('name').textContent=cur.n;$('coll').textContent=cur.c;$('desc').textContent=cur.d;$('dur').textContent=Math.round(cur.end/60)+' minutos';$('benl').innerHTML=(cur.ben||[]).map(x=>'<li>'+x+'</li>').join('');$('dato').textContent=cur.dato||'';
+  $('tot').textContent=fmt(cur.end);$('now').textContent='0:00';$('fill').style.width='0';$('left').textContent=fmt(cur.end);
+  voz.src=cur.f||('voz/'+cur.id+'.mp4');voz.load();setRate(rate);started=false;
+  {const fr=$('scn');if(SCN.includes(cur.id)){fr.src=cur.sc||('escenas/'+cur.id+'.html');fr.hidden=false;}else{fr.hidden=true;fr.removeAttribute('src');}fr.parentNode.classList.toggle('drawn',!fr.hidden);}
+  const ul=$('chaps');ul.innerHTML='';cur.ch.forEach((c,i)=>{const li=document.createElement('li');const b=document.createElement('button');b.innerHTML=`<span>${c[1]}</span><span class="tm">${fmt(c[0])}</span>`;b.onclick=()=>jump(c[0]);li.appendChild(b);ul.appendChild(li);});
+  const bar=$('bar');bar.querySelectorAll('.tick').forEach(t=>t.remove());cur.ch.slice(1).forEach(c=>{const t=document.createElement('span');t.className='tick';t.style.left=(c[0]/cur.end*100)+'%';bar.appendChild(t);});
+  document.querySelectorAll('.card').forEach(c=>c.setAttribute('aria-current',c.dataset.id===cur.id?'true':'false'));
+  bgChoice=cur.sug;fillBg();lineIdx=-1;chIdx=-1;$('chap').textContent=cur.ch[0][1];$('line').innerHTML='Lista para empezar';$('chapNo').textContent='';markChap(-1);}
+function markChap(i){document.querySelectorAll('#chaps button').forEach((b,k)=>b.setAttribute('aria-current',k===i?'true':'false'));}
+// ---------- fondo ----------
+function fillBg(){const sel=$('bgsel'),sg=cur.sug,act=!!cur.energia;sel.innerHTML='';
+  SONGS.filter(s=>act?true:!s.energia).forEach(s=>{const o=document.createElement('option');o.value=s.id;o.textContent=s.n+(s.id===sg?'  ★ sugerida':'');sel.appendChild(o);});
+  const o=document.createElement('option');o.value='off';o.textContent='Sin música';sel.appendChild(o);sel.value=bgChoice;
+  $('sughint').textContent='Sugerida para esta meditación: '+(SONGS.find(s=>s.id===sg)||SONGS[0]).n+'. '+(act?'Puedes elegir cualquier otra, tranquila o con más energía.':'Aquí solo aparecen canciones tranquilas, pensadas para relajarte y soltar.');}
+$('bgsel').onchange=()=>{bgChoice=$('bgsel').value;if(playing)playBg();};
+$('bgv').oninput=()=>setBgVol();$('vv').oninput=()=>{voz.volume=+$('vv').value;};
+async function ensureCtx(){if(ctx)return;const AC=window.AudioContext||window.webkitAudioContext;ctx=new AC();bgGain=ctx.createGain();bgGain.gain.value=0;bgGain.connect(ctx.destination);}
+async function load(url){const r=await fetch(url);return await ctx.decodeAudioData(await r.arrayBuffer());}
+function setBgVol(){if(!ctx)return;bgGain.gain.setTargetAtTime((bgChoice!=='off'&&playing)?(+$('bgv').value)*.8:0,ctx.currentTime,.5);}
+function stopBg(){clearInterval(bgTimer);if(bgCur&&ctx){const t=ctx.currentTime;bgCur.forEach(x=>{try{x.g.gain.cancelScheduledValues(t);x.g.gain.setTargetAtTime(0,t,.5);x.s.stop(t+3)}catch(e){}});}bgCur=null;}
+// cada canción se repite con un cruce suave de 6 segundos
+async function playBg(){if(!ctx)return;stopBg();setBgVol();const id=bgChoice;if(id==='off')return;const song=SONGS.find(s=>s.id===id);if(!song)return;
+  if(!bgBufs[id]){try{bgBufs[id]=await load(song.f)}catch(e){return}}if(bgChoice!==id||!playing)return;
+  const buf=bgBufs[id],XF=6,list=[];bgCur=list;
+  const one=when=>{const s=ctx.createBufferSource();s.buffer=buf;const g=ctx.createGain();s.connect(g);g.connect(bgGain);
+    if(song.loop){s.loop=true;s.start(when);list.push({s,g});return Infinity;}
+    g.gain.setValueAtTime(0,when);g.gain.linearRampToValueAtTime(1,when+XF);const end=when+buf.duration;g.gain.setValueAtTime(1,end-XF);g.gain.linearRampToValueAtTime(0,end);
+    s.start(when);s.stop(end+.1);list.push({s,g});return end-XF;};
+  let next=one(ctx.currentTime+.1);
+  if(next!==Infinity)bgTimer=setInterval(()=>{if(bgCur!==list)return;if(ctx.currentTime>next-3){next=one(next);if(list.length>3)list.shift();}},1000);}
+// ---------- reproducción ----------
+document.querySelectorAll('[data-intro]').forEach(b=>b.onclick=()=>{introOn=b.dataset.intro==='on';store.set('medintro',introOn?'on':'off');document.querySelectorAll('[data-intro]').forEach(x=>x.setAttribute('aria-pressed',x===b));});
+function setRate(r){rate=r;store.set('medrate',String(r));voz.defaultPlaybackRate=r;voz.playbackRate=r;try{voz.preservesPitch=true;voz.webkitPreservesPitch=true;}catch(e){}document.querySelectorAll('[data-rate]').forEach(x=>x.setAttribute('aria-pressed',+x.dataset.rate===r?'true':'false'));}
+document.querySelectorAll('[data-rate]').forEach(b=>b.onclick=()=>setRate(+b.dataset.rate));
+voz.addEventListener('loadedmetadata',()=>{voz.playbackRate=rate;});
+async function play(){await ensureCtx();if(ctx.state!=='running')await ctx.resume();
+  if(!started){started=true;if(!introOn&&cur.ch[1])voz.currentTime=cur.ch[1][0];}
+  try{await voz.play()}catch(e){$('line').textContent='No se pudo reproducir el audio';return;}
+  playing=true;playBg();$('go').textContent='Pausar';$('back').hidden=false;$('fwd').hidden=false;}
+function pause(){voz.pause();playing=false;stopBg();setBgVol();$('go').textContent='Continuar';}
+function stopAll(){if(!voz.paused)voz.pause();playing=false;stopBg();setBgVol();$('go').textContent='Empezar';$('back').hidden=true;$('fwd').hidden=true;$('skip').hidden=true;}
+function jump(t){voz.currentTime=Math.max(0,Math.min(cur.end-1,t));started=true;lineIdx=-1;if(!playing)play();}
+$('go').onclick=()=>{playing?pause():play();};
+$('back').onclick=()=>jump(voz.currentTime-15);$('fwd').onclick=()=>jump(voz.currentTime+15);
+$('skip').onclick=()=>{if(cur.ch[1])jump(cur.ch[1][0]);};
+voz.addEventListener('ended',()=>{playing=false;stopBg();setBgVol();$('go').textContent='Empezar';started=false;$('line').innerHTML='Gracias por darte este momento';$('back').hidden=true;$('fwd').hidden=true;});
+const bar=$('bar');function seekFrom(e){const r=bar.getBoundingClientRect();jump((Math.min(1,Math.max(0,(e.clientX-r.left)/r.width)))*cur.end);}
+bar.addEventListener('pointerdown',e=>{seekFrom(e);});
+bar.addEventListener('keydown',e=>{if(e.key==='ArrowRight')jump(voz.currentTime+15);if(e.key==='ArrowLeft')jump(voz.currentTime-15);});
+// ---------- dibujo ----------
+const cv=$('cv'),g=cv.getContext('2d');let CW=0,CH=0,U=0;
+function fit(){const r=cv.getBoundingClientRect(),d=Math.min(2,window.devicePixelRatio||1);cv.width=Math.round(r.width*d);cv.height=Math.round(r.height*d);CW=cv.width;CH=cv.height;U=Math.min(CW,CH);}
+addEventListener('resize',fit);
+const rnd=(a=>()=>(a=(a*16807)%2147483647)/2147483647)(11);
+const stars=Array.from({length:110},()=>({x:rnd(),y:rnd(),s:rnd()*1.6+.4,tw:rnd()*6}));
+const motes=Array.from({length:40},()=>({x:rnd(),y:rnd(),s:rnd()*2+.6,v:rnd()*.6+.3,ph:rnd()*6}));
+const mixn=(a,b,m)=>a+(b-a)*m;
+const hexA=(h,a)=>{const n=parseInt(h.slice(1),16);return `rgba(${n>>16},${n>>8&255},${n&255},${a})`;};
+function glow(x,y,r,h,a){if(r<=0||a<=0)return;const gr=g.createRadialGradient(x,y,0,x,y,r);gr.addColorStop(0,hexA(h,a));gr.addColorStop(1,hexA(h,0));g.fillStyle=gr;g.beginPath();g.arc(x,y,r,0,7);g.fill();}
+function draw(){if(!CW)fit();const T=performance.now()/1000;const m=Math.min(1,(T-palT)/1.5);
+  const lc=(a,b)=>'rgb('+[0,1,2].map(i=>Math.round(mixn(a[i],b[i],m))).join(',')+')';
+  const sk=g.createLinearGradient(0,0,0,CH);sk.addColorStop(0,lc(P0.top,P1.top));sk.addColorStop(1,lc(P0.bot,P1.bot));g.fillStyle=sk;g.fillRect(0,0,CW,CH);
+  stars.forEach(st=>{g.fillStyle=`rgba(241,233,222,${.5*(.3+.35*Math.sin(T*.8+st.tw))})`;g.fillRect(st.x*CW,st.y*CH*.75,st.s,st.s);});
+  g.fillStyle=hexA(P1.a,.3);motes.forEach(mo=>{const y=((mo.y-T*mo.v*.012)%1+1)%1;const x=mo.x*CW+Math.sin(T*.4+mo.ph)*8;g.beginPath();g.arc(x,y*CH,mo.s,0,7);g.fill();});
+  // una luz que respira despacio, más viva mientras suena la meditación
+  const br=.5+.5*Math.sin(T*2*Math.PI/(playing?10:14)),cx=CW/2,cy=CH*.38,R=U*(.09+.03*br);
+  glow(cx,cy,R*4,P1.a,.12+.12*br);glow(cx,cy,R*1.6,P1.a,.35);g.fillStyle=hexA(P1.a,.18);g.beginPath();g.arc(cx,cy,R,0,7);g.fill();
+  g.lineWidth=Math.max(1.5,U*.003);g.strokeStyle='rgba(250,245,236,.7)';g.beginPath();g.arc(cx,cy,R,0,7);g.stroke();
+  // anillo de avance de la meditación
+  const q=voz.currentTime/cur.end;g.strokeStyle=hexA(P1.a,.9);g.lineWidth=Math.max(2,U*.004);g.lineCap='round';g.beginPath();g.arc(cx,cy,R*1.9,-Math.PI/2,-Math.PI/2+q*Math.PI*2);g.stroke();
+  g.strokeStyle='rgba(244,239,230,.12)';g.lineWidth=Math.max(1,U*.002);g.beginPath();g.arc(cx,cy,R*1.9,0,7);g.stroke();}
+function tick(){const t=voz.currentTime||0;
+  let ci=0;for(let i=0;i<cur.ch.length;i++)if(t>=cur.ch[i][0])ci=i;
+  if(ci!==chIdx&&started){chIdx=ci;$('chap').textContent=cur.ch[ci][1];$('chapNo').textContent='Capítulo '+(ci+1)+' de '+cur.ch.length;markChap(ci);}
+  let li=-1;for(let i=0;i<cur.ln.length;i++)if(t>=cur.ln[i][0])li=i;
+  if(started&&li!==lineIdx){lineIdx=li;const el=$('line');el.classList.add('out');setTimeout(()=>{el.innerHTML=li>=0?cur.ln[li][1]:'';el.classList.remove('out');},450);}
+  $('skip').hidden=!(playing&&ci===0&&cur.ch[1]);
+  $('now').textContent=fmt(t);$('left').textContent=fmt(cur.end-t);$('fill').style.width=(t/cur.end*100)+'%';bar.setAttribute('aria-valuenow',Math.round(t/cur.end*100));
+  {const fr=$('scn');if(!fr.hidden&&fr.contentWindow){try{fr.contentWindow.postMessage({t},'*');}catch(e){}}else draw();}requestAnimationFrame(tick);}
+if(store.get('medintro')==='off'){introOn=false;document.querySelectorAll('[data-intro]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.intro==='off'));}
+{const h=decodeURIComponent((location.hash||'').slice(1));select(MEDS.some(x=>x.id===h)?h:(store.get('med')||MEDS[0].id));}P0=P1;fit();requestAnimationFrame(tick);
+</script>
+<script>
+(()=>{const c=document.getElementById('sky'),g=c.getContext('2d');let W,H,D=Math.min(2,devicePixelRatio||1);
+function size(){W=innerWidth;H=innerHeight;c.width=W*D;c.height=H*D;g.setTransform(D,0,0,D,0,0)}addEventListener('resize',size);size();
+const R=(a=>()=>(a=a*16807%2147483647)/2147483647)(7);
+const st=Array.from({length:200},()=>({x:R(),y:R(),s:R()*1.4+.2,t:R()*6,v:R()*.6+.2})),du=Array.from({length:36},()=>({x:R(),s:R()*2+1,v:R()*.4+.1,p:R()*6}));let sh=null;
+function f(ms){const T=ms/1000;const s=g.createLinearGradient(0,0,0,H);s.addColorStop(0,'#07061a');s.addColorStop(.55,'#1a1236');s.addColorStop(1,'#2e1f3e');g.fillStyle=s;g.fillRect(0,0,W,H);
+const n=g.createRadialGradient(W*.8,H*.2,0,W*.8,H*.2,W*.7);n.addColorStop(0,'rgba(150,120,230,.16)');n.addColorStop(1,'rgba(150,120,230,0)');g.fillStyle=n;g.fillRect(0,0,W,H);
+st.forEach(o=>{g.fillStyle=`rgba(255,250,240,${.25+.5*Math.abs(Math.sin(T*o.v+o.t))})`;g.fillRect(o.x*W,o.y*H,o.s,o.s)});
+du.forEach(d=>{const q=(T*d.v*.03+d.p)%1;g.fillStyle=`rgba(255,220,160,${.5*Math.sin(Math.PI*q)})`;g.beginPath();g.arc(d.x*W+Math.sin(T*.3+d.p)*20,H*(1-q),d.s,0,7);g.fill()});
+if(!sh&&Math.random()<.003)sh={x:Math.random()*W*.8,y:Math.random()*H*.35,t:0};
+if(sh){sh.t+=.02;const x=sh.x+sh.t*260,y=sh.y+sh.t*110,a=Math.sin(Math.PI*Math.min(1,sh.t));const l=g.createLinearGradient(x-90,y-38,x,y);l.addColorStop(0,'rgba(255,255,255,0)');l.addColorStop(1,`rgba(255,250,235,${a})`);g.strokeStyle=l;g.lineWidth=1.5;g.beginPath();g.moveTo(x-90,y-38);g.lineTo(x,y);g.stroke();if(sh.t>1)sh=null}
+requestAnimationFrame(f)}requestAnimationFrame(f)})();
+</script>
+
+</body></html>
