@@ -8,8 +8,10 @@
  * Uses presigned PUT URLs: no SDK needed. Stops at the first configuration error and
  * retries transient network errors.
  */
+import { createHash } from "node:crypto";
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative, sep } from "node:path";
+import { mediaContentType } from "../../lib/media/content-type.ts";
 import { r2HostFromEnv } from "../../lib/media/r2.ts";
 import { presignUrl } from "../../lib/media/sigv4.ts";
 
@@ -54,19 +56,34 @@ const HELP: Record<string, string> = {
   AccessDenied: `La clave no tiene permiso de escritura en "${bucket}". Crea una clave "Object Read & Write" para ese bucket.`,
 };
 
+const sign = (method: "PUT" | "HEAD", key: string) =>
+  presignUrl({
+    method,
+    host: host!,
+    path: `/${bucket}/${key}`,
+    region: "auto",
+    accessKeyId: process.env.R2_ACCESS_KEY_ID!.trim(),
+    secretAccessKey: process.env.R2_SECRET_ACCESS_KEY!.trim(),
+    expiresSeconds: 600,
+  });
+
+/** True when the object already exists with the same content (R2's ETag is the MD5 for simple uploads). */
+async function alreadyUploaded(key: string, body: Buffer): Promise<boolean> {
+  try {
+    const res = await fetch(sign("HEAD", key), { method: "HEAD" });
+    if (!res.ok) return false;
+    const etag = res.headers.get("etag")?.replace(/"/g, "");
+    return etag === createHash("md5").update(body).digest("hex");
+  } catch {
+    return false;
+  }
+}
+
 async function put(key: string, body: Buffer): Promise<{ ok: true } | { ok: false; code: string; detail: string }> {
   for (let attempt = 1; attempt <= 4; attempt++) {
-    const url = presignUrl({
-      method: "PUT",
-      host: host!,
-      path: `/${bucket}/${key}`,
-      region: "auto",
-      accessKeyId: process.env.R2_ACCESS_KEY_ID!.trim(),
-      secretAccessKey: process.env.R2_SECRET_ACCESS_KEY!.trim(),
-      expiresSeconds: 600,
-    });
+    const url = sign("PUT", key);
     try {
-      const res = await fetch(url, { method: "PUT", body: new Uint8Array(body), headers: { "Content-Type": "audio/mpeg" } });
+      const res = await fetch(url, { method: "PUT", body: new Uint8Array(body), headers: { "Content-Type": mediaContentType(key) } });
       if (res.ok) return { ok: true };
       const text = await res.text();
       const code = text.match(/<Code>([^<]+)<\/Code>/)?.[1] ?? `HTTP ${res.status}`;
@@ -81,9 +98,16 @@ async function put(key: string, body: Buffer): Promise<{ ok: true } | { ok: fals
 
 console.log(`Subiendo ${files.length} archivos a ${bucket} (${host})…\n`);
 let ok = 0;
+let skipped = 0;
 for (const file of files) {
   const key = relative(OUT, file).split(sep).join("/");
   const body = readFileSync(file);
+  if (await alreadyUploaded(key, body)) {
+    skipped++;
+    ok++;
+    console.log(`= ${key} (ya estaba subido, igual)`);
+    continue;
+  }
   const r = await put(key, body);
   if (!r.ok) {
     console.error(`✗ ${key}: ${r.code}`);
@@ -94,4 +118,4 @@ for (const file of files) {
   ok++;
   console.log(`✓ ${key} (${(body.length / 1024).toFixed(0)} KB)`);
 }
-console.log(`\nSubidos ${ok} de ${files.length} archivos a ${bucket}.`);
+console.log(`\nListos ${ok} de ${files.length} archivos en ${bucket} (${ok - skipped} subidos, ${skipped} ya estaban).`);

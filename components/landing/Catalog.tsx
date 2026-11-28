@@ -6,6 +6,7 @@ import buttons from "@/components/Button.module.css";
 import { LockIcon, PlayIcon } from "@/components/icons";
 import { BREATHINGS } from "@/content/breathing";
 import { MEDITATION_GROUPS, type CatalogItem } from "@/content/catalog";
+import { MEDITATIONS, type Meditation } from "@/content/meditations";
 import { breathingState, meditationState, type ItemState } from "@/lib/catalog-access";
 import { GIFT_EVENT, OPEN_ITEM_EVENT, type CatalogKind, type OpenItemDetail } from "@/lib/landing-events";
 import type { ViewerAccess } from "@/lib/media/breathing-assets";
@@ -113,7 +114,12 @@ export function Catalog({ initialAccess, show }: { initialAccess: ViewerAccess; 
           {MEDITATION_GROUPS.map((group) => (
             <article key={group.slug} className={styles.group}>
               <h3>{group.title}</h3>
-              <ul>{group.items.map((it) => row("meditation", it.slug, it.title, meditationState(it.availability, access)))}</ul>
+              <p className={styles.groupSub}>{group.subtitle}</p>
+              <ul>
+                {group.items.map((it) =>
+                  row("meditation", it.slug, it.title, meditationState(it.availability, access), `${it.minutes} min · ${it.purpose}`),
+                )}
+              </ul>
             </article>
           ))}
         </div>
@@ -159,31 +165,72 @@ function findMeditation(slug: string): { item: CatalogItem; group: string } | nu
   return null;
 }
 
+/** Renders a line that may contain <em> emphasis (from Hellen's data) without injecting HTML. */
+function Emph({ text }: { text: string }) {
+  const parts = text.split(/(<em>.*?<\/em>)/g);
+  return (
+    <>
+      {parts.map((p, i) => (p.startsWith("<em>") ? <em key={i}>{p.slice(4, -5)}</em> : <span key={i}>{p.replace(/<[^>]*>/g, "")}</span>))}
+    </>
+  );
+}
+
 function MeditationPanel({ item, group, state, onLeave }: { item: CatalogItem; group: string; state: ItemState; onLeave: () => void }) {
+  const m: Meditation | undefined = MEDITATIONS[item.slug];
+  const sky = m ? `linear-gradient(160deg, rgb(${m.top.join(",")}), rgb(${m.bot.join(",")}))` : undefined;
   return (
     <div className={styles.meditation}>
+      <div className={styles.videoFrame} style={sky ? { background: sky, color: m!.a } : undefined} aria-hidden="true">
+        {state === "available" ? <PlayIcon size={40} /> : <LockIcon size={36} />}
+        {m ? (
+          <span className={styles.frameLine}>
+            <Emph text={m.ln[0]?.[1] ?? m.n} />
+          </span>
+        ) : null}
+      </div>
       <span className="eyebrow">{group}</span>
       <h2 id="dialog-title">{item.title}</h2>
-      <div className={styles.videoFrame} aria-hidden="true">
-        {state === "available" ? <PlayIcon size={40} /> : <LockIcon size={36} />}
-      </div>
+      <p className={styles.medMeta}>
+        {item.minutes} minutos · {item.purpose}
+      </p>
+      {m ? <p className="lead">{m.d}</p> : null}
+
       {state === "available" ? (
-        <p className="lead">Esta meditación ya es tuya. El video llega muy pronto. [PENDIENTE: video]</p>
+        <p className={styles.notice}>Ya es tuya. Muy pronto podrás escucharla aquí, con su música y su escena.</p>
       ) : state === "locked-gift" ? (
         <>
-          <p className="lead">Esta meditación es parte de tu regalo gratis: déjame tu correo y se abre.</p>
+          <p className={styles.notice}>Esta meditación es parte de tu regalo gratis: déjame tu correo y se abre.</p>
           <a className={buttons.primary} href="#regalo" onClick={onLeave}>
             Recibir mi regalo gratis
           </a>
         </>
+      ) : state === "soon" ? (
+        <p className={styles.notice}>Muy pronto en este espacio.</p>
       ) : (
         <>
-          <p className="lead">Se abre con cualquiera de los planes.</p>
+          <p className={styles.notice}>Se abre con cualquiera de los planes.</p>
           <a className={buttons.primary} href="#planes" onClick={onLeave}>
             Ver los planes
           </a>
         </>
       )}
+
+      {m && m.ben.length ? (
+        <div className={styles.about}>
+          <b>Lo que te puede regalar</b>
+          <ul>
+            {m.ben.map((b) => (
+              <li key={b}>{b}</li>
+            ))}
+          </ul>
+        </div>
+      ) : null}
+      {m?.dato ? (
+        <div className={styles.about}>
+          <b>Un dato curioso</b>
+          <p>{m.dato}</p>
+        </div>
+      ) : null}
     </div>
   );
 }

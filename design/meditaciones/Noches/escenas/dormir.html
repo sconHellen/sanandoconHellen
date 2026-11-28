@@ -1,0 +1,320 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>html,body{margin:0!important;padding:0!important;overflow:hidden;background:#000}.wrap{max-width:none!important;gap:0!important;margin:0!important}.wrap>*:not(.stage){display:none!important}.stage{position:fixed!important;inset:0!important;width:100vw!important;height:100vh!important;aspect-ratio:auto!important;border-radius:0!important;border:0!important}.overlay,.cover,#cover{display:none!important}</style>
+<style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<meta charset="utf-8">
+<title>Dormir en paz</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Figtree:wght@400;500;600&display=swap">
+<style>
+/* Layout: una pantalla 16:9 que pinta escenas en canvas siguiendo la voz grabada; debajo, controles, mezcla de volumen y capítulos. Bajar las marchas de la mente y dormir en paz. */
+:root{
+  --night:#0b1620;
+  --dusk:#12222e;
+  --mist:#2b4352;
+  --linen:#f6efe6;
+  --haze:#a9bcc4;
+  --ember:#f0a074;
+  --sage:#c8c8ff;
+  --display:"Instrument Serif","Iowan Old Style",Georgia,serif;
+  --body:"Figtree","Segoe UI",system-ui,sans-serif;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{background:var(--night);color:var(--linen)}
+body{font-family:var(--body);font-size:16px;line-height:1.55;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:24px 40px}
+.wrap{max-width:1080px;margin:0 auto;display:flex;flex-direction:column;gap:16px}
+header{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+h1{font-family:var(--display);font-weight:400;font-size:clamp(28px,4vw,40px);margin:0;line-height:1.1}
+h1 em{color:var(--sage)}
+.eyebrow{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--haze)}
+
+.stage{position:relative;width:100%;aspect-ratio:16/9;border-radius:14px;overflow:hidden;background:var(--dusk);border:1px solid var(--mist)}
+@media (max-width:640px){.stage{aspect-ratio:4/5}}
+.stage:fullscreen{border-radius:0;border:0;aspect-ratio:auto}
+canvas#scene{position:absolute;inset:0;width:100%;height:100%;display:block}
+.overlay{position:absolute;left:0;right:0;bottom:0;padding:clamp(16px,4vw,44px);display:flex;flex-direction:column;gap:6px;pointer-events:none;background:linear-gradient(to top,#08121a99,transparent)}
+.chap-name{font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--haze);transition:opacity 1.2s}
+.line{font-family:var(--display);font-size:clamp(24px,3.6vw,44px);line-height:1.12;max-width:24ch;text-wrap:balance;transition:opacity 1.4s ease, transform 1.4s ease;text-shadow:0 2px 18px #0008}
+.line.out{opacity:0;transform:translateY(6px)}
+.line em{color:var(--sage)}
+
+.cover{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;text-align:center;padding:24px;background:radial-gradient(circle at 50% 45%,#3a2e52cc 0%,#08121ae6 70%)}
+.cover h2{font-family:var(--display);font-weight:400;font-size:clamp(34px,6vw,64px);margin:0;line-height:1}
+.cover h2 em{color:var(--sage)}
+.cover p{margin:0;color:var(--haze);max-width:46ch;font-size:15px}
+.bigplay{display:flex;align-items:center;gap:10px;background:var(--linen);color:var(--night);border:0;border-radius:999px;padding:13px 24px 13px 18px;font:inherit;font-weight:600;cursor:pointer;box-shadow:0 10px 30px #0007}
+.bigplay svg{width:20px;height:20px}
+.bigplay:focus-visible{outline:3px solid var(--sage);outline-offset:3px}
+.err{color:var(--ember);font-size:14px}
+[hidden]{display:none!important}
+
+.bar{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.ctl{width:42px;height:42px;border-radius:50%;border:1px solid var(--mist);background:var(--dusk);color:var(--linen);display:grid;place-items:center;cursor:pointer;flex:none}
+.ctl svg{width:18px;height:18px}
+.ctl:focus-visible{outline:2px solid var(--sage);outline-offset:2px}
+.track{position:relative;flex:1 1 260px;height:28px;cursor:pointer;min-width:0}
+.track .rail{position:absolute;left:0;right:0;top:12px;height:4px;border-radius:2px;background:var(--mist)}
+.track .fill{position:absolute;left:0;top:12px;height:4px;border-radius:2px;background:var(--linen);width:0}
+.track .tick{position:absolute;top:8px;width:2px;height:12px;background:var(--night);border-radius:1px}
+.track .knob{position:absolute;top:7px;width:14px;height:14px;margin-left:-7px;border-radius:50%;background:var(--linen);left:0}
+.track:focus-visible{outline:2px solid var(--sage);outline-offset:4px;border-radius:4px}
+.time{font-variant-numeric:tabular-nums;font-size:13px;color:var(--haze);min-width:96px;text-align:right}
+
+.mix{display:flex;gap:20px;flex-wrap:wrap;font-size:14px;color:var(--haze)}
+.mix label{display:flex;align-items:center;gap:10px}
+.mix input[type=range]{width:130px;accent-color:var(--sage)}
+
+.chapters{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0;padding:0;list-style:none}
+@media (max-width:760px){.chapters{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:420px){.chapters{grid-template-columns:1fr}}
+.chapters button{width:100%;text-align:left;display:flex;gap:12px;align-items:baseline;background:none;border:0;border-top:1px solid var(--mist);color:var(--haze);font:inherit;font-size:14px;padding:10px 2px;cursor:pointer}
+.chapters button b{font-weight:500;color:var(--linen)}
+.chapters button span{font-variant-numeric:tabular-nums;font-size:12px;min-width:38px}
+.chapters button[aria-current="true"]{border-top-color:var(--sage)}
+.chapters button[aria-current="true"] b{color:var(--sage)}
+.chapters button:focus-visible{outline:2px solid var(--sage);outline-offset:2px}
+.note{font-size:13px;color:var(--haze);border-top:1px solid var(--mist);padding-top:12px}
+@media (prefers-reduced-motion:reduce){*{transition-duration:.01ms!important}}
+</style>
+
+<div class="wrap">
+  <header>
+    <h1>Dormir <em>en paz</em></h1>
+    <span class="eyebrow">Meditación guiada · 30 min · para dormir</span>
+  </header>
+
+  <div class="stage" id="stage">
+    <canvas id="scene"></canvas>
+    <div class="overlay" aria-live="polite">
+      <span class="chap-name" id="chapName">Dormir</span>
+      <div class="line" id="line">Terminar el día <em>en paz</em>.</div>
+    </div>
+    <div class="cover" id="cover">
+      <h2>Dormir <em>en paz</em></h2>
+      <p>Siéntate o acuéstate como te resulte más cómodo, usa audífonos si puedes y deja que la voz te guíe. No la escuches mientras conduces. Úsala ya en la cama.</p>
+      <button class="bigplay" id="bigplay"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>Comenzar</button>
+      <span class="err" id="err" hidden>No se pudo cargar el audio. Recarga la página para intentarlo de nuevo.</span>
+    </div>
+  </div>
+
+  <div class="bar">
+    <button class="ctl" id="back" aria-label="Retroceder 15 segundos"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 5V1L7 6l5 5V7a6 6 0 1 1-6 6H4a8 8 0 1 0 8-8z"/></svg></button>
+    <button class="ctl" id="play" aria-label="Reproducir"><svg viewBox="0 0 24 24" fill="currentColor" id="playIcon"><path d="M8 5v14l11-7z"/></svg></button>
+    <div class="track" id="track" tabindex="0" role="slider" aria-label="Posición" aria-valuemin="0" aria-valuemax="1817" aria-valuenow="0">
+      <div class="rail"></div><div class="fill" id="fill"></div><div id="ticks"></div><div class="knob" id="knob"></div>
+    </div>
+    <span class="time" id="time">0:00 / 30:17</span>
+    <button class="ctl" id="full" aria-label="Pantalla completa"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M4 4h6v2H6v4H4zm10 0h6v6h-2V6h-4zM4 14h2v4h4v2H4zm14 0h2v6h-6v-2h4z"/></svg></button>
+  </div>
+
+  <div class="mix">
+    <label for="vVoice">Voz <input type="range" id="vVoice" min="0" max="1" step="0.01" value="1"></label>
+    <label for="vMusic">Música <input type="range" id="vMusic" min="0" max="1" step="0.01" value="0.5"></label>
+  </div>
+
+  <ol class="chapters" id="chapters"></ol>
+
+  <p class="note">La música baja sola cuando habla la voz. Toca un capítulo para ir directamente a esa parte.</p>
+</div>
+
+<audio id="voice" preload="auto"></audio>
+<audio id="music" preload="auto"></audio>
+
+<script>
+(function(){
+// Cada capítulo: inicio (s), nombre y frases en pantalla con su segundo exacto.
+const SC=[
+ {t:0, n:"Dormir", l:[[0, "Terminar el día <em>en paz</em>."], [25.36, "La luz apagada, <em>el celular lejos</em>."]]},
+ {t:51.27, n:"Bajar las marchas", l:[[51.27, "De día, el cerebro va <em>en marcha alta</em>."], [74.54, "Para dormir, <em>bajar las marchas</em>."], [111.18, "Una a una."]]},
+ {t:123.63, n:"El aire 4·7·8", l:[[123.63, "Cuatro, siete, <em>ocho</em>."], [154.08, "Toma aire… sostén… <em>suelta despacio</em>."], [189.07, "Una vez más."], [223.49, "Cuatro veces más, <em>a tu paso</em>."], [302.59, "Cada vez <em>más lento</em>."]]},
+ {t:316.92, n:"Pesado y tibio", l:[[316.92, "Di por dentro <em>cada frase</em>."], [332.5, "Mi brazo derecho <em>está pesado</em>."], [343.51, "Mi brazo izquierdo <em>está pesado</em>."], [354.68, "Mis brazos, <em>pesados y tibios</em>."], [369.05, "Mi pierna derecha <em>está pesada</em>."], [380.07, "Mi pierna izquierda <em>está pesada</em>."], [391.08, "Mis piernas, <em>pesadas y tibias</em>."], [405.35, "Mi corazón <em>late en calma</em>."], [418.09, "El aire <em>entra y sale solo</em>."], [430.78, "Todo mi cuerpo <em>descansa</em>."]]},
+ {t:448.2, n:"El cuerpo se suelta", l:[[448.2, "Los pies, <em>pesados y tibios</em>."], [473.08, "Las piernas <em>se hunden en la cama</em>."], [503.0, "Cada vértebra <em>se apoya</em>."], [530.31, "La frente, <em>como una sábana limpia</em>."]]},
+ {t:552.73, n:"Soltar el día", l:[[552.73, "Tu día, <em>como una película</em>."], [570.34, "La mañana."], [595.07, "La tarde."], [600.92, "Y la noche, <em>hasta este momento</em>."], [610.5, "El día <em>ya pasó</em>."]]},
+ {t:625.68, n:"Tres cosas buenas", l:[[625.68, "Tres cosas buenas <em>de hoy</em>."], [646.29, "La primera."], [653.18, "La segunda."], [660.2, "Y la tercera."]]},
+ {t:679.44, n:"Una libreta", l:[[679.44, "Los pendientes, <em>en una libreta</em>."], [706.31, "Mañana <em>van a estar ahí</em>."]]},
+ {t:726.44, n:"Hojas sobre el lago", l:[[726.44, "Cada pensamiento, <em>una hoja que flota</em>."], [773.11, "Otra hoja."], [791.88, "Cada hoja se lleva <em>un poco del día</em>."]]},
+ {t:818.61, n:"Otra vez 4·7·8", l:[[818.61, "Cuatro, siete, ocho, <em>sin contar</em>."], [894.5, "Suave <em>y libre</em>."]]},
+ {t:907.87, n:"La escalera", l:[[907.87, "Diez escalones, <em>una marcha más</em>."], [927.69, "Diez."], [932.42, "Nueve."], [940.18, "Ocho."], [944.81, "Siete."], [952.41, "Seis."], [957.34, "Cinco."], [964.28, "Cuatro."], [969.04, "Tres."], [975.8, "Dos."], [980.49, "Uno. <em>Ya llegaste</em>."]]},
+ {t:991.28, n:"Diez salidas del aire", l:[[991.28, "Diez salidas <em>del aire</em>."], [1005.68, "Diez."], [1016.4, "Nueve."], [1027.07, "Ocho."], [1037.67, "Siete."], [1048.46, "Seis."], [1059.29, "Cinco."], [1070.08, "Cuatro."], [1080.78, "Tres."], [1091.41, "Dos."], [1102.13, "Uno."]]},
+ {t:1114.58, n:"La cabaña", l:[[1114.58, "Una cabaña <em>pequeña y tibia</em>."], [1147.05, "La lluvia, <em>constante, lenta</em>."], [1172.96, "Solo <em>descansar</em>."], [1198.93, "Un fuego <em>bajito</em>."], [1228.87, "Un té <em>tibio</em>."], [1256.72, "Cada gota <em>te dice: descansa</em>."], [1288.9, "La manta, <em>como un abrazo</em>."], [1317.25, "Las estrellas <em>se apagan</em>."]]},
+ {t:1406.07, n:"Más hondo", l:[[1406.07, "El cuerpo <em>se hunde un poco más</em>."], [1424.52, "La mente, <em>más lenta</em>."], [1442.95, "Ondas largas <em>y suaves</em>."], [1466.88, "Estás <em>a salvo</em>."], [1488.84, "Todo <em>está bien</em>."], [1510.56, "Este momento <em>es para ti</em>."]]},
+ {t:1533.32, n:"Buenas noches", l:[[1533.32, "Pesado, tibio <em>y en calma</em>."], [1610.43, "Ya no tienes que <em>seguir mi voz</em>."], [1635.3, "Te mereces <em>este descanso</em>."], [1723.93, "Que el sueño <em>llegue solo</em>."], [1748.08, "Tu cuerpo <em>se cuida mientras duermes</em>."], [1777.41, "Duerme <em>en paz</em>."], [1799.25, "Buenas noches."]]}
+];
+// 4·7·8: [toma, sostén, suelta, fin]
+const BR=[[155.58, 162.75, 174.45, 187.12], [192.34, 198.79, 209.37, 221.54]];
+const FREE=[[226.89, 302.39], [837.8, 894.3]];
+const AFF=[];
+const S={"arms": [332.5, 343.51], "legs": [369.05, 380.07], "heart": 405.35, "scan": [448.2, 473.08, 487.25, 503.0, 515.64, 530.31], "film": [570.34, 578.3, 595.07, 600.92, 610.5], "three": [646.29, 653.18, 660.2], "close": 706.31, "steps": [927.69, 932.42, 940.18, 944.81, 952.41, 957.34, 964.28, 969.04, 975.8, 980.49], "counts": [1005.68, 1016.4, 1027.07, 1037.67, 1048.46, 1059.29, 1070.08, 1080.78, 1091.41, 1102.13], "fire": 1198.93, "tea": 1228.87, "stars": 1317.25, "out": 1533.32};
+const END=1817.0;
+const audio={currentTime:0,paused:true,ended:false,volume:1,duration:0,play(){return Promise.resolve()},pause(){},load(){},addEventListener(){}};addEventListener('message',e=>{if(e.data&&typeof e.data.t==='number')audio.currentTime=e.data.t;});
+const $=id=>document.getElementById(id);
+const fmt=s=>{s=Math.max(0,Math.floor(s));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0');};
+
+// capítulos + marcas
+const list=$('chapters'),ticks=$('ticks');
+const chapBtns=SC.map((s,i)=>{const li=document.createElement('li');const b=document.createElement('button');b.innerHTML='<span>'+fmt(s.t)+'</span><b>'+s.n+'</b>';b.onclick=()=>seek(s.t+0.05,true);li.appendChild(b);list.appendChild(li);
+  if(i>0){const t=document.createElement('div');t.className='tick';t.style.left=(s.t/END*100)+'%';ticks.appendChild(t);}return b;});
+
+function sceneAt(t){let k=0;for(let i=0;i<SC.length;i++)if(t>=SC[i].t)k=i;return k;}
+function sceneEnd(k){return k<SC.length-1?SC[k+1].t:END;}
+
+// ---------- audio / música
+// La voz suena directa desde su elemento <audio>, sin procesamiento.
+// La música es un archivo aparte que se mantiene sincronizado con la voz y baja cuando hablas.
+const ENV="11111111101111001111111111111111001111111111111000011100111011111001111111100111110011111110000000000011111111110110111111101110111111111111111111000111111111001111111011011111110111111110111111111101111111101111011111100011111111101111000000000001111111101111111001111111011111110111111111110111111110001110000110011101101101110111011011011111011001111101101101101101101101000011100011101101110101110110110110111101100111101111101101101101111000011111100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000111111101111100000000000000011111111101111111110111111000000111111100000000000000011111110000000000000001111111110000000000000000000011111110000000000000001111111000000000000000111111111000000000000000000011111110000000000000000000111111000000000000000000011111100000000000000000000000000000111111101111001110111011101110011011110000000000001111011111110111100000000000111011101111100110110000000000001110111110111100000000000111101111110111111000000000001111111011101100111110111100000000000000000001111011111110111111111011101110000011111110000000001111001111110011110000000000000000110000000001111111100000000000011110111100111100000000000000011111111111011111111011111111011110000000111000000000001110000000000011100000000000111101111000000000000000011111101110111011111011111111101110000000000000000000111001110111011111111000000000000000000001111111110111111111110111101111011110001111101110111110000000000000000000000000000000000000001110111100000000000000000000000000000111001100111111000000000000000000000000000000000000000111111101111110111110111101111101100110000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001111111000000000000000000011111110111101110111110011101110111000001100000000110011100000000110000000111011110000000011000000001101110000000111000000011011100000001100000000101110000000000000000111111111110110011110111000001100000000000000000001110000000000000000000110000000000000000000110000000000000000000011000000000000000000011100000000000000000001100000000000000000001100000000000000000000110000000000000000000110000000000000000000000011111111110011111100111111100111111011110111101111000000000000000111001110011110111001100000000000000000000000000000011111001111001110011110000000000000000000000000000001111111011111011110111001111110000000000000000000000000000011111111001111101110111111000000000000000000000000000000111110011111111001111001100000000000000000000000000000000000000001111110011111111000000000000000000000000000000000000000011111111001111111001111111101111110000000000000000000000000000011111110011001110000000000000000000000000000000000000001111110111101110111110000000000000000000000000000000000000001111001111111000000000000000000000000111101111111100000000000000000000000011111111111111111100000000000000000000000000000111110000000000000000000000000000000000000001111100000000000000000000000000000000000000011111100000000000000000000000000000000000000011111001101100000000000000000000000000000000000000001111101100111110000000000000000000000000000000000000001111101110000000000000000000000000000000000000000111110111100000000000000000000000000000000000000011111100000000000000000000000000000000000000011111110000000000000000000000000000000000000001111000000000000000000000000000000000000000111100000000000000000000000000000000000000001111111110000000000000000000000000000000000000001111101111111111111000000000000000000000000000000000000000011110000000000000000000000000000000000000001110000000000000000000000000000000000000000";
+const mus=document.getElementById('music');
+let ctx=null,musicOut=null,duck=null,lastDuck=1;
+function initAudio(){
+  if(ctx)return;
+  const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
+  try{ctx=new AC();const src=ctx.createMediaElementSource(mus);duck=ctx.createGain();musicOut=ctx.createGain();musicOut.gain.value=+$('vMusic').value*0.7;src.connect(duck);duck.connect(musicOut);musicOut.connect(ctx.destination);}
+  catch(e){ctx=null;mus.volume=+$('vMusic').value*0.7;}
+}
+function syncMusic(force){
+  if(!mus)return;const d=Math.abs(mus.currentTime-audio.currentTime);
+  if(force||d>0.35){try{mus.currentTime=audio.currentTime;}catch(e){}}
+}
+function updateDuck(){
+  const i=Math.floor((audio.currentTime||0)*2);const target=ENV[i]==='1'?0.45:1;
+  if(target!==lastDuck){lastDuck=target;if(duck&&ctx)duck.gain.setTargetAtTime(target,ctx.currentTime,target<1?0.6:1.8);}
+  if(!audio.paused)syncMusic(false);
+}
+$('vMusic').oninput=e=>{const v=+e.target.value*0.7;if(musicOut)musicOut.gain.setTargetAtTime(v,ctx.currentTime,0.1);else mus.volume=Math.min(1,v);};
+$('vVoice').oninput=e=>{audio.volume=+e.target.value;};
+
+// ---------- reproducción
+const playIcon=$('playIcon');
+function setIcon(){const p=!audio.paused;playIcon.innerHTML=p?'<path d="M7 5h4v14H7zm6 0h4v14h-4z"/>':'<path d="M8 5v14l11-7z"/>';$('play').setAttribute('aria-label',p?'Pausar':'Reproducir');}
+async function play(){
+  initAudio();
+  try{if(ctx&&ctx.state!=='running')await ctx.resume();}catch(e){}
+  try{await audio.play();}catch(e){$('err').hidden=false;return;}
+  $('cover').hidden=true;
+  if(musicOut&&ctx)musicOut.gain.setTargetAtTime(+$('vMusic').value*0.7,ctx.currentTime,0.3);
+  syncMusic(true);mus.play().catch(()=>{});
+}
+function pause(){audio.pause();}
+$('bigplay').onclick=play;
+$('play').onclick=()=>audio.paused?play():pause();
+$('back').onclick=()=>seek(audio.currentTime-15);
+audio.addEventListener('play',setIcon);audio.addEventListener('pause',()=>{setIcon();if(!audio.ended)mus.pause();});
+audio.addEventListener('seeked',()=>syncMusic(true));
+audio.addEventListener('error',()=>{$('err').hidden=false;});
+audio.addEventListener('ended',()=>{setIcon();if(ctx&&duck){duck.gain.setTargetAtTime(1,ctx.currentTime,1);musicOut.gain.setTargetAtTime(0,ctx.currentTime+6,2);}setTimeout(()=>mus.pause(),15000);});
+function seek(t,autoplay){audio.currentTime=Math.min(END-0.5,Math.max(0,t));if(autoplay&&audio.paused)play();}
+$('full').onclick=()=>{const s=$('stage');try{if(document.fullscreenElement)document.exitFullscreen();else s.requestFullscreen().catch(()=>{});}catch(e){}};
+
+// barra de progreso
+const track=$('track');let dragging=false;
+function posFrom(e){const r=track.getBoundingClientRect();return Math.min(1,Math.max(0,(e.clientX-r.left)/r.width))*END;}
+track.addEventListener('pointerdown',e=>{dragging=true;track.setPointerCapture(e.pointerId);seek(posFrom(e));});
+track.addEventListener('pointermove',e=>{if(dragging)seek(posFrom(e));});
+track.addEventListener('pointerup',()=>dragging=false);
+track.addEventListener('keydown',e=>{if(e.key==='ArrowRight'){seek(audio.currentTime+10);e.preventDefault();}if(e.key==='ArrowLeft'){seek(audio.currentTime-10);e.preventDefault();}});
+document.addEventListener('keydown',e=>{if(e.code==='Space'&&!e.target.closest('button,input,.track')){e.preventDefault();audio.paused?play():pause();}});
+
+// ---------- textos (cada frase aparece en su segundo)
+let curK=-1,curL=-1;const lineEl=$('line'),nameEl=$('chapName');
+function updateText(t){
+  const k=sceneAt(t),s=SC[k];let li=0;for(let i=0;i<s.l.length;i++)if(t>=s.l[i][0]-0.3)li=i;
+  if(k!==curK){curK=k;nameEl.textContent=s.n;chapBtns.forEach((b,i)=>b.setAttribute('aria-current',i===k));}
+  if(k*20+li!==curL){curL=k*20+li;lineEl.classList.add('out');setTimeout(()=>{lineEl.innerHTML=s.l[li][1];lineEl.classList.remove('out');},700);}
+}
+
+// ---------- escenas en canvas: noche índigo muy suave, una luna, ondas que se hacen lentas y una cabaña con lluvia
+const cv=$('scene'),g=cv.getContext('2d');let W=0,H=0,U=0,DPR=1;
+function size(){DPR=Math.min(2,window.devicePixelRatio||1);const r=cv.getBoundingClientRect();W=Math.max(1,r.width);H=Math.max(1,r.height);U=Math.min(W,H);cv.width=W*DPR;cv.height=H*DPR;g.setTransform(DPR,0,0,DPR,0,0);}
+addEventListener('resize',size);size();
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const rnd=(a=>()=>(a=(a*16807)%2147483647)/2147483647)(31);
+const stars=Array.from({length:140},()=>({x:rnd(),y:rnd()*.75,s:rnd()*1.3+.3,tw:rnd()*6}));
+const motes=Array.from({length:50},()=>({x:rnd(),y:rnd(),s:rnd()*1.6+.4,v:rnd()*.5+.2,ph:rnd()*6}));
+const greys=Array.from({length:26},()=>({a:rnd()*7,v:rnd()*.6+.4,s:rnd()*2+1}));
+const ease=x=>x<0?0:x>1?1:x*x*(3-2*x);
+const seg=(p,a,b)=>ease((p-a)/(b-a));
+const mix=(a,b,m)=>a+(b-a)*m;
+function rgb(a,b,m){return 'rgb('+[0,1,2].map(i=>Math.round(mix(a[i],b[i],m))).join(',')+')';}
+function glow(x,y,r,col,a){if(r<=0||a<=0)return;const gr=g.createRadialGradient(x,y,0,x,y,r);gr.addColorStop(0,col.replace('A',a));gr.addColorStop(1,col.replace('A',0));g.fillStyle=gr;g.beginPath();g.arc(x,y,r,0,7);g.fill();}
+function sky(top,bot){const s=g.createLinearGradient(0,0,0,H);s.addColorStop(0,top);s.addColorStop(1,bot);g.fillStyle=s;g.fillRect(0,0,W,H);}
+function ring(x,y,r,col,a,w){if(a<=0||r<=0)return;g.strokeStyle=col.replace('A',a);g.lineWidth=w||1.5;g.beginPath();g.arc(x,y,r,0,7);g.stroke();}
+const WHITE='rgba(255,252,246,A)',MOON='rgba(220,225,255,A)',LILA='rgba(170,160,230,A)',GOLD='rgba(255,200,130,A)',GREY='rgba(110,110,130,A)';
+function night(){sky('#05061a','#10122c');}
+function starfield(a,T){if(a<=0)return;stars.forEach(st=>{g.fillStyle=`rgba(255,250,240,${a*(.25+.4*Math.sin(T*.7+st.tw))})`;g.fillRect(st.x*W,st.y*H,st.s,st.s);});}
+function floatMotes(a,T,col){motes.forEach(m=>{const f=(T*m.v*.03+m.ph)%1;g.fillStyle=(col||WHITE).replace('A',a*.5*Math.sin(Math.PI*f));g.beginPath();g.arc(m.x*W,H*(1-f),m.s,0,7);g.fill();});}
+function bodyPath(x,y,s){g.beginPath();g.arc(x,y-s*.95,s*.22,0,7);g.moveTo(x-s*.36,y+s*.7);g.quadraticCurveTo(x-s*.42,y-s*.6,x,y-s*.68);g.quadraticCurveTo(x+s*.42,y-s*.6,x+s*.36,y+s*.7);g.closePath();}
+function being(x,y,s,a){g.fillStyle=`rgba(236,240,252,${.14*a})`;bodyPath(x,y,s);g.fill();g.strokeStyle=`rgba(236,240,252,${.45*a})`;g.lineWidth=1.5;bodyPath(x,y,s);g.stroke();}
+// presencia de un arcángel: columna de luz con un núcleo que respira
+function angel(x,y,s,col,a,T){if(a<=0)return;const b=.5+.5*Math.sin(T*.9);glow(x,y-s*.5,s*(1.6+.15*b),col,.35*a);glow(x,y-s*.6,s*.5,col,.7*a);glow(x,y-s*.6,s*.14,WHITE,.9*a);
+  const gr=g.createLinearGradient(x,y-s*1.6,x,y+s*.7);gr.addColorStop(0,col.replace('A',0));gr.addColorStop(.5,col.replace('A',.35*a));gr.addColorStop(1,col.replace('A',0));g.fillStyle=gr;g.fillRect(x-s*.12,y-s*1.6,s*.24,s*2.3);}
+function sword(x,y,s,a,ang){if(a<=0)return;g.save();g.translate(x,y);g.rotate(ang);glow(0,-s*.5,s*.5,BLUE,.4*a);g.strokeStyle=`rgba(200,225,255,${.95*a})`;g.lineWidth=3;g.beginPath();g.moveTo(0,0);g.lineTo(0,-s);g.stroke();
+  g.lineWidth=2.5;g.beginPath();g.moveTo(-s*.12,0);g.lineTo(s*.12,0);g.stroke();g.restore();}
+
+function breath(t){
+  for(const q of BR){if(t>=q[0]-.2&&t<q[3]){if(t<q[1])return{f:(t-q[0])/(q[1]-q[0]),ph:0};if(t<q[2])return{f:(t-q[1])/(q[2]-q[1]),ph:1};return{f:(t-q[2])/(q[3]-q[2]),ph:2};}}
+  for(const F of FREE)if(t>=F[0]&&t<F[1]){const c=(t-F[0])%19;if(c<4)return{f:c/4,ph:0};if(c<11)return{f:(c-4)/7,ph:1};return{f:(c-11)/8,ph:2};}
+  return null;}
+function moon(x,y,r,a){glow(x,y,r*4,MOON,.12*a);g.fillStyle=`rgba(230,232,255,${.85*a})`;g.beginPath();g.arc(x,y,r,0,7);g.fill();g.fillStyle='#07081e';g.beginPath();g.arc(x+r*.45,y-r*.2,r*.9,0,7);g.fill();}
+function lying(x,y,s,a){g.save();g.translate(x,y);g.rotate(-Math.PI/2);being(0,0,s,a);g.restore();}
+function bed(x,y,s){g.fillStyle='rgba(60,60,100,.5)';g.fillRect(x-s*1.1,y+s*.18,s*2.2,s*.12);g.fillStyle='rgba(120,120,170,.18)';g.beginPath();g.ellipse(x-s*.95,y,s*.18,s*.12,0,0,7);g.fill();}
+function waves(T,freq,amp,a){g.lineWidth=2;for(let j=0;j<3;j++){g.strokeStyle=LILA.replace('A',a*(.5-j*.13));g.beginPath();for(let x=0;x<=W;x+=4){const y=H*.42+j*U*.06+Math.sin(x/W*Math.PI*2*freq-T*1.2+j)*U*amp;x?g.lineTo(x,y):g.moveTo(x,y);}g.stroke();}}
+function breathCircle(lt,T){const b=breath(lt);let r=.45;if(b){r=b.ph===0?mix(.45,1,ease(b.f)):b.ph===1?1:mix(1,.45,ease(b.f));}const cx=W/2,cy=H*.44;
+  glow(cx,cy,U*.36*r,LILA,.28);g.fillStyle='rgba(210,210,255,.08)';g.beginPath();g.arc(cx,cy,U*.2*r,0,7);g.fill();ring(cx,cy,U*.2*r,MOON,.45,2);
+  g.font=`${Math.round(U*.026)}px Figtree,system-ui,sans-serif`;g.textAlign='center';['toma aire','sostén','suelta despacio'].forEach((s,i)=>{g.fillStyle=b&&b.ph===i?'rgba(215,215,255,.9)':'rgba(255,250,240,.18)';g.fillText(s,cx+(i-1)*U*.26,H*.08);});}
+function scene(k,p,T,lt){
+  const cx=W/2,br=.5+.5*Math.sin(T*2*Math.PI/12),lx=W*.5,ly=H*.6,ls=U*.26;
+  switch(k){
+  case 0:{night();starfield(.5,T);moon(W*.72,H*.25,U*.05,1);floatMotes(.25,T,LILA);break;}
+  case 1:{night();starfield(.35,T);moon(W*.82,H*.16,U*.035,.8);const f=mix(9,1.5,ease(p)),a=mix(.1,.03,ease(p));waves(T*mix(2.5,.4,p),f,a,.8);break;}
+  case 2:{night();starfield(.3,T);breathCircle(lt,T);break;}
+  case 3:{// pesado y tibio
+    night();starfield(.3,T);bed(lx,ly,ls);lying(lx,ly,ls,.9);const A=S.arms,Lg=S.legs;
+    const ar=Math.max(seg(lt,A[0],A[0]+4),0)*.5+seg(lt,A[1],A[1]+4)*.5,lg=seg(lt,Lg[0],Lg[0]+4)*.5+seg(lt,Lg[1],Lg[1]+4)*.5,h=seg(lt,S.heart,S.heart+5);
+    glow(lx-ls*.1,ly,ls*.45,GOLD,.3*ar);glow(lx+ls*.45,ly,ls*.5,GOLD,.3*lg);glow(lx-ls*.35,ly,ls*.25,'rgba(255,170,180,A)',.45*h);break;}
+  case 4:{night();starfield(.3,T);bed(lx,ly,ls);lying(lx,ly,ls,.9);let x=lx+ls*.65;S.scan.forEach((q,i)=>{if(lt>=q)x=mix(lx+ls*.65,lx-ls*.95,i/5+seg(lt,q,q+8)/5);});glow(x,ly,ls*.35,LILA,.5);break;}
+  case 5:{// la película del día
+    night();starfield(.2,T);const sx=W*.25,sy=H*.15,sw=W*.5,sh=H*.42,F=S.film;let m=0;F.forEach((q,i)=>{if(lt>=q)m=i/4+seg(lt,q,q+6)/4;});const off=seg(lt,F[4],F[4]+5);
+    const c1=m<.5?rgb([255,220,170],[150,200,255],m*2):rgb([150,200,255],[60,40,90],(m-.5)*2);g.fillStyle=c1;g.globalAlpha*=.45*(1-off);g.fillRect(sx,sy,sw,sh);glow(sx+sw*mix(.2,.8,m),sy+sh*mix(.3,.8,m),U*.08,'rgba(255,245,220,A)',.7);g.globalAlpha=1;
+    g.strokeStyle='rgba(200,200,240,.35)';g.lineWidth=2;g.strokeRect(sx,sy,sw,sh);break;}
+  case 6:{night();starfield(.3,T);moon(W*.8,H*.2,U*.04,.8);S.three.forEach((q,i)=>{const a=seg(lt,q,q+3),x=cx+(i-1)*U*.2,y=H*.32;glow(x,y,U*.07,GOLD,.5*a);glow(x,y,U*.012,WHITE,.9*a);});break;}
+  case 7:{// una libreta en la mesa de noche
+    night();starfield(.2,T);const nx=cx,ny=H*.45,o=1-seg(lt,S.close,S.close+3);g.fillStyle='rgba(240,230,210,.85)';g.fillRect(nx-U*.1,ny-U*.13,U*.2*Math.max(o,.5),U*.26);
+    for(let i=0;i<6;i++){const a=seg(lt,SC[7].t+3+i*2.5,SC[7].t+4+i*2.5)*o;g.fillStyle=`rgba(90,80,120,${.6*a})`;g.fillRect(nx-U*.08,ny-U*.09+i*U*.035,U*.13,2);}
+    if(o<1){g.fillStyle=`rgba(110,90,140,${1-o})`;g.fillRect(nx-U*.1,ny-U*.13,U*.1,U*.26);}glow(nx,ny,U*.25,GOLD,.12);break;}
+  case 8:{// hojas que flotan en un lago quieto
+    night();starfield(.4,T);const hz=H*.5;g.fillStyle='#0b0d26';g.fillRect(0,hz,W,H-hz);moon(W*.75,H*.2,U*.04,.8);glow(W*.75,hz+U*.15,U*.08,MOON,.12);
+    for(let i=0;i<6;i++){const f=(T*.012+i/6)%1,x=mix(W*.15,W*.95,f),y=hz+U*.08+((i*37)%5)*U*.035+Math.sin(T*.5+i)*3;g.save();g.translate(x,y);g.rotate(Math.sin(T*.3+i)*.4);g.fillStyle=`rgba(200,170,110,${.7*Math.sin(Math.PI*f)})`;g.beginPath();g.ellipse(0,0,U*.022,U*.009,0,0,7);g.fill();g.restore();}break;}
+  case 9:{night();starfield(.25,T);breathCircle(lt,T);break;}
+  case 10:{// la escalera hacia abajo
+    night();starfield(.2,T);for(let i=0;i<10;i++){const x=W*.3+i*U*.045,y=H*.15+i*U*.045;g.fillStyle=`rgba(150,150,210,${.12+.02*i})`;g.fillRect(x,y,U*.12,U*.012);}
+    let n=-1;S.steps.forEach((q,i)=>{if(lt>=q)n=i;});const i=Math.max(0,n),f=n<0?0:seg(lt,S.steps[i],S.steps[i]+2),x=W*.3+U*.06+(i-1+f)*U*.045,y=H*.15+(i-1+f)*U*.045-U*.015;if(n>=0)glow(x,y,U*.05,LILA,.7);break;}
+  case 11:{// diez lucecitas que se apagan
+    night();starfield(.15,T);S.counts.forEach((q,i)=>{const a=1-seg(lt,q,q+4),x=cx+(i-4.5)*U*.07,y=H*.42;glow(x,y,U*.03,GOLD,.6*a);});break;}
+  case 12:{// la cabaña: ventana con lluvia, fuego bajito y estrellas
+    sky('#0c0a14','#1a1420');const wx=W*.18,wy=H*.12,ww=U*.4,wh=U*.32;g.fillStyle='#0a0d24';g.fillRect(wx,wy,ww,wh);
+    const st=1-seg(lt,S.stars,S.stars+20);stars.slice(0,30).forEach(q=>{g.fillStyle=`rgba(255,250,240,${.6*st*(.4+.4*Math.sin(T+q.tw))})`;g.fillRect(wx+q.x*ww,wy+q.y*wh,q.s,q.s);});
+    for(let i=0;i<30;i++){const f=(T*.35+i/30)%1;g.strokeStyle='rgba(170,180,230,.3)';g.beginPath();const x=wx+((i*13)%30)/30*ww;g.moveTo(x,wy+f*wh);g.lineTo(x-2,wy+f*wh+8);g.stroke();}
+    g.strokeStyle='#3a2c28';g.lineWidth=6;g.strokeRect(wx,wy,ww,wh);
+    const fi=seg(lt,S.fire,S.fire+6);glow(W*.78,H*.72,U*(.18+.02*Math.sin(T*3)),GOLD,.45*fi);glow(W*.78,H*.75,U*.05,'rgba(255,150,80,A)',.8*fi);
+    const te=seg(lt,S.tea,S.tea+4);if(te>0){const ux=W*.55,uy=H*.78;g.fillStyle=`rgba(230,220,200,${te})`;g.fillRect(ux-U*.025,uy-U*.04,U*.05,U*.04);for(let i=0;i<3;i++){const f=(T*.3+i/3)%1;g.strokeStyle=`rgba(255,255,255,${.4*te*(1-f)})`;g.beginPath();g.moveTo(ux+(i-1)*U*.01,uy-U*.05-f*U*.07);g.lineTo(ux+(i-1)*U*.01+Math.sin(T+i)*5,uy-U*.08-f*U*.07);g.stroke();}}
+    g.fillStyle='rgba(120,90,130,.35)';g.fillRect(0,H*.82,W,H*.18);break;}
+  case 13:{night();starfield(.2,T);waves(T*.3,1.2,.03,.5);break;}
+  case 14:{const d=seg(lt,S.out,END-30);sky(rgb([5,6,26],[0,0,4],d),rgb([16,18,44],[2,2,8],d));starfield(.3*(1-d),T);moon(W*.72,H*.25,U*.05,1-d*.8);break;}
+  }
+}
+function frame(now){
+  const T=reduce?0:now/1000;const t=audio.currentTime||0;const k=sceneAt(t);const s0=SC[k].t;const p=(t-s0)/(sceneEnd(k)-s0);
+  g.globalAlpha=1;scene(k,p,T,t);
+  const into=t-s0;if(k>0&&into<4){g.globalAlpha=1-ease(into/4);scene(k-1,1,T,s0-0.01);g.globalAlpha=1;}
+  const f=t/END*100;$('fill').style.width=f+'%';$('knob').style.left=f+'%';track.setAttribute('aria-valuenow',Math.round(t));
+  $('time').textContent=fmt(t)+' / '+fmt(END);
+  updateText(t);updateDuck();
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+})();
+</script>
+
+
+
+</body></html>

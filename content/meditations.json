@@ -1,0 +1,3328 @@
+{
+ "_source": "design/meditaciones (exported by Hellen's team, 2026-11-28). Generated; do not edit by hand.",
+ "groups": [
+  {
+   "title": "Entrar en calma",
+   "sub": "Para empezar · semana uno",
+   "color": "#9fe1cb",
+   "items": [
+    "escalera",
+    "ansiedad",
+    "volver",
+    "futuro"
+   ],
+   "pending": [
+    {
+     "id": "escalera",
+     "n": "Subir la escalera de las emociones",
+     "min": 19,
+     "p": "Soltar lo que pesa"
+    },
+    {
+     "id": "ansiedad",
+     "n": "Liberarte de la ansiedad y volver al presente",
+     "min": 17,
+     "p": "Volver a este instante"
+    },
+    {
+     "id": "volver",
+     "n": "Volver a ti en 7 minutos",
+     "min": 7,
+     "p": "Para momentos de mucho estrés"
+    },
+    {
+     "id": "futuro",
+     "n": "Miedo al futuro",
+     "min": 16,
+     "p": "Un tramo a la vez"
+    }
+   ]
+  },
+  {
+   "title": "Sanar",
+   "sub": "Soltar lo que pesa",
+   "color": "#f5c4b3",
+   "items": [
+    "piedra",
+    "mama",
+    "papa",
+    "amor",
+    "duelo"
+   ],
+   "pending": []
+  },
+  {
+   "title": "Manifestar",
+   "sub": "Crear la vida que eliges",
+   "color": "#c9b6ff",
+   "items": [
+    "salto",
+    "trabajo",
+    "proposito",
+    "suenos"
+   ],
+   "pending": []
+  },
+  {
+   "title": "Espacio divino",
+   "sub": "Lo divino · tu ángel de la guarda",
+   "color": "#f3d6a0",
+   "items": [
+    "divino",
+    "angel",
+    "arcangeles"
+   ],
+   "pending": [
+    {
+     "id": "divino",
+     "n": "Conectar con lo divino",
+     "min": 14,
+     "p": "Sentir que eres parte de algo más grande"
+    },
+    {
+     "id": "angel",
+     "n": "Tu ángel de la guarda",
+     "min": 16,
+     "p": "Sentir su protección y su compañía"
+    },
+    {
+     "id": "arcangeles",
+     "n": "Arcángeles Miguel y Rafael",
+     "min": 16,
+     "p": "Protección y sanación"
+    }
+   ]
+  },
+  {
+   "title": "Mañanas cortas",
+   "sub": "Para empezar el día",
+   "color": "#fac775",
+   "items": [
+    "gratitud",
+    "alegria"
+   ],
+   "pending": []
+  },
+  {
+   "title": "Noches",
+   "sub": "Para dormir en paz",
+   "color": "#c8c8ff",
+   "items": [
+    "dormir"
+   ],
+   "pending": []
+  }
+ ],
+ "sounds": [
+  {
+   "id": "rio",
+   "n": "Río sereno",
+   "file": "rio-sereno.mp3"
+  },
+  {
+   "id": "seda",
+   "n": "Sueño de seda",
+   "file": "sueno-de-seda.mp3"
+  },
+  {
+   "id": "silencio",
+   "n": "Silencio que abraza",
+   "file": "silencio-que-abraza.mp3"
+  },
+  {
+   "id": "tierra",
+   "n": "Pies en la tierra",
+   "file": "pies-en-la-tierra.mp3"
+  },
+  {
+   "id": "voces",
+   "n": "Voces que acompañan",
+   "file": "voces-que-acompanan.mp3"
+  },
+  {
+   "id": "raiz",
+   "n": "Raíz tibia",
+   "file": "raiz-tibia.mp3"
+  },
+  {
+   "id": "lago",
+   "n": "Lago dorado",
+   "file": "lago-dorado.mp3"
+  },
+  {
+   "id": "muelle",
+   "n": "Muelle al atardecer",
+   "file": "muelle-al-atardecer.mp3"
+  },
+  {
+   "id": "casa",
+   "n": "Casa que se apaga",
+   "file": "casa-que-se-apaga.mp3"
+  },
+  {
+   "id": "tormenta",
+   "n": "Después de la tormenta",
+   "file": "despues-de-la-tormenta.mp3"
+  },
+  {
+   "id": "oro",
+   "n": "Cicatriz de oro",
+   "file": "cicatriz-de-oro.mp3"
+  },
+  {
+   "id": "amanecer",
+   "n": "Amanecer con pájaros",
+   "file": "amanecer-con-pajaros.mp4"
+  },
+  {
+   "id": "mar",
+   "n": "Mar en calma",
+   "file": "mar-en-calma.mp4"
+  },
+  {
+   "id": "luz",
+   "n": "Luz tranquila",
+   "file": "luz-tranquila.mp4"
+  },
+  {
+   "id": "ola",
+   "n": "Ola serena",
+   "file": "ola-serena.mp4"
+  },
+  {
+   "id": "atardecer",
+   "n": "Atardecer sereno",
+   "file": "atardecer-sereno.mp4"
+  },
+  {
+   "id": "cosmos",
+   "n": "Cielo profundo",
+   "file": "cielo-profundo.mp4"
+  },
+  {
+   "id": "cuencos",
+   "n": "Cuencos y luz",
+   "file": "cuencos-y-luz.mp4"
+  },
+  {
+   "id": "campo",
+   "n": "Campo al amanecer",
+   "file": "campo-al-amanecer.mp4"
+  },
+  {
+   "id": "alas",
+   "n": "Alas de luz",
+   "file": "alas-de-luz.mp4"
+  },
+  {
+   "id": "despegue",
+   "n": "Luz de despegue",
+   "file": "luz-de-despegue.mp3",
+   "energia": 1
+  },
+  {
+   "id": "manana",
+   "n": "Mañana que baila",
+   "file": "manana-que-baila.mp3",
+   "energia": 1
+  }
+ ],
+ "meditations": {
+  "piedra": {
+   "id": "piedra",
+   "n": "Soltar un dolor muy grande",
+   "group": "Sanar",
+   "p": "Darle un lugar al dolor",
+   "d": "Cuando el dolor es tan grande que pesa como una piedra caliente en el pecho, no tienes que cargarlo a solas. Te invito a llevarlo conmigo hasta un mar en calma, donde se enfría, baja al fondo y por fin descansa.",
+   "end": 724.77,
+   "file": "piedra.mp4",
+   "scene": "piedra.html",
+   "sug": "mar",
+   "a": "#f2b48a",
+   "top": [
+    16,
+    26,
+    44
+   ],
+   "bot": [
+    120,
+    90,
+    90
+   ],
+   "energia": 0,
+   "ch": [
+    [
+     0,
+     "Un lugar para el dolor"
+    ],
+    [
+     61.74,
+     "Tres tomas de aire"
+    ],
+    [
+     179.72,
+     "La piedra en el pecho"
+    ],
+    [
+     254.89,
+     "El camino al mar"
+    ],
+    [
+     320.83,
+     "Lo que guarda la piedra"
+    ],
+    [
+     375.34,
+     "Dejarla en el agua"
+    ],
+    [
+     466.25,
+     "Sentir lo que llegue"
+    ],
+    [
+     500.58,
+     "La luz en el pecho"
+    ],
+    [
+     553.79,
+     "Lo que necesitas"
+    ],
+    [
+     600.09,
+     "Tu gesto"
+    ],
+    [
+     676.37,
+     "Volver"
+    ]
+   ],
+   "ln": [
+    [
+     0,
+     "Para cuando el dolor <em>es muy grande</em>."
+    ],
+    [
+     18.16,
+     "No tienes que contar <em>lo que pasó</em>."
+    ],
+    [
+     34.16,
+     "Acompaña, <em>pero no sustituye a un profesional</em>."
+    ],
+    [
+     46.77,
+     "Un lugar tranquilo. <em>Baja los párpados</em>."
+    ],
+    [
+     61.74,
+     "Soltar la tensión <em>del cuerpo</em>."
+    ],
+    [
+     86.4,
+     "Uno… dos… tres… <em>y suelta todo</em>."
+    ],
+    [
+     103.56,
+     "Una vez más."
+    ],
+    [
+     117.86,
+     "Cinco veces más, <em>a tu paso</em>."
+    ],
+    [
+     121.4,
+     "Si llegan lágrimas, <em>deja que salgan</em>."
+    ],
+    [
+     165.02,
+     "El cuerpo, <em>un poco más suelto</em>."
+    ],
+    [
+     179.72,
+     "Un peso, un nudo, <em>algo que quema</em>."
+    ],
+    [
+     196.27,
+     "Una piedra caliente <em>en el centro del pecho</em>."
+    ],
+    [
+     230.65,
+     "Te veo. <em>Sé que estás aquí</em>."
+    ],
+    [
+     254.89,
+     "Un sendero de arena <em>al atardecer</em>."
+    ],
+    [
+     269.29,
+     "Llevas la piedra <em>entre tus manos</em>."
+    ],
+    [
+     291.93,
+     "Las olas llegan… <em>y se van</em>."
+    ],
+    [
+     320.83,
+     "Lo que guarda <em>esta piedra</em>."
+    ],
+    [
+     328.8,
+     "Las palabras que <em>no alcanzaste a decir</em>."
+    ],
+    [
+     361.13,
+     "Pesa tanto porque <em>fue importante</em>."
+    ],
+    [
+     375.34,
+     "El agua tibia <em>te sostiene</em>."
+    ],
+    [
+     396.79,
+     "Deja la piedra <em>con cuidado</em>."
+    ],
+    [
+     411.13,
+     "Se enfría, <em>se vuelve liviana</em>."
+    ],
+    [
+     444.25,
+     "Ya no está en tu pecho. <em>Puede descansar</em>."
+    ],
+    [
+     466.25,
+     "Lágrimas, un suspiro, <em>un silencio nuevo</em>."
+    ],
+    [
+     500.58,
+     "Cada ola se lleva <em>un poco más</em>."
+    ],
+    [
+     524.41,
+     "Una luz tibia, <em>donde estaba la piedra</em>."
+    ],
+    [
+     553.79,
+     "¿Qué necesitas <em>hoy</em>?"
+    ],
+    [
+     589.82,
+     "Hoy lo vas a cuidar <em>un poco más</em>."
+    ],
+    [
+     600.09,
+     "Una mano abierta <em>sobre el pecho</em>."
+    ],
+    [
+     624.22,
+     "Di conmigo por dentro."
+    ],
+    [
+     628.11,
+     "Mi dolor es verdadero, <em>y lo dejo descansar</em>."
+    ],
+    [
+     638.41,
+     "No tengo que cargarlo todo <em>en el cuerpo</em>."
+    ],
+    [
+     647.47,
+     "Me permito sentir, <em>y me permito sanar</em>."
+    ],
+    [
+     656.66,
+     "El mar sostiene <em>lo que ya no puedo cargar</em>."
+    ],
+    [
+     676.37,
+     "Con los pasos <em>más livianos</em>."
+    ],
+    [
+     689.47,
+     "El apoyo <em>debajo de tu cuerpo</em>."
+    ],
+    [
+     713.87,
+     "Cuando quieras, <em>abre los ojos</em>."
+    ],
+    [
+     717.1,
+     "Y hoy, trátate <em>con mucha ternura</em>."
+    ]
+   ],
+   "ben": [
+    "Darle un lugar a tu dolor sin pelear con él",
+    "Sentir un poco más de espacio en el pecho",
+    "Descansar después de un tiempo muy duro"
+   ],
+   "dato": "Existe una terapia muy estudiada que se llama Terapia de Aceptación y Compromiso, o ACT por sus siglas en inglés. La creó el psicólogo Steven Hayes y propone algo muy sencillo: en lugar de pelear con el dolor o huir de él, hacerle un lugar con amabilidad, y seguir caminando hacia lo que te importa. Lo que dejamos estar, muchas veces, empieza a pesar menos."
+  },
+  "mama": {
+   "id": "mama",
+   "n": "Sanando a mamá",
+   "group": "Sanar",
+   "p": "Soltar y comprender",
+   "d": "Un patio tranquilo y un árbol de flores moradas. Aquí puedes soltar las piedras que no te tocaba cargar, mirar a mamá con otros ojos y darte, con mucho cariño, lo que te hizo falta.",
+   "end": 1250.84,
+   "file": "mama-v2.mp4",
+   "scene": "mama-v2.html",
+   "sug": "raiz",
+   "a": "#f4b6c4",
+   "top": [
+    42,
+    22,
+    36
+   ],
+   "bot": [
+    150,
+    84,
+    104
+   ],
+   "energia": 0,
+   "ch": [
+    [
+     0,
+     "Llegar sin juzgar"
+    ],
+    [
+     73.4,
+     "El cuadro"
+    ],
+    [
+     226.4,
+     "Tu primer hogar"
+    ],
+    [
+     281,
+     "El patio de flores moradas"
+    ],
+    [
+     385.6,
+     "La niña que fue tu mamá"
+    ],
+    [
+     448.9,
+     "Las piedras del abrigo"
+    ],
+    [
+     717.9,
+     "Devolver lo que no es tuyo"
+    ],
+    [
+     852.6,
+     "Compasión y perdón"
+    ],
+    [
+     1000.8,
+     "La madre que necesitabas"
+    ],
+    [
+     1110.1,
+     "Tu ancla y el regreso"
+    ]
+   ],
+   "ln": [
+    [
+     0,
+     "Cerca, lejos, o <em>ya no está</em>."
+    ],
+    [
+     22.2,
+     "Hoy no vamos a juzgarla, <em>ni a juzgarte</em>."
+    ],
+    [
+     27.8,
+     "Lo que te dio, lo que te faltó y lo que cargas."
+    ],
+    [
+     54,
+     "Afloja lo que apriete, apoya la espalda, <em>baja los párpados</em>."
+    ],
+    [
+     73.4,
+     "El cuadro: <em>orden y seguridad</em>."
+    ],
+    [
+     109.4,
+     "Toma aire… sostén… suelta… <em>sin aire</em>."
+    ],
+    [
+     159.6,
+     "Dos cuadrados más, <em>a tu paso</em>."
+    ],
+    [
+     199.7,
+     "Uno más, el último."
+    ],
+    [
+     216.9,
+     "El aire vuelve a su paso natural."
+    ],
+    [
+     226.4,
+     "Tu vientre: <em>tu primer hogar</em>."
+    ],
+    [
+     237.7,
+     "Su corazón, sus nervios, su calma."
+    ],
+    [
+     255.9,
+     "Todo quedó guardado <em>en tu cuerpo</em>."
+    ],
+    [
+     281,
+     "Un patio tibio y un árbol de <em>flores moradas</em>."
+    ],
+    [
+     311.5,
+     "En la banca está <em>tu mamá</em>."
+    ],
+    [
+     323.4,
+     "Tal como es, con toda su historia."
+    ],
+    [
+     351.5,
+     "Ternura, enojo, tristeza… <em>todo está bien</em>."
+    ],
+    [
+     385.6,
+     "Tu mamá, cuando era <em>niña</em>."
+    ],
+    [
+     434.4,
+     "Una madre da <em>lo que tiene</em>."
+    ],
+    [
+     448.9,
+     "Un abrigo pesado, <em>lleno de piedras</em>."
+    ],
+    [
+     475.6,
+     "La crítica. <em>No es tu voz</em>."
+    ],
+    [
+     507,
+     "La comparación. <em>Suéltala</em>."
+    ],
+    [
+     530.9,
+     "Mereces amor <em>solo por existir</em>."
+    ],
+    [
+     579.4,
+     "«No llores». <em>Tus emociones importan</em>."
+    ],
+    [
+     605.7,
+     "Cuidar de mamá <em>no era tu tarea</em>."
+    ],
+    [
+     640.4,
+     "La culpa. <em>Puedes elegir tu camino</em>."
+    ],
+    [
+     671.7,
+     "La ausencia, los gritos, el control, el miedo."
+    ],
+    [
+     717.9,
+     "El abrigo <em>ya pesa menos</em>."
+    ],
+    [
+     745.9,
+     "Te devuelvo lo que es tuyo. <em>Yo me quedo con lo mío</em>."
+    ],
+    [
+     762.4,
+     "Date permiso de <em>sentirlo todo</em>."
+    ],
+    [
+     821.9,
+     "De ella te llegó <em>la vida</em>."
+    ],
+    [
+     852.6,
+     "Antes de ser tu mamá, <em>fue una niña</em>."
+    ],
+    [
+     876.8,
+     "Hizo lo que pudo con lo que sabía."
+    ],
+    [
+     914,
+     "Mamá, <em>te perdono</em>."
+    ],
+    [
+     937.6,
+     "Dejar ir el dolor, <em>como el árbol sus flores</em>."
+    ],
+    [
+     965.1,
+     "«Perdóname. <em>Hice lo que pude</em>»."
+    ],
+    [
+     984.7,
+     "Perdónate <em>también a ti</em>."
+    ],
+    [
+     1000.8,
+     "Tu mamá vuelve a su lugar."
+    ],
+    [
+     1023.6,
+     "Una presencia cálida <em>que no juzga</em>."
+    ],
+    [
+     1070.2,
+     "Lo que te faltó, <em>hoy te lo das</em>."
+    ],
+    [
+     1110.1,
+     "Los dedos entrelazados: <em>tu ancla</em>."
+    ],
+    [
+     1137.4,
+     "Mamá, te devuelvo lo que es tuyo."
+    ],
+    [
+     1147.7,
+     "Yo me quedo con lo mío."
+    ],
+    [
+     1156.8,
+     "Lo que me faltó, <em>hoy me lo doy</em>."
+    ],
+    [
+     1166.9,
+     "Merezco amor <em>sin tener que ganarlo</em>."
+    ],
+    [
+     1177,
+     "Te perdono, mamá… <em>y me libero</em>."
+    ],
+    [
+     1197.1,
+     "Una mano en el corazón, otra en el vientre."
+    ],
+    [
+     1243.4,
+     "Abre los ojos despacio."
+    ]
+   ],
+   "ben": [
+    "Soltar cargas que no eran tuyas",
+    "Comprender a mamá desde un lugar nuevo",
+    "Darte el cuidado y el amor que necesitabas"
+   ],
+   "dato": "Los estudios sobre el apego, de John Bowlby y Mary Ainsworth, muestran que el vínculo con quien nos cuidó de pequeños deja huella en cómo amamos de adultos. Y lo más bonito: esa huella se puede sanar."
+  },
+  "papa": {
+   "id": "papa",
+   "n": "Sanando a papá",
+   "group": "Sanar",
+   "p": "Soltar el muro y perdonar",
+   "d": "Un muelle al atardecer y un muro de ladrillos que se fue armando con los años. Te acompaño a quitar, ladrillo a ladrillo, lo que dolió, a comprender a papá y a sentir por dentro el apoyo que te faltó.",
+   "end": 1160.89,
+   "file": "papa.mp4",
+   "scene": "papa.html",
+   "sug": "muelle",
+   "a": "#f6c27a",
+   "top": [
+    18,
+    30,
+    60
+   ],
+   "bot": [
+    150,
+    104,
+    60
+   ],
+   "energia": 0,
+   "ch": [
+    [
+     0,
+     "Para papá"
+    ],
+    [
+     73.2,
+     "Tomar aire despacio"
+    ],
+    [
+     196.9,
+     "Tu espalda"
+    ],
+    [
+     246.1,
+     "El muelle"
+    ],
+    [
+     361,
+     "Los ladrillos"
+    ],
+    [
+     681.8,
+     "El camino libre"
+    ],
+    [
+     779.5,
+     "El niño"
+    ],
+    [
+     872.8,
+     "El perdón"
+    ],
+    [
+     972.9,
+     "Lo que te faltó"
+    ],
+    [
+     1035.7,
+     "Tu ancla"
+    ],
+    [
+     1113,
+     "Volver"
+    ]
+   ],
+   "ln": [
+    [
+     0,
+     "Una meditación para <em>sanar el vínculo con papá</em>."
+    ],
+    [
+     14.3,
+     "Presente, distante <em>o ausente</em>."
+    ],
+    [
+     22.1,
+     "Lo que te dio, lo que te faltó, <em>lo que todavía cargas</em>."
+    ],
+    [
+     40.2,
+     "Esta meditación acompaña, <em>pero no sustituye a un profesional</em>."
+    ],
+    [
+     51.2,
+     "La espalda apoyada, <em>los hombros sueltos</em>."
+    ],
+    [
+     73.2,
+     "Tomas aire en cuatro, <em>lo sueltas en ocho</em>."
+    ],
+    [
+     94,
+     "Toma aire… <em>dos… tres… cuatro</em>."
+    ],
+    [
+     102.8,
+     "Suelta despacio… <em>hasta ocho</em>."
+    ],
+    [
+     120.8,
+     "Una vez más."
+    ],
+    [
+     144.8,
+     "Tres veces más, <em>a tu paso</em>."
+    ],
+    [
+     183.8,
+     "La calma <em>que va quedando</em>."
+    ],
+    [
+     196.9,
+     "Lleva tu atención <em>a tu espalda</em>."
+    ],
+    [
+     200.1,
+     "Ahí se guarda el apoyo que sentiste… <em>o el que te faltó</em>."
+    ],
+    [
+     217.8,
+     "Vértebra por vértebra, <em>de la cintura a la nuca</em>."
+    ],
+    [
+     246.1,
+     "Un lago al atardecer. <em>El agua quieta</em>."
+    ],
+    [
+     256.3,
+     "Un muelle de madera."
+    ],
+    [
+     271.1,
+     "Al final, de espaldas, <em>está tu papá</em>."
+    ],
+    [
+     278.6,
+     "Si no lo conociste, <em>imagina una silueta</em>."
+    ],
+    [
+     301.5,
+     "Caminas hacia él… <em>y te detienes</em>."
+    ],
+    [
+     306.4,
+     "Entre tú y tu papá, <em>un muro de ladrillos</em>."
+    ],
+    [
+     320.4,
+     "Tristeza, enojo, nostalgia… <em>lo que aparezca está bien</em>."
+    ],
+    [
+     361,
+     "Vamos a quitarlos, <em>uno por uno</em>."
+    ],
+    [
+     376.4,
+     "La ausencia."
+    ],
+    [
+     390.1,
+     "Esperarlo en la ventana <em>un domingo</em>."
+    ],
+    [
+     399.5,
+     "No fue porque <em>no merecieras su tiempo</em>."
+    ],
+    [
+     422.5,
+     "El silencio."
+    ],
+    [
+     438,
+     "Nunca un «te quiero», <em>ni un abrazo sin motivo</em>."
+    ],
+    [
+     464.3,
+     "La exigencia."
+    ],
+    [
+     487.7,
+     "Ya eres <em>suficiente</em>."
+    ],
+    [
+     505.4,
+     "El miedo."
+    ],
+    [
+     522.6,
+     "Hoy tu voz <em>tiene su lugar</em>."
+    ],
+    [
+     543.4,
+     "Las emociones prohibidas."
+    ],
+    [
+     559.4,
+     "Tus lágrimas <em>siempre fueron humanas</em>."
+    ],
+    [
+     574,
+     "El camino que él esperaba para ti."
+    ],
+    [
+     589.6,
+     "Tu vida <em>te pertenece</em>."
+    ],
+    [
+     603.5,
+     "Crecer antes de tiempo."
+    ],
+    [
+     621.5,
+     "Esa no era <em>tu tarea</em>."
+    ],
+    [
+     637.7,
+     "Quizá queden <em>otros ladrillos</em>."
+    ],
+    [
+     655,
+     "«¿Por qué te fuiste?»"
+    ],
+    [
+     681.8,
+     "Donde estaba el muro, <em>el camino libre</em>."
+    ],
+    [
+     700.2,
+     "Él se da la vuelta <em>y te mira</em>."
+    ],
+    [
+     707.9,
+     "Papá, te devuelvo lo que es tuyo. <em>Yo me quedo con lo mío</em>."
+    ],
+    [
+     739.7,
+     "Si quieres llorar, <em>llora</em>."
+    ],
+    [
+     779.5,
+     "Detrás de tu papá, <em>un niño</em>."
+    ],
+    [
+     788.2,
+     "Tal vez nadie lo abrazó."
+    ],
+    [
+     820.4,
+     "Nadie le enseñó <em>a ser papá</em>."
+    ],
+    [
+     832.4,
+     "Verlo <em>con otros ojos</em>."
+    ],
+    [
+     848.4,
+     "De él te llegó <em>la vida</em>."
+    ],
+    [
+     873.3,
+     "Papá, <em>te perdono</em>."
+    ],
+    [
+     882.4,
+     "Por lo que no supiste darme."
+    ],
+    [
+     888.2,
+     "Por hacer lo mismo que aprendiste."
+    ],
+    [
+     894.5,
+     "Te veo con tus heridas <em>y con tu amor</em>."
+    ],
+    [
+     905.5,
+     "El perdón no dice <em>que estuvo bien</em>."
+    ],
+    [
+     914.8,
+     "Dejar ir el dolor, <em>como el lago la última luz</em>."
+    ],
+    [
+     928.5,
+     "Una mano sobre tu hombro."
+    ],
+    [
+     939.6,
+     "«Perdóname. <em>Estoy orgulloso de ti</em>»."
+    ],
+    [
+     956.8,
+     "Perdónate también <em>a ti</em>."
+    ],
+    [
+     972.9,
+     "Él se aleja <em>por la orilla del lago</em>."
+    ],
+    [
+     981.9,
+     "El sol toca el agua."
+    ],
+    [
+     995.1,
+     "Lo que te faltó, <em>hoy te lo puedes dar</em>."
+    ],
+    [
+     1004,
+     "«Aquí estoy». «Puedes contar conmigo»."
+    ],
+    [
+     1035.7,
+     "La mano derecha <em>sobre tu hombro izquierdo</em>."
+    ],
+    [
+     1045.4,
+     "Cada vez que dudes de ti, <em>aquí estoy</em>."
+    ],
+    [
+     1066.3,
+     "Papá, te devuelvo lo que es tuyo."
+    ],
+    [
+     1075.5,
+     "Yo me quedo con lo mío."
+    ],
+    [
+     1083.1,
+     "Ya soy <em>suficiente</em>."
+    ],
+    [
+     1090.8,
+     "Puedo sostenerme, <em>y también pedir apoyo</em>."
+    ],
+    [
+     1100,
+     "Te perdono, papá… <em>y me libero</em>."
+    ],
+    [
+     1113,
+     "Baja la mano despacio."
+    ],
+    [
+     1118.8,
+     "Tu espalda, <em>firme y tranquila</em>."
+    ],
+    [
+     1138.4,
+     "Una vez más."
+    ],
+    [
+     1146.6,
+     "Mueve los dedos, <em>estira los brazos</em>."
+    ],
+    [
+     1153.2,
+     "Cuando quieras, <em>abre los ojos</em>."
+    ]
+   ],
+   "ben": [
+    "Soltar lo que todavía duele",
+    "Abrir, a tu ritmo, la puerta al perdón",
+    "Sentir firmeza y apoyo dentro de ti"
+   ],
+   "dato": "En la Universidad de Stanford hay un proyecto entero dedicado al perdón. Encontraron que aprender a perdonar ayuda a bajar el estrés y el enojo: perdonar es, sobre todo, un regalo para ti."
+  },
+  "amor": {
+   "id": "amor",
+   "n": "Amor propio",
+   "group": "Sanar",
+   "p": "Volver a quererte tal como eres",
+   "d": "Hay días en que nos hablamos con una dureza que jamás usaríamos con alguien que amamos. Te invito a cambiar esa voz por una amable, a encontrarte con tu imagen en un lago en calma y a abrazar a la persona pequeña que fuiste.",
+   "end": 859.8,
+   "file": "amor.mp4",
+   "scene": "amor.html",
+   "sug": "luz",
+   "a": "#ffc4d0",
+   "top": [
+    26,
+    18,
+    38
+   ],
+   "bot": [
+    62,
+    37,
+    64
+   ],
+   "energia": 0,
+   "ch": [
+    [
+     0,
+     "Amor propio"
+    ],
+    [
+     32.09,
+     "El aire del corazón"
+    ],
+    [
+     189.43,
+     "Solo estar aquí"
+    ],
+    [
+     233.32,
+     "La voz que te habla"
+    ],
+    [
+     331.72,
+     "Una voz amable"
+    ],
+    [
+     383.91,
+     "Tu imagen en el agua"
+    ],
+    [
+     456.24,
+     "La persona pequeña que fuiste"
+    ],
+    [
+     536.44,
+     "Gracias, cuerpo"
+    ],
+    [
+     614.27,
+     "Lo que te gusta de ti"
+    ],
+    [
+     682.76,
+     "Un gesto de cariño"
+    ],
+    [
+     731.14,
+     "Tus palabras"
+    ],
+    [
+     804.87,
+     "Volver"
+    ]
+   ],
+   "ln": [
+    [
+     0,
+     "Un encuentro <em>contigo</em>."
+    ],
+    [
+     15.41,
+     "Espalda apoyada, <em>hombros sueltos</em>."
+    ],
+    [
+     32.09,
+     "Las manos en el pecho: <em>aquí estoy</em>."
+    ],
+    [
+     66.81,
+     "Toma aire… suelta… <em>aquí estoy</em>."
+    ],
+    [
+     87.84,
+     "Una vez más."
+    ],
+    [
+     111.37,
+     "Seis veces más, <em>a tu paso</em>."
+    ],
+    [
+     175.93,
+     "El calor de tus manos <em>en tu corazón</em>."
+    ],
+    [
+     189.43,
+     "Afloja la frente, <em>la mandíbula</em>."
+    ],
+    [
+     215.36,
+     "Solo estar aquí, <em>contigo</em>."
+    ],
+    [
+     233.32,
+     "¿Cómo te hablas <em>durante el día</em>?"
+    ],
+    [
+     268.31,
+     "Elige <em>una frase</em>."
+    ],
+    [
+     283.62,
+     "¿Se la dirías <em>a alguien que amas</em>?"
+    ],
+    [
+     318.46,
+     "Tú también mereces <em>una voz amable</em>."
+    ],
+    [
+     331.72,
+     "Estoy aprendiendo. <em>Sigo valiendo lo mismo</em>."
+    ],
+    [
+     365.59,
+     "El pecho <em>se afloja</em>."
+    ],
+    [
+     383.91,
+     "Un lago en calma, <em>como un espejo</em>."
+    ],
+    [
+     401.1,
+     "Tus ojos, tu boca, <em>tus manos</em>."
+    ],
+    [
+     430.79,
+     "Te veo, <em>y te quiero</em>."
+    ],
+    [
+     456.24,
+     "La persona pequeña <em>que fuiste</em>."
+    ],
+    [
+     494.6,
+     "Abre los brazos, <em>abrázala</em>."
+    ],
+    [
+     510.76,
+     "Eres suficiente. <em>Yo te cuido</em>."
+    ],
+    [
+     536.44,
+     "Gracias a tus pies."
+    ],
+    [
+     556.39,
+     "A tus piernas."
+    ],
+    [
+     563.46,
+     "A tu vientre."
+    ],
+    [
+     575.59,
+     "A tus manos."
+    ],
+    [
+     586.87,
+     "A tu corazón."
+    ],
+    [
+     597.39,
+     "Y a tu mente, <em>que sueña</em>."
+    ],
+    [
+     614.27,
+     "Tres cosas <em>que te gustan de ti</em>."
+    ],
+    [
+     638.12,
+     "La primera."
+    ],
+    [
+     647.86,
+     "La segunda."
+    ],
+    [
+     656.84,
+     "Y la tercera."
+    ],
+    [
+     665.78,
+     "También <em>son tú</em>."
+    ],
+    [
+     682.76,
+     "Cuidarte <em>en lo pequeño</em>."
+    ],
+    [
+     710.32,
+     "Un detalle de cariño <em>para ti</em>."
+    ],
+    [
+     731.14,
+     "Las manos en el pecho, <em>el latido</em>."
+    ],
+    [
+     744.57,
+     "Di conmigo por dentro."
+    ],
+    [
+     748.38,
+     "Me hablo <em>con cariño</em>."
+    ],
+    [
+     756.27,
+     "Soy suficiente <em>tal como soy</em>."
+    ],
+    [
+     765.14,
+     "Merezco el mismo amor <em>que doy</em>."
+    ],
+    [
+     773.93,
+     "Me elijo <em>cada día</em>."
+    ],
+    [
+     804.87,
+     "Con esta <em>voz amable</em>."
+    ],
+    [
+     829.47,
+     "Toma aire <em>profundo</em>."
+    ],
+    [
+     844.77,
+     "Háblate <em>como a alguien que amas</em>."
+    ]
+   ],
+   "ben": [
+    "Hablarte con la misma ternura que das a otros",
+    "Abrazar a la persona pequeña que fuiste",
+    "Sentir que eres suficiente tal como eres"
+   ],
+   "dato": "La psicóloga Kristin Neff estudia la autocompasión desde hace años: tratarte con amabilidad cuando te equivocas te ayuda a levantarte y seguir adelante con más fuerza, no con menos."
+  },
+  "duelo": {
+   "id": "duelo",
+   "n": "Cuando pierdes a alguien",
+   "group": "Sanar",
+   "p": "Tristeza y duelo",
+   "d": "Para cuando alguien se fue de tu vida, terminó una amistad o una pareja, o hay alguien que ya no puedes abrazar. Aquí no tienes que estar bien. Te acompaño a sentir la tristeza con suavidad, a decir lo que quedó pendiente y a desearle paz, para que el amor se mueva en calma.",
+   "end": 885.5,
+   "file": "duelo.mp4",
+   "scene": "duelo.html",
+   "sug": "cosmos",
+   "a": "#d8c8ff",
+   "top": [
+    21,
+    22,
+    40
+   ],
+   "bot": [
+    46,
+    42,
+    72
+   ],
+   "energia": 0,
+   "ch": [
+    [
+     0,
+     "Duelo"
+    ],
+    [
+     66.02,
+     "Tres inhalaciones"
+    ],
+    [
+     205.13,
+     "La tristeza en el cuerpo"
+    ],
+    [
+     263.73,
+     "La tristeza es amor"
+    ],
+    [
+     291.63,
+     "Un lugar tranquilo"
+    ],
+    [
+     339.64,
+     "Un momento bonito"
+    ],
+    [
+     416.4,
+     "Lo que no le dijiste"
+    ],
+    [
+     482.53,
+     "Lo que te diría"
+    ],
+    [
+     529.24,
+     "Un hilo de luz"
+    ],
+    [
+     616.13,
+     "Lo que aprendiste"
+    ],
+    [
+     701.1,
+     "Cuidarte"
+    ],
+    [
+     757.48,
+     "Tus palabras"
+    ],
+    [
+     831.71,
+     "Volver"
+    ]
+   ],
+   "ln": [
+    [
+     0,
+     "Cuando has perdido <em>a alguien</em>."
+    ],
+    [
+     26.84,
+     "Aquí no tienes que estar bien. <em>Solo estar</em>."
+    ],
+    [
+     47.3,
+     "Algo suave <em>cerca de ti</em>."
+    ],
+    [
+     66.02,
+     "Un poquito, un poquito más, <em>hasta llenarte</em>."
+    ],
+    [
+     87.07,
+     "Y suelta lento… <em>hasta el final</em>."
+    ],
+    [
+     106.54,
+     "Una vez más."
+    ],
+    [
+     123.6,
+     "Seis veces más, <em>a tu paso</em>."
+    ],
+    [
+     186.63,
+     "Si llegan lágrimas, <em>déjalas venir</em>."
+    ],
+    [
+     205.13,
+     "Dónde vive <em>la tristeza</em>."
+    ],
+    [
+     226.49,
+     "Una mano ahí, <em>con suavidad</em>."
+    ],
+    [
+     243.61,
+     "Solo <em>acompáñala</em>."
+    ],
+    [
+     263.73,
+     "La tristeza <em>es amor</em>."
+    ],
+    [
+     272.73,
+     "Porque <em>quisiste mucho</em>."
+    ],
+    [
+     291.63,
+     "Un lugar <em>que te gusta</em>."
+    ],
+    [
+     323.13,
+     "Esa persona, <em>en un buen momento</em>."
+    ],
+    [
+     339.64,
+     "Un momento bonito <em>que vivieron juntos</em>."
+    ],
+    [
+     361.85,
+     "Eso nadie <em>te lo puede quitar</em>."
+    ],
+    [
+     387.52,
+     "Una costumbre, <em>una canción</em>."
+    ],
+    [
+     416.4,
+     "Un gracias, <em>un perdón, un te quiero</em>."
+    ],
+    [
+     432.75,
+     "Díselo <em>por dentro</em>."
+    ],
+    [
+     463.63,
+     "Sigue <em>hablándole</em>."
+    ],
+    [
+     482.53,
+     "¿Qué crees <em>que te diría</em>?"
+    ],
+    [
+     516.29,
+     "Que sus palabras <em>lleguen a tu pecho</em>."
+    ],
+    [
+     529.24,
+     "Un hilo de luz <em>de corazón a corazón</em>."
+    ],
+    [
+     563.13,
+     "Que estés en paz, <em>donde estés</em>."
+    ],
+    [
+     582.46,
+     "Soltar <em>el peso del dolor</em>."
+    ],
+    [
+     616.13,
+     "Algo que aprendiste <em>gracias a esa persona</em>."
+    ],
+    [
+     654.87,
+     "El amor que sabes dar <em>sigue en ti</em>."
+    ],
+    [
+     683.03,
+     "Un gracias, <em>o un abrazo</em>."
+    ],
+    [
+     701.1,
+     "El duelo <em>también cansa</em>."
+    ],
+    [
+     723.08,
+     "Un gesto de cuidado <em>para hoy</em>."
+    ],
+    [
+     736.92,
+     "Días mejores y días más difíciles. <em>Los dos están bien</em>."
+    ],
+    [
+     757.48,
+     "Di conmigo por dentro."
+    ],
+    [
+     767.67,
+     "Mi tristeza <em>es amor</em>."
+    ],
+    [
+     776.59,
+     "Te deseo paz, <em>y me doy paz</em>."
+    ],
+    [
+     784.75,
+     "Me doy permiso <em>para sentir</em>."
+    ],
+    [
+     793.45,
+     "El amor que sé dar <em>se queda en mí</em>."
+    ],
+    [
+     831.71,
+     "Con el pecho <em>más ligero</em>."
+    ],
+    [
+     858.22,
+     "Toma aire <em>profundo</em>."
+    ],
+    [
+     872.03,
+     "Sé amable <em>contigo hoy</em>."
+    ]
+   ],
+   "ben": [
+    "Darte permiso para sentir la tristeza",
+    "Decir lo que quedó sin decir",
+    "Soltar el peso del dolor sin soltar el amor"
+   ],
+   "dato": "Llorar también cuida el cuerpo: las lágrimas de emoción ayudan a calmar el sistema nervioso, y muchas personas sienten alivio y cansancio suave después de llorar."
+  },
+  "salto": {
+   "id": "salto",
+   "n": "Un salto cuántico",
+   "group": "Manifestar",
+   "p": "Saltar a tu versión futura",
+   "d": "¿Y si hoy pudieras encontrarte con la persona que quieres llegar a ser? Te invito a respirar, a entrar en un espacio vacío y a cruzar un puente de luz hacia esa versión tuya que ya te está esperando.",
+   "end": 1099.5,
+   "file": "salto.mp4",
+   "scene": "salto.html",
+   "sug": "cosmos",
+   "a": "#c9b6ff",
+   "top": [
+    7,
+    6,
+    26
+   ],
+   "bot": [
+    26,
+    18,
+    54
+   ],
+   "energia": 0,
+   "ch": [
+    [
+     0,
+     "Un salto a otra realidad"
+    ],
+    [
+     62.56,
+     "Aire hasta lo alto"
+    ],
+    [
+     283.9,
+     "Soltar el cuerpo"
+    ],
+    [
+     345.29,
+     "El piloto automático"
+    ],
+    [
+     438.14,
+     "El espacio vacío"
+    ],
+    [
+     511.82,
+     "Elegir una emoción"
+    ],
+    [
+     583.41,
+     "Tu versión futura"
+    ],
+    [
+     698.04,
+     "El salto"
+    ],
+    [
+     791.32,
+     "Un día completo"
+    ],
+    [
+     905.36,
+     "Un pequeño paso"
+    ],
+    [
+     961.52,
+     "Tu gesto"
+    ],
+    [
+     1048.11,
+     "Volver"
+    ]
+   ],
+   "ln": [
+    [
+     0,
+     "Un salto <em>a otra realidad</em>."
+    ],
+    [
+     10.25,
+     "Tu versión futura <em>ya existe</em>."
+    ],
+    [
+     28.59,
+     "Soltar el piloto automático, <em>y dar el salto</em>."
+    ],
+    [
+     42.19,
+     "Espalda apoyada, <em>manos abiertas</em>."
+    ],
+    [
+     62.56,
+     "De la base del cuerpo <em>a lo alto de la cabeza</em>."
+    ],
+    [
+     98,
+     "Soltar por la boca, <em>como por una pajilla</em>."
+    ],
+    [
+     126.15,
+     "Toma aire… <em>aprieta y sube</em>."
+    ],
+    [
+     152,
+     "Sostén… <em>y suelta</em>."
+    ],
+    [
+     167.19,
+     "Una vez más."
+    ],
+    [
+     203.95,
+     "Tres veces más, <em>cada vez más alto</em>."
+    ],
+    [
+     267.89,
+     "Siente lo que se mueve <em>en lo alto de la cabeza</em>."
+    ],
+    [
+     283.9,
+     "Afloja la frente, <em>la mandíbula</em>."
+    ],
+    [
+     301.65,
+     "Brazos pesados, <em>manos tibias</em>."
+    ],
+    [
+     314.95,
+     "Todo el cuerpo, <em>sostenido</em>."
+    ],
+    [
+     345.29,
+     "La persona que vive <em>en piloto automático</em>."
+    ],
+    [
+     364,
+     "Decir que sí <em>cuando quieres decir que no</em>."
+    ],
+    [
+     397.3,
+     "Te ha cuidado. <em>Ya no decide por ti</em>."
+    ],
+    [
+     421.56,
+     "Suelta tu nombre, <em>tu historia</em>."
+    ],
+    [
+     438.14,
+     "Un espacio inmenso, <em>oscuro y tranquilo</em>."
+    ],
+    [
+     455,
+     "Solo un punto <em>de conciencia</em>."
+    ],
+    [
+     489.7,
+     "Donde nacen <em>todas las posibilidades</em>."
+    ],
+    [
+     511.82,
+     "¿Qué quiero <em>crear en mi vida</em>?"
+    ],
+    [
+     530,
+     "Elige <em>una sola emoción</em>."
+    ],
+    [
+     559.91,
+     "Una luz <em>que se enciende en el pecho</em>."
+    ],
+    [
+     583.41,
+     "Un puente de luz. <em>Tu versión futura</em>."
+    ],
+    [
+     612.48,
+     "Su cara tranquila, <em>el pecho abierto</em>."
+    ],
+    [
+     643.04,
+     "¿Cómo te sientes <em>al despertar</em>?"
+    ],
+    [
+     657.06,
+     "¿Cómo cuidas tu cuerpo, <em>tu tiempo, tu dinero</em>?"
+    ],
+    [
+     680.37,
+     "¿Qué dejaste atrás <em>para llegar hasta aquí</em>?"
+    ],
+    [
+     698.04,
+     "A la cuenta de tres, <em>das el salto</em>."
+    ],
+    [
+     713.01,
+     "Uno."
+    ],
+    [
+     715.54,
+     "Dos."
+    ],
+    [
+     718.34,
+     "Tres. <em>Salta</em>."
+    ],
+    [
+     724.66,
+     "Estás dentro."
+    ],
+    [
+     740,
+     "Como si <em>ya estuviera pasando</em>."
+    ],
+    [
+     769.94,
+     "Gracias, <em>porque esto ya es mío</em>."
+    ],
+    [
+     791.32,
+     "Un día completo <em>desde esta versión</em>."
+    ],
+    [
+     812.75,
+     "Te preparas <em>con calma</em>."
+    ],
+    [
+     827.3,
+     "Hablas desde <em>la confianza</em>."
+    ],
+    [
+     846.37,
+     "Algo difícil. <em>Esta vez, eliges</em>."
+    ],
+    [
+     883.65,
+     "En paz con tu día, <em>a gusto con tu camino</em>."
+    ],
+    [
+     905.36,
+     "¿Qué pequeño paso <em>puedo dar hoy</em>?"
+    ],
+    [
+     947.77,
+     "Tu compromiso <em>con quien eliges ser</em>."
+    ],
+    [
+     961.52,
+     "Las palmas juntas <em>delante del pecho</em>."
+    ],
+    [
+     988.85,
+     "Di conmigo por dentro."
+    ],
+    [
+     992.57,
+     "Ya soy la persona <em>que elijo ser</em>."
+    ],
+    [
+     1001.27,
+     "Mi futuro empieza <em>en este instante</em>."
+    ],
+    [
+     1010.77,
+     "Lo que elijo con el corazón <em>ya está en camino</em>."
+    ],
+    [
+     1020.13,
+     "Cada día elijo <em>esta nueva versión de mí</em>."
+    ],
+    [
+     1029.46,
+     "Gracias, <em>porque ya está pasando</em>."
+    ],
+    [
+     1042.22,
+     "Suelta las manos <em>despacio</em>."
+    ],
+    [
+     1048.11,
+     "Trayendo contigo <em>a tu nueva versión</em>."
+    ],
+    [
+     1057.99,
+     "El peso del cuerpo, <em>los sonidos</em>."
+    ],
+    [
+     1075.07,
+     "Mueve los dedos, <em>toma aire profundo</em>."
+    ],
+    [
+     1089.43,
+     "Vive como la persona <em>que ya eres</em>."
+    ]
+   ],
+   "ben": [
+    "Conectar con quien eliges ser",
+    "Soltar creencias que te frenan",
+    "Volver con energía, claridad y ganas"
+   ],
+   "dato": "La glándula pineal, la protagonista de la respiración de esta meditación, produce la melatonina que te ayuda a dormir. El filósofo Descartes la llamó «el asiento del alma»."
+  },
+  "trabajo": {
+   "id": "trabajo",
+   "n": "El trabajo de tus sueños",
+   "group": "Manifestar",
+   "p": "Claridad y confianza",
+   "d": "Súbete conmigo a un tren de noche que llega a un amanecer dorado. En el camino vas a ver con claridad tus talentos, imaginar con detalle el trabajo de tus sueños y descubrir el primer paso para llegar ahí.",
+   "end": 1055.94,
+   "file": "trabajo-v3.mp4",
+   "scene": "trabajo-v3.html",
+   "sug": "voces",
+   "a": "#f4c66e",
+   "top": [
+    30,
+    20,
+    8
+   ],
+   "bot": [
+    110,
+    74,
+    28
+   ],
+   "energia": 0,
+   "ch": [
+    [
+     0,
+     "Para empezar"
+    ],
+    [
+     73.93,
+     "Respiración de suspiros"
+    ],
+    [
+     248.62,
+     "El tren de la noche"
+    ],
+    [
+     407.17,
+     "El baúl de tus talentos"
+    ],
+    [
+     559.53,
+     "Tu trabajo soñado"
+    ],
+    [
+     768.1,
+     "Las palabras de alguien"
+    ],
+    [
+     852.5,
+     "Los primeros pasos"
+    ],
+    [
+     918.54,
+     "Tu señal"
+    ],
+    [
+     995.41,
+     "El regreso"
+    ]
+   ],
+   "ln": [
+    [
+     0,
+     "El trabajo de <em>tus sueños</em>."
+    ],
+    [
+     11.99,
+     "Horas que te llenen y <em>te emocionen</em>."
+    ],
+    [
+     36.68,
+     "Sin interrupciones, el teléfono en silencio."
+    ],
+    [
+     47.2,
+     "Siéntate o acuéstate y <em>afloja el cuerpo</em>."
+    ],
+    [
+     65.65,
+     "Baja los párpados <em>con suavidad</em>."
+    ],
+    [
+     73.93,
+     "Unos <em>suspiros</em>."
+    ],
+    [
+     118.2,
+     "Toma aire… un sorbo más… y <em>suelta</em>."
+    ],
+    [
+     162.91,
+     "Cinco suspiros más, <em>a tu paso</em>."
+    ],
+    [
+     227.25,
+     "Tu cuerpo, <em>más suelto y tranquilo</em>."
+    ],
+    [
+     248.62,
+     "Un tren que viaja <em>de noche</em>."
+    ],
+    [
+     274.53,
+     "El traqueteo parejo de las vías."
+    ],
+    [
+     318.4,
+     "Primera estación: <em>la calma</em>."
+    ],
+    [
+     330.14,
+     "Segunda: se bajan las preocupaciones."
+    ],
+    [
+     354.97,
+     "Tercera: los párpados pesan."
+    ],
+    [
+     373.39,
+     "Cuarta: <em>silencio profundo</em>."
+    ],
+    [
+     407.17,
+     "Un baúl con <em>tu nombre</em>."
+    ],
+    [
+     430.89,
+     "¿Qué habilidad estabas usando?"
+    ],
+    [
+     474.85,
+     "¿Qué talento aparece?"
+    ],
+    [
+     505.34,
+     "El tiempo se te pasó <em>volando</em>."
+    ],
+    [
+     533.74,
+     "Tus talentos, <em>únicos en ti</em>."
+    ],
+    [
+     559.53,
+     "Amanece. La estación tiene <em>tu nombre</em>."
+    ],
+    [
+     585.6,
+     "Una oficina, un taller, tu casa: <em>donde quieras</em>."
+    ],
+    [
+     619.38,
+     "Personas que <em>valoran lo que aportas</em>."
+    ],
+    [
+     647.93,
+     "Haces lo que <em>te apasiona</em>."
+    ],
+    [
+     689.98,
+     "Tiempo para descansar <em>y para los tuyos</em>."
+    ],
+    [
+     717.39,
+     "El dinero llega <em>con facilidad</em>."
+    ],
+    [
+     768.1,
+     "Alguien a quien <em>tu trabajo ayudó</em>."
+    ],
+    [
+     794.29,
+     "Escucha su gratitud."
+    ],
+    [
+     825.41,
+     "Lo que haces <em>tiene sentido</em>."
+    ],
+    [
+     852.5,
+     "Los primeros pasos."
+    ],
+    [
+     860.42,
+     "Esta semana: <em>una acción concreta</em>."
+    ],
+    [
+     894.59,
+     "El próximo mes: <em>una puerta se abre</em>."
+    ],
+    [
+     918.54,
+     "Las yemas contra la palma: <em>tu acuerdo</em>."
+    ],
+    [
+     945.98,
+     "Conozco mis talentos."
+    ],
+    [
+     956.09,
+     "Las oportunidades llegan <em>en movimiento</em>."
+    ],
+    [
+     965.68,
+     "Merezco un trabajo <em>que me haga feliz</em>."
+    ],
+    [
+     975.54,
+     "Comparto <em>lo mejor de mí</em>."
+    ],
+    [
+     995.41,
+     "De vuelta en el tren."
+    ],
+    [
+     1034.51,
+     "Ya sabes <em>hacia dónde vas</em>."
+    ],
+    [
+     1045.75,
+     "Da hoy <em>el primer paso</em>."
+    ]
+   ],
+   "ben": [
+    "Reconocer todo lo que sabes hacer",
+    "Ganar confianza para dar el primer paso",
+    "Ver tu trabajo soñado como algo posible"
+   ],
+   "dato": "Muchos atletas olímpicos ensayan su competencia con la imaginación antes de vivirla. Imaginar algo con detalle activa en el cerebro zonas parecidas a las de hacerlo de verdad."
+  },
+  "proposito": {
+   "id": "proposito",
+   "n": "Encontrando tu propósito",
+   "group": "Manifestar",
+   "p": "Encontrar la chispa que te mueve",
+   "d": "A veces sentimos que nos falta un para qué. Te invito a un campo al amanecer, a encontrar la chispa que vive en tu pecho y a recibir una llave dorada con la palabra de tu propósito.",
+   "end": 833.2,
+   "file": "proposito.mp4",
+   "scene": "proposito.html",
+   "sug": "campo",
+   "a": "#d8e6a8",
+   "top": [
+    28,
+    30,
+    52
+   ],
+   "bot": [
+    110,
+    140,
+    90
+   ],
+   "energia": 0,
+   "ch": [
+    [
+     0,
+     "Tu propósito ya está en ti"
+    ],
+    [
+     49.74,
+     "Respiración completa"
+    ],
+    [
+     189.51,
+     "Descansar el cuerpo"
+    ],
+    [
+     238.58,
+     "Soltar lo que no es tuyo"
+    ],
+    [
+     310.48,
+     "El campo al amanecer"
+    ],
+    [
+     353.44,
+     "La chispa"
+    ],
+    [
+     429.69,
+     "Las preguntas"
+    ],
+    [
+     494.24,
+     "Tu manera de estar en la vida"
+    ],
+    [
+     540.93,
+     "La llave dorada"
+    ],
+    [
+     613.95,
+     "Tu vida dentro de un año"
+    ],
+    [
+     707.18,
+     "Tu gesto"
+    ],
+    [
+     793.35,
+     "Volver"
+    ]
+   ],
+   "ln": [
+    [
+     0,
+     "Encontrar <em>tu propósito</em>."
+    ],
+    [
+     9,
+     "Hoy no tienes que <em>inventar nada</em>."
+    ],
+    [
+     27.18,
+     "Palmas hacia el cielo, <em>párpados abajo</em>."
+    ],
+    [
+     49.74,
+     "Vientre, costillas, <em>pecho</em>."
+    ],
+    [
+     91.4,
+     "Toma aire… <em>y suelta</em>."
+    ],
+    [
+     114.58,
+     "Una vez más."
+    ],
+    [
+     122.96,
+     "Cuatro veces más, <em>a tu paso</em>."
+    ],
+    [
+     179.98,
+     "El aire entra y sale <em>solo</em>."
+    ],
+    [
+     189.51,
+     "Afloja la frente, <em>la mandíbula</em>."
+    ],
+    [
+     214.3,
+     "Que el cuerpo <em>descanse por completo</em>."
+    ],
+    [
+     238.58,
+     "Soltar <em>lo que no es tuyo</em>."
+    ],
+    [
+     255,
+     "Las expectativas <em>de los demás</em>."
+    ],
+    [
+     290.13,
+     "Suelta <em>la prisa</em>."
+    ],
+    [
+     310.48,
+     "Un campo abierto, <em>al amanecer</em>."
+    ],
+    [
+     330,
+     "Solo el campo, la luz <em>y tú</em>."
+    ],
+    [
+     353.44,
+     "Una chispa <em>en el centro del pecho</em>."
+    ],
+    [
+     375,
+     "Cuidar, crear, enseñar, <em>escuchar</em>."
+    ],
+    [
+     412.01,
+     "¿Qué hacías? <em>¿Cómo te sentías?</em>"
+    ],
+    [
+     429.69,
+     "¿Qué harías <em>aunque nadie te pagara</em>?"
+    ],
+    [
+     449.61,
+     "¿Qué te hace sentir <em>con vida</em>?"
+    ],
+    [
+     461.68,
+     "¿Qué das <em>con naturalidad</em>?"
+    ],
+    [
+     478.16,
+     "¿Qué te gustaría <em>ayudar a sanar</em>?"
+    ],
+    [
+     494.24,
+     "Tu propósito no siempre <em>es algo enorme</em>."
+    ],
+    [
+     512,
+     "Tu manera <em>de estar en la vida</em>."
+    ],
+    [
+     540.93,
+     "Una llave dorada <em>entre tus manos</em>."
+    ],
+    [
+     565,
+     "Una palabra <em>escrita en la llave</em>."
+    ],
+    [
+     603.43,
+     "Guárdala <em>junto a la chispa</em>."
+    ],
+    [
+     613.95,
+     "Tu vida <em>dentro de un año</em>."
+    ],
+    [
+     654.9,
+     "¿Cuál es <em>el primer paso</em>?"
+    ],
+    [
+     696.9,
+     "Tu propósito <em>en movimiento</em>."
+    ],
+    [
+     707.18,
+     "La llave guardada <em>en el pecho</em>."
+    ],
+    [
+     735.78,
+     "Di conmigo por dentro."
+    ],
+    [
+     739.57,
+     "Mi propósito <em>ya vive en mí</em>."
+    ],
+    [
+     747.97,
+     "Sigo mi chispa <em>con confianza</em>."
+    ],
+    [
+     756.6,
+     "Cada paso pequeño <em>cuenta</em>."
+    ],
+    [
+     764.93,
+     "Comparto lo que soy <em>con el mundo</em>."
+    ],
+    [
+     777.69,
+     "Abre la mano <em>despacio</em>."
+    ],
+    [
+     793.35,
+     "Trayendo tu palabra <em>y tu llave</em>."
+    ],
+    [
+     820.08,
+     "Anota tu palabra <em>y tu primer paso</em>."
+    ]
+   ],
+   "ben": [
+    "Escuchar lo que de verdad te mueve",
+    "Conectar con tu voz interior",
+    "Sentir que tu vida tiene dirección y sentido"
+   ],
+   "dato": "En Japón le llaman ikigai: la razón por la que te levantas cada mañana. En Okinawa, donde vive mucha gente de más de cien años, es una palabra de todos los días."
+  },
+  "suenos": {
+   "id": "suenos",
+   "n": "La vida de tus sueños",
+   "group": "Manifestar",
+   "p": "Imaginarla con todo detalle",
+   "d": "¿Cómo sería un día en la vida que sueñas? Te invito a caminar por un sendero de luz hasta una puerta, abrirla y vivir ese día con todos los sentidos: tu casa, tu trabajo, las personas que amas y la persona que ya eres ahí.",
+   "end": 836.5,
+   "file": "suenos.mp4",
+   "scene": "suenos.html",
+   "sug": "campo",
+   "a": "#ffd28c",
+   "top": [
+    40,
+    30,
+    70
+   ],
+   "bot": [
+    120,
+    70,
+    80
+   ],
+   "energia": 0,
+   "ch": [
+    [
+     0,
+     "La vida de tus sueños"
+    ],
+    [
+     41.18,
+     "Por una fosa y por la otra"
+    ],
+    [
+     221.16,
+     "Soltar el cuerpo"
+    ],
+    [
+     259.65,
+     "Un camino de luz"
+    ],
+    [
+     313.69,
+     "Tu casa soñada"
+    ],
+    [
+     390.76,
+     "Quién está contigo"
+    ],
+    [
+     418.07,
+     "Tu trabajo"
+    ],
+    [
+     469.38,
+     "Calma y bienestar"
+    ],
+    [
+     549.22,
+     "Tu yo del futuro"
+    ],
+    [
+     613.53,
+     "Celebrar"
+    ],
+    [
+     698.02,
+     "El primer paso"
+    ],
+    [
+     739.86,
+     "Tus palabras"
+    ],
+    [
+     788.16,
+     "Volver"
+    ]
+   ],
+   "ln": [
+    [
+     0,
+     "Un viaje <em>a la vida de tus sueños</em>."
+    ],
+    [
+     22.69,
+     "Espalda apoyada, <em>párpados abajo</em>."
+    ],
+    [
+     41.18,
+     "Por una fosa, <em>y luego por la otra</em>."
+    ],
+    [
+     84.6,
+     "Toma aire… cambia… <em>suelta</em>."
+    ],
+    [
+     136.07,
+     "Cinco vueltas más, <em>a tu paso</em>."
+    ],
+    [
+     208.82,
+     "El aire entra y sale <em>solo</em>."
+    ],
+    [
+     221.16,
+     "Afloja la frente, <em>los ojos</em>."
+    ],
+    [
+     244.2,
+     "Los pies <em>tibios</em>."
+    ],
+    [
+     259.65,
+     "Un camino <em>de luz dorada</em>."
+    ],
+    [
+     275.36,
+     "Dejas atrás <em>las dudas</em>."
+    ],
+    [
+     294.97,
+     "Del otro lado, <em>la vida de tus sueños</em>."
+    ],
+    [
+     313.69,
+     "Despiertas <em>en tu casa soñada</em>."
+    ],
+    [
+     340.75,
+     "Los colores, <em>las plantas</em>."
+    ],
+    [
+     367.27,
+     "Un desayuno <em>sin prisa</em>."
+    ],
+    [
+     390.76,
+     "¿Quién está <em>contigo</em>?"
+    ],
+    [
+     418.07,
+     "¿A qué <em>te dedicas</em>?"
+    ],
+    [
+     439.84,
+     "Algo <em>que tiene sentido para ti</em>."
+    ],
+    [
+     469.38,
+     "El dinero fluye <em>con calma</em>."
+    ],
+    [
+     501.51,
+     "Tu cuerpo, <em>con energía</em>."
+    ],
+    [
+     524.07,
+     "Tiempo <em>para ti</em>."
+    ],
+    [
+     549.22,
+     "Tu yo del futuro, <em>a tu lado</em>."
+    ],
+    [
+     593.53,
+     "Una palabra <em>para llevar contigo</em>."
+    ],
+    [
+     613.53,
+     "Celebras <em>un logro importante</em>."
+    ],
+    [
+     633.82,
+     "¿Qué sientes <em>en el cuerpo</em>?"
+    ],
+    [
+     664.31,
+     "Eres tú, <em>con más confianza</em>."
+    ],
+    [
+     698.02,
+     "Un primer paso, <em>pequeño</em>."
+    ],
+    [
+     723.25,
+     "Es <em>posible</em>."
+    ],
+    [
+     739.86,
+     "Di conmigo por dentro."
+    ],
+    [
+     746.34,
+     "Merezco una vida <em>que me haga feliz</em>."
+    ],
+    [
+     755.64,
+     "Confío <em>en el camino</em>."
+    ],
+    [
+     763.6,
+     "Cada día doy un paso <em>hacia mis sueños</em>."
+    ],
+    [
+     773.06,
+     "La vida de mis sueños <em>ya me está esperando</em>."
+    ],
+    [
+     788.16,
+     "La puerta <em>queda abierta</em>."
+    ],
+    [
+     814.9,
+     "Toma aire <em>profundo</em>."
+    ],
+    [
+     829.41,
+     "Hoy, <em>da tu primer paso</em>."
+    ]
+   ],
+   "ben": [
+    "Ver con claridad lo que de verdad deseas",
+    "Sentir en el cuerpo que es posible",
+    "Volver con un primer paso concreto"
+   ],
+   "dato": "Cuando imaginas algo con mucho detalle, tu cerebro lo vive casi como si estuviera pasando. Por eso, imaginar la vida que deseas no es perder el tiempo: es empezar a entrenarte para ella."
+  },
+  "gratitud": {
+   "id": "gratitud",
+   "n": "Gratitud antes de abrir los ojos",
+   "group": "Mañanas cortas",
+   "p": "Empezar el día agradeciendo",
+   "d": "Antes de abrir los ojos y empezar a correr, regálate unos minutos. Vamos a dar cinco gracias, una por cada dedo de la mano, para que el día empiece desde el corazón.",
+   "end": 429.52,
+   "file": "gratitud.mp4",
+   "scene": "gratitud.html",
+   "sug": "amanecer",
+   "a": "#ffd38a",
+   "top": [
+    40,
+    34,
+    62
+   ],
+   "bot": [
+    120,
+    96,
+    70
+   ],
+   "energia": 1,
+   "ch": [
+    [
+     0,
+     "Buenos días"
+    ],
+    [
+     39.95,
+     "Estirar con el aire"
+    ],
+    [
+     117.97,
+     "Pulgar: el descanso"
+    ],
+    [
+     173.47,
+     "Índice: lo sencillo"
+    ],
+    [
+     207.76,
+     "Medio: una persona"
+    ],
+    [
+     246.43,
+     "Anular: tu cuerpo"
+    ],
+    [
+     284.63,
+     "Meñique: el día nuevo"
+    ],
+    [
+     319.41,
+     "Guardar la gratitud"
+    ],
+    [
+     367.83,
+     "Abrir los ojos"
+    ]
+   ],
+   "ln": [
+    [
+     0,
+     "Buenos días. <em>Quédate un momento</em>."
+    ],
+    [
+     13.67,
+     "Empezar el día <em>con gratitud</em>."
+    ],
+    [
+     25.28,
+     "El peso del cuerpo, las sábanas tibias."
+    ],
+    [
+     39.95,
+     "Unos estiramientos <em>para despertar</em>."
+    ],
+    [
+     60.5,
+     "Toma aire y <em>estírate</em>… y suelta."
+    ],
+    [
+     103.71,
+     "El cuerpo, <em>más despierto</em>."
+    ],
+    [
+     117.97,
+     "Cinco dedos, <em>cinco gracias</em>."
+    ],
+    [
+     137.09,
+     "El pulgar: <em>el descanso</em>."
+    ],
+    [
+     173.47,
+     "El índice: el agua, la luz, <em>lo sencillo</em>."
+    ],
+    [
+     207.76,
+     "El dedo medio: <em>una persona</em>."
+    ],
+    [
+     246.43,
+     "El anular: <em>tu cuerpo</em>."
+    ],
+    [
+     284.63,
+     "El meñique: <em>el día que empieza</em>."
+    ],
+    [
+     319.41,
+     "Guarda la gratitud <em>en tu mano</em>."
+    ],
+    [
+     341.91,
+     "Despierto con <em>gratitud</em>."
+    ],
+    [
+     348.9,
+     "Todo lo que necesito ya está en mí."
+    ],
+    [
+     357.42,
+     "Gracias por este <em>nuevo día</em>."
+    ],
+    [
+     367.83,
+     "Llevas esta sensación contigo."
+    ],
+    [
+     398.23,
+     "Empieza a moverte."
+    ],
+    [
+     412.07,
+     "Abre los ojos… <em>gracias</em>."
+    ],
+    [
+     424.16,
+     "Que tengas un <em>hermoso día</em>."
+    ]
+   ],
+   "ben": [
+    "Empezar la mañana con el corazón abierto",
+    "Poner la atención en lo bueno de tu vida",
+    "Crear un hábito sencillo y bonito"
+   ],
+   "dato": "En un estudio de 2003, las personas que anotaban cada semana cosas que agradecían se sentían más optimistas. La gratitud se entrena, y cada mañana suma."
+  },
+  "alegria": {
+   "id": "alegria",
+   "n": "Despertar con alegría",
+   "group": "Mañanas cortas",
+   "p": "Alegría y ligereza",
+   "d": "Un despertar suave para empezar el día con ligereza. Te invito a abrir el pecho, a encender una luz tibia por dentro y a elegir tres momentos que hoy quieres disfrutar.",
+   "end": 506.64,
+   "file": "alegria.mp4",
+   "scene": "alegria.html",
+   "sug": "manana",
+   "a": "#ffd25e",
+   "top": [
+    60,
+    40,
+    20
+   ],
+   "bot": [
+    140,
+    100,
+    40
+   ],
+   "energia": 1,
+   "ch": [
+    [
+     0,
+     "Buenos días"
+    ],
+    [
+     35.51,
+     "Abrir el pecho"
+    ],
+    [
+     141.46,
+     "Una sonrisa por dentro"
+    ],
+    [
+     202.86,
+     "Un momento feliz"
+    ],
+    [
+     285.45,
+     "La luz de la alegría"
+    ],
+    [
+     323.63,
+     "Tres momentos para hoy"
+    ],
+    [
+     396.92,
+     "Tu señal de alegría"
+    ],
+    [
+     474.3,
+     "Abrir los ojos"
+    ]
+   ],
+   "ln": [
+    [
+     0,
+     "Buenos días. Hoy empezamos <em>con alegría</em>."
+    ],
+    [
+     9.63,
+     "La alegría se despierta <em>desde adentro</em>."
+    ],
+    [
+     23.94,
+     "Espalda derecha, hombros sueltos."
+    ],
+    [
+     35.51,
+     "Tomar aire <em>abriendo el pecho</em>."
+    ],
+    [
+     61,
+     "Toma aire… <em>y suelta con un suspiro</em>."
+    ],
+    [
+     100.27,
+     "Dos veces más, <em>a tu paso</em>."
+    ],
+    [
+     124.6,
+     "Más abierto. <em>Más liviano</em>."
+    ],
+    [
+     141.46,
+     "Una sonrisa suave."
+    ],
+    [
+     152.57,
+     "Las mejillas, los ojos, la frente."
+    ],
+    [
+     172.66,
+     "Cada parte de ti <em>se ilumina</em>."
+    ],
+    [
+     202.86,
+     "Un momento en que <em>lo pasaste muy bien</em>."
+    ],
+    [
+     242.63,
+     "¿Dónde estabas? ¿Quién estaba contigo?"
+    ],
+    [
+     274.41,
+     "Esa alegría <em>vive en ti</em>."
+    ],
+    [
+     285.45,
+     "Una luz amarilla y tibia <em>en el pecho</em>."
+    ],
+    [
+     297.4,
+     "Llega a tu casa y <em>a todo tu día</em>."
+    ],
+    [
+     323.63,
+     "Tres momentos <em>para disfrutar hoy</em>."
+    ],
+    [
+     355.7,
+     "El primero…"
+    ],
+    [
+     368.21,
+     "El segundo…"
+    ],
+    [
+     379.42,
+     "Y el tercero. <em>Hoy te esperan</em>."
+    ],
+    [
+     396.92,
+     "Los brazos arriba, <em>en forma de V</em>."
+    ],
+    [
+     426.19,
+     "Hoy elijo <em>la alegría</em>."
+    ],
+    [
+     431.97,
+     "La alegría <em>vive en mí</em>."
+    ],
+    [
+     437.92,
+     "Comparto mi alegría <em>con el mundo</em>."
+    ],
+    [
+     459.93,
+     "Cuando se apague, <em>levanta los brazos</em>."
+    ],
+    [
+     474.3,
+     "Mueve los dedos, estira el cuello."
+    ],
+    [
+     487.02,
+     "Abre los ojos <em>despacio</em>."
+    ],
+    [
+     500.72,
+     "Que tengas un día <em>lleno de alegría</em>."
+    ]
+   ],
+   "ben": [
+    "Despertar con energía y buen ánimo",
+    "Abrir el pecho y la respiración",
+    "Elegir con intención cómo quieres vivir tu día"
+   ],
+   "dato": "Sonreír, aunque sea un poquito, puede mejorar el ánimo. Se llama retroalimentación facial: tu cara también le habla a tu cerebro."
+  },
+  "dormir": {
+   "id": "dormir",
+   "n": "Dormir en paz",
+   "group": "Noches",
+   "p": "Media hora para bajar las marchas",
+   "d": "Así como la mañana marca tu día, la noche marca tu descanso. Ya en la cama, con la luz apagada, te acompaño a bajar las marchas de la mente una a una: el aire 4·7·8, el cuerpo pesado y tibio, soltar el día y una cabaña con lluvia suave, hasta que el sueño llegue solo.",
+   "end": 1817,
+   "file": "dormir.mp4",
+   "scene": "dormir.html",
+   "sug": "seda",
+   "a": "#c8c8ff",
+   "top": [
+    5,
+    6,
+    26
+   ],
+   "bot": [
+    16,
+    18,
+    44
+   ],
+   "energia": 0,
+   "ch": [
+    [
+     0,
+     "Dormir"
+    ],
+    [
+     51.27,
+     "Bajar las marchas"
+    ],
+    [
+     123.63,
+     "El aire 4·7·8"
+    ],
+    [
+     316.92,
+     "Pesado y tibio"
+    ],
+    [
+     448.2,
+     "El cuerpo se suelta"
+    ],
+    [
+     552.73,
+     "Soltar el día"
+    ],
+    [
+     625.68,
+     "Tres cosas buenas"
+    ],
+    [
+     679.44,
+     "Una libreta"
+    ],
+    [
+     726.44,
+     "Hojas sobre el lago"
+    ],
+    [
+     818.61,
+     "Otra vez 4·7·8"
+    ],
+    [
+     907.87,
+     "La escalera"
+    ],
+    [
+     991.28,
+     "Diez salidas del aire"
+    ],
+    [
+     1114.58,
+     "La cabaña"
+    ],
+    [
+     1406.07,
+     "Más hondo"
+    ],
+    [
+     1533.32,
+     "Buenas noches"
+    ]
+   ],
+   "ln": [
+    [
+     0,
+     "Terminar el día <em>en paz</em>."
+    ],
+    [
+     25.36,
+     "La luz apagada, <em>el celular lejos</em>."
+    ],
+    [
+     51.27,
+     "De día, el cerebro va <em>en marcha alta</em>."
+    ],
+    [
+     74.54,
+     "Para dormir, <em>bajar las marchas</em>."
+    ],
+    [
+     111.18,
+     "Una a una."
+    ],
+    [
+     123.63,
+     "Cuatro, siete, <em>ocho</em>."
+    ],
+    [
+     154.08,
+     "Toma aire… sostén… <em>suelta despacio</em>."
+    ],
+    [
+     189.07,
+     "Una vez más."
+    ],
+    [
+     223.49,
+     "Cuatro veces más, <em>a tu paso</em>."
+    ],
+    [
+     302.59,
+     "Cada vez <em>más lento</em>."
+    ],
+    [
+     316.92,
+     "Di por dentro <em>cada frase</em>."
+    ],
+    [
+     332.5,
+     "Mi brazo derecho <em>está pesado</em>."
+    ],
+    [
+     343.51,
+     "Mi brazo izquierdo <em>está pesado</em>."
+    ],
+    [
+     354.68,
+     "Mis brazos, <em>pesados y tibios</em>."
+    ],
+    [
+     369.05,
+     "Mi pierna derecha <em>está pesada</em>."
+    ],
+    [
+     380.07,
+     "Mi pierna izquierda <em>está pesada</em>."
+    ],
+    [
+     391.08,
+     "Mis piernas, <em>pesadas y tibias</em>."
+    ],
+    [
+     405.35,
+     "Mi corazón <em>late en calma</em>."
+    ],
+    [
+     418.09,
+     "El aire <em>entra y sale solo</em>."
+    ],
+    [
+     430.78,
+     "Todo mi cuerpo <em>descansa</em>."
+    ],
+    [
+     448.2,
+     "Los pies, <em>pesados y tibios</em>."
+    ],
+    [
+     473.08,
+     "Las piernas <em>se hunden en la cama</em>."
+    ],
+    [
+     503,
+     "Cada vértebra <em>se apoya</em>."
+    ],
+    [
+     530.31,
+     "La frente, <em>como una sábana limpia</em>."
+    ],
+    [
+     552.73,
+     "Tu día, <em>como una película</em>."
+    ],
+    [
+     570.34,
+     "La mañana."
+    ],
+    [
+     595.07,
+     "La tarde."
+    ],
+    [
+     600.92,
+     "Y la noche, <em>hasta este momento</em>."
+    ],
+    [
+     610.5,
+     "El día <em>ya pasó</em>."
+    ],
+    [
+     625.68,
+     "Tres cosas buenas <em>de hoy</em>."
+    ],
+    [
+     646.29,
+     "La primera."
+    ],
+    [
+     653.18,
+     "La segunda."
+    ],
+    [
+     660.2,
+     "Y la tercera."
+    ],
+    [
+     679.44,
+     "Los pendientes, <em>en una libreta</em>."
+    ],
+    [
+     706.31,
+     "Mañana <em>van a estar ahí</em>."
+    ],
+    [
+     726.44,
+     "Cada pensamiento, <em>una hoja que flota</em>."
+    ],
+    [
+     773.11,
+     "Otra hoja."
+    ],
+    [
+     791.88,
+     "Cada hoja se lleva <em>un poco del día</em>."
+    ],
+    [
+     818.61,
+     "Cuatro, siete, ocho, <em>sin contar</em>."
+    ],
+    [
+     894.5,
+     "Suave <em>y libre</em>."
+    ],
+    [
+     907.87,
+     "Diez escalones, <em>una marcha más</em>."
+    ],
+    [
+     927.69,
+     "Diez."
+    ],
+    [
+     932.42,
+     "Nueve."
+    ],
+    [
+     940.18,
+     "Ocho."
+    ],
+    [
+     944.81,
+     "Siete."
+    ],
+    [
+     952.41,
+     "Seis."
+    ],
+    [
+     957.34,
+     "Cinco."
+    ],
+    [
+     964.28,
+     "Cuatro."
+    ],
+    [
+     969.04,
+     "Tres."
+    ],
+    [
+     975.8,
+     "Dos."
+    ],
+    [
+     980.49,
+     "Uno. <em>Ya llegaste</em>."
+    ],
+    [
+     991.28,
+     "Diez salidas <em>del aire</em>."
+    ],
+    [
+     1005.68,
+     "Diez."
+    ],
+    [
+     1016.4,
+     "Nueve."
+    ],
+    [
+     1027.07,
+     "Ocho."
+    ],
+    [
+     1037.67,
+     "Siete."
+    ],
+    [
+     1048.46,
+     "Seis."
+    ],
+    [
+     1059.29,
+     "Cinco."
+    ],
+    [
+     1070.08,
+     "Cuatro."
+    ],
+    [
+     1080.78,
+     "Tres."
+    ],
+    [
+     1091.41,
+     "Dos."
+    ],
+    [
+     1102.13,
+     "Uno."
+    ],
+    [
+     1114.58,
+     "Una cabaña <em>pequeña y tibia</em>."
+    ],
+    [
+     1147.05,
+     "La lluvia, <em>constante, lenta</em>."
+    ],
+    [
+     1172.96,
+     "Solo <em>descansar</em>."
+    ],
+    [
+     1198.93,
+     "Un fuego <em>bajito</em>."
+    ],
+    [
+     1228.87,
+     "Un té <em>tibio</em>."
+    ],
+    [
+     1256.72,
+     "Cada gota <em>te dice: descansa</em>."
+    ],
+    [
+     1288.9,
+     "La manta, <em>como un abrazo</em>."
+    ],
+    [
+     1317.25,
+     "Las estrellas <em>se apagan</em>."
+    ],
+    [
+     1406.07,
+     "El cuerpo <em>se hunde un poco más</em>."
+    ],
+    [
+     1424.52,
+     "La mente, <em>más lenta</em>."
+    ],
+    [
+     1442.95,
+     "Ondas largas <em>y suaves</em>."
+    ],
+    [
+     1466.88,
+     "Estás <em>a salvo</em>."
+    ],
+    [
+     1488.84,
+     "Todo <em>está bien</em>."
+    ],
+    [
+     1510.56,
+     "Este momento <em>es para ti</em>."
+    ],
+    [
+     1533.32,
+     "Pesado, tibio <em>y en calma</em>."
+    ],
+    [
+     1610.43,
+     "Ya no tienes que <em>seguir mi voz</em>."
+    ],
+    [
+     1635.3,
+     "Te mereces <em>este descanso</em>."
+    ],
+    [
+     1723.93,
+     "Que el sueño <em>llegue solo</em>."
+    ],
+    [
+     1748.08,
+     "Tu cuerpo <em>se cuida mientras duermes</em>."
+    ],
+    [
+     1777.41,
+     "Duerme <em>en paz</em>."
+    ],
+    [
+     1799.25,
+     "Buenas noches."
+    ]
+   ],
+   "ben": [
+    "Que la mente se aquiete antes de dormir",
+    "Soltar los pendientes del día",
+    "Descansar más hondo y despertar con más calma"
+   ],
+   "dato": "Al dormir, las ondas del cerebro se vuelven cada vez más lentas. En el sueño más profundo pueden ir a menos de cuatro ciclos por segundo, y es ahí donde el cuerpo más se repone."
+  }
+ }
+}
