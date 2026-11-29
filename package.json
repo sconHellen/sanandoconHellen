@@ -16,7 +16,8 @@
     "db:generate": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate",
     "media:prepare": "node --experimental-strip-types --no-warnings scripts/media/prepare.ts",
-    "media:upload": "node --experimental-strip-types --no-warnings scripts/media/upload.ts"
+    "media:upload": "node --experimental-strip-types --no-warnings scripts/media/upload.ts",
+    "test:integration": "node --test --experimental-strip-types --no-warnings --test-concurrency=1 \"tests/integration/**/*.test.ts\""
   },
   "dependencies": {
     "drizzle-orm": "0.45.4",
