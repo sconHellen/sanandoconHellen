@@ -20,3 +20,4 @@ Espacios/
 *.zip
 *.rar
 .outbox/
+tests/.outbox-e2e/

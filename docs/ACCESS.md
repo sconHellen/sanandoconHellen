@@ -1,0 +1,67 @@
+# Acceso: enlace único, términos y un solo dispositivo
+
+Cómo funciona el acceso de las personas compradoras (brief §8) y cómo operarlo.
+
+## 1. El recorrido
+
+1. **Compra aprobada** (webhook de Hotmart o revisión diaria) → se crea la cuenta y sus permisos. Si la persona **no tenía acceso** y ahora sí, le llega el correo *"Tu acceso a Sanando con Hellen"* con un enlace.
+2. **El enlace** (`/acceso/confirmar?token=…`):
+   - token aleatorio de 32 bytes; en la base solo se guarda su **hash SHA-256** (`access_tokens`);
+   - sirve **una vez** y vence en **15 minutos**;
+   - abrirlo **no lo gasta** (los antivirus de correo abren enlaces solos): hay que pulsar *"Entrar desde este dispositivo"*.
+3. **Primera entrada** → `/acceso/terminos`: tres casillas **sin marcar** (términos, privacidad, cookies). Se guarda versión, fecha y hora, y dispositivo (`legal_acceptances`). Si cambia una versión en `lib/legal/versions.ts`, se vuelve a pedir solo ese documento.
+4. **Dispositivo**: se crea un dispositivo activo (`devices`, con nombre legible tipo *"Safari en iPhone"*) y una sesión (`sessions`). Cookies `__Host-sch_session` y `__Host-sch_device`: `httpOnly`, `Secure`, `SameSite=Lax`, ligadas al dominio exacto.
+5. **Otro dispositivo**: la persona pide un enlace en `/acceso/entrar` desde el nuevo. Al usarlo:
+   - el dispositivo anterior queda **revocado** y su sesión se cierra en su siguiente petición;
+   - llega el correo *"Tu cuenta se abrió en un nuevo dispositivo"* con el botón **"No fui yo"** (`/acceso/no-fui-yo`, válido 7 días), que desconecta el dispositivo nuevo.
+6. **Una reproducción a la vez**: el reproductor avisa a `/api/playback` al empezar y cada 30 s. Si empieza otra reproducción en la misma cuenta, la anterior recibe "stop" y se pausa.
+7. **Antiabuso**: más de **3 cambios de dispositivo en 30 días** → el cambio queda `pending_review` (`/acceso/revisar`) y el dispositivo de siempre sigue funcionando.
+
+Todos los valores están en `config/access.ts`.
+
+## 2. Quién ve qué
+
+| Situación | Área de miembros | Audio de pago |
+|---|---|---|
+| Sin sesión | redirige a `/acceso/entrar` | 403 |
+| Sesión, términos pendientes | redirige a `/acceso/terminos` | 403 |
+| Sesión, plan activo | sí | sí |
+| Sesión, plan vencido/revocado | sí, con aviso *"Tu plan no está activo"* | 403 |
+| Dispositivo revocado / sesión cerrada | redirige a `/acceso/entrar` | 403 |
+
+Reembolso o contracargo: Hotmart → `sessions.revoke` (Fase 3) cierra la sesión de inmediato.
+
+`/acceso/entrar` responde **igual** exista o no la cuenta (no permite averiguar quién es cliente) y solo envía enlace a cuentas con algún permiso vigente.
+
+## 3. Límites de frecuencia
+
+| Acción | Límite |
+|---|---|
+| Pedir enlace | 5 por IP cada 10 min · 3 por correo cada hora |
+| Confirmar enlace | 20 por IP cada 10 min |
+| "No fui yo" | 10 por IP cada 10 min |
+| Latido del reproductor | 60 por cuenta cada 10 min |
+
+## 4. Correos (Resend)
+
+- Código: `lib/email/send.ts` (envío), `lib/email/templates.ts` (textos), `lib/auth/mailer.ts` (qué se envía y cuándo).
+- Variables en Vercel: `EMAIL_API_KEY`, `EMAIL_FROM` (`Sanando con Hellen <hola@sanandoconhellen.com>`), `EMAIL_REPLY_TO` (`soporte@…`), y **`APP_URL`** (base de los enlaces: `https://www.sanandoconhellen.com` en Production, `https://stg.sanandoconhellen.com` en Preview).
+- Sin `EMAIL_API_KEY` **en local**, los correos se guardan en `.outbox/` (para probar). En Vercel, la falta de la clave es un error visible en los registros (`[access]`).
+- Si un correo de bienvenida falla, la compra **no se deshace**: la persona puede pedir su enlace en `/acceso/entrar`.
+
+## 5. Operación
+
+- **Alguien no recibe el correo**: que revise spam y pida otro en `/acceso/entrar`. En Resend → *Emails* se ve si se entregó.
+- **Cambio de dispositivo en revisión**: hoy se resuelve en la base (`devices.status` de `pending_review` a `active`, revocando el anterior) — [PENDIENTE: panel de administración, Fase 7].
+- **Registro**: `audit_log` guarda `access_link_sent`, `login`, `device_changed`, `device_change_pending`, `device_revoked_by_owner`, `legal_accepted`.
+
+## 6. Privacidad (RGPD)
+
+- El identificador de dispositivo es un **UUID aleatorio** en una cookie; no se usan huellas digitales del navegador. El nombre legible sale del *user-agent* y solo se muestra a la persona.
+- No se guarda la IP: los límites usan un hash de la IP en el almacén de límites, con caducidad.
+- [PENDIENTE: plazos de retención de `audit_log`, `access_tokens` y dispositivos revocados — se definen con la política de privacidad.]
+
+## 7. Pruebas
+
+- `tests/integration/access.test.ts` (11): cada caso de §8 contra PostgreSQL real.
+- `tests/visual/access.spec.ts` (8): el recorrido completo en el navegador (correo → botón → términos → miembros; cambio de dispositivo con aviso y "No fui yo"; salir; audio de pago; una reproducción).

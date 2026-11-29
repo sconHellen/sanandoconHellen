@@ -43,5 +43,5 @@ PR [#10](https://github.com/sconHellen/sanandoconHellen/pull/10) fusionado. Webh
 - [x] Variables en Vercel **Production** y webhook de producción registrado (`https://sanandoconhellen.com/api/hotmart/webhook`).
 - [ ] Variables y webhook de **sandbox** para la Preview.
 - [x] Migración `0002` aplicada en `sch-pruebas` y `sch-produccion` (2026-11-29).
-- [ ] Correo de bienvenida con enlace de acceso → Fase 4 (los usuarios ya se crean; el correo llega con el acceso).
+- [x] Correo de bienvenida con enlace de acceso (Fase 4).
 - [ ] Panel de administración para ver los casos `hotmart_review` → Fase 4/7 (hoy: tabla `audit_log`).
