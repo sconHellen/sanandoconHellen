@@ -22,6 +22,13 @@
       "when": 1795973748715,
       "tag": "0002_hotmart_orders",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1795992172835,
+      "tag": "0003_access",
+      "breakpoints": true
     }
   ]
 }

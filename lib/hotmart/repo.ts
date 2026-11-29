@@ -4,14 +4,13 @@
  * Takes the Drizzle instance as a parameter so it can run in routes, the cron job and tests.
  */
 import { and, eq, inArray, isNull, lte, or, sql } from "drizzle-orm";
-import type { PostgresJsDatabase } from "drizzle-orm/postgres-js";
 import * as schema from "../../db/schema.ts";
+import type { Db, Tx } from "../../db/types.ts";
 import { PLANS, type HotmartEnvironment } from "../../config/plans.ts";
 import { deriveEntitlements, planEffects, type Effect, type SubscriptionStatus } from "./effects.ts";
 import { minimizePayload, parseHotmartEvent, type HotmartEvent } from "./events.ts";
 
-export type Db = PostgresJsDatabase<typeof schema>;
-type Tx = Parameters<Parameters<Db["transaction"]>[0]>[0];
+export type { Db };
 const { auditLog, entitlements, hotmartEvents, orders, sessions, subscriptions, users } = schema;
 
 /** Stores the (minimised) event once. Returns null when the id was already received. */

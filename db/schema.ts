@@ -34,7 +34,7 @@ export const subscriptionStatusEnum = pgEnum("subscription_status", [
   "expired",
 ]);
 export const hotmartEventStatusEnum = pgEnum("hotmart_event_status", ["pending", "processed", "failed", "ignored"]);
-export const accessTokenPurposeEnum = pgEnum("access_token_purpose", ["welcome", "login", "device_change"]);
+export const accessTokenPurposeEnum = pgEnum("access_token_purpose", ["welcome", "login", "device_change", "revoke_device"]);
 export const deviceStatusEnum = pgEnum("device_status", ["active", "revoked", "pending_review"]);
 export const legalKindEnum = pgEnum("legal_kind", ["terms", "privacy", "cookies"]);
 export const availabilityEnum = pgEnum("availability", ["free", "locked", "soon"]);
@@ -111,6 +111,8 @@ export const accessTokens = pgTable("access_tokens", {
   userId: uuid("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
   tokenHash: text("token_hash").notNull(),
   purpose: accessTokenPurposeEnum("purpose").notNull(),
+  // For "revoke_device" links (sent in the new-device notice): the device to revoke.
+  deviceId: uuid("device_id"),
   expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
   usedAt: timestamp("used_at", { withTimezone: true }),
   createdAt: createdAt(),
@@ -144,6 +146,15 @@ export const sessions = pgTable("sessions", {
   uniqueIndex("sessions_token_hash_uq").on(t.tokenHash),
   index("sessions_user_idx").on(t.userId),
 ]);
+
+// One active playback per account (brief §8.1.6): the newest player takes over and the
+// previous one stops at its next heartbeat.
+export const playbackLocks = pgTable("playback_locks", {
+  userId: uuid("user_id").primaryKey().references(() => users.id, { onDelete: "cascade" }),
+  playbackId: text("playback_id").notNull(),
+  sessionId: uuid("session_id").references(() => sessions.id, { onDelete: "cascade" }),
+  heartbeatAt: timestamp("heartbeat_at", { withTimezone: true }).notNull().defaultNow(),
+});
 
 // ---------- Legal ----------
 export const legalDocuments = pgTable("legal_documents", {
