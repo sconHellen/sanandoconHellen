@@ -71,10 +71,7 @@ export const SERVICES: Record<ServiceKey, Service> = {
   accompaniment: { priceUsd: null, hotmart: { sandbox: { ...EMPTY }, production: { ...EMPTY } } }, // [PENDIENTE: enlace de WhatsApp]
 };
 
-/**
- * Days a subscriber keeps access after a payment is late (PURCHASE_DELAYED) before losing it.
- * [PENDIENTE: confirmar con la dueña; valor provisional]
- */
+/** Days a subscriber keeps access after a payment is late (PURCHASE_DELAYED). Confirmed 2026-11-29. */
 export const GRACE_DAYS = 5;
 
 export function hotmartEnvironment(env: Record<string, string | undefined> = process.env): HotmartEnvironment {

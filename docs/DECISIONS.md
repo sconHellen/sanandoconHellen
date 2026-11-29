@@ -24,8 +24,12 @@ Registro de decisiones tomadas por la dueña del proyecto. Donde difieran del br
 | 2026-11-20 | Respiraciones: sección propia | Corrección de la decisión anterior: las 22 respiraciones **no son meditaciones**. Vuelven a su sección propia "Espacio para respirar" (después de "Las meditaciones"). Se mantiene la ventana y los estados por acceso en ambas secciones. | — |
 | 2026-11-28 | Meditaciones reales | El catálogo del landing usa los **6 grupos y 19 meditaciones** de la portada "Espacio para meditar" (Entrar en calma, Sanar, Manifestar, Espacio divino, Mañanas cortas, Noches). "Entrar en calma" y "Espacio divino" se muestran como **Próximamente** hasta recibir sus paquetes. | Datos en `content/meditations.json` (generado de `design/meditaciones/`). |
 | 2026-11-28 | Audios de meditaciones | Las 12 voces y los 9 sonidos `.mp4` (solo audio, comprobado) se suben **tal cual** a R2. El reproductor de meditaciones (voz, frases, capítulos, escena animada) se construye en la Fase 5. | `npm run media:prepare` + `media:upload`. |
+| 2026-11-29 | Pago atrasado | **5 días de gracia** con acceso antes de perderlo. | `GRACE_DAYS` en `config/plans.ts`. |
+| 2026-11-29 | Reclamo del comprador (`PURCHASE_PROTEST`) | **No se quita el acceso**; el caso se marca para revisión (`hotmart_review`). | `lib/hotmart/effects.ts`. |
+| 2026-11-29 | Webhook de producción | Registrado en Hotmart: `https://sanandoconhellen.com/api/hotmart/webhook`, versión 2.0.0, todos los eventos. Dominio propio `sanandoconhellen.com` activo. | — |
 
 ## Abiertas
+
 
 - Paquetes de "Entrar en calma" y "Espacio divino" (HTML + audios).
 - Confirmación final de la biografía.

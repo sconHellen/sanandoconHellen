@@ -29,15 +29,17 @@
 
 ## Decisiones que necesitan visto bueno
 
-1. **Días de gracia** por pago atrasado: **5** provisional (`GRACE_DAYS`).
-2. **Reclamo (`PURCHASE_PROTEST`)**: no cambia el acceso; se marca para revisión. (Alternativa: suspender mientras se resuelve.)
+1. ✅ **Días de gracia** por pago atrasado: **5** (confirmado 2026-11-29).
+2. ✅ **Reclamo (`PURCHASE_PROTEST`)**: no cambia el acceso; se marca para revisión (confirmado 2026-11-29).
 3. **Pago rechazado (`PURCHASE_CANCELED`)** en una renovación: el acceso termina en ese momento (no hay periodo pagado).
 4. **Cancelación** de suscripción: el acceso sigue hasta el final del periodo pagado.
 
 ## Pendiente
 
-- [ ] Ids, códigos de oferta/plan y enlaces de pago de **sandbox** y **producción** (`config/plans.ts`).
-- [ ] Variables en Vercel (HOTMART.md §1) y webhook registrado (§2).
+- [x] Códigos de oferta y enlaces de pago de **producción** de los 4 planes.
+- [ ] `productId`/`planId` numéricos de producción (revisión diaria) y todo **sandbox**; productos de los servicios sueltos.
+- [x] Variables en Vercel **Production** y webhook de producción registrado (`https://sanandoconhellen.com/api/hotmart/webhook`).
+- [ ] Variables y webhook de **sandbox** para la Preview.
 - [ ] Aplicar la migración `0002` en `sch-pruebas` y `sch-produccion`.
 - [ ] Correo de bienvenida con enlace de acceso → Fase 4 (los usuarios ya se crean; el correo llega con el acceso).
 - [ ] Panel de administración para ver los casos `hotmart_review` → Fase 4/7 (hoy: tabla `audit_log`).

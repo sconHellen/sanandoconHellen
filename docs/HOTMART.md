@@ -45,7 +45,7 @@ Hacen falta **dos juegos**: uno de **Sandbox** (pruebas) y otro de **Producción
    - **Nombre:** `Sanando con Hellen · Producción` (o `· Sandbox`).
    - **Producto:** cada producto de `config/plans.ts` (suscripciones y servicios). Puedes crear una configuración por producto o una con varios.
    - **URL:**
-     - Producción: `https://sanandoconhellen.vercel.app/api/hotmart/webhook` (o el dominio definitivo).
+     - Producción: `https://sanandoconhellen.com/api/hotmart/webhook` (registrado el 2026-11-29).
      - Sandbox: la dirección fija de la rama de Preview + `/api/hotmart/webhook`. Si la Preview está protegida (*Vercel Authentication*), activa en Vercel **Settings → Deployment Protection → Protection Bypass for Automation**, copia el secreto y agrégalo a la URL: `…/api/hotmart/webhook?x-vercel-protection-bypass=<secreto>`.
    - **Versión:** **2.0.0** (la única que soporta el sitio).
    - **Eventos:** marca todos: compra aprobada, completa, cancelada, reembolsada, contracargo, reclamo, atrasada, expirada, boleto impreso, cancelación de suscripción, cambio de plan y cambio de fecha de cobro.
