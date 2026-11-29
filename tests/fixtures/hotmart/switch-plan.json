@@ -1,0 +1,39 @@
+{
+ "id": "93069d0e-f35b-443e-9146-75b552321a7e",
+ "creation_date": 1633003064000,
+ "event": "SWITCH_PLAN",
+ "version": "2.0.0",
+ "data": {
+  "switch_plan_date": 1629926054000,
+  "subscription": {
+   "subscriber_code": "AT3IV3RX",
+   "status": "ACTIVE",
+   "date_next_charge": 1736337600000,
+   "product": {
+    "id": 4116023,
+    "name": "Product Name"
+   },
+   "user": {
+    "email": "email@hotmart.com"
+   }
+  },
+  "plans": [
+   {
+    "id": 707635,
+    "name": "Plan Test 1",
+    "offer": {
+     "key": "py01ycdp"
+    },
+    "current": true
+   },
+   {
+    "id": 631288,
+    "name": "Plan Test 2",
+    "offer": {
+     "key": "2nyk0xc3"
+    },
+    "current": false
+   }
+  ]
+ }
+}

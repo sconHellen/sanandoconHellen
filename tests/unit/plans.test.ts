@@ -17,3 +17,14 @@ test("yearly plans show the monthly equivalent from the design", () => {
 test("premium includes everything in basic", () => {
   for (const e of PLANS.basic_monthly.entitlements) assert.ok(PLANS.premium_monthly.entitlements.includes(e));
 });
+
+test("production offers: each plan has its own offer code and checkout link", async () => {
+  const { PLANS, matchHotmart, checkoutHref } = await import("../../config/plans.ts");
+  const expected: Record<string, string> = { basic_monthly: "yc23g95u", basic_yearly: "a0a6ror5", premium_monthly: "3kr9st7c", premium_yearly: "cdkqp2yu" };
+  for (const [key, off] of Object.entries(expected)) {
+    assert.deepEqual(matchHotmart({ offerCode: off }, "production"), { kind: "plan", key });
+    assert.equal(matchHotmart({ offerCode: off }, "sandbox"), null);
+    assert.equal(checkoutHref(PLANS[key as keyof typeof PLANS], "#planes", "production"), `https://pay.hotmart.com/A108721332M?off=${off}`);
+    assert.equal(checkoutHref(PLANS[key as keyof typeof PLANS], "#planes", "sandbox"), "#planes");
+  }
+});

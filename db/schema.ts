@@ -40,6 +40,7 @@ export const legalKindEnum = pgEnum("legal_kind", ["terms", "privacy", "cookies"
 export const availabilityEnum = pgEnum("availability", ["free", "locked", "soon"]);
 export const mediaStatusEnum = pgEnum("media_status", ["uploading", "processing", "ready", "error"]);
 export const signupListEnum = pgEnum("signup_list", ["gift", "app_launch"]);
+export const orderStatusEnum = pgEnum("order_status", ["approved", "refunded", "chargeback", "canceled", "expired", "disputed"]);
 
 // ---------- Users & billing ----------
 export const users = pgTable("users", {
@@ -92,6 +93,17 @@ export const hotmartEvents = pgTable("hotmart_events", {
   uniqueIndex("hotmart_events_event_id_uq").on(t.hotmartEventId),
   index("hotmart_events_status_idx").on(t.status),
 ]);
+
+// One-off services bought on Hotmart (custom meditation, 1:1 session). Keyed by transaction.
+export const orders = pgTable("orders", {
+  id: id(),
+  userId: uuid("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+  serviceKey: text("service_key").notNull(), // key in config/plans.ts SERVICES
+  status: orderStatusEnum("status").notNull(),
+  hotmartTransaction: text("hotmart_transaction").notNull(),
+  createdAt: createdAt(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+}, (t) => [uniqueIndex("orders_hotmart_transaction_uq").on(t.hotmartTransaction), index("orders_user_idx").on(t.userId)]);
 
 // ---------- Access ----------
 export const accessTokens = pgTable("access_tokens", {

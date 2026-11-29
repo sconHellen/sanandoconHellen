@@ -1,4 +1,4 @@
-import { PLANS, formatUsd, monthlyEquivalent, type Plan } from "@/config/plans";
+import { PLANS, checkoutHref, formatUsd, monthlyEquivalent, type Plan } from "@/config/plans";
 import buttons from "@/components/Button.module.css";
 import styles from "./Plans.module.css";
 
@@ -17,8 +17,8 @@ const FEATURES = {
   ],
 };
 
-// [PENDIENTE: enlaces de checkout de Hotmart en config/plans.ts]
-const href = (plan: Plan) => plan.checkoutUrl || "#planes";
+// Hotmart checkout for the current environment (config/plans.ts); "#planes" until it exists.
+const href = (plan: Plan) => checkoutHref(plan, "#planes");
 
 function Price({ plan, period }: { plan: Plan; period: "monthly" | "yearly" }) {
   return (

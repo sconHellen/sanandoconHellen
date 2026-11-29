@@ -5,7 +5,7 @@ import { ChatIcon } from "@/components/icons";
 import { JsonLd } from "@/components/JsonLd";
 import { GiftSection } from "@/components/landing/GiftSection";
 import { Plans } from "@/components/landing/Plans";
-import { SERVICES, formatUsd } from "@/config/plans";
+import { SERVICES, checkoutHref, formatUsd } from "@/config/plans";
 import { Catalog } from "@/components/landing/Catalog";
 import { BREATHINGS } from "@/content/breathing";
 import { getViewerAccess } from "@/lib/media/viewer";
@@ -203,7 +203,7 @@ export default async function HomePage() {
               Me cuentas en un formulario qué estás viviendo y cómo te quieres sentir. Te llega tu meditación de 15 a 20
               minutos, con tu nombre, entre 8 y 10 días después de tu compra.
             </p>
-            <a className={`${buttons.primary} ${buttons.small} ${styles.cardCta}`} href={SERVICES.custom_meditation.checkoutUrl || "#uno-a-uno"}>
+            <a className={`${buttons.primary} ${buttons.small} ${styles.cardCta}`} href={checkoutHref(SERVICES.custom_meditation, "#uno-a-uno")}>
               Pedir mi meditación
             </a>
           </article>
@@ -211,7 +211,7 @@ export default async function HomePage() {
             <h3>Sesión 1 a 1</h3>
             <p className={styles.servicePrice}>{formatUsd(SERVICES.one_on_one.priceUsd ?? 0)} USD</p>
             <p>Una hora por Zoom para conversar, respirar y meditar juntos. Te quedas con la grabación. Con Premium pagas 15% menos.</p>
-            <a className={`${buttons.primary} ${buttons.small} ${styles.cardCta}`} href={SERVICES.one_on_one.checkoutUrl || "#uno-a-uno"}>
+            <a className={`${buttons.primary} ${buttons.small} ${styles.cardCta}`} href={checkoutHref(SERVICES.one_on_one, "#uno-a-uno")}>
               Agendar mi sesión
             </a>
           </article>
