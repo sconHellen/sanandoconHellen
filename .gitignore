@@ -19,3 +19,4 @@ media-local/
 Espacios/
 *.zip
 *.rar
+.outbox/

@@ -1,0 +1,54 @@
+/**
+ * Access emails: welcome link after a purchase, login / device-change links and the
+ * "new device" notice. The sender is injected so the integration tests can capture messages
+ * (routes pass lib/email/send.ts).
+ */
+import { eq } from "drizzle-orm";
+import * as schema from "../../db/schema.ts";
+import type { Db } from "../../db/types.ts";
+import type { EmailMessage } from "../email/send.ts";
+import { accessLinkEmail, newDeviceEmail } from "../email/templates.ts";
+import { createAccessLink, type LinkPurpose } from "./service.ts";
+
+export type Sender = (msg: EmailMessage) => Promise<void>;
+
+const { auditLog, users } = schema;
+
+export const confirmUrl = (base: string, token: string) => `${base}/acceso/confirmar?token=${encodeURIComponent(token)}`;
+export const revokeUrl = (base: string, token: string) => `${base}/acceso/no-fui-yo?token=${encodeURIComponent(token)}`;
+
+async function userById(db: Db, userId: string) {
+  const rows = await db.select({ email: users.email, name: users.name, deletedAt: users.deletedAt }).from(users).where(eq(users.id, userId)).limit(1);
+  const u = rows[0];
+  return u && !u.deletedAt ? u : null;
+}
+
+/** Creates a single-use link and emails it. */
+export async function sendAccessLink(db: Db, send: Sender, base: string, userId: string, purpose: Exclude<LinkPurpose, "revoke_device">, now: Date): Promise<boolean> {
+  const user = await userById(db, userId);
+  if (!user) return false;
+  const token = await createAccessLink(db, userId, purpose, now);
+  await send({ to: user.email, ...accessLinkEmail({ name: user.name, url: confirmUrl(base, token), welcome: purpose === "welcome" }) });
+  await db.insert(auditLog).values({ actorUserId: userId, action: "access_link_sent", subjectType: "user", subjectId: userId, metadata: { purpose } });
+  return true;
+}
+
+/** Welcome links for users whose access just started (called after the Hotmart transaction). */
+export async function sendWelcomeLinks(db: Db, send: Sender, base: string, userIds: string[], now: Date): Promise<void> {
+  for (const id of userIds) {
+    try {
+      await sendAccessLink(db, send, base, id, "welcome", now);
+    } catch (e) {
+      // The buyer can still ask for a link at /acceso/entrar; log and continue with the rest.
+      console.error(`[access] welcome email failed for user ${id}: ${e instanceof Error ? e.message : e}`);
+    }
+  }
+}
+
+/** "Tu cuenta se abrió en un nuevo dispositivo", with a link that revokes the NEW device. */
+export async function sendNewDeviceNotice(db: Db, send: Sender, base: string, userId: string, deviceId: string, label: string, now: Date): Promise<void> {
+  const user = await userById(db, userId);
+  if (!user) return;
+  const token = await createAccessLink(db, userId, "revoke_device", now, deviceId);
+  await send({ to: user.email, ...newDeviceEmail({ name: user.name, deviceLabel: label, when: now, revokeUrl: revokeUrl(base, token) }) });
+}

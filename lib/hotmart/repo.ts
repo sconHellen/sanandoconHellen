@@ -53,6 +53,16 @@ export async function recomputeEntitlements(tx: Tx, userId: string, now: Date): 
 export interface ApplyResult {
   /** Human-readable notes (e.g. "unknown subscriber"), stored on the event row. */
   notes: string[];
+  /** Users who had no access before and have some now (they get a welcome link after commit). */
+  activated: string[];
+}
+
+/** Called AFTER the transaction commits with the users whose access just started. */
+export type ActivationHook = (userIds: string[]) => Promise<void>;
+
+async function hasAccess(tx: Tx, userId: string, now: Date): Promise<boolean> {
+  const rows = await tx.select({ expiresAt: entitlements.expiresAt }).from(entitlements).where(eq(entitlements.userId, userId));
+  return rows.some((r) => r.expiresAt === null || r.expiresAt > now);
 }
 
 export async function applyEffects(tx: Tx, effects: Effect[], now: Date, eventRowId: string): Promise<ApplyResult> {
@@ -141,15 +151,26 @@ export async function applyEffects(tx: Tx, effects: Effect[], now: Date, eventRo
     }
   }
 
-  for (const userId of touchedUsers) await recomputeEntitlements(tx, userId, now);
-  return { notes };
+  const activated: string[] = [];
+  for (const userId of touchedUsers) {
+    const before = await hasAccess(tx, userId, now);
+    await recomputeEntitlements(tx, userId, now);
+    if (!before && (await hasAccess(tx, userId, now))) activated.push(userId);
+  }
+  return { notes, activated };
 }
 
 /**
  * Processes one stored event: plan → apply (transaction) → mark processed/ignored.
  * On error the event is marked failed with the error and retried later by the cron job.
  */
-export async function processStoredEvent(db: Db, rowId: string, env: HotmartEnvironment, now = new Date()): Promise<"processed" | "ignored" | "failed"> {
+export async function processStoredEvent(
+  db: Db,
+  rowId: string,
+  env: HotmartEnvironment,
+  now = new Date(),
+  onActivated?: ActivationHook,
+): Promise<"processed" | "ignored" | "failed"> {
   const rows = await db.select().from(hotmartEvents).where(eq(hotmartEvents.id, rowId)).limit(1);
   const row = rows[0];
   if (!row || row.status === "processed" || row.status === "ignored") return (row?.status as "processed" | "ignored") ?? "ignored";
@@ -159,8 +180,9 @@ export async function processStoredEvent(db: Db, rowId: string, env: HotmartEnvi
     if (!parsed.ok) throw new Error(`stored payload invalid: ${parsed.error}`);
     const plan = planEffects(parsed.event, env, now);
     let notes: string[] = [];
+    let activated: string[] = [];
     await db.transaction(async (tx) => {
-      notes = (await applyEffects(tx, plan.effects, now, row.id)).notes;
+      ({ notes, activated } = await applyEffects(tx, plan.effects, now, row.id));
       await tx.insert(auditLog).values({
         action: "hotmart_event",
         subjectType: "hotmart_event",
@@ -177,6 +199,10 @@ export async function processStoredEvent(db: Db, rowId: string, env: HotmartEnvi
         })
         .where(eq(hotmartEvents.id, row.id));
     });
+    if (activated.length && onActivated) {
+      // Outside the transaction: an email failure must never undo a processed payment.
+      await onActivated(activated).catch((e) => console.error(`[access] welcome emails failed: ${e instanceof Error ? e.message : e}`));
+    }
     return plan.ignored ? "ignored" : "processed";
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);
@@ -190,7 +216,7 @@ export async function processStoredEvent(db: Db, rowId: string, env: HotmartEnvi
 }
 
 /** Retries events left pending or failed (up to `maxAttempts` tries each). */
-export async function reprocessPending(db: Db, env: HotmartEnvironment, maxAttempts = 10, now = new Date()) {
+export async function reprocessPending(db: Db, env: HotmartEnvironment, maxAttempts = 10, now = new Date(), onActivated?: ActivationHook) {
   const rows = await db
     .select({ id: hotmartEvents.id })
     .from(hotmartEvents)
@@ -198,7 +224,7 @@ export async function reprocessPending(db: Db, env: HotmartEnvironment, maxAttem
     .orderBy(hotmartEvents.receivedAt)
     .limit(500);
   const results = { processed: 0, ignored: 0, failed: 0 };
-  for (const r of rows) results[await processStoredEvent(db, r.id, env, now)]++;
+  for (const r of rows) results[await processStoredEvent(db, r.id, env, now, onActivated)]++;
   return results;
 }
 
