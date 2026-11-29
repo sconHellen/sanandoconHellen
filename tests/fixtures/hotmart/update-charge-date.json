@@ -1,0 +1,30 @@
+{
+ "id": "bc91fa06-0bd3-4cf5-853a-1fbf4716a10b",
+ "creation_date": 1663951146081,
+ "event": "UPDATE_SUBSCRIPTION_CHARGE_DATE",
+ "version": "2.0.0",
+ "data": {
+  "subscriber": {
+   "name": "Bruno Souza",
+   "email": "bruno.souza+br@hotmart.com",
+   "code": "QG5LHFHP"
+  },
+  "subscription": {
+   "product": {
+    "name": "Assinatura Trapalhoes",
+    "id": 4756866
+   },
+   "old_charge_day": 7,
+   "new_charge_day": 6,
+   "date_next_charge": "2022-09-01T12:00:00.000Z",
+   "status": "ACTIVE"
+  },
+  "plan": {
+   "offer": {
+    "code": "gp2z4nti"
+   },
+   "name": "assinatura",
+   "id": 827121
+  }
+ }
+}
