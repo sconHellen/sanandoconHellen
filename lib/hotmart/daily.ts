@@ -6,15 +6,15 @@ import { subscriptionProductIds, type HotmartEnvironment } from "../../config/pl
 import * as schema from "../../db/schema.ts";
 import { createHotmartClient, type HotmartCredentials } from "./client.ts";
 import { planReconciliation } from "./reconcile.ts";
-import { applyEffects, reprocessPending, subscriptionsByCode, type Db } from "./repo.ts";
+import { applyEffects, reprocessPending, subscriptionsByCode, type ActivationHook, type Db } from "./repo.ts";
 
 export interface DailyReport {
   retried: { processed: number; ignored: number; failed: number };
   reconcile: { products: number; remote: number; created: number; updated: number; unchanged: number; skipped: number; errors: string[] } | { skipped: string };
 }
 
-export async function runDailyJob(db: Db, env: HotmartEnvironment, credentials: HotmartCredentials | null, now = new Date(), fetchImpl?: typeof fetch): Promise<DailyReport> {
-  const retried = await reprocessPending(db, env, 10, now);
+export async function runDailyJob(db: Db, env: HotmartEnvironment, credentials: HotmartCredentials | null, now = new Date(), fetchImpl?: typeof fetch, onActivated?: ActivationHook): Promise<DailyReport> {
+  const retried = await reprocessPending(db, env, 10, now, onActivated);
 
   const products = subscriptionProductIds(env);
   let reconcile: DailyReport["reconcile"];
@@ -35,7 +35,8 @@ export async function runDailyJob(db: Db, env: HotmartEnvironment, credentials: 
         r.skipped += plan.skipped;
         for (const fx of plan.effects) {
           try {
-            await db.transaction((tx) => applyEffects(tx, [fx], now, "reconcile"));
+            const { activated } = await db.transaction((tx) => applyEffects(tx, [fx], now, "reconcile"));
+            if (activated.length && onActivated) await onActivated(activated).catch((e) => r.errors.push(`welcome: ${e instanceof Error ? e.message : e}`));
           } catch (e) {
             r.errors.push(`${"subscriberCode" in fx ? fx.subscriberCode : fx.type}: ${e instanceof Error ? e.message : e}`);
           }

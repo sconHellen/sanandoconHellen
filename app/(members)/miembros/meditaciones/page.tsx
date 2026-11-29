@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
+import { requireMember } from "@/lib/auth/session";
 
 export const metadata: Metadata = { title: "Meditaciones" };
 
-export default function Page() {
+export default async function Page() {
+  await requireMember();
   return (
     <section className="page-intro">
       <span className="eyebrow">Meditaciones guiadas</span>

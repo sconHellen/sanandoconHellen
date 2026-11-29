@@ -1,4 +1,5 @@
 import { Brand } from "./Brand";
+import Link from "next/link";
 import { ThemeToggle } from "./ThemeToggle";
 import styles from "./MarketingHeader.module.css";
 
@@ -26,12 +27,20 @@ export function MarketingHeader() {
         </nav>
         <div className={styles.actions}>
           <ThemeToggle />
+          <Link href="/acceso/entrar" className={styles.enter}>
+            Entrar
+          </Link>
           <details className={styles.mobileMenu}>
             <summary aria-label="Abrir menú">
               <span aria-hidden="true" className={styles.burger} />
             </summary>
             <nav aria-label="Principal (móvil)">
-              <ul>{links}</ul>
+              <ul>
+                {links}
+                <li className={styles.enterItem}>
+                  <Link href="/acceso/entrar">Entrar a mi espacio</Link>
+                </li>
+              </ul>
             </nav>
           </details>
         </div>

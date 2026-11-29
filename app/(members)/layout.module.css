@@ -17,3 +17,17 @@
 .main {
   padding-block: 64px 96px;
 }
+
+.actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.notice {
+  margin-bottom: var(--space-6);
+  padding: var(--space-4) var(--space-5);
+  border-radius: var(--radius-card-sm);
+  background: var(--surface-soft);
+  border: var(--border-width) solid var(--border);
+}

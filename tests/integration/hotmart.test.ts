@@ -24,12 +24,18 @@ PLANS.premium_monthly.hotmart.sandbox = { productId: "213344", planId: "711459",
 PLANS.basic_monthly.hotmart.sandbox = { productId: "4116023", planId: "707635", offerCode: "py01ycdp", checkoutUrl: "" };
 SERVICES.one_on_one.hotmart.sandbox = { productId: "999001", planId: "", offerCode: "sesion11", checkoutUrl: "" };
 
+// Users whose access started, as reported to the activation hook (welcome emails).
+const activations: string[] = [];
+const hook = async (ids: string[]) => {
+  activations.push(...ids);
+};
+
 async function deliver(raw: Record<string, unknown>, now = new Date()) {
   const parsed = parseHotmartEvent(raw);
   assert.ok(parsed.ok);
   const rowId = await storeEvent(db, parsed.event, "sandbox");
   if (!rowId) return "duplicate" as const;
-  return processStoredEvent(db, rowId, "sandbox", now);
+  return processStoredEvent(db, rowId, "sandbox", now, hook);
 }
 const purchase = (event: string, id: string, patch?: (d: any) => void) => {
   const raw = fixture("purchase");
@@ -63,10 +69,12 @@ test("purchase approved → user, active subscription and premium entitlements",
   assert.equal(sub?.planKey, "premium_monthly");
   const keys = (await entitlementsOf("buyer@email.com")).map((r) => r.key);
   assert.deepEqual(keys, ["breathing", "catalog", "community", "custom_meditation", "sounds"]);
+  assert.deepEqual(activations, [users[0]!.id], "the new buyer gets a welcome link");
 });
 
 test("the same event twice is stored and applied once", { skip: !url }, async () => {
   assert.equal(await deliver(purchase("PURCHASE_APPROVED", "evt-1")), "duplicate");
+  assert.equal(activations.length, 1, "no second welcome email");
   const count = await db.select().from(schema.hotmartEvents).where(eq(schema.hotmartEvents.hotmartEventId, "evt-1"));
   assert.equal(count.length, 1);
 });
@@ -161,10 +169,13 @@ test("daily job: retries, then creates a subscription that Hotmart has but we mi
       ),
   ];
   const fetchImpl = (async () => responses.shift()!()) as typeof fetch;
-  const report = await runDailyJob(db, "sandbox", { clientId: "a", clientSecret: "b", basic: "c" }, new Date(), fetchImpl);
+  activations.length = 0;
+  const report = await runDailyJob(db, "sandbox", { clientId: "a", clientSecret: "b", basic: "c" }, new Date(), fetchImpl, hook);
   assert.ok("created" in report.reconcile && report.reconcile.created === 1, JSON.stringify(report));
   assert.equal((await subscriptionOf("MISSED"))?.status, "active");
   assert.ok((await entitlementsOf("perdida@correo.com")).length > 0);
+  const [perdida] = await db.select().from(schema.users).where(eq(schema.users.email, "perdida@correo.com"));
+  assert.ok(activations.includes(perdida!.id), "reconciled buyers also get the welcome link");
   const [log] = await db.select().from(schema.auditLog).where(eq(schema.auditLog.action, "hotmart_daily"));
   assert.ok(log);
 });

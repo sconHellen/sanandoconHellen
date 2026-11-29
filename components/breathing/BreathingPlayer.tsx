@@ -12,6 +12,7 @@ import {
   type Breathing,
 } from "@/content/breathing";
 import { canPractise, type ViewerAccess } from "@/lib/media/breathing-assets";
+import { usePlaybackLock } from "@/lib/use-playback-lock";
 import { BreathingEngine, fmt, type Guide, type RunState } from "@/lib/breathing/engine";
 import { GIFT_EVENT } from "@/lib/landing-events";
 import styles from "./BreathingPlayer.module.css";
@@ -126,6 +127,10 @@ export function BreathingPlayer({
   const activating = songs.some((s) => s.energia);
   const sugName = (SONGS.find((s) => s.id === sug) ?? SONGS[0]!).n;
   const running = runState === "running" || runState === "paused";
+  // One playback per account: if another device starts playing, pause here.
+  usePlaybackLock(runState === "running", () => {
+    if (engineRef.current && runState === "running") engineRef.current.togglePause();
+  });
 
   const onGo = () => {
     if (!practisable) return;
