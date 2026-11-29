@@ -9,7 +9,11 @@
  * Each item has separate Hotmart references for the sandbox (Preview/Development) and the
  * production account, selected with HOTMART_ENV. Empty strings mean "not created yet":
  * the landing then links to the section instead of a checkout, and webhooks for unknown
- * products are stored and ignored. [PENDIENTE: ids, códigos y enlaces reales de Hotmart]
+ * products are stored and ignored.
+ *
+ * Production (2026-11-29): subscription product "A108721332M" with four offers. The numeric
+ * product id and plan ids are still missing (needed only by the daily reconciliation; purchases
+ * are recognised by the offer code). [PENDIENTE: productId y planId de producción; todo sandbox]
  */
 
 export type Entitlement = "catalog" | "breathing" | "sounds" | "custom_meditation" | "community";
@@ -45,10 +49,10 @@ const BASIC: readonly Entitlement[] = ["catalog", "breathing", "sounds"];
 const PREMIUM: readonly Entitlement[] = [...BASIC, "custom_meditation", "community"];
 
 export const PLANS: Record<PlanKey, Plan> = {
-  basic_monthly: { tier: "basic", period: "monthly", priceUsd: 7.9, entitlements: BASIC, hotmart: { sandbox: { ...EMPTY }, production: { ...EMPTY } } },
-  basic_yearly: { tier: "basic", period: "yearly", priceUsd: 49, entitlements: BASIC, hotmart: { sandbox: { ...EMPTY }, production: { ...EMPTY } } },
-  premium_monthly: { tier: "premium", period: "monthly", priceUsd: 14.9, entitlements: PREMIUM, hotmart: { sandbox: { ...EMPTY }, production: { ...EMPTY } } },
-  premium_yearly: { tier: "premium", period: "yearly", priceUsd: 99, entitlements: PREMIUM, hotmart: { sandbox: { ...EMPTY }, production: { ...EMPTY } } },
+  basic_monthly: { tier: "basic", period: "monthly", priceUsd: 7.9, entitlements: BASIC, hotmart: { sandbox: { ...EMPTY }, production: { productId: "", planId: "", offerCode: "yc23g95u", checkoutUrl: "https://pay.hotmart.com/A108721332M?off=yc23g95u" } } },
+  basic_yearly: { tier: "basic", period: "yearly", priceUsd: 49, entitlements: BASIC, hotmart: { sandbox: { ...EMPTY }, production: { productId: "", planId: "", offerCode: "a0a6ror5", checkoutUrl: "https://pay.hotmart.com/A108721332M?off=a0a6ror5" } } },
+  premium_monthly: { tier: "premium", period: "monthly", priceUsd: 14.9, entitlements: PREMIUM, hotmart: { sandbox: { ...EMPTY }, production: { productId: "", planId: "", offerCode: "3kr9st7c", checkoutUrl: "https://pay.hotmart.com/A108721332M?off=3kr9st7c" } } },
+  premium_yearly: { tier: "premium", period: "yearly", priceUsd: 99, entitlements: PREMIUM, hotmart: { sandbox: { ...EMPTY }, production: { productId: "", planId: "", offerCode: "cdkqp2yu", checkoutUrl: "https://pay.hotmart.com/A108721332M?off=cdkqp2yu" } } },
 };
 
 /** Premium members pay this much less on 1:1 sessions (landing design). */
