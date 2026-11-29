@@ -146,3 +146,25 @@ test("stored payloads contain no address, document or payment data", { skip: !ur
   const all = JSON.stringify(rows);
   for (const s of ["Avenida Assis", "pix_code", "billet_barcode", "commissions", "checkout_phone"]) assert.ok(!all.includes(s), s);
 });
+
+test("daily job: retries, then creates a subscription that Hotmart has but we missed", { skip: !url }, async () => {
+  const { runDailyJob } = await import("../../lib/hotmart/daily.ts");
+  const responses = [
+    () => new Response(JSON.stringify({ access_token: "T", expires_in: 1000 }), { status: 200 }),
+    () =>
+      new Response(
+        JSON.stringify({
+          items: [{ subscriber_code: "MISSED", status: "ACTIVE", date_next_charge: Date.UTC(2030, 0, 1), plan: { id: 711459 }, subscriber: { email: "perdida@correo.com", name: "Perdida" } }],
+          page_info: {},
+        }),
+        { status: 200 },
+      ),
+  ];
+  const fetchImpl = (async () => responses.shift()!()) as typeof fetch;
+  const report = await runDailyJob(db, "sandbox", { clientId: "a", clientSecret: "b", basic: "c" }, new Date(), fetchImpl);
+  assert.ok("created" in report.reconcile && report.reconcile.created === 1, JSON.stringify(report));
+  assert.equal((await subscriptionOf("MISSED"))?.status, "active");
+  assert.ok((await entitlementsOf("perdida@correo.com")).length > 0);
+  const [log] = await db.select().from(schema.auditLog).where(eq(schema.auditLog.action, "hotmart_daily"));
+  assert.ok(log);
+});
