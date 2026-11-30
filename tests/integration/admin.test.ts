@@ -149,3 +149,26 @@ test("CSV export escapes quotes and blocks spreadsheet formulas", () => {
   const csv = ops.toCsv([{ email: "a@b.c", name: '=HYPERLINK("x")' }, { email: "d@e.f", name: "Ana, \"la\"" }]);
   assert.equal(csv, 'email,name\r\na@b.c,"\'=HYPERLINK(""x"")"\r\nd@e.f,"Ana, ""la"""\r\n');
 });
+
+test("courtesy access: grants the plan until a date, never counts as a sale, can be taken back", { skip: !url }, async () => {
+  const [actor] = await db.select().from(schema.users).where(eq(schema.users.email, "keyron@correo.com"));
+  const r = await ops.grantCourtesy(db, actor!.id, { email: "Probadora@Correo.com", name: "Pru", tier: "premium", days: 30 }, T0);
+  assert.equal(r.activated, true);
+  const ents = await auth.userEntitlements(db, r.userId, at(60));
+  assert.ok(ents.has("custom_meditation") && ents.has("catalog"));
+  assert.equal((await auth.userEntitlements(db, r.userId, at(31 * 24 * 60))).size, 0, "ends on its own after 30 days");
+
+  const s = await ops.summary(db, at(60));
+  assert.equal(s.courtesyActive, 1);
+  assert.equal(s.byPlan.premium_monthly, 0, "courtesy is not counted as a paying plan (the earlier paid one was erased)");
+  const people = await ops.listPeople(db, "probadora", 0);
+  assert.equal(people.rows[0]?.plan, "courtesy_premium");
+  assert.equal(people.rows[0]?.status, "courtesy_active");
+
+  const [sub] = await db.select().from(schema.subscriptions).where(eq(schema.subscriptions.userId, r.userId));
+  assert.ok(ops.isCourtesy(sub!.hotmartSubscriberCode));
+  assert.equal(await ops.revokeCourtesy(db, actor!.id, sub!.id, at(61)), r.userId);
+  assert.equal((await auth.userEntitlements(db, r.userId, at(62))).size, 0, "taken back immediately");
+  const [paid] = await db.select().from(schema.subscriptions).where(eq(schema.subscriptions.hotmartSubscriberCode, "A"));
+  assert.equal(await ops.revokeCourtesy(db, actor!.id, paid!.id, at(63)), null, "paid subscriptions cannot be revoked as courtesy");
+});

@@ -7,6 +7,8 @@ export const PLAN_LABEL: Record<string, string> = {
   basic_yearly: "Básico anual",
   premium_monthly: "Premium mensual",
   premium_yearly: "Premium anual",
+  courtesy_basic: "Cortesía Básico",
+  courtesy_premium: "Cortesía Premium",
 };
 export const SERVICE_LABEL: Record<string, string> = {
   custom_meditation: "Meditación creada para ti",
@@ -19,6 +21,8 @@ export const SUB_STATUS_LABEL: Record<string, string> = {
   canceled: "Cancelada",
   revoked: "Revocada",
   expired: "Vencida",
+  courtesy_active: "Activa",
+  courtesy_ended: "Terminada",
 };
 export const ORDER_STATUS_LABEL: Record<string, string> = {
   approved: "Aprobado",
@@ -62,6 +66,8 @@ export const ACTION_LABEL: Record<string, string> = {
   admin_gdpr_erase: "Panel: cuenta borrada (RGPD)",
   admin_hotmart_retry: "Panel: aviso reintentado",
   admin_gift_export: "Panel: lista del regalo descargada",
+  admin_courtesy_granted: "Panel: acceso de cortesía",
+  admin_courtesy_revoked: "Panel: cortesía quitada",
 };
 export const label = (map: Record<string, string>, key: string | null | undefined) => (key ? map[key] ?? key : "—");
 export const formatMoney = (n: number) => n.toLocaleString("es-ES", { style: "currency", currency: "USD" });

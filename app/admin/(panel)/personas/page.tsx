@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import buttons from "@/components/Button.module.css";
+import { CourtesyForm } from "@/components/admin/CourtesyForm";
 import { Pager, pageFrom } from "@/components/admin/Pager";
 import { getDb } from "@/db/client";
 import { fmtDate, label, PLAN_LABEL, SUB_STATUS_LABEL } from "@/lib/admin/format";
@@ -23,6 +24,13 @@ export default async function People({ searchParams }: { searchParams: Promise<{
           La cuenta se borró.
         </p>
       ) : null}
+      <details className={styles.card}>
+        <summary>Dar acceso de cortesía (sin pasar por Hotmart)</summary>
+        <p className={styles.muted}>
+          Para pruebas, colaboraciones o regalos. El acceso termina solo en la fecha elegida y queda registrado en Actividad.
+        </p>
+        <CourtesyForm />
+      </details>
       <form className={styles.toolbar} role="search">
         <label className="visually-hidden" htmlFor="q">
           Buscar por correo o nombre
