@@ -9,6 +9,9 @@ const PAGES = [
   { name: "miembros", path: "/miembros", member: true },
   { name: "acceso", path: "/acceso/entrar" },
   { name: "gracias", path: "/acceso/gracias" },
+  { name: "meditaciones", path: "/meditaciones" },
+  { name: "meditacion", path: "/meditaciones/soltar-un-dolor-muy-grande" },
+  { name: "respiracion", path: "/respiraciones/respiracion-cuadrada" },
 ] as const;
 
 for (const page of PAGES) {
