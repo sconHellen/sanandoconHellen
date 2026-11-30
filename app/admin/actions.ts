@@ -8,7 +8,7 @@ import type { AuthenticationResponseJSON, RegistrationResponseJSON } from "@simp
 import { hotmartEnvironment } from "@/config/plans";
 import { getDb } from "@/db/client";
 import { auditLog } from "@/db/schema";
-import { beginLogin, beginRegistration, createEnrollLink, deletePasskey, enrollLinkUser, finishAddPasskey, finishEnrollment, finishLogin, revokeAdminSession } from "@/lib/admin/auth";
+import { adminEmails, beginLogin, beginRegistration, createEnrollLink, deletePasskey, enrollLinkUser, finishAddPasskey, finishEnrollment, finishLogin, revokeAdminSession } from "@/lib/admin/auth";
 import { approveDevice, erasePerson, rejectDevice } from "@/lib/admin/ops";
 import { ADMIN_COOKIE, clearAdminCookie, relyingParty, requireAdmin, setAdminCookie, setChallengeCookie, takeChallengeCookie } from "@/lib/admin/session";
 import { deviceLabel } from "@/lib/auth/device-label";
@@ -45,9 +45,22 @@ export async function requestEnrollLink(_prev: EnrollRequestState, formData: For
   if (!limit.allowed) return { status: "error", error: "Demasiados intentos. Prueba más tarde." };
   try {
     const link = await createEnrollLink(getDb(), email, new Date());
-    if (link) await sendEmail({ to: email, ...adminEnrollEmail({ url: `${SITE_URL}/admin/registrar?token=${encodeURIComponent(link.token)}` }) });
+    if (link) {
+      await sendEmail({ to: email, ...adminEnrollEmail({ url: `${SITE_URL}/admin/registrar?token=${encodeURIComponent(link.token)}` }) });
+      console.info("[admin] enrol link sent");
+    } else {
+      // Server log only (the page answers the same): helps tell a missing ADMIN_EMAILS from an existing passkey.
+      const allowed = adminEmails();
+      console.warn(`[admin] enrol link not sent: ${allowed.has(email) ? "this admin already has a passkey" : `email not in ADMIN_EMAILS (${allowed.size} configured)`}`);
+    }
   } catch (e) {
-    console.error(`[admin] enrol link failed: ${e instanceof Error ? e.message : e}`);
+    // The driver's own message (e.g. "relation does not exist") is in `cause`; the endpoint id says which database.
+    const cause = e instanceof Error && e.cause instanceof Error ? e.cause.message : "";
+    let db = "unknown";
+    try {
+      db = new URL(process.env.DATABASE_URL ?? "").hostname.split(".")[0] ?? "unknown";
+    } catch {}
+    console.error(`[admin] enrol link failed (db=${db}): ${cause || (e instanceof Error ? e.message.split("\n")[0] : e)}`);
   }
   return { status: "sent" };
 }
