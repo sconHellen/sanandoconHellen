@@ -117,6 +117,20 @@ Las tablas se crean con las migraciones del repositorio. Se hace desde la comput
 
 Cada vez que una fase añada tablas nuevas, se repite este paso en las dos bases (se indica en el documento de la fase).
 
+### Cada migración nueva va en tres sitios
+
+La integración de Neon crea una **rama de base de datos por cada rama de Git desplegada en Preview** (`preview/<rama>`), copiada de `main` **solo la primera vez**. Las ramas `feat-…` nacen al día si `main` ya está migrada, pero **`preview/stg` se queda atrás**. Por eso cada migración nueva se aplica en:
+
+1. `sch-pruebas` → rama **`main`**
+2. `sch-pruebas` → rama **`preview/stg`** (Neon → selector de rama arriba a la izquierda → `preview/stg` → **Connect**, sin *pooling*)
+3. **`sch-produccion`** (antes de fusionar `stg` → `main`)
+
+Comprobación en cada una (SQL Editor): `select count(*) from drizzle.__drizzle_migrations;` debe dar el número de archivos `.sql` de `db/migrations`.
+
+Síntoma si falta una: en los Logs aparecen errores `Failed query … from "<tabla nueva>"` (desde el PR #14 el log muestra además `db=ep-…` y el error real de Postgres).
+
+Las ramas `preview/feat-…` que ya no se usan se pueden borrar con **Clean up branches**; nunca `main` ni `preview/stg`.
+
 ## Paso 6 · Límite de intentos (Upstash Redis)
 
 1. **Storage → Create Database → Upstash → Redis**. Región: Frankfurt. Nombre: **`sch-limites`**. Plan gratuito.
