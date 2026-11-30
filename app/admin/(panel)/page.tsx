@@ -47,6 +47,10 @@ export default async function Summary() {
           <span>pedidos de servicios este mes</span>
         </div>
         <div className={styles.stat}>
+          <strong>{s.courtesyActive}</strong>
+          <span>accesos de cortesía activos (no cuentan como ventas)</span>
+        </div>
+        <div className={styles.stat}>
           <strong>{s.gifts.month}</strong>
           <span>regalos pedidos este mes ({s.gifts.total} en total)</span>
         </div>

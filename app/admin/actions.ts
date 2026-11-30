@@ -9,7 +9,7 @@ import { hotmartEnvironment } from "@/config/plans";
 import { getDb } from "@/db/client";
 import { auditLog } from "@/db/schema";
 import { adminEmails, beginLogin, beginRegistration, createEnrollLink, deletePasskey, enrollLinkUser, finishAddPasskey, finishEnrollment, finishLogin, revokeAdminSession } from "@/lib/admin/auth";
-import { approveDevice, erasePerson, rejectDevice } from "@/lib/admin/ops";
+import { approveDevice, erasePerson, grantCourtesy, rejectDevice, revokeCourtesy } from "@/lib/admin/ops";
 import { ADMIN_COOKIE, clearAdminCookie, relyingParty, requireAdmin, setAdminCookie, setChallengeCookie, takeChallengeCookie } from "@/lib/admin/session";
 import { deviceLabel } from "@/lib/auth/device-label";
 import { welcomeHook } from "@/lib/auth/mail-server";
@@ -176,4 +176,44 @@ export async function retryEventAction(formData: FormData) {
   const result = await processStoredEvent(db, id, hotmartEnvironment(), new Date(), welcomeHook);
   await db.insert(auditLog).values({ actorUserId: admin.userId, action: "admin_hotmart_retry", subjectType: "hotmart_event", subjectId: id, metadata: { result } });
   revalidatePath("/admin/hotmart");
+}
+
+// ------------------------------------------------------------ courtesy access
+
+export interface CourtesyState {
+  status: "idle" | "done" | "error";
+  message?: string;
+  userId?: string;
+}
+
+/** Gives Basic or Premium for N days without Hotmart; optionally emails the access link. */
+export async function grantCourtesyAction(_prev: CourtesyState, formData: FormData): Promise<CourtesyState> {
+  const admin = await requireAdmin();
+  const email = String(formData.get("email") ?? "").trim().toLowerCase();
+  const name = String(formData.get("name") ?? "").trim().slice(0, 80);
+  const tier = formData.get("tier") === "premium" ? "premium" : "basic";
+  const days = Number.parseInt(String(formData.get("days") ?? ""), 10);
+  if (!email || email.length > 254 || !EMAIL.test(email)) return { status: "error", message: "Escribe un correo válido." };
+  if (!Number.isFinite(days) || days < 1 || days > 366) return { status: "error", message: "Elige entre 1 y 366 días." };
+  const db = getDb();
+  const now = new Date();
+  try {
+    const r = await grantCourtesy(db, admin.userId, { email, name, tier, days }, now);
+    let sent = false;
+    if (formData.get("send") === "on") {
+      sent = await sendAccessLink(db, sendEmail, SITE_URL, r.userId, r.activated ? "welcome" : "login", now).catch(() => false);
+    }
+    revalidatePath("/admin", "layout");
+    return { status: "done", userId: r.userId, message: `Listo: ${tier === "premium" ? "Premium" : "Básico"} por ${days} días para ${email}.${sent ? " Le enviamos su enlace de acceso." : ""}` };
+  } catch (e) {
+    console.error(`[admin] courtesy failed: ${e instanceof Error ? e.message : e}`);
+    return { status: "error", message: "No se pudo dar el acceso (¿la cuenta fue borrada?)." };
+  }
+}
+
+export async function revokeCourtesyAction(formData: FormData) {
+  const admin = await requireAdmin();
+  const userId = await revokeCourtesy(getDb(), admin.userId, String(formData.get("id") ?? ""), new Date());
+  revalidatePath("/admin", "layout");
+  if (userId) redirect(`/admin/personas/${userId}`);
 }

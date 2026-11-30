@@ -256,3 +256,38 @@
   word-break: break-word;
   font-size: 0.8125rem;
 }
+
+.courtesy {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: var(--space-3) var(--space-4);
+  align-items: end;
+}
+
+.courtesy p {
+  grid-column: 1 / -1;
+}
+
+.field select {
+  min-height: 44px;
+  padding: 0 12px;
+  border-radius: var(--radius-input);
+  border: var(--border-strong-width) solid var(--input-border);
+  background: var(--input-bg);
+  font-size: var(--fs-base);
+  font-weight: 400;
+}
+
+.checkRow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 44px;
+  font-size: var(--fs-meta);
+}
+
+.checkRow input {
+  width: 20px;
+  height: 20px;
+  accent-color: var(--btn-primary-bg);
+}
