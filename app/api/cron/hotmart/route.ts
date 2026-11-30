@@ -1,4 +1,5 @@
 import { hotmartEnvironment } from "@/config/plans";
+import { welcomeHook } from "@/lib/auth/mail-server";
 import { getDb } from "@/db/client";
 import { credentialsFromEnv } from "@/lib/hotmart/client";
 import { hotmartConfigProblem } from "@/lib/hotmart/config";
@@ -24,7 +25,7 @@ export async function GET(req: Request) {
     return Response.json({ error: "not_configured" }, { status: 503 });
   }
 
-  const report = await runDailyJob(getDb(), hotmartEnvironment(), credentialsFromEnv());
+  const report = await runDailyJob(getDb(), hotmartEnvironment(), credentialsFromEnv(), new Date(), undefined, welcomeHook);
   console.info(`[hotmart] daily job: ${JSON.stringify(report)}`);
   return Response.json(report, { headers: { "Cache-Control": "no-store" } });
 }

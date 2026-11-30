@@ -1,6 +1,7 @@
 import { createHash } from "node:crypto";
 import { after } from "next/server";
 import { hotmartEnvironment } from "@/config/plans";
+import { welcomeHook } from "@/lib/auth/mail-server";
 import { getDb } from "@/db/client";
 import { auditLog } from "@/db/schema";
 import { hotmartConfigProblem } from "@/lib/hotmart/config";
@@ -58,7 +59,7 @@ export async function POST(req: Request) {
   if (!rowId) return json({ status: "duplicate" }, 200);
 
   after(async () => {
-    await processStoredEvent(db, rowId, env);
+    await processStoredEvent(db, rowId, env, new Date(), welcomeHook);
   });
   return json({ status: "received" }, 200);
 }

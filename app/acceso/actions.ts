@@ -1,0 +1,116 @@
+"use server";
+
+import { createHash } from "node:crypto";
+import { cookies, headers } from "next/headers";
+import { redirect } from "next/navigation";
+import { getDb } from "@/db/client";
+import { deviceLabel } from "@/lib/auth/device-label";
+import { sendAccessLink, sendNewDeviceNotice } from "@/lib/auth/mailer";
+import { acceptLegal, consumeAccessLink, findActiveUserByEmail, revokeDeviceWithLink, revokeSessionToken, signInDevice, userEntitlements } from "@/lib/auth/service";
+import { clearSessionCookie, DEVICE_COOKIE, setDeviceCookie, getMember, SESSION_COOKIE, setSessionCookies } from "@/lib/auth/session";
+import { sendEmail } from "@/lib/email/send";
+import { rateLimit } from "@/lib/rate-limit";
+import { SITE_URL } from "@/lib/site";
+import { EMAIL } from "@/lib/signups/validate";
+
+// Server Actions are POST-only and Next.js checks Origin against Host (CSRF protection).
+
+async function ipKey() {
+  const ip = (await headers()).get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";
+  return createHash("sha256").update(ip).digest("hex").slice(0, 32);
+}
+
+export interface RequestLinkState {
+  status: "idle" | "error" | "sent";
+  error?: string;
+}
+
+
+/**
+ * "Entrar": emails a single-use link. The answer is the same whether or not the address has
+ * an account, so the form cannot be used to find out who is a member.
+ */
+export async function requestAccessLink(_prev: RequestLinkState, formData: FormData): Promise<RequestLinkState> {
+  const raw = formData.get("email");
+  const email = typeof raw === "string" ? raw.trim().toLowerCase() : "";
+  if (!email || email.length > 254 || !EMAIL.test(email)) return { status: "error", error: "Escribe un correo válido." };
+
+  const [byIp, byEmail] = await Promise.all([rateLimit(`login:ip:${await ipKey()}`, 5, 600), rateLimit(`login:email:${email}`, 3, 3600)]);
+  if (!byIp.allowed || !byEmail.allowed) return { status: "error", error: "Has pedido varios enlaces seguidos. Espera unos minutos y revisa tu correo." };
+
+  try {
+    const db = getDb();
+    const now = new Date();
+    const user = await findActiveUserByEmail(db, email);
+    if (user && (await userEntitlements(db, user.id, now)).size > 0) {
+      const sameDevice = Boolean((await cookies()).get(DEVICE_COOKIE)?.value);
+      await sendAccessLink(db, sendEmail, SITE_URL, user.id, sameDevice ? "login" : "device_change", now);
+    }
+  } catch (e) {
+    console.error(`[access] login link failed: ${e instanceof Error ? e.message : e}`);
+    return { status: "error", error: "Algo salió mal. Inténtalo de nuevo en un momento." };
+  }
+  return { status: "sent" };
+}
+
+/** Confirmation button of the emailed link: consumes it and signs this device in. */
+export async function confirmAccess(formData: FormData): Promise<void> {
+  const token = String(formData.get("token") ?? "");
+  const limit = await rateLimit(`confirm:ip:${await ipKey()}`, 20, 600);
+  if (!limit.allowed) redirect("/acceso/enlace?motivo=limite");
+
+  const db = getDb();
+  const now = new Date();
+  const link = await consumeAccessLink(db, token, now, ["welcome", "login", "device_change"]);
+  if (!link.ok) redirect(`/acceso/enlace?motivo=${link.reason === "used" ? "usado" : link.reason === "expired" ? "vencido" : "invalido"}`);
+
+  const jar = await cookies();
+  const label = deviceLabel((await headers()).get("user-agent") ?? "");
+  const result = await signInDevice(db, { userId: link.userId, deviceCookie: jar.get(DEVICE_COOKIE)?.value ?? null, label, now });
+  if (result.kind === "pending_review") {
+    await setDeviceCookie(result.deviceId);
+    redirect("/acceso/revisar");
+  }
+
+  await setSessionCookies(result.sessionToken, result.deviceId);
+  if (result.kind === "new_device" && result.replacedDeviceIds.length) {
+    try {
+      await sendNewDeviceNotice(db, sendEmail, SITE_URL, link.userId, result.deviceId, label, now);
+    } catch (e) {
+      console.error(`[access] new-device notice failed: ${e instanceof Error ? e.message : e}`);
+    }
+  }
+  redirect("/miembros");
+}
+
+export interface TermsState {
+  error?: string;
+}
+
+/** First entry / new legal version: all three boxes must be ticked (none are pre-ticked). */
+export async function acceptTerms(_prev: TermsState, formData: FormData): Promise<TermsState> {
+  const member = await getMember();
+  if (!member) redirect("/acceso/entrar");
+  if (!member.pendingLegal.every((k) => formData.get(k) === "on")) return { error: "Para continuar necesitas marcar cada casilla." };
+  await acceptLegal(getDb(), member.userId, member.deviceId, member.pendingLegal, new Date());
+  redirect("/miembros");
+}
+
+export interface RevokeState {
+  status: "idle" | "done" | "error";
+}
+
+/** "No fui yo" from the new-device email. */
+export async function revokeDevice(_prev: RevokeState, formData: FormData): Promise<RevokeState> {
+  const limit = await rateLimit(`revoke:ip:${await ipKey()}`, 10, 600);
+  if (!limit.allowed) return { status: "error" };
+  const result = await revokeDeviceWithLink(getDb(), String(formData.get("token") ?? ""), new Date());
+  return { status: result.ok ? "done" : "error" };
+}
+
+export async function signOut(): Promise<void> {
+  const token = (await cookies()).get(SESSION_COOKIE)?.value;
+  if (token) await revokeSessionToken(getDb(), token, new Date());
+  await clearSessionCookie();
+  redirect("/acceso/entrar?salida=1");
+}

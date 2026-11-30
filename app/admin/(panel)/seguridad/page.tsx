@@ -1,0 +1,74 @@
+import type { Metadata } from "next";
+import { desc, eq } from "drizzle-orm";
+import buttons from "@/components/Button.module.css";
+import { AddPasskey } from "@/components/admin/AddPasskey";
+import { getDb } from "@/db/client";
+import { adminPasskeys, users } from "@/db/schema";
+import { adminEmails } from "@/lib/admin/auth";
+import { fmtDate } from "@/lib/admin/format";
+import { requireAdmin } from "@/lib/admin/session";
+import { removePasskey } from "../../actions";
+import styles from "../panel.module.css";
+
+export const metadata: Metadata = { title: "Seguridad" };
+
+export default async function Security() {
+  const me = await requireAdmin();
+  const keys = await getDb()
+    .select({ id: adminPasskeys.id, label: adminPasskeys.label, createdAt: adminPasskeys.createdAt, lastUsedAt: adminPasskeys.lastUsedAt, email: users.email, userId: adminPasskeys.userId })
+    .from(adminPasskeys)
+    .innerJoin(users, eq(users.id, adminPasskeys.userId))
+    .orderBy(users.email, desc(adminPasskeys.createdAt));
+  const allowed = [...adminEmails()];
+  return (
+    <>
+      <h1>Seguridad</h1>
+      <section className={styles.card}>
+        <h2>Quién puede administrar</h2>
+        <p>
+          {allowed.join(" · ")}. La lista se cambia en Vercel (variable <code>ADMIN_EMAILS</code>); quien salga de ella pierde el
+          acceso al momento.
+        </p>
+      </section>
+      <section className={styles.card}>
+        <h2>Passkeys</h2>
+        <div className={styles.tableWrap}>
+          <table className={styles.table}>
+            <thead>
+              <tr>
+                <th scope="col">Persona</th>
+                <th scope="col">Dispositivo</th>
+                <th scope="col">Creada</th>
+                <th scope="col">Último uso</th>
+                <th scope="col"><span className="visually-hidden">Acción</span></th>
+              </tr>
+            </thead>
+            <tbody>
+              {keys.map((k) => (
+                <tr key={k.id}>
+                  <td>{k.email}</td>
+                  <td>{k.label}</td>
+                  <td>{fmtDate(k.createdAt, false)}</td>
+                  <td>{fmtDate(k.lastUsedAt)}</td>
+                  <td>
+                    <form action={removePasskey}>
+                      <input type="hidden" name="id" value={k.id} />
+                      <button type="submit" className={`${buttons.outline} ${buttons.small}`}>
+                        {k.userId === me.userId ? "Eliminar" : "Eliminar (dispositivo perdido)"}
+                      </button>
+                    </form>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <p className={styles.muted}>
+          Si alguien pierde su dispositivo, elimina sus passkeys: se cierra su sesión y podrá crear una nueva con el enlace por
+          correo desde «Entrar». Si eliminas tu última passkey, tendrás que hacer lo mismo.
+        </p>
+        <AddPasskey />
+      </section>
+    </>
+  );
+}

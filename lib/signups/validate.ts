@@ -8,7 +8,7 @@ export interface SignupInput {
 export type SignupErrors = Partial<Record<"name" | "email" | "consent" | "form", string>>;
 
 // Pragmatic email check (RFC 5322 is not worth implementing here); real proof is the email itself.
-const EMAIL = /^[^\s@<>()[\]\\,;:"]+@[^\s@<>()[\]\\,;:"]+\.[a-z]{2,}$/i;
+export const EMAIL = /^[^\s@<>()[\]\\,;:"]+@[^\s@<>()[\]\\,;:"]+\.[a-z]{2,}$/i;
 
 /** Validates the gift form. Pure function: no I/O, unit-tested. */
 export function validateGiftSignup(raw: {

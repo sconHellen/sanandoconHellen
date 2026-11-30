@@ -1,18 +1,24 @@
 import { expect, test } from "@playwright/test";
+import { createMember, signInContext, TEST_DB } from "./db.ts";
 
 // One width per responsive range (brief §6), incl. the 480–767 range.
 const WIDTHS = [390, 600, 768, 1280, 1440, 1920] as const;
 const THEMES = ["light", "dark"] as const;
 const PAGES = [
   { name: "landing", path: "/" },
-  { name: "miembros", path: "/miembros" },
+  { name: "miembros", path: "/miembros", member: true },
+  { name: "acceso", path: "/acceso/entrar" },
+  { name: "gracias", path: "/acceso/gracias" },
 ] as const;
 
 for (const page of PAGES) {
   for (const theme of THEMES) {
     for (const width of WIDTHS) {
       test(`${page.name} · ${theme} · ${width}px`, async ({ browser, baseURL }) => {
+        const needsDb = "member" in page;
+        test.skip(needsDb && !TEST_DB, "members pages need TEST_DATABASE_URL");
         const context = await browser.newContext({ viewport: { width, height: 900 }, reducedMotion: "reduce" });
+        if (needsDb) await signInContext(context, baseURL!, (await createMember()).id);
         // Theme comes from the cookie and must be painted by the server (no flash).
         await context.addCookies([{ name: "theme", value: theme, url: baseURL! }]);
         const tab = await context.newPage();
@@ -54,7 +60,7 @@ test("security headers and strict CSP", async ({ request }) => {
 });
 
 test("members area is noindex", async ({ page }) => {
-  await page.goto("/miembros");
+  await page.goto("/acceso/entrar");
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", /noindex/);
 });
 

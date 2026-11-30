@@ -6,7 +6,10 @@
  */
 function resolveSiteUrl(): string {
   const env = process.env;
-  if (env.APP_URL) return env.APP_URL;
+  // Ignore a malformed value (e.g. two URLs pasted in one variable) instead of breaking every link.
+  const app = env.APP_URL?.trim();
+  if (app && /^https?:\/\/[^\s/]+$/.test(app.replace(/\/$/, ""))) return app;
+  if (app) console.error("[site] APP_URL is not a single URL; using Vercel's URL instead");
   if (env.VERCEL_ENV === "production" && env.VERCEL_PROJECT_PRODUCTION_URL) return `https://${env.VERCEL_PROJECT_PRODUCTION_URL}`;
   if (env.VERCEL_BRANCH_URL) return `https://${env.VERCEL_BRANCH_URL}`;
   if (env.VERCEL_URL) return `https://${env.VERCEL_URL}`;

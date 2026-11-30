@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { requireMember } from "@/lib/auth/session";
 import Image from "next/image";
 import Link from "next/link";
 import buttons from "@/components/Button.module.css";
@@ -7,7 +8,8 @@ import heroPhoto from "@/public/images/hellen-cuencos.jpg";
 
 export const metadata: Metadata = { title: "Inicio" };
 
-export default function MembersHome() {
+export default async function MembersHome() {
+  await requireMember();
   return (
     <section className={styles.hero}>
       <div className={styles.text}>

@@ -1,0 +1,105 @@
+/* Access screens: one calm card in the middle of the page, same tokens as the app. */
+.header {
+  border-bottom: var(--border-width) solid var(--border);
+}
+
+.top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  padding-block: var(--space-4);
+}
+
+.main {
+  display: grid;
+  place-items: start center;
+  padding-block: clamp(40px, 8vw, 96px);
+}
+
+.card {
+  width: 100%;
+  max-width: 34rem;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  padding: clamp(24px, 5vw, 40px);
+  background: var(--surface);
+  border: var(--border-width) solid var(--border);
+  border-radius: var(--radius-card-lg);
+}
+
+.card h1 {
+  font-size: var(--fs-h2-sm);
+}
+
+.card p {
+  color: var(--text-muted);
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.field label {
+  font-size: var(--fs-meta);
+  font-weight: 700;
+}
+
+.field input {
+  min-height: 48px;
+  padding: 0 16px;
+  border-radius: var(--radius-input);
+  border: var(--border-strong-width) solid var(--input-border);
+  background: var(--input-bg);
+  font-size: var(--fs-base);
+}
+
+.check {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: var(--space-3);
+  align-items: start;
+  min-height: var(--tap-min);
+  font-size: var(--fs-small);
+}
+
+.check input {
+  width: 22px;
+  height: 22px;
+  margin: 1px 0 0;
+  accent-color: var(--btn-primary-bg);
+}
+
+.error {
+  font-size: var(--fs-meta);
+  font-weight: 700;
+  color: var(--text-strong);
+}
+
+.note {
+  padding: var(--space-4);
+  border-radius: var(--radius-card-sm);
+  background: var(--surface-soft);
+  font-size: var(--fs-small);
+}
+
+.small {
+  font-size: var(--fs-meta);
+}
+
+ul.note {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: 0;
+  padding-left: calc(var(--space-4) + 1.25rem);
+}

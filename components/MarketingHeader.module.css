@@ -116,3 +116,27 @@
   .desktopNav { display: block; }
   .mobileMenu { display: none; }
 }
+
+/* Members sign-in: a pill from 480px; on small phones it lives inside the menu instead. */
+.enter {
+  display: none;
+  align-items: center;
+  min-height: var(--tap-min);
+  padding-inline: var(--space-4);
+  border-radius: var(--radius-pill);
+  border: var(--border-strong-width) solid var(--btn-outline);
+  color: var(--btn-outline);
+  font-size: var(--fs-small);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.enter:hover {
+  background: var(--lavender-50);
+  color: var(--btn-outline);
+}
+
+@media (min-width: 480px) {
+  .enter { display: inline-flex; }
+  .enterItem { display: none; }
+}
