@@ -14,7 +14,7 @@ export const metadata: Metadata = { title: "Confirmar acceso" };
  */
 export default async function ConfirmPage({ searchParams }: { searchParams: Promise<{ token?: string }> }) {
   const { token = "" } = await searchParams;
-  const usable = token ? await linkIsUsable(getDb(), token, new Date()) : false;
+  const usable = token ? await linkIsUsable(getDb(), token, new Date(), ["welcome", "login", "device_change"]) : false;
   if (!usable) {
     return (
       <>

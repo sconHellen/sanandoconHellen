@@ -3,7 +3,7 @@
  * acceptance and one active playback per account. Takes the Drizzle instance as a parameter
  * so routes, Server Actions and the integration tests share the same code.
  */
-import { and, count, eq, gt, isNull, lt, ne, sql } from "drizzle-orm";
+import { and, count, eq, gt, inArray, isNull, lt, ne, sql } from "drizzle-orm";
 import { ACCESS } from "../../config/access.ts";
 import * as schema from "../../db/schema.ts";
 import type { Db, Tx } from "../../db/types.ts";
@@ -14,7 +14,7 @@ const { accessTokens, auditLog, devices, entitlements, legalAcceptances, legalDo
 const MIN = 60 * 1000;
 const DAY = 24 * 60 * MIN;
 
-export type LinkPurpose = "welcome" | "login" | "device_change" | "revoke_device";
+export type LinkPurpose = "welcome" | "login" | "device_change" | "revoke_device" | "admin_enroll";
 
 // ---------------------------------------------------------------- users
 
@@ -54,25 +54,23 @@ export async function consumeAccessLink(db: Db | Tx, token: string, now: Date, e
   const used = await db
     .update(accessTokens)
     .set({ usedAt: now })
-    .where(and(eq(accessTokens.tokenHash, hash), isNull(accessTokens.usedAt), gt(accessTokens.expiresAt, now)))
+    // The purpose is part of the condition: a link of another kind is never spent here.
+    .where(and(eq(accessTokens.tokenHash, hash), isNull(accessTokens.usedAt), gt(accessTokens.expiresAt, now), expected ? inArray(accessTokens.purpose, expected) : undefined))
     .returning({ userId: accessTokens.userId, purpose: accessTokens.purpose, deviceId: accessTokens.deviceId });
   const row = used[0];
-  if (row) {
-    if (expected && !expected.includes(row.purpose)) return { ok: false, reason: "invalid" };
-    return { ok: true, userId: row.userId, purpose: row.purpose, deviceId: row.deviceId };
-  }
-  const existing = await db.select({ usedAt: accessTokens.usedAt, expiresAt: accessTokens.expiresAt }).from(accessTokens).where(eq(accessTokens.tokenHash, hash)).limit(1);
-  if (!existing[0]) return { ok: false, reason: "invalid" };
+  if (row) return { ok: true, userId: row.userId, purpose: row.purpose, deviceId: row.deviceId };
+  const existing = await db.select({ usedAt: accessTokens.usedAt, expiresAt: accessTokens.expiresAt, purpose: accessTokens.purpose }).from(accessTokens).where(eq(accessTokens.tokenHash, hash)).limit(1);
+  if (!existing[0] || (expected && !expected.includes(existing[0].purpose))) return { ok: false, reason: "invalid" };
   return { ok: false, reason: existing[0].usedAt ? "used" : "expired" };
 }
 
 /** Peeks whether a link is still usable, without consuming it (for the confirmation page). */
-export async function linkIsUsable(db: Db, token: string, now: Date): Promise<boolean> {
+export async function linkIsUsable(db: Db, token: string, now: Date, purposes?: LinkPurpose[]): Promise<boolean> {
   if (!token || token.length > 200) return false;
   const rows = await db
     .select({ id: accessTokens.id })
     .from(accessTokens)
-    .where(and(eq(accessTokens.tokenHash, hashToken(token)), isNull(accessTokens.usedAt), gt(accessTokens.expiresAt, now)))
+    .where(and(eq(accessTokens.tokenHash, hashToken(token)), isNull(accessTokens.usedAt), gt(accessTokens.expiresAt, now), purposes ? inArray(accessTokens.purpose, purposes) : undefined))
     .limit(1);
   return Boolean(rows[0]);
 }

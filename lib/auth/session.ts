@@ -19,6 +19,11 @@ export async function setSessionCookies(sessionToken: string, deviceId: string) 
   jar.set(DEVICE_COOKIE, deviceId, { ...base, maxAge: 400 * 24 * 3600 });
 }
 
+/** Remembers a device waiting for review, so that after approval this browser is recognised. */
+export async function setDeviceCookie(deviceId: string) {
+  (await cookies()).set(DEVICE_COOKIE, deviceId, { ...base, maxAge: 400 * 24 * 3600 });
+}
+
 export async function clearSessionCookie() {
   (await cookies()).delete({ name: SESSION_COOKIE, ...base });
 }

@@ -7,7 +7,7 @@ import { getDb } from "@/db/client";
 import { deviceLabel } from "@/lib/auth/device-label";
 import { sendAccessLink, sendNewDeviceNotice } from "@/lib/auth/mailer";
 import { acceptLegal, consumeAccessLink, findActiveUserByEmail, revokeDeviceWithLink, revokeSessionToken, signInDevice, userEntitlements } from "@/lib/auth/service";
-import { clearSessionCookie, DEVICE_COOKIE, getMember, SESSION_COOKIE, setSessionCookies } from "@/lib/auth/session";
+import { clearSessionCookie, DEVICE_COOKIE, setDeviceCookie, getMember, SESSION_COOKIE, setSessionCookies } from "@/lib/auth/session";
 import { sendEmail } from "@/lib/email/send";
 import { rateLimit } from "@/lib/rate-limit";
 import { SITE_URL } from "@/lib/site";
@@ -67,7 +67,10 @@ export async function confirmAccess(formData: FormData): Promise<void> {
   const jar = await cookies();
   const label = deviceLabel((await headers()).get("user-agent") ?? "");
   const result = await signInDevice(db, { userId: link.userId, deviceCookie: jar.get(DEVICE_COOKIE)?.value ?? null, label, now });
-  if (result.kind === "pending_review") redirect("/acceso/revisar");
+  if (result.kind === "pending_review") {
+    await setDeviceCookie(result.deviceId);
+    redirect("/acceso/revisar");
+  }
 
   await setSessionCookies(result.sessionToken, result.deviceId);
   if (result.kind === "new_device" && result.replacedDeviceIds.length) {
