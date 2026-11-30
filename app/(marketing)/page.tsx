@@ -165,8 +165,9 @@ export default async function HomePage() {
           <article className={styles.card}>
             <h3>Tu meditación personalizada</h3>
             <p>
-              Después de unirte te llega un formulario: me cuentas qué estás viviendo y cómo te quieres sentir. Con tu historia
-              creo una meditación de 15 a 20 minutos con tu nombre, y te llega a tu correo entre 8 y 10 días después de unirte.
+              Te llega un formulario: me cuentas qué estás viviendo y cómo te quieres sentir. Con tu historia creo una meditación
+              de 15 a 20 minutos con tu nombre, y te llega a tu correo entre 8 y 10 días después de enviarlo. Con Premium anual,
+              el formulario te llega apenas te unes; con Premium mensual, a partir de tu tercer mes.
             </p>
           </article>
           <article className={styles.card}>
@@ -201,7 +202,7 @@ export default async function HomePage() {
             <p className={styles.servicePrice}>{formatUsd(SERVICES.custom_meditation.priceUsd ?? 0)} USD</p>
             <p>
               Me cuentas en un formulario qué estás viviendo y cómo te quieres sentir. Te llega tu meditación de 15 a 20
-              minutos, con tu nombre, entre 8 y 10 días después de tu compra.
+              minutos, con tu nombre, entre 8 y 10 días después de enviar el formulario.
             </p>
             <a className={`${buttons.primary} ${buttons.small} ${styles.cardCta}`} href={checkoutHref(SERVICES.custom_meditation, "#uno-a-uno")}>
               Pedir mi meditación
