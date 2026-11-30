@@ -3,9 +3,10 @@ import { notFound } from "next/navigation";
 import buttons from "@/components/Button.module.css";
 import { getDb } from "@/db/client";
 import { ACTION_LABEL, DEVICE_STATUS_LABEL, fmtDate, label, ORDER_STATUS_LABEL, PLAN_LABEL, SERVICE_LABEL, SUB_STATUS_LABEL } from "@/lib/admin/format";
-import { personDetail } from "@/lib/admin/ops";
+import { isCourtesy, personDetail } from "@/lib/admin/ops";
+import { CourtesyForm } from "@/components/admin/CourtesyForm";
 import { requireAdmin } from "@/lib/admin/session";
-import { approveDeviceAction, erasePersonAction, rejectDeviceAction, resendAccessLinkAction } from "../../../actions";
+import { approveDeviceAction, erasePersonAction, rejectDeviceAction, resendAccessLinkAction, revokeCourtesyAction } from "../../../actions";
 import styles from "../../panel.module.css";
 
 export const metadata: Metadata = { title: "Persona" };
@@ -125,11 +126,25 @@ export default async function Person({ params, searchParams }: { params: Promise
             <tbody>
               {p.subscriptions.map((s) => (
                 <tr key={s.id}>
-                  <td>{label(PLAN_LABEL, s.planKey)}</td>
-                  <td>{label(SUB_STATUS_LABEL, s.status)}</td>
+                  <td>{isCourtesy(s.hotmartSubscriberCode) ? `Cortesía ${s.tier === "premium" ? "Premium" : "Básico"}` : label(PLAN_LABEL, s.planKey)}</td>
+                  <td>
+                    {isCourtesy(s.hotmartSubscriberCode)
+                      ? s.status === "revoked"
+                        ? "Quitada"
+                        : s.currentPeriodEnd && s.currentPeriodEnd > new Date()
+                          ? "Activa"
+                          : "Terminada"
+                      : label(SUB_STATUS_LABEL, s.status)}
+                    {isCourtesy(s.hotmartSubscriberCode) && s.status !== "revoked" && s.currentPeriodEnd && s.currentPeriodEnd > new Date() ? (
+                      <form action={revokeCourtesyAction}>
+                        <input type="hidden" name="id" value={s.id} />
+                        <button type="submit" className={`${buttons.outline} ${buttons.small}`}>Quitar cortesía</button>
+                      </form>
+                    ) : null}
+                  </td>
                   <td>{fmtDate(s.currentPeriodEnd, false)}</td>
                   <td>{fmtDate(s.graceUntil, false)}</td>
-                  <td>{s.hotmartSubscriberCode ?? "—"}</td>
+                  <td>{isCourtesy(s.hotmartSubscriberCode) ? "— (cortesía)" : s.hotmartSubscriberCode ?? "—"}</td>
                 </tr>
               ))}
               {p.subscriptions.length ? null : (
@@ -168,6 +183,13 @@ export default async function Person({ params, searchParams }: { params: Promise
           </>
         ) : null}
       </section>
+
+      {user.deletedAt ? null : (
+        <details className={styles.card}>
+          <summary>Dar acceso de cortesía</summary>
+          <CourtesyForm email={user.email} />
+        </details>
+      )}
 
       <section className={styles.card}>
         <h2>Actividad reciente</h2>

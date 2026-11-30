@@ -17,6 +17,7 @@ Para usar otro dispositivo (por ejemplo, el ordenador además del móvil): entra
 |---|---|
 | **Resumen** | Personas con plan activo (por plan), ingreso recurrente mensual estimado, altas y bajas del mes, pedidos, regalos. **Cambios de dispositivo en revisión** con Aprobar / Rechazar. Aviso si algún pago de Hotmart falló. |
 | **Personas** | Buscar por correo o nombre. Ficha con plan, estado, dispositivos, documentos aceptados, pedidos y actividad. **Reenviar enlace de acceso**, **Exportar sus datos (RGPD)** y **Borrar la cuenta (RGPD)**. |
+| **Personas → Dar acceso de cortesía** | Básico o Premium por 7 días, 30 días, 3 meses o 1 año **sin pasar por Hotmart** (pruebas, colaboraciones, regalos). Crea la cuenta si no existe y, si marcas la casilla, le envía su enlace de acceso. Termina sola; desde la ficha se puede **Quitar cortesía** antes. No cuenta como venta en el Resumen. |
 | **Suscripciones** | Todas, con filtro por estado: activa, pago atrasado, cancelada, revocada, vencida. |
 | **Pedidos** | Servicios sueltos comprados en Hotmart. |
 | **Hotmart** | Cada aviso recibido, con su estado. **Reintentar** los que fallaron. Lista *Para revisar* (reclamos y casos especiales). |
