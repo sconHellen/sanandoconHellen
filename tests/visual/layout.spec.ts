@@ -8,6 +8,7 @@ const PAGES = [
   { name: "landing", path: "/" },
   { name: "miembros", path: "/miembros", member: true },
   { name: "acceso", path: "/acceso/entrar" },
+  { name: "gracias", path: "/acceso/gracias" },
 ] as const;
 
 for (const page of PAGES) {
