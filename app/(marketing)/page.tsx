@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import Image from "next/image";
 import buttons from "@/components/Button.module.css";
 import { ChatIcon } from "@/components/icons";
@@ -133,6 +134,9 @@ export default async function HomePage() {
             text="Las que tienen candado se abren con tu regalo o con cualquiera de los planes."
           />
           <Catalog initialAccess={access} show="meditations" />
+          <p className={styles.centerCta}>
+            <Link href="/meditaciones">Conoce cada meditación en detalle</Link>
+          </p>
         </div>
       </section>
 
@@ -147,6 +151,7 @@ export default async function HomePage() {
           />
           <Catalog initialAccess={access} show="breathings" />
           <div className={styles.centerCta}>
+            <Link href="/respiraciones">Cómo se hace cada respiración</Link>
             <a className={buttons.primary} href="#planes">
               Abrir todo con un plan
             </a>

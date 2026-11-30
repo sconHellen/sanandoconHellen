@@ -10,10 +10,11 @@ const EXPLORE = [
 ];
 
 const LANDING = [
-  { href: "#que-incluye", label: "Qué incluye" },
-  { href: "#premium", label: "Premium" },
-  { href: "#planes", label: "Planes" },
-  { href: "#uno-a-uno", label: "1 a 1" },
+  { href: "/meditaciones", label: "Meditaciones" },
+  { href: "/respiraciones", label: "Respiraciones" },
+  { href: "/#premium", label: "Premium" },
+  { href: "/#planes", label: "Planes" },
+  { href: "/#uno-a-uno", label: "1 a 1" },
 ];
 
 export function SiteFooter({ variant }: { variant: "marketing" | "members" }) {
