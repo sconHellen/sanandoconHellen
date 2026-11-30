@@ -23,6 +23,14 @@ test("members area redirects visitors to sign in", async ({ page }) => {
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Entrar");
 });
 
+test("thank-you page after paying points to the email and to a new link", async ({ page }) => {
+  await page.goto("/acceso/gracias");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("¡Gracias por darte este espacio!");
+  await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", /noindex/);
+  await page.getByRole("link", { name: "¿No te llegó? Pídelo aquí" }).click();
+  await expect(page).toHaveURL(/\/acceso\/entrar$/);
+});
+
 test("unknown emails get the same answer and no email", async ({ page, context }) => {
   await asNewVisitor(context);
   await page.goto("/acceso/entrar");

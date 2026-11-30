@@ -52,6 +52,16 @@ Hacen falta **dos juegos**: uno de **Sandbox** (pruebas) y otro de **Producción
 3. En la pestaña **Autenticación** del mismo menú está el **Hottok**: cópialo a `HOTMART_WEBHOOK_HOTTOK` (tabla del paso 1) y haz **Redeploy**.
 4. Usa el botón **Probar** de Hotmart: en **Vercel → Logs** no debe aparecer `invalid hottok`, y en Neon → tabla `hotmart_events` aparecerá el evento de prueba con estado `ignored` (los ejemplos de Hotmart usan productos ficticios; es lo esperado).
 
+## 2b · Página después de pagar
+
+Al terminar de pagar, Hotmart puede llevar a la persona a nuestra página de agradecimiento, que le explica que el acceso llega por correo y le da el botón *"¿No te llegó? Pídelo aquí"*.
+
+1. En Hotmart, abre el producto → configuración del checkout / **página de agradecimiento** (URL de redirección después de la compra). El nombre exacto del menú puede variar; búscalo en la ayuda de Hotmart como *página de agradecimiento*.
+2. Pega `https://www.sanandoconhellen.com/acceso/gracias` (en sandbox: `https://stg.sanandoconhellen.com/acceso/gracias`).
+3. Aplícalo a las cuatro ofertas.
+
+La página no da acceso por sí misma ni lee parámetros de Hotmart: el acceso solo llega por correo.
+
 ## 3 · Cambiar planes, precios, ofertas o enlaces de pago
 
 **Un solo archivo: `config/plans.ts`.** Para cada plan (Básico/Premium × mensual/anual) y cada servicio hay dos bloques, `sandbox` y `production`:

@@ -95,3 +95,11 @@
 .small {
   font-size: var(--fs-meta);
 }
+
+ul.note {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: 0;
+  padding-left: calc(var(--space-4) + 1.25rem);
+}
