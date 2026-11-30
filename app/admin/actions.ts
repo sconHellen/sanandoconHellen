@@ -54,7 +54,13 @@ export async function requestEnrollLink(_prev: EnrollRequestState, formData: For
       console.warn(`[admin] enrol link not sent: ${allowed.has(email) ? "this admin already has a passkey" : `email not in ADMIN_EMAILS (${allowed.size} configured)`}`);
     }
   } catch (e) {
-    console.error(`[admin] enrol link failed: ${e instanceof Error ? e.message : e}`);
+    // The driver's own message (e.g. "relation does not exist") is in `cause`; the endpoint id says which database.
+    const cause = e instanceof Error && e.cause instanceof Error ? e.cause.message : "";
+    let db = "unknown";
+    try {
+      db = new URL(process.env.DATABASE_URL ?? "").hostname.split(".")[0] ?? "unknown";
+    } catch {}
+    console.error(`[admin] enrol link failed (db=${db}): ${cause || (e instanceof Error ? e.message.split("\n")[0] : e)}`);
   }
   return { status: "sent" };
 }
