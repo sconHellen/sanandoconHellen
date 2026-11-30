@@ -27,6 +27,9 @@ Registro de decisiones tomadas por la dueña del proyecto. Donde difieran del br
 | 2026-11-29 | Pago atrasado | **5 días de gracia** con acceso antes de perderlo. | `GRACE_DAYS` en `config/plans.ts`. |
 | 2026-11-29 | Reclamo del comprador (`PURCHASE_PROTEST`) | **No se quita el acceso**; el caso se marca para revisión (`hotmart_review`). | `lib/hotmart/effects.ts`. |
 | 2026-11-29 | Webhook de producción | Registrado en Hotmart: `https://sanandoconhellen.com/api/hotmart/webhook`, versión 2.0.0, todos los eventos. Dominio propio `sanandoconhellen.com` activo. | — |
+| 2026-11-30 | Congruencia de lo que se promete | **Se mantiene "una meditación nueva cada mes"** (compromiso confirmado). Meditación personalizada de Premium: **anual, al unirse; mensual, desde el tercer mes**; llega 8–10 días después de enviar el formulario (misma regla en planes, sección Premium y preguntas frecuentes). Se dice claramente **"un dispositivo a la vez"** y se añaden los **Sonidos** a lo que incluye el plan. | `components/landing/Plans.tsx`, `content/faq.ts`, `app/(marketing)/page.tsx`. |
+| 2026-11-30 | Páginas públicas | El landing sigue siendo **una sola página de venta**; se añaden páginas públicas aparte para el catálogo (`/meditaciones`, `/meditaciones/<meditación>`, `/respiraciones`, `/respiraciones/<técnica>`), estáticas, para SEO. | — |
+| 2026-11-30 | Acceso de cortesía | El panel permite dar acceso Básico o Premium por un tiempo, sin Hotmart (pruebas, colaboraciones, regalos). | — |
 
 ## Abiertas
 
