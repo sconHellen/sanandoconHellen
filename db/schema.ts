@@ -34,7 +34,7 @@ export const subscriptionStatusEnum = pgEnum("subscription_status", [
   "expired",
 ]);
 export const hotmartEventStatusEnum = pgEnum("hotmart_event_status", ["pending", "processed", "failed", "ignored"]);
-export const accessTokenPurposeEnum = pgEnum("access_token_purpose", ["welcome", "login", "device_change", "revoke_device"]);
+export const accessTokenPurposeEnum = pgEnum("access_token_purpose", ["welcome", "login", "device_change", "revoke_device", "admin_enroll"]);
 export const deviceStatusEnum = pgEnum("device_status", ["active", "revoked", "pending_review"]);
 export const legalKindEnum = pgEnum("legal_kind", ["terms", "privacy", "cookies"]);
 export const availabilityEnum = pgEnum("availability", ["free", "locked", "soon"]);
@@ -155,6 +155,39 @@ export const playbackLocks = pgTable("playback_locks", {
   sessionId: uuid("session_id").references(() => sessions.id, { onDelete: "cascade" }),
   heartbeatAt: timestamp("heartbeat_at", { withTimezone: true }).notNull().defaultNow(),
 });
+
+// ---------- Admin (Hellen and Keyron; brief §12) ----------
+// Passkeys (WebAuthn) for the admin panel. Only the public key is stored.
+export const adminPasskeys = pgTable("admin_passkeys", {
+  id: id(),
+  userId: uuid("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+  credentialId: text("credential_id").notNull(), // base64url
+  publicKey: text("public_key").notNull(), // base64url COSE key
+  counter: integer("counter").notNull().default(0),
+  transports: jsonb("transports").$type<string[]>(),
+  label: text("label").notNull(),
+  createdAt: createdAt(),
+  lastUsedAt: timestamp("last_used_at", { withTimezone: true }),
+}, (t) => [uniqueIndex("admin_passkeys_credential_uq").on(t.credentialId), index("admin_passkeys_user_idx").on(t.userId)]);
+
+export const adminSessions = pgTable("admin_sessions", {
+  id: id(),
+  userId: uuid("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+  tokenHash: text("token_hash").notNull(),
+  createdAt: createdAt(),
+  expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+  revokedAt: timestamp("revoked_at", { withTimezone: true }),
+}, (t) => [uniqueIndex("admin_sessions_token_hash_uq").on(t.tokenHash)]);
+
+// One-time WebAuthn challenges (5 minutes). Looked up by the hash of a random id kept in a cookie.
+export const webauthnChallenges = pgTable("webauthn_challenges", {
+  id: id(),
+  keyHash: text("key_hash").notNull(),
+  challenge: text("challenge").notNull(),
+  purpose: text("purpose").notNull(), // register | login
+  userId: uuid("user_id").references(() => users.id, { onDelete: "cascade" }),
+  expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+}, (t) => [uniqueIndex("webauthn_challenges_key_uq").on(t.keyHash)]);
 
 // ---------- Legal ----------
 export const legalDocuments = pgTable("legal_documents", {

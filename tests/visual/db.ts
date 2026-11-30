@@ -5,10 +5,12 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import type { BrowserContext } from "@playwright/test";
+import { sql } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/postgres-js";
 import postgres from "postgres";
 import * as schema from "../../db/schema.ts";
 import { acceptLegal, LEGAL_KINDS, signInDevice } from "../../lib/auth/service.ts";
+import { generateToken, hashToken } from "../../lib/auth/tokens.ts";
 
 export const TEST_DB = process.env.TEST_DATABASE_URL;
 export const OUTBOX = join(process.cwd(), "tests/.outbox-e2e");
@@ -74,3 +76,14 @@ export const linkIn = (text: string, path: string) => {
   if (!m) throw new Error(`no ${path} link in email`);
   return new URL(m[0]).pathname + new URL(m[0]).search;
 };
+
+/** An admin session without the passkey ceremony (the ceremony has its own test). */
+export async function adminContext(context: BrowserContext, baseURL: string, email = "admin-sesion@prueba.test") {
+  const db = testDb();
+  const found = await db.select().from(schema.users).where(sql`lower(${schema.users.email}) = ${email}`);
+  const userId = found[0]?.id ?? (await db.insert(schema.users).values({ email, isAdmin: true }).returning({ id: schema.users.id }))[0]!.id;
+  const token = generateToken();
+  await db.insert(schema.adminSessions).values({ userId, tokenHash: hashToken(token), expiresAt: new Date(Date.now() + 3600_000) });
+  await context.addCookies([{ name: "__Host-sch_admin", value: token, url: baseURL.replace(/^http:/, "https:"), httpOnly: true, secure: true, sameSite: "Strict" }]);
+  return userId;
+}

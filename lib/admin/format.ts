@@ -1,0 +1,67 @@
+/** Spanish labels and formatting for the admin panel. */
+export const fmtDate = (d: Date | string | null | undefined, withTime = true) =>
+  d ? new Date(d).toLocaleString("es-ES", { dateStyle: "medium", ...(withTime ? { timeStyle: "short" } : {}), timeZone: "Europe/Malta" }) : "—";
+
+export const PLAN_LABEL: Record<string, string> = {
+  basic_monthly: "Básico mensual",
+  basic_yearly: "Básico anual",
+  premium_monthly: "Premium mensual",
+  premium_yearly: "Premium anual",
+};
+export const SERVICE_LABEL: Record<string, string> = {
+  custom_meditation: "Meditación creada para ti",
+  one_on_one: "Sesión 1 a 1",
+  accompaniment: "Acompañamiento",
+};
+export const SUB_STATUS_LABEL: Record<string, string> = {
+  active: "Activa",
+  past_due: "Pago atrasado",
+  canceled: "Cancelada",
+  revoked: "Revocada",
+  expired: "Vencida",
+};
+export const ORDER_STATUS_LABEL: Record<string, string> = {
+  approved: "Aprobado",
+  refunded: "Reembolsado",
+  chargeback: "Contracargo",
+  canceled: "Cancelado",
+  expired: "Vencido",
+  disputed: "En reclamo",
+};
+export const EVENT_STATUS_LABEL: Record<string, string> = {
+  pending: "Pendiente",
+  processed: "Procesado",
+  failed: "Falló",
+  ignored: "Ignorado",
+};
+export const DEVICE_STATUS_LABEL: Record<string, string> = {
+  active: "Activo",
+  revoked: "Revocado",
+  pending_review: "En revisión",
+};
+export const ACTION_LABEL: Record<string, string> = {
+  login: "Entró",
+  device_changed: "Cambió de dispositivo",
+  device_change_pending: "Cambio de dispositivo en revisión",
+  device_revoked_by_owner: "Desconectó un dispositivo («No fui yo»)",
+  legal_accepted: "Aceptó documentos legales",
+  access_link_sent: "Enlace de acceso enviado",
+  hotmart_event: "Aviso de Hotmart",
+  hotmart_review: "Aviso de Hotmart para revisar",
+  hotmart_daily: "Revisión diaria de Hotmart",
+  hotmart_webhook_rejected: "Aviso rechazado (token inválido)",
+  admin_login: "Panel: entró",
+  admin_login_refused: "Panel: entrada rechazada",
+  admin_enroll_link_sent: "Panel: enlace para crear passkey",
+  admin_passkey_added: "Panel: passkey añadida",
+  admin_passkey_deleted: "Panel: passkey eliminada",
+  admin_device_approved: "Panel: dispositivo aprobado",
+  admin_device_rejected: "Panel: dispositivo rechazado",
+  admin_access_link_resent: "Panel: enlace reenviado",
+  admin_gdpr_export: "Panel: datos exportados (RGPD)",
+  admin_gdpr_erase: "Panel: cuenta borrada (RGPD)",
+  admin_hotmart_retry: "Panel: aviso reintentado",
+  admin_gift_export: "Panel: lista del regalo descargada",
+};
+export const label = (map: Record<string, string>, key: string | null | undefined) => (key ? map[key] ?? key : "—");
+export const formatMoney = (n: number) => n.toLocaleString("es-ES", { style: "currency", currency: "USD" });

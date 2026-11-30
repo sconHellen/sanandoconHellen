@@ -1,0 +1,50 @@
+# Panel de administración
+
+`/admin` · solo para Hellen y Keyron (brief §12). No se indexa.
+
+## 1. Primera vez (cada persona, en su dispositivo)
+
+1. En Vercel, la variable **`ADMIN_EMAILS`** debe tener los dos correos separados por comas, en **Production** y en **Preview**. Después, redeploy.
+2. Abre `https://www.sanandoconhellen.com/admin` → *¿Primera vez o perdiste tu dispositivo?* → escribe tu correo → **Enviarme el enlace**.
+3. Abre el correo *"Activa tu acceso al panel de administración"* **en el dispositivo que vas a usar** → **Crear mi passkey** → huella, cara o PIN.
+4. Listo: desde ahora entras con **Entrar con passkey**, sin correo ni contraseña.
+
+Para usar otro dispositivo (por ejemplo, el ordenador además del móvil): entra con el que ya tienes, ve a **Seguridad** → **Añadir passkey de este dispositivo**. Si tu passkey se guarda en iCloud o en Google, ya funciona en tus otros dispositivos de esa cuenta.
+
+## 2. Qué hay en cada sección
+
+| Sección | Para qué |
+|---|---|
+| **Resumen** | Personas con plan activo (por plan), ingreso recurrente mensual estimado, altas y bajas del mes, pedidos, regalos. **Cambios de dispositivo en revisión** con Aprobar / Rechazar. Aviso si algún pago de Hotmart falló. |
+| **Personas** | Buscar por correo o nombre. Ficha con plan, estado, dispositivos, documentos aceptados, pedidos y actividad. **Reenviar enlace de acceso**, **Exportar sus datos (RGPD)** y **Borrar la cuenta (RGPD)**. |
+| **Suscripciones** | Todas, con filtro por estado: activa, pago atrasado, cancelada, revocada, vencida. |
+| **Pedidos** | Servicios sueltos comprados en Hotmart. |
+| **Hotmart** | Cada aviso recibido, con su estado. **Reintentar** los que fallaron. Lista *Para revisar* (reclamos y casos especiales). |
+| **Regalo** | Correos que pidieron el regalo, con su consentimiento. **Descargar CSV**. |
+| **Actividad** | Registro de auditoría: accesos, cambios de dispositivo, pagos y todo lo hecho en el panel (con quién lo hizo). |
+| **Seguridad** | Quién puede administrar y las passkeys de cada persona. |
+
+## 3. Seguridad
+
+- **Quién**: solo los correos de `ADMIN_EMAILS`. Si se quita uno, esa persona pierde el acceso en su siguiente clic, aunque tenga passkey.
+- **Cómo**: passkey (WebAuthn) con verificación de la persona (huella, cara o PIN). En el servidor solo se guarda la clave **pública**.
+- **Correo solo para la primera passkey**: el enlace por correo solo se envía si esa persona **no tiene ninguna** passkey. Así, quien robe el correo no puede añadir un dispositivo.
+- **Dispositivo perdido**: la otra persona entra a **Seguridad** → *Eliminar (dispositivo perdido)*. Eso cierra la sesión de quien lo perdió y le permite crear una passkey nueva por correo. Si las dos pierden sus dispositivos a la vez, hace falta un desarrollador (borrar sus filas en `admin_passkeys`).
+- **Sesión**: 12 horas, cookie `__Host-sch_admin` (`httpOnly`, `Secure`, `SameSite=Strict`), separada de la de miembros.
+- **Acciones**: todas pasan por el servidor, que vuelve a comprobar la sesión, y quedan en el registro de actividad.
+- **Límites**: 3 enlaces por hora y 20 intentos de passkey cada 10 minutos por IP.
+- **Exportación CSV**: las celdas que empiezan por `=`, `+`, `-` o `@` se neutralizan para que Excel no las ejecute.
+
+## 4. Borrar una cuenta (RGPD)
+
+1. **Primero**, cancela su suscripción en Hotmart. Si no, el próximo cobro vuelve a crear la cuenta.
+2. En su ficha → *Borrar la cuenta* → escribe su correo para confirmar.
+3. Se borran correo, nombre, dispositivos, sesiones, progreso, aceptaciones y su correo de la lista del regalo, y se quitan sus datos de los avisos de Hotmart guardados. Quedan los registros de pago **sin datos personales** (contabilidad).
+4. Las cuentas de administración no se borran desde el panel.
+
+## 5. Pendiente
+
+- [ ] Poner `ADMIN_EMAILS` en Vercel (Production y Preview) y aplicar la migración `0004_admin.sql` en las dos bases.
+- [ ] *Casos prioritarios* de la moderación (sección 9 del brief): se añadirán al panel cuando exista la moderación.
+- [ ] Sesiones 1 a 1 y encuentros de Calendly: tras la conversación con Hellen.
+- [ ] Plazos de retención del registro de actividad (con la política de privacidad).
