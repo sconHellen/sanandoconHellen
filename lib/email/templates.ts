@@ -51,3 +51,15 @@ export function newDeviceEmail(input: { name?: string | null; deviceLabel: strin
   const text = `${input.name ? `Hola, ${input.name}:` : "Hola:"}\n\nTu cuenta se abrió en ${input.deviceLabel} el ${when} (hora de Malta). El dispositivo anterior se desconectó.\n\nSi no fuiste tú, desconéctalo: ${input.revokeUrl}`;
   return { subject, html, text };
 }
+
+export function adminEnrollEmail(input: { url: string }) {
+  const subject = "Activa tu acceso al panel de administración";
+  const html = layout(
+    subject,
+    `<p>Hola:</p><p>Con este enlace creas tu <strong>passkey</strong> (la huella, la cara o el PIN de tu dispositivo) para entrar al panel de administración de Sanando con Hellen.</p>${button(input.url, "Crear mi passkey")}
+<p style="font-size:14px">Sirve <strong>una sola vez</strong> y vence en <strong>${ACCESS.linkMinutes} minutos</strong>. Ábrelo en el dispositivo que vas a usar.</p>
+<p style="font-size:14px">¿No lo pediste? Ignora este correo: sin tu dispositivo nadie puede entrar.</p>`,
+  );
+  const text = `Hola:\n\nCrea tu passkey para el panel de administración: ${input.url}\n\nSirve una sola vez y vence en ${ACCESS.linkMinutes} minutos.\n\n¿No lo pediste? Ignora este correo.`;
+  return { subject, html, text };
+}

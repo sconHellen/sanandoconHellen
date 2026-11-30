@@ -3,7 +3,7 @@
 Landing público + app de miembros de meditaciones. Next.js 16 · React 19 · TypeScript · PostgreSQL (Drizzle) · Vercel.
 
 - Brief y fuente de verdad: [`CLAUDE.md`](CLAUDE.md)
-- Fases: [`docs/PHASE-1.md`](docs/PHASE-1.md) · [`docs/PHASE-2.md`](docs/PHASE-2.md) · [`docs/PHASE-3.md`](docs/PHASE-3.md) · [`docs/PHASE-4.md`](docs/PHASE-4.md) · Acceso: [`docs/ACCESS.md`](docs/ACCESS.md)
+- Fases: [`docs/PHASE-1.md`](docs/PHASE-1.md) · [`docs/PHASE-2.md`](docs/PHASE-2.md) · [`docs/PHASE-3.md`](docs/PHASE-3.md) · [`docs/PHASE-4.md`](docs/PHASE-4.md) · Acceso: [`docs/ACCESS.md`](docs/ACCESS.md) · Panel: [`docs/ADMIN.md`](docs/ADMIN.md)
 - Dependencias justificadas: [`docs/DEPENDENCIES.md`](docs/DEPENDENCIES.md)
 - Decisiones confirmadas: [`docs/DECISIONS.md`](docs/DECISIONS.md)
 - Puesta en marcha en Vercel: [`docs/VERCEL.md`](docs/VERCEL.md)

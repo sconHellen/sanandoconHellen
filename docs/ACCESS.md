@@ -52,7 +52,7 @@ Reembolso o contracargo: Hotmart → `sessions.revoke` (Fase 3) cierra la sesió
 ## 5. Operación
 
 - **Alguien no recibe el correo**: que revise spam y pida otro en `/acceso/entrar`. En Resend → *Emails* se ve si se entregó.
-- **Cambio de dispositivo en revisión**: hoy se resuelve en la base (`devices.status` de `pending_review` a `active`, revocando el anterior) — [PENDIENTE: panel de administración, Fase 7].
+- **Cambio de dispositivo en revisión**: en el panel (`/admin`, sección *Cambios de dispositivo en revisión*) → **Aprobar** (el anterior se desconecta y la persona recibe un enlace) o **Rechazar**. Ver [`ADMIN.md`](ADMIN.md).
 - **Registro**: `audit_log` guarda `access_link_sent`, `login`, `device_changed`, `device_change_pending`, `device_revoked_by_owner`, `legal_accepted`.
 
 ## 6. Privacidad (RGPD)

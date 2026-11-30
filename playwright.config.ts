@@ -20,6 +20,7 @@ export default defineConfig({
       MEDIA_LOCAL_DIR: "tests/fixtures/media",
       EMAIL_OUTBOX_DIR: "tests/.outbox-e2e",
       APP_URL: `http://localhost:${PORT}`,
+      ADMIN_EMAILS: "admin-e2e@prueba.test,admin-dos@prueba.test,admin-sesion@prueba.test",
       ...(db ? { DATABASE_URL: db } : {}),
     },
     url: `http://localhost:${PORT}`,
