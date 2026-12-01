@@ -133,6 +133,10 @@ Cada meditación nueva llega como un `.zip` con `index.html` (la escena), `voz.m
 | `divino` | Conectar con lo divino |
 | `angel` | Tu ángel de la guarda |
 | `arcangeles` | Arcángeles Miguel y Rafael |
+| `escalera` | Subir la escalera de las emociones |
+| `ansiedad` | Liberarte de la ansiedad y volver al presente |
+| `volver` | Volver a ti en 7 minutos |
+| `futuro` | Miedo al futuro |
 
 La música propia se guarda en `meditaciones/musica/<id>-musica.mp4` y solo la oye quien tiene un plan (como las voces).
 

@@ -31,10 +31,10 @@ Registro de decisiones tomadas por la dueña del proyecto. Donde difieran del br
 | 2026-11-30 | Páginas públicas | El landing sigue siendo **una sola página de venta**; se añaden páginas públicas aparte para el catálogo (`/meditaciones`, `/meditaciones/<meditación>`, `/respiraciones`, `/respiraciones/<técnica>`), estáticas, para SEO. | — |
 | 2026-11-30 | Acceso de cortesía | El panel permite dar acceso Básico o Premium por un tiempo, sin Hotmart (pruebas, colaboraciones, regalos). | — |
 | 2026-12-01 | Espacio divino | Llegaron sus 3 paquetes: **Conectar con lo divino** (14 min), **Tu ángel de la guarda** (16 min) y **Arcángeles Miguel y Rafael** (16 min). Dejan de ser "Próximamente". Traen **música propia** sincronizada con la voz (no un fondo a elegir). | Datos en `content/meditations.json`; audios con `npm run media:paquete` + `media:upload`. Falta su **descripción**, "lo que te puede regalar" y el dato curioso: mientras tanto se muestra la frase de propósito. |
+| 2026-12-01 | Entrar en calma | Llegaron sus 4 paquetes: **Subir la escalera de las emociones** (19 min), **Liberarte de la ansiedad y volver al presente** (17 min), **Volver a ti en 7 minutos** (7 min) y **Miedo al futuro** (16 min). Con esto, **las 19 meditaciones del catálogo están disponibles**; ya no queda nada en "Próximamente". También traen música propia. | Igual que Espacio divino. Faltan descripción, "lo que te puede regalar" y dato curioso. |
 
 ## Abiertas
 
 
-- Paquete de "Entrar en calma" (HTML + audios).
-- Espacio divino: descripción, "lo que te puede regalar" y dato curioso de sus 3 meditaciones.
+- Espacio divino y Entrar en calma: descripción, "lo que te puede regalar" y dato curioso de sus 7 meditaciones.
 - Confirmación final de la biografía.
