@@ -16,15 +16,15 @@ const none = { gift: false, breathing: false };
 const gift = { gift: true, breathing: false };
 const plan = { gift: false, breathing: true };
 
-test("data: 6 groups in the hub order, 15 meditations with voice files, only «Entrar en calma» pending", () => {
+test("data: 6 groups in the hub order, all 19 meditations with voice files, nothing pending", () => {
   assert.deepEqual(data.groups.map((g: { title: string }) => g.title), ["Entrar en calma", "Sanar", "Manifestar", "Espacio divino", "Mañanas cortas", "Noches"]);
-  assert.equal(Object.keys(data.meditations).length, 15);
+  assert.equal(Object.keys(data.meditations).length, 19);
   for (const m of Object.values<{ file: string; ch: unknown[]; ln: unknown[]; end: number }>(data.meditations)) {
     assert.match(m.file, /\.mp4$/);
     assert.ok(m.ch.length > 0 && m.ln.length > 0 && m.end > 0);
   }
   const pending = data.groups.flatMap((g: { pending: unknown[] }) => g.pending);
-  assert.equal(pending.length, 4);
+  assert.equal(pending.length, 0);
 });
 
 test("keys: versioned voice names and shared music", () => {
@@ -34,10 +34,10 @@ test("keys: versioned voice names and shared music", () => {
   assert.equal(soundKey("x.mp4"), "meditaciones/fondos/x.mp4");
 });
 
-test("Espacio divino: own music track kept in sync with the voice, plan only", () => {
-  for (const id of ["divino", "angel", "arcangeles"]) {
+test("Espacio divino and Entrar en calma: own music track kept in sync with the voice, plan only", () => {
+  for (const id of ["divino", "angel", "arcangeles", "escalera", "ansiedad", "volver", "futuro"]) {
     const m = data.meditations[id];
-    assert.equal(m.group, "Espacio divino");
+    assert.ok(["Espacio divino", "Entrar en calma"].includes(m.group));
     assert.equal(resolveMeditationAsset(["voz", id], index)?.key, `meditaciones/voz/${id}.mp4`);
     const music = resolveMeditationAsset(["musica", id], index);
     assert.equal(music?.key, `meditaciones/musica/${id}-musica.mp4`);
@@ -50,7 +50,7 @@ test("Espacio divino: own music track kept in sync with the voice, plan only", (
 });
 
 test("unknown or tricky paths never resolve", () => {
-  for (const bad of [["voz"], ["voz", "escalera"], ["voz", "../x"], ["voz", "constructor"], ["voz", "__proto__"], ["fondo", "nope"], ["escenas", "gratitud"], ["voz", "gratitud", "x"]]) {
+  for (const bad of [["voz"], ["voz", "no-existe"], ["voz", "../x"], ["voz", "constructor"], ["voz", "__proto__"], ["fondo", "nope"], ["escenas", "gratitud"], ["voz", "gratitud", "x"]]) {
     assert.equal(resolveMeditationAsset(bad, index), null, bad.join("/"));
   }
 });

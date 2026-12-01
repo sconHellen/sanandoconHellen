@@ -124,11 +124,12 @@ test.describe("catalogue with dialogs", () => {
     await expect(dialog(page).getByText("Lo que te puede regalar")).toBeVisible();
   });
 
-  test("meditations show their real data; pending groups are 'Próximamente'", async ({ page }) => {
+  test("meditations show their real data; nothing is 'Próximamente' any more", async ({ page }) => {
     await page.goto("/");
     const calma = page.locator("#que-incluye article", { hasText: "Entrar en calma" });
     await expect(calma.locator("li")).toHaveCount(4);
-    await expect(calma.getByText("Próximamente")).toHaveCount(4);
+    await expect(item(page, "Volver a ti en 7 minutos")).toContainText("7 min · Para momentos de mucho estrés");
+    await expect(page.locator("#que-incluye").getByText("Próximamente")).toHaveCount(0);
     await expect(item(page, "Sanando a mamá")).toContainText("21 min · Soltar y comprender");
     await item(page, "Sanando a mamá").click();
     await expect(dialog(page).getByRole("heading", { name: "Sanando a mamá" })).toBeVisible();
@@ -138,7 +139,8 @@ test.describe("catalogue with dialogs", () => {
 
   test("meditation audio access is enforced by the server", async ({ page, request }) => {
     expect((await request.get("/api/media/meditaciones/voz/gratitud")).status()).toBe(403);
-    expect((await request.get("/api/media/meditaciones/voz/escalera")).status()).toBe(404); // pending: no audio yet
+    expect((await request.get("/api/media/meditaciones/voz/no-existe")).status()).toBe(404);
+    expect((await request.get("/api/media/meditaciones/musica/escalera")).status()).toBe(403); // own music: plan only
     expect((await request.get("/api/media/meditaciones/escenas/gratitud")).status()).toBe(404);
     await unlockGift(page);
     for (const path of ["voz/gratitud", "fondo/amanecer"]) {
