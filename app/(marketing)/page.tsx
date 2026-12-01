@@ -6,6 +6,7 @@ import { ChatIcon } from "@/components/icons";
 import { JsonLd } from "@/components/JsonLd";
 import { GiftSection } from "@/components/landing/GiftSection";
 import { Plans } from "@/components/landing/Plans";
+import { whatsappHref } from "@/config/contact";
 import { SERVICES, checkoutHref, formatUsd } from "@/config/plans";
 import { Catalog } from "@/components/landing/Catalog";
 import { BREATHINGS } from "@/content/breathing";
@@ -224,9 +225,14 @@ export default async function HomePage() {
           <article className={styles.card}>
             <h3>Acompañamiento personalizado</h3>
             <p>Un proceso personal, a tu medida y a tu ritmo. Escríbeme y conversamos qué necesitas.</p>
-            <span className={`${buttons.outline} ${buttons.small} ${styles.cardCta}`} aria-disabled="true">
-              <ChatIcon /> Escríbeme por WhatsApp [PENDIENTE: enlace]
-            </span>
+            <a
+              className={`${buttons.outline} ${buttons.small} ${styles.cardCta}`}
+              href={whatsappHref("Hola, Hellen. Me interesa el acompañamiento personalizado.")}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <ChatIcon /> Escríbeme por WhatsApp
+            </a>
           </article>
         </div>
       </section>

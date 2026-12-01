@@ -68,7 +68,7 @@ export interface Service {
 export const SERVICES: Record<ServiceKey, Service> = {
   custom_meditation: { priceUsd: 22, hotmart: { sandbox: { ...EMPTY }, production: { ...EMPTY } } },
   one_on_one: { priceUsd: 55, hotmart: { sandbox: { ...EMPTY }, production: { ...EMPTY } } }, // booked via Calendly after payment
-  accompaniment: { priceUsd: null, hotmart: { sandbox: { ...EMPTY }, production: { ...EMPTY } } }, // [PENDIENTE: enlace de WhatsApp]
+  accompaniment: { priceUsd: null, hotmart: { sandbox: { ...EMPTY }, production: { ...EMPTY } } }, // contact via WhatsApp (config/contact.ts)
 };
 
 /** Days a subscriber keeps access after a payment is late (PURCHASE_DELAYED). Confirmed 2026-11-29. */

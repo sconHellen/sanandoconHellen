@@ -107,3 +107,10 @@ test.describe("landing", () => {
     expect((await page.goto("/legal/otra"))?.status()).toBe(404);
   });
 });
+
+test("accompaniment opens Hellen's WhatsApp with a pre-filled message", async ({ page }) => {
+  await page.goto("/");
+  const link = page.getByRole("link", { name: "Escríbeme por WhatsApp" });
+  await expect(link).toHaveAttribute("href", /^https:\/\/wa\.me\/50663120838\?text=Hola/);
+  await expect(link).toHaveAttribute("rel", /noopener/);
+});

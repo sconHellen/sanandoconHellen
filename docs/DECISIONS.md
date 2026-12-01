@@ -32,6 +32,9 @@ Registro de decisiones tomadas por la dueña del proyecto. Donde difieran del br
 | 2026-11-30 | Acceso de cortesía | El panel permite dar acceso Básico o Premium por un tiempo, sin Hotmart (pruebas, colaboraciones, regalos). | — |
 | 2026-12-01 | Espacio divino | Llegaron sus 3 paquetes: **Conectar con lo divino** (14 min), **Tu ángel de la guarda** (16 min) y **Arcángeles Miguel y Rafael** (16 min). Dejan de ser "Próximamente". Traen **música propia** sincronizada con la voz (no un fondo a elegir). | Datos en `content/meditations.json`; audios con `npm run media:paquete` + `media:upload`. Falta su **descripción**, "lo que te puede regalar" y el dato curioso: mientras tanto se muestra la frase de propósito. |
 | 2026-12-01 | Entrar en calma | Llegaron sus 4 paquetes: **Subir la escalera de las emociones** (19 min), **Liberarte de la ansiedad y volver al presente** (17 min), **Volver a ti en 7 minutos** (7 min) y **Miedo al futuro** (16 min). Con esto, **las 19 meditaciones del catálogo están disponibles**; ya no queda nada en "Próximamente". También traen música propia. | Igual que Espacio divino. Faltan descripción, "lo que te puede regalar" y dato curioso. |
+| 2026-12-01 | Fase 5 | **C1**: primero el reproductor con una escena común; las 19 escenas originales llegan después por tandas. Se construyen **todas** las ideas de la sección 10.1. **Sonidos**: los 9 fondos actuales; Hellen irá sumando nuevos (la pestaña se alimenta de la lista de sonidos). Se incluyen el **formulario de la meditación personalizada** y la **comunidad de WhatsApp**. | Entregas por partes (ver la página de la propuesta). |
+| 2026-12-01 | WhatsApp de contacto | **+506 6312 0838** para el acompañamiento personalizado y las consultas. | `config/contact.ts`. |
+| 2026-12-01 | Público | Personas **de habla hispana en todo el mundo**. | Los recursos de ayuda en crisis (sección 9) cubren los países hispanohablantes, con un recurso internacional por defecto. |
 
 ## Abiertas
 
