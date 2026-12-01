@@ -10,6 +10,8 @@ export interface MeditationMediaIndex {
   voices: Record<string, string>;
   /** Background sound id → file name. */
   sounds: Record<string, string>;
+  /** Meditation id → own music file (only meditations that ship with their own track). */
+  music: Record<string, string>;
   giftMeditation: string;
   /** Suggested background of the gift meditation (also free with the gift). */
   giftSound: string;
@@ -26,6 +28,11 @@ export function resolveMeditationAsset(segments: string[], index: MeditationMedi
     const file = Object.hasOwn(index.voices, id) ? index.voices[id] : undefined;
     if (!file) return null;
     return { key: `meditaciones/voz/${file}`, requires: id === index.giftMeditation ? "gift" : "plan" };
+  }
+  if (kind === "musica") {
+    const file = Object.hasOwn(index.music, id) ? index.music[id] : undefined;
+    if (!file) return null;
+    return { key: `meditaciones/musica/${file}`, requires: id === index.giftMeditation ? "gift" : "plan" };
   }
   if (kind === "fondo") {
     const file = Object.hasOwn(index.sounds, id) ? index.sounds[id] : undefined;

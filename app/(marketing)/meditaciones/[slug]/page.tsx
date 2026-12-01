@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import buttons from "@/components/Button.module.css";
 import { JsonLd } from "@/components/JsonLd";
+import { descriptionOf } from "@/content/meditations";
 import { PUBLIC_MEDITATIONS, meditationBySlug, plain } from "@/content/public-catalog";
 import { SITE_URL } from "@/lib/site";
 import styles from "../../catalogo.module.css";
@@ -15,7 +16,7 @@ export const dynamicParams = false;
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const m = meditationBySlug((await params).slug);
   if (!m) return {};
-  const description = m.data ? plain(m.data.d) : `${m.item.purpose}. Meditación guiada de ${m.item.minutes} minutos.`;
+  const description = m.data ? plain(descriptionOf(m.data)) : `${m.item.purpose}. Meditación guiada de ${m.item.minutes} minutos.`;
   return {
     title: `${m.item.title} · Meditación guiada`,
     description: description.slice(0, 160),
@@ -40,7 +41,7 @@ export default async function MeditationPage({ params }: { params: Promise<{ slu
             "@context": "https://schema.org",
             "@type": "CreativeWork",
             name: item.title,
-            description: data ? plain(data.d) : item.purpose,
+            description: data ? plain(descriptionOf(data)) : item.purpose,
             url,
             timeRequired: `PT${item.minutes}M`,
             inLanguage: "es",
@@ -78,7 +79,7 @@ export default async function MeditationPage({ params }: { params: Promise<{ slu
               {plain(data!.ln[0]?.[1] ?? item.title)}
             </div>
           ) : null}
-          {data ? <p className="lead">{plain(data.d)}</p> : <p className="lead">Muy pronto en este espacio.</p>}
+          {data ? <p className="lead">{plain(descriptionOf(data))}</p> : <p className="lead">Muy pronto en este espacio.</p>}
           {data?.ch.length ? (
             <>
               <h2>El recorrido</h2>
