@@ -8,6 +8,7 @@ const data = JSON.parse(readFileSync(new URL("../../content/meditations.json", i
 const index: MeditationMediaIndex = {
   voices: Object.fromEntries(Object.values<{ id: string; file: string }>(data.meditations).map((m) => [m.id, m.file])),
   sounds: Object.fromEntries(data.sounds.map((s: { id: string; file: string }) => [s.id, s.file])),
+  music: Object.fromEntries(Object.values<{ id: string; music?: string }>(data.meditations).filter((m) => m.music).map((m) => [m.id, m.music!])),
   giftMeditation: "gratitud",
   giftSound: data.meditations.gratitud.sug,
 };
@@ -15,15 +16,15 @@ const none = { gift: false, breathing: false };
 const gift = { gift: true, breathing: false };
 const plan = { gift: false, breathing: true };
 
-test("data: 6 groups in the hub order, 12 meditations with voice files, 2 pending groups", () => {
+test("data: 6 groups in the hub order, 15 meditations with voice files, only «Entrar en calma» pending", () => {
   assert.deepEqual(data.groups.map((g: { title: string }) => g.title), ["Entrar en calma", "Sanar", "Manifestar", "Espacio divino", "Mañanas cortas", "Noches"]);
-  assert.equal(Object.keys(data.meditations).length, 12);
+  assert.equal(Object.keys(data.meditations).length, 15);
   for (const m of Object.values<{ file: string; ch: unknown[]; ln: unknown[]; end: number }>(data.meditations)) {
     assert.match(m.file, /\.mp4$/);
     assert.ok(m.ch.length > 0 && m.ln.length > 0 && m.end > 0);
   }
   const pending = data.groups.flatMap((g: { pending: unknown[] }) => g.pending);
-  assert.equal(pending.length, 7);
+  assert.equal(pending.length, 4);
 });
 
 test("keys: versioned voice names and shared music", () => {
@@ -31,6 +32,21 @@ test("keys: versioned voice names and shared music", () => {
   assert.equal(resolveMeditationAsset(["fondo", "rio"], index)?.key, "respiraciones/fondos/rio-sereno.mp3");
   assert.equal(resolveMeditationAsset(["fondo", "amanecer"], index)?.key, "meditaciones/fondos/amanecer-con-pajaros.mp4");
   assert.equal(soundKey("x.mp4"), "meditaciones/fondos/x.mp4");
+});
+
+test("Espacio divino: own music track kept in sync with the voice, plan only", () => {
+  for (const id of ["divino", "angel", "arcangeles"]) {
+    const m = data.meditations[id];
+    assert.equal(m.group, "Espacio divino");
+    assert.equal(resolveMeditationAsset(["voz", id], index)?.key, `meditaciones/voz/${id}.mp4`);
+    const music = resolveMeditationAsset(["musica", id], index);
+    assert.equal(music?.key, `meditaciones/musica/${id}-musica.mp4`);
+    assert.ok(music && !canAccess(music, gift) && canAccess(music, plan));
+    assert.match(m.env, /^[01]+$/);
+    assert.ok(Math.abs(m.env.length / 2 - m.end) < 30, "envelope covers the voice");
+    for (const [t] of m.ln) assert.ok(t >= 0 && t <= m.end);
+  }
+  assert.equal(resolveMeditationAsset(["musica", "piedra"], index), null, "only meditations with their own track");
 });
 
 test("unknown or tricky paths never resolve", () => {

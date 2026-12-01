@@ -39,12 +39,13 @@ if (!src) {
 const files = findAll(src);
 // Read the meditation data directly (Node cannot import JSON modules without attributes).
 const meditationData = JSON.parse(readFileSync("content/meditations.json", "utf8")) as {
-  meditations: Record<string, { file: string }>;
+  meditations: Record<string, { file: string; music?: string }>;
   sounds: { file: string }[];
 };
 const VOICES = Object.values(meditationData.meditations).map((m) => m.file);
+const MUSIC = Object.values(meditationData.meditations).flatMap((m) => (m.music ? [m.music] : []));
 const AMBIENCES = meditationData.sounds.map((s) => s.file).filter((f) => f.endsWith(".mp4"));
-const need = [SOURCE_INTROS, SOURCE_WORDS, ...SONGS.map((s) => s.file), ...VOICES, ...AMBIENCES];
+const need = [SOURCE_INTROS, SOURCE_WORDS, ...SONGS.map((s) => s.file), ...VOICES, ...MUSIC, ...AMBIENCES];
 const missing = need.filter((n) => !files.has(n));
 if (missing.length) {
   console.error("Faltan estos archivos en la carpeta indicada:\n  " + missing.join("\n  "));
@@ -86,6 +87,7 @@ for (const s of SONGS) copy(files.get(s.file)!, `respiraciones/fondos/${s.file}`
 
 // Meditations: voices and .mp4 ambience backgrounds (audio-only AAC), unchanged.
 for (const f of VOICES) copy(files.get(f)!, `meditaciones/voz/${f}`);
+for (const f of MUSIC) copy(files.get(f)!, `meditaciones/musica/${f}`);
 for (const f of AMBIENCES) copy(files.get(f)!, `meditaciones/fondos/${f}`);
 
 const manifest = {

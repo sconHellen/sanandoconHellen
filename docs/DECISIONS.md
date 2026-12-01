@@ -30,9 +30,11 @@ Registro de decisiones tomadas por la dueña del proyecto. Donde difieran del br
 | 2026-11-30 | Congruencia de lo que se promete | **Se mantiene "una meditación nueva cada mes"** (compromiso confirmado). Meditación personalizada de Premium: **anual, al unirse; mensual, desde el tercer mes**; llega 8–10 días después de enviar el formulario (misma regla en planes, sección Premium y preguntas frecuentes). Se dice claramente **"un dispositivo a la vez"** y se añaden los **Sonidos** a lo que incluye el plan. | `components/landing/Plans.tsx`, `content/faq.ts`, `app/(marketing)/page.tsx`. |
 | 2026-11-30 | Páginas públicas | El landing sigue siendo **una sola página de venta**; se añaden páginas públicas aparte para el catálogo (`/meditaciones`, `/meditaciones/<meditación>`, `/respiraciones`, `/respiraciones/<técnica>`), estáticas, para SEO. | — |
 | 2026-11-30 | Acceso de cortesía | El panel permite dar acceso Básico o Premium por un tiempo, sin Hotmart (pruebas, colaboraciones, regalos). | — |
+| 2026-12-01 | Espacio divino | Llegaron sus 3 paquetes: **Conectar con lo divino** (14 min), **Tu ángel de la guarda** (16 min) y **Arcángeles Miguel y Rafael** (16 min). Dejan de ser "Próximamente". Traen **música propia** sincronizada con la voz (no un fondo a elegir). | Datos en `content/meditations.json`; audios con `npm run media:paquete` + `media:upload`. Falta su **descripción**, "lo que te puede regalar" y el dato curioso: mientras tanto se muestra la frase de propósito. |
 
 ## Abiertas
 
 
-- Paquetes de "Entrar en calma" y "Espacio divino" (HTML + audios).
+- Paquete de "Entrar en calma" (HTML + audios).
+- Espacio divino: descripción, "lo que te puede regalar" y dato curioso de sus 3 meditaciones.
 - Confirmación final de la biografía.

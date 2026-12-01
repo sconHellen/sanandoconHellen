@@ -6,7 +6,7 @@ import buttons from "@/components/Button.module.css";
 import { LockIcon, PlayIcon } from "@/components/icons";
 import { BREATHINGS } from "@/content/breathing";
 import { MEDITATION_GROUPS, type CatalogItem } from "@/content/catalog";
-import { MEDITATIONS, type Meditation } from "@/content/meditations";
+import { MEDITATIONS, descriptionOf, type Meditation } from "@/content/meditations";
 import { breathingState, meditationState, type ItemState } from "@/lib/catalog-access";
 import { GIFT_EVENT, OPEN_ITEM_EVENT, type CatalogKind, type OpenItemDetail } from "@/lib/landing-events";
 import type { ViewerAccess } from "@/lib/media/breathing-assets";
@@ -193,7 +193,7 @@ function MeditationPanel({ item, group, state, onLeave }: { item: CatalogItem; g
       <p className={styles.medMeta}>
         {item.minutes} minutos · {item.purpose}
       </p>
-      {m ? <p className="lead">{m.d}</p> : null}
+      {m ? <p className="lead">{descriptionOf(m)}</p> : null}
 
       {state === "available" ? (
         <p className={styles.notice}>Ya es tuya. Muy pronto podrás escucharla aquí, con su música y su escena.</p>
