@@ -18,7 +18,7 @@ test("catalogue: 19 meditations, filters by group, progress saved on the server 
 
   await page.getByRole("link", { name: "Escuchar" }).first().click();
   await expect(page).toHaveURL(/\/miembros\/meditaciones\/piedra$/);
-  await expect(page.getByRole("heading", { name: "El recorrido" })).toBeVisible();
+  await expect(page.getByRole("list", { name: "Capítulos" })).toBeVisible();
 
   // The player reports progress (delivery 2); here we call the same endpoint it uses.
   const save = (position: number) =>

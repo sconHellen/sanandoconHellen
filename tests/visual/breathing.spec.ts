@@ -117,10 +117,10 @@ test.describe("catalogue with dialogs", () => {
     expect(errors).toEqual([]);
   });
 
-  test("the gift meditation opens and announces its video", async ({ page }) => {
+  test("the gift meditation opens with its player", async ({ page }) => {
     await unlockGift(page);
     await item(page, "Gratitud antes de abrir los ojos").click();
-    await expect(dialog(page).getByText(/Muy pronto podrás escucharla aquí/)).toBeVisible();
+    await expect(dialog(page).getByRole("button", { name: "Comenzar" })).toBeVisible();
     await expect(dialog(page).getByText("Lo que te puede regalar")).toBeVisible();
   });
 
