@@ -8,11 +8,17 @@ import { BREATHINGS } from "@/content/breathing";
 import { MEDITATION_GROUPS, type CatalogItem } from "@/content/catalog";
 import { MEDITATIONS, descriptionOf, type Meditation } from "@/content/meditations";
 import { breathingState, meditationState, type ItemState } from "@/lib/catalog-access";
+import { CALM_SOUNDS } from "@/lib/members/sounds";
 import { GIFT_EVENT, OPEN_ITEM_EVENT, type CatalogKind, type OpenItemDetail } from "@/lib/landing-events";
 import type { ViewerAccess } from "@/lib/media/breathing-assets";
 import styles from "./Catalog.module.css";
 
 // The player (engine, canvas, Web Audio) is only downloaded when a breathing is opened.
+const MeditationPlayer = dynamic(() => import("@/components/meditation/MeditationPlayer").then((m) => m.MeditationPlayer), {
+  ssr: false,
+  loading: () => <p className={styles.loading}>Preparando tu espacio…</p>,
+});
+
 const BreathingPlayer = dynamic(() => import("@/components/breathing/BreathingPlayer").then((m) => m.BreathingPlayer), {
   ssr: false,
   loading: () => <p className={styles.loading}>Preparando tu espacio…</p>,
@@ -148,7 +154,7 @@ export function Catalog({ initialAccess, show }: { initialAccess: ViewerAccess; 
             {opened.kind === "breathing" ? (
               <BreathingPlayer key={opened.id} breathingId={opened.id} initialAccess={access} onLeave={close} />
             ) : meditation ? (
-              <MeditationPanel item={meditation.item} group={meditation.group} state={meditationState(meditation.item.availability, access)} onLeave={close} />
+              <MeditationPanel item={meditation.item} group={meditation.group} state={meditationState(meditation.item.availability, access)} hasPlan={access.breathing} onLeave={close} />
             ) : null}
           </div>
         ) : null}
@@ -175,9 +181,29 @@ function Emph({ text }: { text: string }) {
   );
 }
 
-function MeditationPanel({ item, group, state, onLeave }: { item: CatalogItem; group: string; state: ItemState; onLeave: () => void }) {
+function MeditationPanel({ item, group, state, hasPlan, onLeave }: { item: CatalogItem; group: string; state: ItemState; hasPlan: boolean; onLeave: () => void }) {
   const m: Meditation | undefined = MEDITATIONS[item.slug];
   const sky = m ? `linear-gradient(160deg, rgb(${m.top.join(",")}), rgb(${m.bot.join(",")}))` : undefined;
+  if (state === "available" && m) {
+    // With the gift only the suggested background is open; with a plan, every calm sound.
+    const sounds = (hasPlan ? CALM_SOUNDS : CALM_SOUNDS.filter((s) => s.id === m.sug)).map(({ id, name }) => ({ id, name }));
+    return (
+      <div className={styles.meditation}>
+        <span className="eyebrow">{group}</span>
+        <h2 id="dialog-title">{item.title}</h2>
+        <p className={styles.medMeta}>
+          {item.minutes} minutos · {item.purpose}
+        </p>
+        <MeditationPlayer
+          meditation={{ id: m.id, n: m.n, group: m.group, end: m.end, a: m.a, top: m.top, bot: m.bot, ch: m.ch, ln: m.ln, env: m.env, sug: m.sug, music: m.music }}
+          sounds={sounds}
+          trackProgress={hasPlan}
+        />
+        <p className="lead">{descriptionOf(m)}</p>
+        <MeditationAbout m={m} />
+      </div>
+    );
+  }
   return (
     <div className={styles.meditation}>
       <div className={styles.videoFrame} style={sky ? { background: sky, color: m!.a } : undefined} aria-hidden="true">
@@ -215,6 +241,14 @@ function MeditationPanel({ item, group, state, onLeave }: { item: CatalogItem; g
         </>
       )}
 
+      <MeditationAbout m={m} />
+    </div>
+  );
+}
+
+function MeditationAbout({ m }: { m: Meditation | undefined }) {
+  return (
+    <>
       {m && m.ben.length ? (
         <div className={styles.about}>
           <b>Lo que te puede regalar</b>
@@ -231,6 +265,6 @@ function MeditationPanel({ item, group, state, onLeave }: { item: CatalogItem; g
           <p>{m.dato}</p>
         </div>
       ) : null}
-    </div>
+    </>
   );
 }

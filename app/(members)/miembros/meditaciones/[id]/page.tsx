@@ -5,7 +5,9 @@ import { MEDITATIONS, descriptionOf } from "@/content/meditations";
 import { requireMember } from "@/lib/auth/session";
 import { progressFor } from "@/lib/members/catalog";
 import { syncedDb } from "@/lib/members/server";
-import { minutesLabel, skyOf } from "@/lib/members/view";
+import { minutesLabel } from "@/lib/members/view";
+import { MeditationPlayer } from "@/components/meditation/MeditationPlayer";
+import { CALM_SOUNDS } from "@/lib/members/sounds";
 import styles from "../../members.module.css";
 
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
@@ -32,23 +34,18 @@ export default async function MeditationPage({ params }: { params: Promise<{ id:
           {minutesLabel(m.end)} · {m.p}
         </p>
       </header>
-      {/* The player (Phase 5, delivery 2) mounts here and replaces this preview. */}
-      <div className={styles.resume} style={{ marginTop: 28 }} data-player-slot>
-        <div className={styles.art} style={skyOf(m)} aria-hidden="true" />
-        <div>
-          <p className="lead">{descriptionOf(m)}</p>
-          {p && !p.completed && p.position > 0 ? <p className={styles.meta}>La dejaste en el minuto {Math.floor(p.position / 60)}.</p> : null}
-        </div>
+      <div style={{ marginTop: 28 }}>
+        <MeditationPlayer
+          meditation={{ id: m.id, n: m.n, group: m.group, end: m.end, a: m.a, top: m.top, bot: m.bot, ch: m.ch, ln: m.ln, env: m.env, sug: m.sug, music: m.music }}
+          sounds={CALM_SOUNDS.map(({ id, name }) => ({ id, name }))}
+          startAt={p && !p.completed ? p.position : undefined}
+          watermark={member.email}
+          trackProgress
+        />
       </div>
-      <section className={styles.section} aria-labelledby="recorrido">
-        <h2 id="recorrido">El recorrido</h2>
-        <ol>
-          {m.ch.map(([t, title]) => (
-            <li key={t}>
-              {title} <span className={styles.meta}>· {Math.floor(t / 60)}:{String(Math.floor(t % 60)).padStart(2, "0")}</span>
-            </li>
-          ))}
-        </ol>
+      <section className={styles.section} aria-labelledby="sobre">
+        <h2 id="sobre">Sobre esta meditación</h2>
+        <p className="lead">{descriptionOf(m)}</p>
       </section>
       <p className={styles.meta} style={{ marginTop: 32 }}>
         Las meditaciones acompañan tu bienestar, pero no sustituyen la atención médica o psicológica.

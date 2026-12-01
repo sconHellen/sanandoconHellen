@@ -7,9 +7,9 @@ import buttons from "@/components/Button.module.css";
 import { LockIcon, PlayIcon } from "@/components/icons";
 import styles from "./GiftSection.module.css";
 
-const GIFTS: { kind: string; title: string; text: string; cta: string; breathingId?: string }[] = [
+const GIFTS: { kind: string; title: string; text: string; cta: string; open: OpenItemDetail }[] = [
   {
-    breathingId: "cuadrada",
+    open: { kind: "breathing", id: "cuadrada" },
     kind: "Respiración",
     title: "Respiración cuadrada",
     text: "Inhala, sostén, exhala y descansa en cuatro tiempos iguales. Trae orden y calma cuando hay presión.",
@@ -20,6 +20,7 @@ const GIFTS: { kind: string; title: string; text: string; cta: string; breathing
     title: "Gratitud antes de abrir los ojos",
     text: "Una meditación corta para empezar el día agradeciendo, antes de levantarte de la cama.",
     cta: "Escuchar ahora",
+    open: { kind: "meditation", id: "gratitud" },
   },
 ];
 
@@ -45,23 +46,19 @@ export function GiftSection({ initialUnlocked = false }: { initialUnlocked?: boo
             <span className="eyebrow">{g.kind}</span>
             <h3>{g.title}</h3>
             <p>{g.text}</p>
-            {unlocked && g.breathingId ? (
+            {unlocked ? (
               <button
                 type="button"
                 className={`${buttons.primary} ${buttons.small} ${styles.cta}`}
                 aria-haspopup="dialog"
                 onClick={() =>
                   window.dispatchEvent(
-                    new CustomEvent<OpenItemDetail>(OPEN_ITEM_EVENT, { detail: { kind: "breathing", id: g.breathingId! } }),
+                    new CustomEvent<OpenItemDetail>(OPEN_ITEM_EVENT, { detail: g.open }),
                   )
                 }
               >
                 <PlayIcon /> {g.cta}
               </button>
-            ) : unlocked ? (
-              <span className={`${buttons.primary} ${buttons.small} ${styles.cta}`} aria-disabled="true">
-                <PlayIcon /> {g.cta} <span className={styles.pending}>[PENDIENTE: video]</span>
-              </span>
             ) : (
               <p className={styles.locked}>
                 <LockIcon /> Se abre con tu correo

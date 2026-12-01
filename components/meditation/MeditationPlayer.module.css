@@ -1,0 +1,325 @@
+/* Meditation player: a night stage (Hellen's "ritual" colours) and calm controls. */
+.player {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+
+.stage {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border-radius: var(--radius-card-lg);
+  color: var(--ritual-text, #f6efe6);
+  isolation: isolate;
+}
+
+@media (max-width: 640px) {
+  .stage {
+    aspect-ratio: 4 / 5;
+  }
+}
+
+.stage:fullscreen {
+  border-radius: 0;
+  aspect-ratio: auto;
+}
+
+/* A few still stars. */
+.stage::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  opacity: 0.55;
+  background:
+    radial-gradient(1px 1px at 12% 18%, #fff, transparent),
+    radial-gradient(1px 1px at 28% 42%, #fff, transparent),
+    radial-gradient(1.5px 1.5px at 64% 14%, #fff, transparent),
+    radial-gradient(1px 1px at 82% 30%, #fff, transparent),
+    radial-gradient(1px 1px at 46% 8%, #fff, transparent),
+    radial-gradient(1px 1px at 90% 58%, #fff, transparent);
+}
+
+/* The breathing pulse ("respira" from the design), in the meditation's own colour. */
+.orb {
+  position: absolute;
+  left: 50%;
+  top: 42%;
+  width: min(46%, 300px);
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  border-radius: 50%;
+  background: radial-gradient(circle, color-mix(in srgb, var(--accent) 70%, transparent) 0%, color-mix(in srgb, var(--accent) 22%, transparent) 55%, transparent 72%);
+  animation: respira 12s ease-in-out infinite;
+  animation-play-state: paused;
+}
+
+.stage[data-running] .orb {
+  animation-play-state: running;
+}
+
+.overlay {
+  position: absolute;
+  inset: auto 0 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: clamp(16px, 4vw, 44px);
+  background: linear-gradient(to top, rgb(8 10 20 / 0.6), transparent);
+}
+
+.chapter {
+  font-size: var(--fs-meta);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  opacity: 0.8;
+}
+
+.line {
+  max-width: 24ch;
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: clamp(1.5rem, 1rem + 2.4vw, 2.75rem);
+  line-height: 1.12;
+  text-wrap: balance;
+  text-shadow: 0 2px 18px rgb(0 0 0 / 0.5);
+  animation: lineIn 1.2s ease both;
+}
+
+.line em {
+  color: var(--accent);
+}
+
+@keyframes lineIn {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: none; }
+}
+
+.intro {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-5);
+  padding: clamp(20px, 5vw, 56px);
+  text-align: center;
+  background: rgb(8 10 20 / 0.45);
+}
+
+.intro p {
+  max-width: 34rem;
+  margin: 0;
+  font-size: var(--fs-body);
+  line-height: 1.6;
+}
+
+.introActions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-3);
+}
+
+.start,
+.ghost {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 52px;
+  padding: 0 28px;
+  border-radius: var(--radius-pill);
+  font: 700 var(--fs-base) var(--font-sans);
+  cursor: pointer;
+}
+
+.start {
+  border: 0;
+  background: #f6efe6;
+  color: #2a1f3d;
+}
+
+.ghost {
+  border: 1.5px solid #f6efe6;
+  background: transparent;
+  color: #f6efe6;
+}
+
+.mark {
+  position: absolute;
+  z-index: 2;
+  font-size: 11px;
+  opacity: 0.32;
+  pointer-events: none;
+  user-select: none;
+}
+
+.mark[data-corner="0"] { top: 12px; left: 16px; }
+.mark[data-corner="1"] { top: 12px; right: 16px; }
+.mark[data-corner="2"] { bottom: 12px; right: 16px; }
+.mark[data-corner="3"] { top: 50%; left: 16px; }
+
+.controls {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.round,
+.main {
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  border: var(--border-strong-width) solid var(--lavender-200);
+  background: var(--surface);
+  color: var(--text-strong);
+  font: 700 var(--fs-meta) var(--font-sans);
+  cursor: pointer;
+}
+
+.round {
+  width: 48px;
+  height: 48px;
+}
+
+.main {
+  width: 64px;
+  height: 64px;
+  border: 0;
+  background: var(--btn-primary-bg);
+  color: var(--btn-primary-fg);
+}
+
+.round:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.pauseIcon {
+  width: 14px;
+  height: 18px;
+  border-inline: 5px solid currentColor;
+}
+
+.time {
+  margin-left: auto;
+  font-variant-numeric: tabular-nums;
+  font-size: var(--fs-small);
+  color: var(--text-muted);
+}
+
+.track {
+  position: relative;
+}
+
+.track input {
+  width: 100%;
+  accent-color: var(--btn-primary-bg);
+}
+
+.tick {
+  position: absolute;
+  top: 2px;
+  width: 2px;
+  height: 10px;
+  background: var(--lavender-300);
+  pointer-events: none;
+}
+
+.mix {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3) var(--space-6);
+  font-size: var(--fs-small);
+  font-weight: 700;
+}
+
+.mix label {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.mix input[type="range"] {
+  width: 130px;
+  accent-color: var(--btn-primary-bg);
+}
+
+.mix select {
+  min-height: 40px;
+  padding: 0 10px;
+  border-radius: var(--radius-input);
+  border: var(--border-strong-width) solid var(--input-border);
+  background: var(--input-bg);
+  color: var(--text-strong);
+  font: inherit;
+  font-weight: 400;
+}
+
+.hint {
+  font-size: var(--fs-meta);
+  color: var(--text-muted);
+}
+
+.chapters {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr));
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.chapters button {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 2px;
+  border: 0;
+  border-top: 1px solid var(--border);
+  background: none;
+  color: var(--text-muted);
+  font: inherit;
+  font-size: var(--fs-small);
+  text-align: left;
+  cursor: pointer;
+}
+
+.chapters button span {
+  min-width: 42px;
+  font-size: var(--fs-meta);
+  font-variant-numeric: tabular-nums;
+}
+
+.chapters button b {
+  font-weight: 600;
+  color: var(--text-strong);
+}
+
+.chapters button[aria-current="true"] {
+  border-top-color: var(--lavender-400);
+}
+
+/* TV / large screens: "3-metre" interface. */
+@media (min-width: 1920px) {
+  .line { font-size: 3.6rem; }
+  .round { width: 64px; height: 64px; }
+  .main { width: 84px; height: 84px; }
+  .chapters button { font-size: 1.3rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .orb { animation: none; }
+  .line { animation: none; }
+}
