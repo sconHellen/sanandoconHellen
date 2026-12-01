@@ -7,6 +7,7 @@ const THEMES = ["light", "dark"] as const;
 const PAGES = [
   { name: "landing", path: "/" },
   { name: "miembros", path: "/miembros", member: true },
+  { name: "miembros-meditaciones", path: "/miembros/meditaciones", member: true },
   { name: "acceso", path: "/acceso/entrar" },
   { name: "gracias", path: "/acceso/gracias" },
   { name: "meditaciones", path: "/meditaciones" },

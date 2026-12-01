@@ -3,17 +3,26 @@ import { requireMember } from "@/lib/auth/session";
 import Image from "next/image";
 import Link from "next/link";
 import buttons from "@/components/Button.module.css";
+import { PlayIcon } from "@/components/icons";
+import { MEDITATIONS } from "@/content/meditations";
+import { resumeCandidate } from "@/lib/members/catalog";
+import { syncedDb } from "@/lib/members/server";
+import { minutesLabel, percent, skyOf } from "@/lib/members/view";
 import styles from "./page.module.css";
+import m from "./members.module.css";
 import heroPhoto from "@/public/images/hellen-cuencos.jpg";
 
 export const metadata: Metadata = { title: "Inicio" };
 
 export default async function MembersHome() {
-  await requireMember();
+  const member = await requireMember();
+  const resume = member.entitlements.has("catalog") ? await resumeCandidate(await syncedDb(), member.userId) : null;
+  const resumeMed = resume && Object.hasOwn(MEDITATIONS, resume.id) ? MEDITATIONS[resume.id] : undefined;
   return (
+    <>
     <section className={styles.hero}>
       <div className={styles.text}>
-        <span className="eyebrow">Tu refugio de calma</span>
+        <span className="eyebrow">{member.name ? `Hola, ${member.name}` : "Tu refugio de calma"}</span>
         <h1 className={styles.display}>
           Respira. Suelta.
           <br />
@@ -46,5 +55,47 @@ export default async function MembersHome() {
         </div>
       </div>
     </section>
+      {resume && resumeMed ? (
+        <section className={m.section} aria-labelledby="retomar">
+          <h2 id="retomar">Retomar donde lo dejaste</h2>
+          <div className={m.resume}>
+            <div className={m.art} style={skyOf(resumeMed)} aria-hidden="true" />
+            <div>
+              <span className={m.meta}>
+                {resumeMed.group} · {minutesLabel(resumeMed.end)}
+              </span>
+              <h3>{resumeMed.n}</h3>
+              <div className={m.bar} role="img" aria-label={`Escuchada al ${percent(resume.position, resumeMed.end)} %`}>
+                <span style={{ width: `${percent(resume.position, resumeMed.end)}%` }} />
+              </div>
+            </div>
+            <Link className={buttons.primary} href={`/miembros/meditaciones/${resumeMed.id}`}>
+              <PlayIcon /> Continuar
+            </Link>
+          </div>
+        </section>
+      ) : null}
+      <section className={m.section} aria-labelledby="explora">
+        <h2 id="explora">Tu espacio</h2>
+        <div className={m.tiles}>
+          <Link className={m.tile} href="/miembros/meditaciones">
+            <strong>Meditaciones</strong>
+            <span>19 recorridos guiados por Hellen</span>
+          </Link>
+          <Link className={m.tile} href="/miembros/respiraciones">
+            <strong>Respiraciones</strong>
+            <span>22 técnicas para volver al presente</span>
+          </Link>
+          <Link className={m.tile} href="/miembros/sonidos">
+            <strong>Sonidos</strong>
+            <span>Sin palabras, solo calma</span>
+          </Link>
+          <Link className={m.tile} href="/miembros/sesiones">
+            <strong>Sesiones 1 a 1</strong>
+            <span>Un acompañamiento hecho para ti</span>
+          </Link>
+        </div>
+      </section>
+    </>
   );
 }
