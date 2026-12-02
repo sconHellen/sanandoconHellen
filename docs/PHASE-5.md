@@ -11,6 +11,10 @@ Decisiones del 2026-12-01 en [`DECISIONS.md`](DECISIONS.md): escenas C1, todas l
 | 5 · Ideas 10.1 | ⏳ | «¿Cómo llegas hoy?», modo ritual, «¿Qué te llevas?» con moderación, constancia, puente con lo humano. |
 | 6 · Escenas originales | ⏳ | 19 escenas, por tandas. |
 
+## Cambio de rumbo (2026-12-02)
+
+Landing simple y **página personal única** (ver `DECISIONS.md`). Las pestañas de la entrega 1 se fusionan en `/miembros`: meditaciones, respiraciones, sonidos y «Mi plan». El reproductor (entrega 2) no cambia. La entrega 4 (meditación personalizada) espera la regla de cuántas recibe cada persona Premium.
+
 ## Notas
 
 - **Enlaces firmados en audios largos**: duran 5 minutos. Si el navegador necesita seguir leyendo una meditación larga después de eso, el reproductor pide un enlace nuevo y continúa en el mismo segundo.

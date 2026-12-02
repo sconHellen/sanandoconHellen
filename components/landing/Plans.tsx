@@ -1,5 +1,6 @@
 import { PLANS, checkoutHref, formatUsd, monthlyEquivalent, type Plan } from "@/config/plans";
 import buttons from "@/components/Button.module.css";
+import { LANDING } from "@/config/landing";
 import styles from "./Plans.module.css";
 
 const FEATURES = {
@@ -13,8 +14,8 @@ const FEATURES = {
   premium: [
     "Todo lo del plan Básico",
     "Una meditación creada para ti (anual: al unirte · mensual: desde tu tercer mes)",
-    "Comunidad de WhatsApp con tips de bienestar",
-    "15% de descuento en las sesiones 1 a 1",
+    // Extras pending Hellen's decision (config/landing.ts).
+    ...(LANDING.premiumExtras ? ["Comunidad de WhatsApp con tips de bienestar", "15% de descuento en las sesiones 1 a 1"] : []),
   ],
 };
 

@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import buttons from "@/components/Button.module.css";
 import { JsonLd } from "@/components/JsonLd";
+import { LANDING } from "@/config/landing";
 import { descriptionOf } from "@/content/meditations";
 import { PUBLIC_MEDITATIONS, meditationBySlug, plain } from "@/content/public-catalog";
 import { SITE_URL } from "@/lib/site";
@@ -47,7 +48,7 @@ export default async function MeditationPage({ params }: { params: Promise<{ slu
             inLanguage: "es",
             genre: group.title,
             author: { "@type": "Person", name: "Hellen" },
-            isAccessibleForFree: item.availability === "free",
+            isAccessibleForFree: item.availability === "free" && LANDING.gift,
           },
           {
             "@context": "https://schema.org",
@@ -93,7 +94,7 @@ export default async function MeditationPage({ params }: { params: Promise<{ slu
           <p className={styles.note}>Las meditaciones acompañan tu bienestar, pero no sustituyen la atención médica o psicológica.</p>
         </article>
         <aside className={styles.aside} aria-label="Cómo escucharla">
-          {item.availability === "free" ? (
+          {item.availability === "free" && LANDING.gift ? (
             <>
               <h2>Es parte del regalo</h2>
               <p>Déjame tu correo y escúchala gratis, junto con la respiración cuadrada.</p>
@@ -102,8 +103,8 @@ export default async function MeditationPage({ params }: { params: Promise<{ slu
           ) : item.availability === "soon" ? (
             <>
               <h2>Muy pronto</h2>
-              <p>Llega pronto a los planes. Mientras tanto, empieza con el regalo gratis.</p>
-              <Link className={buttons.primary} href="/#regalo">Recibir mi regalo gratis</Link>
+              <p>Llega pronto a los planes.</p>
+              <Link className={buttons.primary} href="/#planes">Ver los planes</Link>
             </>
           ) : (
             <>

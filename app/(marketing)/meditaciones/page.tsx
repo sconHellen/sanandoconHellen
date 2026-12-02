@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { JsonLd } from "@/components/JsonLd";
+import { LANDING } from "@/config/landing";
 import { PUBLIC_MEDITATIONS } from "@/content/public-catalog";
 import { MEDITATION_GROUPS } from "@/content/catalog";
 import { SITE_URL } from "@/lib/site";
@@ -12,7 +13,7 @@ export const metadata: Metadata = {
   alternates: { canonical: "/meditaciones" },
 };
 
-const tagOf = (a: string) => (a === "free" ? "Gratis con el regalo" : a === "soon" ? "Próximamente" : "Con tu plan");
+const tagOf = (a: string) => (a === "free" && LANDING.gift ? "Gratis con el regalo" : a === "soon" ? "Próximamente" : "Con tu plan");
 
 export default function MeditationsIndex() {
   return (

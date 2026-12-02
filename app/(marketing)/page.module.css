@@ -137,6 +137,11 @@
   color: var(--text-strong);
 }
 
+.heroNote {
+  font-size: var(--fs-small);
+  color: var(--text-muted);
+}
+
 /* ---------- About ---------- */
 .about {
   display: flex;

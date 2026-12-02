@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import buttons from "@/components/Button.module.css";
 import { JsonLd } from "@/components/JsonLd";
+import { LANDING } from "@/config/landing";
 import { PUBLIC_BREATHINGS, breathingBySlug } from "@/content/public-catalog";
 import { SITE_URL } from "@/lib/site";
 import styles from "../../catalogo.module.css";
@@ -65,7 +66,7 @@ export default async function BreathingPage({ params }: { params: Promise<{ slug
           <p className={styles.note}>Las respiraciones acompañan tu bienestar, pero no sustituyen la atención médica o psicológica.</p>
         </article>
         <aside className={styles.aside} aria-label="Cómo practicarla">
-          {b.free ? (
+          {b.free && LANDING.gift ? (
             <>
               <h2>Es parte del regalo</h2>
               <p>Déjame tu correo y practícala gratis con su guía de voz y su música.</p>

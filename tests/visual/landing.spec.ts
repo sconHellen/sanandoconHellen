@@ -1,22 +1,25 @@
 import { expect, test } from "@playwright/test";
 import { asNewVisitor } from "./helpers";
+import { LANDING } from "../../config/landing.ts";
 
 test.describe("landing", () => {
-  test("sections follow the brief order", async ({ page }) => {
+  test("simple landing: Hellen and the plans first, then meditations, breathing, plans and services", async ({ page }) => {
     await page.goto("/");
     const headings = await page.locator("main h2").allInnerTexts();
     expect(headings).toEqual([
-      "Empieza gratis: una respiración y una meditación",
-      "Hola, soy Hellen",
+      ...(LANDING.gift ? ["Empieza gratis: una respiración y una meditación"] : []),
       "Las meditaciones",
       "22 respiraciones guiadas",
-      "Una meditación hecha para ti, y una comunidad que te acompaña",
       "Elige cómo quieres acompañarte",
       "Solo una meditación, una sesión o un acompañamiento",
-      "Preguntas frecuentes",
-      "Empieza hoy, con tu regalo gratis",
+      ...(LANDING.faq ? ["Preguntas frecuentes"] : []),
     ]);
     await expect(page.locator("h1")).toHaveText("Un lugar para volver a ti, cada vez que lo necesites");
+    await expect(page.getByRole("img", { name: "Retrato de Hellen sonriendo" })).toBeVisible();
+    await page.getByRole("link", { name: /Quiero el Básico · / }).click();
+    await expect(page).toHaveURL(/#planes$/);
+    // Premium is Basic + a personalised meditation (extras wait for Hellen's decision).
+    await expect(page.locator("#planes").getByText("Comunidad de WhatsApp")).toHaveCount(LANDING.premiumExtras ? 1 : 0);
   });
 
   test("no console errors (CSP, hydration)", async ({ page }) => {
@@ -29,6 +32,7 @@ test.describe("landing", () => {
   });
 
   test("gift form validates, then unlocks the gifts", async ({ page }) => {
+    test.skip(!LANDING.gift, "gift hidden in config/landing.ts");
     await asNewVisitor(page.context());
     await page.goto("/#regalo");
     await page.getByLabel("Tu correo").fill("no-es-correo");
@@ -45,6 +49,7 @@ test.describe("landing", () => {
   });
 
   test("gift form works without JavaScript", async ({ browser, baseURL }) => {
+    test.skip(!LANDING.gift, "gift hidden in config/landing.ts");
     const context = await browser.newContext({ javaScriptEnabled: false });
     await asNewVisitor(context);
     const page = await context.newPage();
@@ -83,14 +88,14 @@ test.describe("landing", () => {
     const raw = await page.locator('script[type="application/ld+json"]').textContent();
     const data = JSON.parse(raw ?? "{}");
     const types = data["@graph"].map((n: { "@type": string }) => n["@type"]);
-    expect(types).toEqual(["Organization", "Person", "Product", "FAQPage"]);
+    expect(types).toEqual(["Organization", "Person", "Product", ...(LANDING.faq ? ["FAQPage"] : [])]);
     const offers = data["@graph"][2].offers.map((o: { price: string }) => o.price);
     expect(offers).toEqual(["7.90", "49.00", "14.90", "99.00"]);
   });
 
   test("SEO basics: meta, canonical, OG, sitemap, robots", async ({ page, request }) => {
     await page.goto("/");
-    await expect(page.locator('meta[name="description"]')).toHaveAttribute("content", /Meditaciones guiadas/);
+    await expect(page.locator('meta[name="description"]')).toHaveAttribute("content", /Meditaciones y respiraciones guiadas/);
     await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", /^https?:\/\/[^/]+\/?$/);
     await expect(page.locator('meta[property="og:image"]')).toHaveAttribute("content", /hellen-cuencos/);
     expect((await request.get("/sitemap.xml")).status()).toBe(200);

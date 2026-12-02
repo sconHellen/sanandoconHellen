@@ -1,5 +1,6 @@
 /** Public catalogue pages: every URL in the sitemap answers, has one h1, a canonical URL and structured data. */
 import { expect, test } from "@playwright/test";
+import { LANDING } from "../../config/landing.ts";
 
 test("sitemap lists every catalogue page and each one renders for search engines", async ({ request }) => {
   const xml = await (await request.get("/sitemap.xml")).text();
@@ -22,8 +23,8 @@ test("sitemap lists every catalogue page and each one renders for search engines
 test("from a detail page the visitor reaches the gift or the plans", async ({ page }) => {
   await page.goto("/meditaciones/gratitud-antes-de-abrir-los-ojos");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Gratitud antes de abrir los ojos");
-  await page.getByRole("link", { name: "Recibir mi regalo gratis" }).click();
-  await expect(page).toHaveURL(/\/#regalo$/);
+  await page.getByRole("link", { name: LANDING.gift ? "Recibir mi regalo gratis" : "Ver los planes" }).click();
+  await expect(page).toHaveURL(LANDING.gift ? /\/#regalo$/ : /\/#planes$/);
 
   await page.goto("/meditaciones/soltar-un-dolor-muy-grande");
   await expect(page.getByRole("heading", { name: "El recorrido" })).toBeVisible();

@@ -1,8 +1,6 @@
 import type { Metadata } from "next";
-import { Brand } from "@/components/Brand";
-import { MemberTabs } from "@/components/MemberTabs";
+import { MarketingHeader } from "@/components/MarketingHeader";
 import { SiteFooter } from "@/components/SiteFooter";
-import { ThemeToggle } from "@/components/ThemeToggle";
 import buttons from "@/components/Button.module.css";
 import { signOut } from "@/app/acceso/actions";
 import { requireMember } from "@/lib/auth/session";
@@ -14,32 +12,28 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false, nocache: true },
 };
 
+/** Personal page: same header and footer as the landing (decision of 2026-12-02). */
 export default async function MembersLayout({ children }: { children: React.ReactNode }) {
   const member = await requireMember();
   const hasPlan = member.entitlements.size > 0;
   return (
     <>
-      <header className={styles.header}>
-        <div className={`container ${styles.top}`}>
-          <Brand href="/miembros" />
-          <div className={styles.actions}>
-            <ThemeToggle />
+      <MarketingHeader
+        member={{
+          signOut: (
             <form action={signOut}>
               <button type="submit" className={`${buttons.outline} ${buttons.small}`}>
                 Salir
               </button>
             </form>
-          </div>
-        </div>
-        <div className="container">
-          <MemberTabs />
-        </div>
-      </header>
+          ),
+        }}
+      />
       <main id="contenido" className={`container ${styles.main}`}>
         {hasPlan ? null : (
           <p className={styles.notice} role="status">
-            Tu plan no está activo en este momento, así que el contenido aparece bloqueado. Puedes renovarlo desde{" "}
-            <a href="/#planes">los planes</a>.
+            Tu plan no está activo en este momento, así que el contenido aparece bloqueado. Puedes renovarlo en{" "}
+            <a href="#mi-plan">Mi plan</a>.
           </p>
         )}
         {children}

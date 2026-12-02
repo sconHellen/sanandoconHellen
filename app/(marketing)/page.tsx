@@ -7,7 +7,8 @@ import { JsonLd } from "@/components/JsonLd";
 import { GiftSection } from "@/components/landing/GiftSection";
 import { Plans } from "@/components/landing/Plans";
 import { whatsappHref } from "@/config/contact";
-import { SERVICES, checkoutHref, formatUsd } from "@/config/plans";
+import { LANDING } from "@/config/landing";
+import { PLANS, SERVICES, checkoutHref, formatUsd } from "@/config/plans";
 import { Catalog } from "@/components/landing/Catalog";
 import { BREATHINGS } from "@/content/breathing";
 import { getViewerAccess } from "@/lib/media/viewer";
@@ -17,7 +18,7 @@ import portrait from "@/public/images/hellen-retrato.jpg";
 import styles from "./page.module.css";
 
 const DESCRIPTION =
-  "Meditaciones guiadas en español para sanar heridas, encontrar tu propósito, bajar el estrés y dormir mejor. Empieza gratis con una respiración y una meditación.";
+  "Meditaciones y respiraciones guiadas en español para sanar heridas, encontrar tu propósito, bajar el estrés y dormir mejor.";
 
 export const metadata: Metadata = {
   title: { absolute: "Sanando con Hellen · Meditaciones guiadas en español" },
@@ -56,31 +57,34 @@ export default async function HomePage() {
     <>
       <JsonLd data={landingStructuredData()} />
 
-      {/* Hero */}
+      {/* Hero: Hellen and the way in */}
       <section className={`container ${styles.hero}`}>
         <div className={styles.heroText}>
           <span className="eyebrow">Meditaciones guiadas en español</span>
           <h1 className={styles.display}>Un lugar para volver a ti, cada vez que lo necesites</h1>
           <p className={styles.heroLead}>
-            Meditaciones para sanar heridas, encontrar tu propósito, bajar el estrés y dormir mejor. Con mi voz, con música y
-            con una meditación nueva cada mes.
+            Meditaciones y respiraciones guiadas por Hellen, con su voz y con música, para sanar, soltar el estrés y dormir mejor.
           </p>
           <div className={styles.ctas}>
-            <a className={buttons.primary} href="#regalo">
-              Recibir mi regalo gratis
+            <a className={buttons.primary} href="#planes">
+              Quiero el Básico · {formatUsd(PLANS.basic_monthly.priceUsd)} USD/mes
             </a>
             <a className={buttons.outline} href="#planes">
-              Ver los planes
+              Quiero el Premium
             </a>
           </div>
+          <p className={styles.heroNote}>
+            <a href="#que-incluye">Ver las meditaciones</a> · <a href="#respiraciones">Ver las respiraciones</a>
+          </p>
         </div>
-        <div className={styles.breath} aria-hidden="true">
-          <span className={styles.breathRing} />
-          <span className={styles.breathCircle} />
-          <span className={styles.breathWord}>respira</span>
+        <div className={styles.portrait}>
+          <Image src={portrait} alt="Retrato de Hellen sonriendo" sizes="(min-width: 1024px) 380px, 90vw" placeholder="blur" priority />
         </div>
       </section>
 
+      {/* Free gift: hidden for now (config/landing.ts) */}
+      {LANDING.gift ? (
+        <>
       {/* Gift */}
       <section id="regalo" className={styles.band} aria-labelledby="regalo-titulo">
         <div className={`container ${styles.narrow}`}>
@@ -100,30 +104,8 @@ export default async function HomePage() {
         </div>
       </section>
 
-      {/* About */}
-      <section className={`container ${styles.about}`} aria-labelledby="hellen-titulo">
-        <div className={styles.portrait}>
-          <Image src={portrait} alt="Retrato de Hellen sonriendo" sizes="(min-width: 1024px) 380px, 90vw" placeholder="blur" />
-        </div>
-        <div className={styles.aboutText}>
-          <span className="eyebrow">Quién soy</span>
-          <h2 id="hellen-titulo">Hola, soy Hellen</h2>
-          <p className={styles.role}>Profesora de yoga y sonoterapeuta</p>
-          <p>
-            Hubo una época en la que me enfermé muchísimo. Por más que lo intentaba, no lograba sentirme bien, ni en el cuerpo
-            ni en el alma.
-          </p>
-          <p>
-            En ese camino empecé a crear mis propias meditaciones: para liberar las emociones que llevaba guardadas, para
-            calmar mi sistema nervioso y para volver a vivir en coherencia, con lo que siento, lo que pienso y lo que hago
-            caminando en la misma dirección.
-          </p>
-          <p>
-            Lo que nació de una necesidad se convirtió en mi camino de crecimiento. Hoy las comparto contigo, para que tú
-            también tengas un lugar al que volver cada vez que lo necesites.
-          </p>
-        </div>
-      </section>
+        </>
+      ) : null}
 
       {/* Catalogue */}
       <section id="que-incluye" className={styles.bandSoft} aria-labelledby="catalogo-titulo">
@@ -132,7 +114,7 @@ export default async function HomePage() {
             eyebrow="Todo lo que te espera"
             id="catalogo-titulo"
             title="Las meditaciones"
-            text="Las que tienen candado se abren con tu regalo o con cualquiera de los planes."
+            text="Todas se abren con cualquiera de los planes."
           />
           <Catalog initialAccess={access} show="meditations" />
           <p className={styles.centerCta}>
@@ -157,32 +139,6 @@ export default async function HomePage() {
               Abrir todo con un plan
             </a>
           </div>
-        </div>
-      </section>
-
-      {/* Premium */}
-      <section id="premium" className={`container ${styles.section} ${styles.narrow}`} aria-labelledby="premium-titulo">
-        <SectionHead
-          eyebrow="Solo en Premium"
-          id="premium-titulo"
-          title="Una meditación hecha para ti, y una comunidad que te acompaña"
-        />
-        <div className={styles.twoCards}>
-          <article className={styles.card}>
-            <h3>Tu meditación personalizada</h3>
-            <p>
-              Te llega un formulario: me cuentas qué estás viviendo y cómo te quieres sentir. Con tu historia creo una meditación
-              de 15 a 20 minutos con tu nombre, y te llega a tu correo entre 8 y 10 días después de enviarlo. Con Premium anual,
-              el formulario te llega apenas te unes; con Premium mensual, a partir de tu tercer mes.
-            </p>
-          </article>
-          <article className={styles.card}>
-            <h3>Comunidad de WhatsApp</h3>
-            <p>
-              Tips de bienestar varias veces por semana: respiraciones cortas, ideas para dormir mejor, pequeños hábitos y el
-              aviso de cada meditación nueva.
-            </p>
-          </article>
         </div>
       </section>
 
@@ -217,7 +173,7 @@ export default async function HomePage() {
           <article className={styles.card}>
             <h3>Sesión 1 a 1</h3>
             <p className={styles.servicePrice}>{formatUsd(SERVICES.one_on_one.priceUsd ?? 0)} USD</p>
-            <p>Una hora por Zoom para conversar, respirar y meditar juntos. Te quedas con la grabación. Con Premium pagas 15% menos.</p>
+            <p>Una hora por Zoom para conversar, respirar y meditar juntos. Te quedas con la grabación.{LANDING.premiumExtras ? " Con Premium pagas 15% menos." : null}</p>
             <a className={`${buttons.primary} ${buttons.small} ${styles.cardCta}`} href={checkoutHref(SERVICES.one_on_one, "#uno-a-uno")}>
               Agendar mi sesión
             </a>
@@ -237,6 +193,9 @@ export default async function HomePage() {
         </div>
       </section>
 
+      {/* FAQ: hidden for now (config/landing.ts) */}
+      {LANDING.faq ? (
+        <>
       {/* FAQ */}
       <section className={styles.bandWarm} aria-labelledby="faq-titulo">
         <div className={`container ${styles.faqWrap}`}>
@@ -254,21 +213,8 @@ export default async function HomePage() {
         </div>
       </section>
 
-      {/* Closing */}
-      <section className={`container ${styles.section}`} aria-labelledby="cierre-titulo">
-        <div className={styles.closing}>
-          <h2 id="cierre-titulo">Empieza hoy, con tu regalo gratis</h2>
-          <p className="lead">Un ratito al día para ti. Lo demás llega solo.</p>
-          <div className={styles.ctas}>
-            <a className={buttons.primary} href="#regalo">
-              Recibir mi regalo gratis
-            </a>
-            <a className={buttons.outline} href="#planes">
-              Ver los planes
-            </a>
-          </div>
-        </div>
-      </section>
+        </>
+      ) : null}
     </>
   );
 }
