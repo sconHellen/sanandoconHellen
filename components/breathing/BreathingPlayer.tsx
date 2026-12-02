@@ -13,6 +13,7 @@ import {
 } from "@/content/breathing";
 import { canPractise, type ViewerAccess } from "@/lib/media/breathing-assets";
 import { usePlaybackLock } from "@/lib/use-playback-lock";
+import { LANDING } from "@/config/landing";
 import { BreathingEngine, fmt, type Guide, type RunState } from "@/lib/breathing/engine";
 import { GIFT_EVENT } from "@/lib/landing-events";
 import styles from "./BreathingPlayer.module.css";
@@ -174,7 +175,7 @@ export function BreathingPlayer({
               <button type="button" className={styles.go} onClick={onGo} disabled={runState === "loading"}>
                 {runState === "loading" ? "Cargando…" : runState === "running" ? "Pausar" : runState === "paused" ? "Continuar" : "Empezar"}
               </button>
-            ) : cur.id === FREE_BREATHING_ID ? (
+            ) : cur.id === FREE_BREATHING_ID && LANDING.gift ? (
               <a className={styles.go} href="#regalo" onClick={onLeave}>
                 Ábrela con tu regalo gratis
               </a>

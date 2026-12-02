@@ -20,13 +20,13 @@ export default async function MeditationPage({ params }: { params: Promise<{ id:
   const { id } = await params;
   const m = Object.hasOwn(MEDITATIONS, id) ? MEDITATIONS[id] : undefined;
   if (!m) notFound();
-  if (!member.entitlements.has("catalog")) redirect("/miembros/meditaciones");
+  if (!member.entitlements.has("catalog")) redirect("/miembros#mi-plan");
   const p = (await progressFor(await syncedDb(), member.userId)).get(m.id);
 
   return (
     <>
       <nav aria-label="Ruta" className={styles.meta}>
-        <Link href="/miembros/meditaciones">Meditaciones</Link> · {m.group}
+        <Link href="/miembros#meditaciones">Meditaciones</Link> · {m.group}
       </nav>
       <header className={styles.intro} style={{ marginTop: 16 }}>
         <h1>{m.n}</h1>

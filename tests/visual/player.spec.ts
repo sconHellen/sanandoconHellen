@@ -5,6 +5,7 @@
 import { expect, test } from "@playwright/test";
 import { createMember, signInContext, TEST_DB } from "./db.ts";
 import { asNewVisitor } from "./helpers.ts";
+import { LANDING } from "../../config/landing.ts";
 
 test.describe("members", () => {
   test.skip(!TEST_DB, "needs TEST_DATABASE_URL");
@@ -66,14 +67,21 @@ test.describe("members", () => {
   });
 });
 
-test("landing: the gift meditation plays from the gift card", async ({ page, context }) => {
+test("landing: the gift meditation plays for whoever has the gift", async ({ page, context }) => {
   await asNewVisitor(context);
-  await page.goto("/#regalo");
-  await page.getByLabel("Tu correo").fill(`regalo-${Date.now()}@prueba.test`);
-  await page.getByLabel(/Acepto recibir el regalo/).check();
-  await page.getByRole("button", { name: "Quiero mi regalo" }).click();
-  await expect(page.getByRole("status")).toContainText("¡Listo");
-  await page.getByRole("button", { name: /Escuchar ahora/ }).click();
+  if (LANDING.gift) {
+    await page.goto("/#regalo");
+    await page.getByLabel("Tu correo").fill(`regalo-${Date.now()}@prueba.test`);
+    await page.getByLabel(/Acepto recibir el regalo/).check();
+    await page.getByRole("button", { name: "Quiero mi regalo" }).click();
+    await expect(page.getByRole("status")).toContainText("¡Listo");
+    await page.getByRole("button", { name: /Escuchar ahora/ }).click();
+  } else {
+    // Gift hidden: people who already have it keep it (its cookie).
+    await context.addCookies([{ name: "sch_gift", value: "1", url: "http://localhost:3100" }]);
+    await page.goto("/");
+    await page.locator("#que-incluye").getByRole("button", { name: /^Gratitud antes de abrir los ojos/ }).click();
+  }
   const dialog = page.getByRole("dialog");
   await expect(dialog.getByRole("heading", { name: "Gratitud antes de abrir los ojos" })).toBeVisible();
   const voice = page.waitForResponse((r) => r.url().includes("/api/media/meditaciones/voz/gratitud"));

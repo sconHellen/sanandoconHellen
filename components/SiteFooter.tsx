@@ -2,17 +2,16 @@ import Link from "next/link";
 import styles from "./SiteFooter.module.css";
 
 const EXPLORE = [
-  { href: "/miembros", label: "Inicio" },
-  { href: "/miembros/meditaciones", label: "Meditaciones" },
-  { href: "/miembros/respiraciones", label: "Respiraciones conscientes" },
-  { href: "/miembros/sonidos", label: "Sonidos" },
-  { href: "/miembros/sesiones", label: "Sesiones 1 a 1" },
+  { href: "/miembros#meditaciones", label: "Meditaciones" },
+  { href: "/miembros#respiraciones", label: "Respiraciones" },
+  { href: "/miembros#sonidos", label: "Sonidos" },
+  { href: "/miembros#mi-plan", label: "Mi plan" },
+  { href: "/#uno-a-uno", label: "Sesiones 1 a 1" },
 ];
 
 const LANDING = [
   { href: "/meditaciones", label: "Meditaciones" },
   { href: "/respiraciones", label: "Respiraciones" },
-  { href: "/#premium", label: "Premium" },
   { href: "/#planes", label: "Planes" },
   { href: "/#uno-a-uno", label: "1 a 1" },
 ];

@@ -1,12 +1,19 @@
 import { expect, test, type Page } from "@playwright/test";
 import { asNewVisitor } from "./helpers";
+import { LANDING } from "../../config/landing.ts";
 
 const catalog = (page: Page) => page.locator("#que-incluye, #respiraciones");
 const item = (page: Page, name: string) => catalog(page).getByRole("button", { name: new RegExp(`^${name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}`) });
 const dialog = (page: Page) => page.getByRole("dialog");
 
+/** While the gift is hidden (config/landing.ts) people who already have it keep it: simulate its cookie. */
 async function unlockGift(page: Page) {
   await asNewVisitor(page.context());
+  if (!LANDING.gift) {
+    await page.context().addCookies([{ name: "sch_gift", value: "1", url: "http://localhost:3100" }]);
+    await page.goto("/");
+    return;
+  }
   await page.goto("/#regalo");
   await page.getByLabel("Tu correo").fill(`respira+${Date.now()}@correo.com`);
   await page.getByLabel(/Acepto recibir el regalo/).check();
@@ -28,11 +35,10 @@ test.describe("catalogue with dialogs", () => {
     await expect(page.locator("#respirar")).toHaveCount(0); // no always-visible player
   });
 
-  test("without the gift everything is locked; gift items say so", async ({ page }) => {
+  test("without the gift everything is locked; gift items say so while the gift is offered", async ({ page }) => {
     await page.goto("/");
     await expect(catalog(page).getByText("Disponible")).toHaveCount(0);
-    await expect(item(page, "Respiración cuadrada")).toContainText("Con tu regalo");
-    await expect(item(page, "Gratitud antes de abrir los ojos")).toContainText("Con tu regalo");
+    await expect(catalog(page).getByText("Con tu regalo")).toHaveCount(LANDING.gift ? 2 : 0);
     await expect(item(page, "Sanando a mamá").getByRole("img", { name: "Bloqueada" })).toBeVisible();
   });
 
@@ -100,7 +106,7 @@ test.describe("catalogue with dialogs", () => {
     await expect(item(page, "Gratitud antes de abrir los ojos")).toContainText("Disponible");
     await expect(catalog(page).getByText("Disponible")).toHaveCount(2);
 
-    await page.getByRole("button", { name: /Respirar ahora/ }).click();
+    await item(page, "Respiración cuadrada").click();
     const d = dialog(page);
     await expect(d.getByRole("heading", { name: "Respiración cuadrada" })).toBeVisible();
     await d.getByRole("button", { name: "Empezar" }).click();
@@ -155,6 +161,6 @@ test.describe("catalogue with dialogs", () => {
     await unlockGift(page);
     await page.reload();
     await expect(item(page, "Respiración cuadrada")).toContainText("Disponible");
-    await expect(page.getByText("Se abre con tu correo")).toHaveCount(0);
+    await expect(item(page, "Gratitud antes de abrir los ojos")).toContainText("Disponible");
   });
 });

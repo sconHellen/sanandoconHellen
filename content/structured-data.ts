@@ -1,4 +1,5 @@
 import { PLANS, type PlanKey } from "@/config/plans";
+import { LANDING } from "@/config/landing";
 import { FAQ } from "@/content/faq";
 import { SITE_NAME, SITE_URL } from "@/lib/site";
 
@@ -38,5 +39,5 @@ export function landingStructuredData() {
     "@type": "FAQPage",
     mainEntity: FAQ.map(({ q, a }) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })),
   };
-  return { "@context": "https://schema.org", "@graph": [org, person, product, faq] };
+  return { "@context": "https://schema.org", "@graph": LANDING.faq ? [org, person, product, faq] : [org, person, product] };
 }

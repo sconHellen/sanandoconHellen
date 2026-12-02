@@ -1,78 +1,86 @@
-/** Members' tabs (Phase 5, delivery 1): catalogue, filters, progress, sounds, breathing, sessions. */
+/** The personal page (decision of 2026-12-02): everything on one page + "Mi plan". */
 import { expect, test } from "@playwright/test";
-import { createMember, signInContext, TEST_DB } from "./db.ts";
+import { createMember, signInContext, TEST_DB, testDb } from "./db.ts";
+import * as schema from "../../db/schema.ts";
 
 test.skip(!TEST_DB, "needs TEST_DATABASE_URL");
 
-test("catalogue: 19 meditations, filters by group, progress saved on the server shows up everywhere", async ({ browser, baseURL }) => {
+test("everything unlocked on one page; progress saved on the server shows up", async ({ browser, baseURL }) => {
   const ctx = await browser.newContext();
-  await signInContext(ctx, baseURL!, (await createMember()).id);
+  const m = await createMember();
+  await testDb().insert(schema.subscriptions).values({ userId: m.id, planKey: "basic_yearly", tier: "basic", period: "yearly", status: "active", hotmartSubscriberCode: `B-${m.id}` });
+  await signInContext(ctx, baseURL!, m.id);
   const page = await ctx.newPage();
 
-  await page.goto("/miembros/meditaciones");
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Encuentra la meditación que necesitas hoy");
-  await expect(page.locator("main article")).toHaveCount(19);
-  await page.getByRole("link", { name: "Sanar", exact: true }).click();
-  await expect(page).toHaveURL(/grupo=sanar$/);
-  await expect(page.locator("main article")).toHaveCount(5);
+  await page.goto("/miembros");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Tu espacio");
+  // Same header as the landing, with the personal sections and "Salir".
+  await expect(page.getByRole("navigation", { name: "Principal" }).getByRole("link", { name: "Mi plan" })).toHaveAttribute("href", "/miembros#mi-plan");
+  await expect(page.getByRole("button", { name: "Salir" }).first()).toBeVisible();
 
-  await page.getByRole("link", { name: "Escuchar" }).first().click();
+  const meditations = page.locator("#meditaciones");
+  await expect(meditations.getByRole("link", { name: /Escuchar/ })).toHaveCount(19);
+  await expect(page.locator("#respiraciones li")).toHaveCount(22);
+  await expect(page.locator("#respiraciones").getByText("Disponible").first()).toBeVisible();
+  await expect(page.locator("#sonidos").getByRole("button", { name: /Río sereno/ })).toBeVisible();
+
+  // Mi plan: Basic → invitation to Premium.
+  const plan = page.locator("#mi-plan");
+  await expect(plan.getByRole("heading", { name: "Plan Básico" })).toBeVisible();
+  await expect(plan.getByText("Pasa a Premium")).toBeVisible();
+
+  // Progress (the player calls this endpoint).
+  await meditations.getByRole("link", { name: /Soltar un dolor muy grande/ }).click();
   await expect(page).toHaveURL(/\/miembros\/meditaciones\/piedra$/);
-  await expect(page.getByRole("list", { name: "Capítulos" })).toBeVisible();
-
-  // The player reports progress (delivery 2); here we call the same endpoint it uses.
   const save = (position: number) =>
     page.evaluate(async (p) => (await fetch("/api/progress", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ meditation: "piedra", position: p }) })).status, position);
   expect(await save(300)).toBe(200);
   await page.goto("/miembros");
   await expect(page.getByRole("heading", { name: "Retomar donde lo dejaste" })).toBeVisible();
-  await expect(page.getByRole("link", { name: "Continuar" })).toHaveAttribute("href", "/miembros/meditaciones/piedra");
-  await page.goto("/miembros/meditaciones?grupo=sanar");
-  await expect(page.getByRole("img", { name: /Escuchada al 41 %/ })).toBeVisible();
-
+  await expect(page.getByRole("link", { name: "Continuar" }).first()).toHaveAttribute("href", "/miembros/meditaciones/piedra");
   expect(await save(720)).toBe(200);
-  await page.goto("/miembros/meditaciones?grupo=sanar");
-  await expect(page.getByText("Escuchada", { exact: true })).toBeVisible();
+  await page.goto("/miembros");
+  await expect(meditations.getByText("Escuchada", { exact: true })).toBeVisible();
 
-  // Cross-site and invalid requests are refused.
   const bad = await ctx.request.post("/api/progress", { headers: { Origin: "https://otro.example" }, data: { meditation: "piedra", position: 1 } });
   expect(bad.status()).toBe(403);
   await ctx.close();
 });
 
-test("without a plan the catalogue points to the plans and the player page is closed", async ({ browser, baseURL }) => {
-  const ctx = await browser.newContext();
-  await signInContext(ctx, baseURL!, (await createMember({ keys: [] })).id);
-  const page = await ctx.newPage();
-  await page.goto("/miembros/meditaciones");
-  await expect(page.getByRole("link", { name: "Con tu plan" })).toHaveCount(19);
-  await page.goto("/miembros/meditaciones/piedra");
-  await expect(page).toHaveURL(/\/miembros\/meditaciones$/);
-  await page.goto("/miembros/sonidos");
-  await expect(page.getByText("Los sonidos se abren con tu plan")).toBeVisible();
-  await ctx.close();
-});
-
-test("sounds, breathing and sessions tabs", async ({ browser, baseURL }) => {
+test("old tab links land on the right section", async ({ browser, baseURL }) => {
   const ctx = await browser.newContext();
   await signInContext(ctx, baseURL!, (await createMember()).id);
   const page = await ctx.newPage();
+  for (const [path, hash] of [["meditaciones", "meditaciones"], ["respiraciones", "respiraciones"], ["sonidos", "sonidos"], ["sesiones", "mi-plan"]]) {
+    await page.goto(`/miembros/${path}`);
+    await expect(page).toHaveURL(new RegExp(`/miembros#${hash}$`));
+  }
+  await ctx.close();
+});
 
-  await page.goto("/miembros/sonidos");
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Sin palabras, solo calma");
+test("without a plan: locked, the player page closed, and the plans to choose from", async ({ browser, baseURL }) => {
+  const ctx = await browser.newContext();
+  await signInContext(ctx, baseURL!, (await createMember({ keys: [] })).id);
+  const page = await ctx.newPage();
+  await page.goto("/miembros");
+  await expect(page.locator("#meditaciones").getByText("Con tu plan")).toHaveCount(19);
+  await expect(page.getByText("Los sonidos se abren con tu plan")).toBeVisible();
+  await expect(page.locator("#mi-plan").getByRole("heading", { name: "Elige cómo quieres acompañarte" }).or(page.locator("#mi-plan").getByText("Pago anual"))).toBeVisible();
+  await page.goto("/miembros/meditaciones/piedra");
+  await expect(page).toHaveURL(/\/miembros#mi-plan$/);
+  await ctx.close();
+});
+
+test("sounds play one at a time with a sleep timer", async ({ browser, baseURL }) => {
+  const ctx = await browser.newContext();
+  await signInContext(ctx, baseURL!, (await createMember()).id);
+  const page = await ctx.newPage();
+  await page.goto("/miembros#sonidos");
   await expect(page.getByText("Luz de despegue")).toHaveCount(0); // energising tracks are not "calm sounds"
   const media = page.waitForResponse((r) => r.url().includes("/api/media/meditaciones/fondo/rio"));
   await page.getByRole("button", { name: /Río sereno/ }).click();
   expect((await media).status()).toBe(200);
   await page.getByRole("radio", { name: "30 min" }).click();
   await expect(page.getByRole("radio", { name: "30 min" })).toHaveAttribute("aria-checked", "true");
-
-  await page.goto("/miembros/respiraciones");
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Tu respiración es tu ancla");
-  await expect(page.locator("main").getByText("Disponible").first()).toBeVisible();
-
-  await page.goto("/miembros/sesiones");
-  await expect(page.getByRole("link", { name: "Escribir por WhatsApp" })).toHaveAttribute("href", /wa\.me\/50663120838/);
-  await expect(page.getByText("Todavía no tienes sesiones")).toBeVisible();
   await ctx.close();
 });

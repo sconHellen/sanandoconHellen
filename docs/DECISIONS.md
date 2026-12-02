@@ -35,6 +35,10 @@ Registro de decisiones tomadas por la dueña del proyecto. Donde difieran del br
 | 2026-12-01 | Fase 5 | **C1**: primero el reproductor con una escena común; las 19 escenas originales llegan después por tandas. Se construyen **todas** las ideas de la sección 10.1. **Sonidos**: los 9 fondos actuales; Hellen irá sumando nuevos (la pestaña se alimenta de la lista de sonidos). Se incluyen el **formulario de la meditación personalizada** y la **comunidad de WhatsApp**. | Entregas por partes (ver la página de la propuesta). |
 | 2026-12-01 | WhatsApp de contacto | **+506 6312 0838** para el acompañamiento personalizado y las consultas. | `config/contact.ts`. |
 | 2026-12-01 | Público | Personas **de habla hispana en todo el mundo**. | Los recursos de ayuda en crisis (sección 9) cubren los países hispanohablantes, con un recurso internacional por defecto. |
+| 2026-12-02 | Landing simple | Al estilo «After the Thunder»: **portada con la foto de Hellen y los botones de compra**, luego **meditaciones y respiraciones**, **planes** y **servicios 1 a 1**. Se ocultan (sin borrar) el **regalo**, las **preguntas frecuentes**, «Hola, soy Hellen» y la sección Premium. | `config/landing.ts` (`gift`, `faq`). |
+| 2026-12-02 | Premium | **Premium = Básico + una meditación personalizada.** La comunidad de WhatsApp y el 15 % en sesiones se ocultan hasta que Hellen decida. | `LANDING.premiumExtras`. |
+| 2026-12-02 | Página personal | Después del enlace del correo, **una sola página** con todo lo del plan desbloqueado: meditaciones, respiraciones, sonidos y **Mi plan** (con el paso a Premium). Mismo header y footer que el landing. Las pestañas anteriores redirigen a su sección. | `app/(members)/miembros/page.tsx`. |
+| 2026-12-02 | Comunidad de WhatsApp | En pausa: Hellen cambiará el número. | El número de contacto actual sigue en `config/contact.ts` hasta tener el nuevo. |
 
 ## Abiertas
 

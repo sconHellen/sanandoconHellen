@@ -188,3 +188,49 @@
   background: var(--surface-soft);
   border: var(--border-width) solid var(--border);
 }
+
+.group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  margin-top: var(--space-5);
+}
+
+.group h3 {
+  font-size: var(--fs-h3);
+}
+
+.body h4 {
+  font-family: var(--font-serif);
+  font-size: var(--fs-h3);
+  font-weight: 600;
+  line-height: 1.15;
+  color: var(--text-strong);
+}
+
+a.card {
+  color: var(--text);
+  text-decoration: none;
+}
+
+a.card:hover {
+  border-color: var(--lavender-300);
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  margin-block: var(--space-3);
+}
+
+/* Phones: meditations as compact rows (small sky on the left) so the page stays short. */
+@media (max-width: 599px) {
+  .grid { gap: 12px; }
+  .card { flex-direction: row; }
+  .card > .art { flex: none; width: 88px; height: auto; min-height: 100%; }
+  .card > .art::after { width: 40px; height: 40px; }
+  .body { padding: 12px 14px; gap: 4px; }
+  .body h4 { font-size: 1.25rem; }
+  .purpose { display: none; }
+}

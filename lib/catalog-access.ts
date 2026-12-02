@@ -8,18 +8,23 @@
 import { FREE_BREATHING_ID } from "../content/breathing.ts";
 import type { Availability } from "../content/catalog.ts";
 import type { ViewerAccess } from "./media/breathing-assets.ts";
+import { LANDING } from "../config/landing.ts";
 
 export type ItemState = "available" | "locked-gift" | "locked-plan" | "soon";
 
-export function meditationState(availability: Availability, access: ViewerAccess): ItemState {
+// While the gift is hidden (config/landing.ts), gift items ask for a plan like the rest; people
+// who already unlocked the gift keep it.
+export function meditationState(availability: Availability, access: ViewerAccess, giftOffered: boolean = LANDING.gift): ItemState {
   if (availability === "soon") return "soon";
   if (access.breathing) return "available";
-  if (availability === "free") return access.gift ? "available" : "locked-gift";
+  if (availability === "free" && access.gift) return "available";
+  if (availability === "free" && giftOffered) return "locked-gift";
   return "locked-plan";
 }
 
-export function breathingState(id: string, access: ViewerAccess): ItemState {
+export function breathingState(id: string, access: ViewerAccess, giftOffered: boolean = LANDING.gift): ItemState {
   if (access.breathing) return "available";
-  if (id === FREE_BREATHING_ID) return access.gift ? "available" : "locked-gift";
+  if (id === FREE_BREATHING_ID && access.gift) return "available";
+  if (id === FREE_BREATHING_ID && giftOffered) return "locked-gift";
   return "locked-plan";
 }
