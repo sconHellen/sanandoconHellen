@@ -41,7 +41,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <a className="skip-link" href="#contenido">
           Saltar al contenido
         </a>
-        {children}
+        <div className="site-frame">{children}</div>
       </body>
     </html>
   );

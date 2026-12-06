@@ -6,7 +6,7 @@ export const LANDING = {
   /** Free gift (square breathing + "Gratitud antes de abrir los ojos") with the email form. */
   gift: false,
   /** Frequently asked questions (and its FAQPage structured data). */
-  faq: true,
+  faq: false, // removed again at Hellen's request (2026-12-08)
   /**
    * Premium extras besides the personalised meditation: WhatsApp community and 15 % off 1:1
    * sessions. Off until Hellen decides; Premium = Basic + one personalised meditation.

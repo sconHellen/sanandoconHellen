@@ -3,7 +3,7 @@ import { asNewVisitor } from "./helpers";
 import { LANDING } from "../../config/landing.ts";
 
 test.describe("landing", () => {
-  test("landing follows the proposal: hero, needs, free trial, platform, plans, store, Hellen, testimonials, FAQ, closing", async ({ page }) => {
+  test("landing: hero, needs, free trial, plans, store, Hellen and testimonials", async ({ page }) => {
     await page.goto("/");
     await expect(page.locator("h1")).toHaveText(/Una mente en calma\.\s*Una vida más ligera\./);
     await expect(page.getByText(/19 meditaciones · 22 respiraciones · A tu ritmo, 24\/7/)).toBeVisible();
@@ -11,14 +11,12 @@ test.describe("landing", () => {
     expect(headings).toEqual([
       "¿Qué necesitas hoy?",
       "Escucha la voz de Hellen",
-      "Descubre la plataforma",
       "Elige cómo quieres acompañarte",
       "Tienda de experiencias",
       "Conoce a Hellen",
       "Lo que dicen quienes ya lo vivieron",
       ...(LANDING.gift ? ["Empieza gratis: una respiración y una meditación"] : []),
       ...(LANDING.faq ? ["Preguntas frecuentes"] : []),
-      "Un lugar para volver a ti, cada vez que lo necesites",
     ]);
     // Header: Explorar · Planes · Mi espacio
     const nav = page.getByRole("navigation", { name: "Principal" });
@@ -27,8 +25,8 @@ test.describe("landing", () => {
     // Store: only the personalised meditation is public for now.
     await expect(page.locator("#tienda li")).toHaveCount(1);
     await expect(page.locator("#tienda")).toContainText("Meditación personalizada");
-    // Platform: real screenshots.
-    await expect(page.locator("#plataforma img")).toHaveCount(3);
+    // Removed at Hellen's request (2026-12-08).
+    await expect(page.locator("#plataforma")).toHaveCount(0);
     // Premium = Basic + personalised meditation (extras wait for Hellen).
     await expect(page.locator("#planes").getByText("Comunidad de WhatsApp")).toHaveCount(LANDING.premiumExtras ? 1 : 0);
   });

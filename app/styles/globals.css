@@ -136,6 +136,19 @@ textarea {
   border: 0;
 }
 
+/* Computers and large tablets: the whole page (header, bands, footer) sits in a frame 20% narrower
+   than the window, with generous side margins (2026-12-08). Phones keep the full width. */
+.site-frame {
+  width: 100%;
+}
+
+@media (min-width: 1024px) {
+  .site-frame {
+    width: 80%;
+    margin-inline: auto;
+  }
+}
+
 .container {
   width: 100%;
   max-width: var(--container-max);

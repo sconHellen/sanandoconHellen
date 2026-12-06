@@ -132,25 +132,6 @@ export default async function HomePage() {
         />
       </section>
 
-      {/* 04 · Descubre la plataforma: real captures (see PLATFORM below) */}
-      <section id="plataforma" className={styles.band} aria-labelledby="plataforma-titulo">
-        <div className="container">
-          <SectionHead eyebrow="Así se ve por dentro" id="plataforma-titulo" title="Descubre la plataforma" />
-          <ul className={styles.platform}>
-            {PLATFORM.map((p) => (
-              <li key={p.src}>
-                <figure>
-                  <Image src={p.src} alt={p.alt} width={p.w} height={p.h} sizes="(min-width: 1024px) 380px, 90vw" />
-                  <figcaption>
-                    <strong>{p.title}</strong> {p.text}
-                  </figcaption>
-                </figure>
-              </li>
-            ))}
-          </ul>
-        </div>
-      </section>
-
       {/* 05 · Planes */}
       <section id="planes" className={styles.bandSoft} aria-labelledby="planes-titulo">
         <div className={`container ${styles.narrow}`}>
@@ -257,26 +238,6 @@ export default async function HomePage() {
         </section>
       ) : null}
 
-      {/* 10 · Última llamada */}
-      <section className={`container ${styles.section} ${styles.closing}`} aria-labelledby="cierre-titulo">
-        <h2 id="cierre-titulo">Un lugar para volver a ti, cada vez que lo necesites</h2>
-        <p className="lead">Empieza hoy con una meditación gratuita, o ábrelo todo con un plan.</p>
-        <div className={styles.ctas}>
-          <a className={buttons.primary} href="#que-necesitas">
-            Comienza tu viaje
-          </a>
-          <a className={buttons.outline} href="#planes">
-            Ver los planes
-          </a>
-        </div>
-      </section>
     </>
   );
 }
-
-/** Real screenshots of the product (PDF: "no usar maquetas como si fueran capturas reales"). */
-const PLATFORM = [
-  { src: "/images/plataforma/espacio.png", w: 1280, h: 860, title: "Cada espacio,", text: "con sus meditaciones, su escena y la voz de Hellen.", alt: "Un espacio de meditación con el reproductor y la lista de meditaciones" },
-  { src: "/images/plataforma/respirar.png", w: 1280, h: 860, title: "El círculo de respiración,", text: "que crece y se encoge contigo.", alt: "El reproductor de respiraciones con su círculo" },
-  { src: "/images/plataforma/movil.png", w: 780, h: 1500, title: "En tu celular,", text: "a tu ritmo, cuando lo necesites.", alt: "Un espacio de meditación visto en el celular" },
-];
