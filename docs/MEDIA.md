@@ -91,7 +91,11 @@ Después: **Redeploy** de Production (y de la Preview que quieras probar).
    npm run media:prepare -- "C:\ruta\a\la\carpeta-de-audios"
    ```
 
-   Debe decir **`Listo: 60 archivos en ./media-out (≈ 270 MB)`**. Si falta un archivo, te dice cuál.
+   Debe decir **`Listo: … archivos en ./media-out`**. Si falta un archivo, te dice cuál.
+   La carpeta puede tener subcarpetas (por ejemplo `F:\Hellen\Espacios`): el script busca dentro de todas.
+   Las meditaciones con música propia (las de paquete) **no** se exigen aquí; al terminar, el script lista
+   los `npm run media:paquete …` que faltan. **Ojo:** `media:prepare` vacía `media-out`, así que va
+   **antes** de los paquetes, nunca después.
 3. Crea en la raíz del proyecto un archivo **`.env.local`** (git lo ignora; nunca se sube) con:
 
    ```
