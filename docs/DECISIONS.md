@@ -44,6 +44,7 @@ Registro de decisiones tomadas por la dueña del proyecto. Donde difieran del br
 | 2026-12-06 | Meditaciones nuevas | **Una nueva cada semana** (texto de planes y preguntas frecuentes). | — |
 | 2026-12-06 | Tienda de experiencias | Se cargan meditación personalizada, sesión 1 a 1, diario de sanación y viaje sonoro, pero **solo se muestra la meditación personalizada**. | `config/store.ts` (`visible`). Falta crear su producto en Hotmart: mientras tanto el botón dice «Muy pronto». |
 | 2026-12-06 | Testimonios | Se publica el de **Andrea**. El de **Enoc** queda oculto porque habla de aliviar un dolor físico (posible promesa de salud, brief §9) hasta que Hellen decida. | `content/testimonials.ts`. |
+| 2026-12-07 | Tamaño del sitio | El contenido ocupa **20% menos de ancho** (960 px en vez de 1200; 1280 en vez de 1600 en TV) y los títulos más grandes son **20% más pequeños**, para que no se vea todo tan grande. En celulares no cambia. | `--container-max` y `--fs-*` en `app/styles/tokens.css`. |
 
 ## Abiertas
 
