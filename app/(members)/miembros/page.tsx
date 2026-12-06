@@ -17,7 +17,7 @@ import { CALM_SOUNDS } from "@/lib/members/sounds";
 import { minutesLabel, percent, skyOf } from "@/lib/members/view";
 import m from "./members.module.css";
 
-export const metadata: Metadata = { title: "Tu espacio" };
+export const metadata: Metadata = { title: "Mi espacio" };
 
 const PLAN_NAME = { basic: "Básico", premium: "Premium" } as const;
 
@@ -42,7 +42,7 @@ export default async function PersonalPage() {
     <>
       <header className={m.intro}>
         <span className="eyebrow">{member.name ? `Hola, ${member.name}` : "Hola"}</span>
-        <h1>Tu espacio</h1>
+        <h1>Mi espacio</h1>
         <p className="lead">Todas tus meditaciones, respiraciones y sonidos, en un solo lugar. Elige lo que necesitas hoy.</p>
       </header>
 

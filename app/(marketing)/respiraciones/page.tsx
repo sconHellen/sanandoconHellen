@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { JsonLd } from "@/components/JsonLd";
-import { LANDING } from "@/config/landing";
 import { PUBLIC_BREATHINGS } from "@/content/public-catalog";
 import { SITE_URL } from "@/lib/site";
 import styles from "../catalogo.module.css";
@@ -33,7 +32,7 @@ export default function BreathingIndex() {
         {PUBLIC_BREATHINGS.map((b) => (
           <li key={b.slug}>
             <Link className={styles.card} href={`/respiraciones/${b.slug}`}>
-              <span className={styles.tag}>{b.free && LANDING.gift ? "Gratis con el regalo" : "Con tu plan"}</span>
+              <span className={styles.tag}>{b.free ? "Gratis, sin registro" : "Con tu plan"}</span>
               <h3>{b.data.n}</h3>
               <span className={styles.meta}>
                 {b.data.r} · {b.data.p}

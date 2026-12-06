@@ -3,17 +3,15 @@ import Link from "next/link";
 import { ThemeToggle } from "./ThemeToggle";
 import styles from "./MarketingHeader.module.css";
 
+// Redesign 2026-12-06: Explorar · Planes · Mi espacio.
 const NAV = [
-  { href: "/#que-incluye", label: "Meditaciones" },
-  { href: "/#respiraciones", label: "Respiraciones" },
+  { href: "/#que-necesitas", label: "Explorar" },
   { href: "/#planes", label: "Planes" },
-  { href: "/#uno-a-uno", label: "1 a 1" },
 ];
 
 const MEMBER_NAV = [
-  { href: "/miembros#meditaciones", label: "Meditaciones" },
-  { href: "/miembros#respiraciones", label: "Respiraciones" },
-  { href: "/miembros#sonidos", label: "Sonidos" },
+  { href: "/#que-necesitas", label: "Explorar" },
+  { href: "/miembros", label: "Mi espacio" },
   { href: "/miembros#mi-plan", label: "Mi plan" },
 ];
 
@@ -42,8 +40,8 @@ export function MarketingHeader({ member }: { member?: { signOut: React.ReactNod
           {member ? (
             <span className={styles.exitWide}>{member.signOut}</span>
           ) : (
-            <Link href="/acceso/entrar" className={styles.enter}>
-              Entrar
+            <Link href="/miembros" className={styles.enter}>
+              Mi espacio
             </Link>
           )}
           <details className={styles.mobileMenu}>
@@ -57,7 +55,7 @@ export function MarketingHeader({ member }: { member?: { signOut: React.ReactNod
                   <li className={styles.enterItem}>{member.signOut}</li>
                 ) : (
                   <li className={styles.enterItem}>
-                    <Link href="/acceso/entrar">Entrar a mi espacio</Link>
+                    <Link href="/miembros">Mi espacio</Link>
                   </li>
                 )}
               </ul>

@@ -9,6 +9,8 @@ const PAGES = [
   { name: "miembros", path: "/miembros", member: true },
   { name: "acceso", path: "/acceso/entrar" },
   { name: "gracias", path: "/acceso/gracias" },
+  { name: "espacio", path: "/espacios/sanar-mis-emociones" },
+  { name: "respirar", path: "/espacios/respirar" },
   { name: "meditaciones", path: "/meditaciones" },
   { name: "meditacion", path: "/meditaciones/soltar-un-dolor-muy-grande" },
   { name: "respiracion", path: "/respiraciones/respiracion-cuadrada" },

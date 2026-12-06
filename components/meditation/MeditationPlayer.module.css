@@ -136,6 +136,7 @@
 }
 
 .start {
+  text-decoration: none;
   border: 0;
   background: #f6efe6;
   color: #2a1f3d;
@@ -233,6 +234,53 @@
   height: 10px;
   background: var(--lavender-300);
   pointer-events: none;
+}
+
+.options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3) var(--space-6);
+}
+
+.segment {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--fs-small);
+  font-weight: 700;
+}
+
+.segment span {
+  margin-right: 4px;
+}
+
+.segment button {
+  min-height: 36px;
+  padding: 0 14px;
+  border-radius: var(--radius-pill);
+  border: var(--border-width) solid var(--lavender-200);
+  background: var(--surface);
+  color: var(--text-strong);
+  font: 600 var(--fs-meta) var(--font-sans);
+  cursor: pointer;
+}
+
+.segment button[aria-pressed="true"] {
+  border-color: var(--btn-primary-bg);
+  background: var(--btn-primary-bg);
+  color: var(--btn-primary-fg);
+}
+
+.segment button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+.locked {
+  font-size: var(--fs-small);
+  font-weight: 600;
+  color: var(--text-strong);
 }
 
 .mix {

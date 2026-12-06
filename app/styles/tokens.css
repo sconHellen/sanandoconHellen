@@ -29,6 +29,13 @@
   --cream-warm: #efe4d3;
   --cream-warm-2: #f2e9dc;
   --cream-warm-3: #efe6d8;  /* testimonials section */
+  /* Card tones of "¿Qué necesitas hoy?" and the store (redesign 2026-12-06). */
+  --tone-lavender: #e5daf2;
+  --tone-celeste: #dce8eb;
+  --tone-rose: #ecdedd;
+  --tone-sand: #efe0c6;
+  --tone-line: #b9a3d6;
+  --tone-sun: #fbf7f0;
   --tone-6: #e8def3;        /* card art tone (placeholder variety) */
 
   --text-strong: #3a2c55;   /* headings and base text */
@@ -161,6 +168,12 @@
   --cream-warm: #2e2535;
   --cream-warm-2: #332a3b;
   --cream-warm-3: #2b2232;
+  --tone-lavender: #2f2643;
+  --tone-celeste: #22303a;
+  --tone-rose: #352a35;
+  --tone-sand: #3a3128;
+  --tone-line: #8f7ab8;
+  --tone-sun: #e9e1d4;
   --tone-6: #3a2f45;
   --text-strong: #f6f0fa;
   --text: #e6dcef;
@@ -212,6 +225,12 @@
     --cream-warm: #2e2535;
     --cream-warm-2: #332a3b;
     --cream-warm-3: #2b2232;
+    --tone-lavender: #2f2643;
+    --tone-celeste: #22303a;
+    --tone-rose: #352a35;
+    --tone-sand: #3a3128;
+    --tone-line: #8f7ab8;
+    --tone-sun: #e9e1d4;
     --tone-6: #3a2f45;
     --text-strong: #f6f0fa;
     --text: #e6dcef;

@@ -6,8 +6,9 @@ import type { ViewerAccess } from "./breathing-assets";
 export const GIFT_COOKIE = "sch_gift";
 
 /**
- * What the current visitor may hear. The gift cookie only unlocks free content (it is not a
- * security boundary). Paid content needs a valid session on the account's active device,
+ * What the current visitor may hear. Since the redesign of 2026-12-06 the free samples (one per
+ * space, content/spaces.ts) are open to everyone, without email: `gift` is always true and now
+ * means "free samples". Paid content needs a valid session on the account's active device,
  * accepted legal documents and a plan that includes it.
  */
 export async function getViewerAccess(): Promise<ViewerAccess> {
@@ -17,5 +18,6 @@ export async function getViewerAccess(): Promise<ViewerAccess> {
     return null;
   });
   const paid = Boolean(member && !member.pendingLegal.length && (member.entitlements.has("catalog") || member.entitlements.has("breathing")));
-  return { gift: jar.get(GIFT_COOKIE)?.value === "1" || Boolean(member), breathing: paid };
+  void jar; // the gift cookie (email form, hidden) no longer changes what is open
+  return { gift: true, breathing: paid };
 }
