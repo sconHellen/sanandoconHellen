@@ -105,7 +105,9 @@ export default async function HomePage() {
                   <ToneArt tone={s.tone} className={styles.needArt} />
                   <h3>{s.need}</h3>
                   <p>{s.line}</p>
-                  <span className={styles.needMeta}>{countOf(s.group)} meditaciones · 1 gratis</span>
+                  <span className={styles.needMeta}>
+                    {countOf(s.group) === 1 ? "1 meditación · gratis" : `${countOf(s.group)} meditaciones · 1 gratis`}
+                  </span>
                 </Link>
               </li>
             ))}

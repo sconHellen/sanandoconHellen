@@ -16,7 +16,7 @@
 .bandWarm { background: var(--cream-warm-3); }
 
 .narrow {
-  max-width: calc(60rem + 2 * var(--gutter));
+  max-width: calc(48rem + 2 * var(--gutter)); /* 20% narrower too */
 }
 
 .head {
