@@ -259,3 +259,239 @@
 .closing .ctas {
   justify-content: center;
 }
+
+/* ---------- Redesign 2026-12-06 ---------- */
+.heroPhoto {
+  flex: 1 1 320px;
+  max-width: 440px;
+  margin-inline: auto;
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
+  border-radius: var(--radius-card-lg);
+  background: var(--tone-celeste);
+}
+
+.heroPhoto img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 30%;
+}
+
+.textLink {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tap-min);
+  font-weight: 700;
+  color: var(--text-strong);
+}
+
+.stats {
+  font-weight: 700;
+  color: var(--text-strong);
+}
+
+.needs {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
+  gap: var(--space-6) var(--space-5);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.need {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  color: var(--text);
+  text-decoration: none;
+}
+
+.need h3 {
+  margin-top: var(--space-3);
+  font-family: var(--font-sans);
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--text-strong);
+}
+
+.need p {
+  color: var(--text-muted);
+}
+
+.need:hover h3 {
+  text-decoration: underline;
+}
+
+.needArt {
+  aspect-ratio: 5 / 2;
+  transition: transform var(--dur-fast) var(--ease-soft);
+}
+
+.need:hover .needArt {
+  transform: translateY(-3px);
+}
+
+.needMeta {
+  font-size: var(--fs-meta);
+  font-weight: 700;
+  color: var(--link);
+}
+
+.breathCard {
+  display: flex;
+  align-items: center;
+  gap: var(--space-5);
+  margin-top: var(--space-7);
+  padding: var(--space-5) var(--space-6);
+  border-radius: var(--radius-card-lg);
+  background: var(--tone-celeste);
+  color: var(--text);
+  text-decoration: none;
+}
+
+.breathCard > span:last-child {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.breathCard strong {
+  font-family: var(--font-serif);
+  font-size: 1.6rem;
+  font-weight: 600;
+  color: var(--text-strong);
+}
+
+.breathOrb {
+  flex: none;
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  background: var(--lavender-300);
+  animation: respira var(--dur-breath) var(--ease-soft) infinite;
+}
+
+.platform {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+  gap: var(--space-5);
+  align-items: start;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.platform figure {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  margin: 0;
+}
+
+.platform img {
+  width: 100%;
+  height: auto;
+  border-radius: var(--radius-card);
+  border: var(--border-width) solid var(--border);
+  box-shadow: 0 18px 40px rgb(58 44 85 / 0.12);
+}
+
+.platform figcaption {
+  color: var(--text-muted);
+}
+
+.platform figcaption strong {
+  color: var(--text-strong);
+}
+
+.store {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+  gap: var(--space-5);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.store:has(> li:only-child) {
+  max-width: 440px;
+  margin-inline: auto;
+}
+
+.storeItem {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.storeItem h3 {
+  margin-top: var(--space-3);
+  font-family: var(--font-sans);
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+.storeItem p {
+  color: var(--text-muted);
+}
+
+.storeItem .storePrice {
+  font-size: 1.75rem;
+  font-weight: 700;
+  color: var(--text-strong);
+}
+
+.storeArt {
+  aspect-ratio: 5 / 2;
+}
+
+.quotes {
+  display: grid;
+  gap: var(--space-5);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.quotes blockquote {
+  margin: 0;
+  padding: var(--space-6);
+  border-radius: var(--radius-card-lg);
+  background: var(--surface);
+  border: var(--border-width) solid var(--border);
+}
+
+.quotes blockquote p {
+  font-family: var(--font-serif);
+  font-size: var(--fs-quote);
+  font-style: italic;
+  line-height: 1.45;
+  color: var(--text-strong);
+}
+
+.quotes footer {
+  margin-top: var(--space-3);
+  font-size: var(--fs-meta);
+  font-weight: 700;
+  color: var(--text-muted);
+}
+
+.closing {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-4);
+  text-align: center;
+}
+
+.closing h2 {
+  max-width: 22ch;
+}
+
+/* The phone capture is tall: keep it phone-sized. */
+.platform li:last-child img {
+  max-width: 260px;
+  margin-inline: auto;
+}

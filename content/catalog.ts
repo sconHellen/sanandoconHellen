@@ -3,7 +3,8 @@
  * groups and lengths always match Hellen's players. Breathing techniques live in
  * content/breathing.ts.
  */
-import { GIFT_MEDITATION_ID, MEDITATIONS, MEDITATION_GROUP_LIST, minutesOf } from "./meditations";
+import { MEDITATIONS, MEDITATION_GROUP_LIST, minutesOf } from "./meditations";
+import { FREE_MEDITATIONS } from "./spaces";
 
 export type Availability = "free" | "locked" | "soon";
 
@@ -34,7 +35,7 @@ export const MEDITATION_GROUPS: CatalogGroup[] = MEDITATION_GROUP_LIST.map((g) =
   items: g.items.map((id): CatalogItem => {
     const m = MEDITATIONS[id];
     if (m) {
-      return { slug: id, title: m.n, availability: id === GIFT_MEDITATION_ID ? "free" : "locked", minutes: minutesOf(m), purpose: m.p };
+      return { slug: id, title: m.n, availability: FREE_MEDITATIONS.includes(id) ? "free" : "locked", minutes: minutesOf(m), purpose: m.p };
     }
     const p = g.pending.find((x) => x.id === id)!;
     return { slug: id, title: p.n, availability: "soon", minutes: p.min, purpose: p.p };

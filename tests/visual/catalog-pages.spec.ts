@@ -1,6 +1,5 @@
 /** Public catalogue pages: every URL in the sitemap answers, has one h1, a canonical URL and structured data. */
 import { expect, test } from "@playwright/test";
-import { LANDING } from "../../config/landing.ts";
 
 test("sitemap lists every catalogue page and each one renders for search engines", async ({ request }) => {
   const xml = await (await request.get("/sitemap.xml")).text();
@@ -20,18 +19,15 @@ test("sitemap lists every catalogue page and each one renders for search engines
   expect((await request.get("/meditaciones/no-existe")).status()).toBe(404);
 });
 
-test("from a detail page the visitor reaches the gift or the plans", async ({ page }) => {
+test("from a detail page the visitor reaches the free sample or the plans", async ({ page }) => {
   await page.goto("/meditaciones/gratitud-antes-de-abrir-los-ojos");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Gratitud antes de abrir los ojos");
-  await page.getByRole("link", { name: LANDING.gift ? "Recibir mi regalo gratis" : "Ver los planes" }).click();
-  await expect(page).toHaveURL(LANDING.gift ? /\/#regalo$/ : /\/#planes$/);
+  await page.getByRole("link", { name: "Escuchar gratis" }).click();
+  await expect(page).toHaveURL(/\/espacios\/empezar-bien-mi-dia\?m=gratitud$/);
 
-  await page.goto("/meditaciones/soltar-un-dolor-muy-grande");
+  await page.goto("/meditaciones/sanando-a-mama");
   await expect(page.getByRole("heading", { name: "El recorrido" })).toBeVisible();
   await page.getByRole("link", { name: "Ver los planes" }).click();
   await expect(page).toHaveURL(/\/#planes$/);
 
-  await page.goto("/");
-  await page.getByRole("link", { name: "Conoce cada meditación en detalle" }).click();
-  await expect(page).toHaveURL(/\/meditaciones$/);
 });

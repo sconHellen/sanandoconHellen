@@ -1,0 +1,32 @@
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+  padding-block: clamp(32px, 6vw, 72px) var(--section-y);
+}
+
+.crumbs {
+  font-size: var(--fs-meta);
+  color: var(--text-muted);
+}
+
+.intro {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  max-width: 44rem;
+}
+
+.intro h1 {
+  font-size: var(--fs-page-title);
+  line-height: 1.05;
+}
+
+.note {
+  font-size: var(--fs-meta);
+  color: var(--text-muted);
+}
+
+.center {
+  text-align: center;
+}

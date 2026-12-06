@@ -13,7 +13,7 @@ test("everything unlocked on one page; progress saved on the server shows up", a
   const page = await ctx.newPage();
 
   await page.goto("/miembros");
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Tu espacio");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Mi espacio");
   // Same header as the landing, with the personal sections and "Salir".
   await expect(page.getByRole("navigation", { name: "Principal" }).getByRole("link", { name: "Mi plan" })).toHaveAttribute("href", "/miembros#mi-plan");
   await expect(page.getByRole("button", { name: "Salir" }).first()).toBeVisible();

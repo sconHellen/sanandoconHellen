@@ -39,8 +39,18 @@ Registro de decisiones tomadas por la dueña del proyecto. Donde difieran del br
 | 2026-12-02 | Premium | **Premium = Básico + una meditación personalizada.** La comunidad de WhatsApp y el 15 % en sesiones se ocultan hasta que Hellen decida. | `LANDING.premiumExtras`. |
 | 2026-12-02 | Página personal | Después del enlace del correo, **una sola página** con todo lo del plan desbloqueado: meditaciones, respiraciones, sonidos y **Mi plan** (con el paso a Premium). Mismo header y footer que el landing. Las pestañas anteriores redirigen a su sección. | `app/(members)/miembros/page.tsx`. |
 | 2026-12-02 | Comunidad de WhatsApp | En pausa: Hellen cambiará el número. | El número de contacto actual sigue en `config/contact.ts` hasta tener el nuevo. |
+| 2026-12-06 | Rediseño (PDF «Un espacio para volver a ti») | Landing en el orden del PDF: **portada** («Una mente en calma. Una vida más ligera.»), **¿Qué necesitas hoy?** (6 espacios + Espacio para respirar), **experiencia gratuita**, **Descubre la plataforma** (capturas reales), **planes**, **tienda**, **Conoce a Hellen**, **testimonios**, **preguntas frecuentes** y **llamada final**. Header: Explorar · Planes · Mi espacio. **Se mantienen los colores y la tipografía actuales** y los nombres **Básico / Premium**. | `app/(marketing)/page.tsx`. |
+| 2026-12-06 | Espacios y muestras gratuitas | Cada necesidad abre un **espacio** con el reproductor de Hellen (inicio con o sin introducción, velocidad 0,75x–2x). **Una meditación gratuita por espacio**, sin registro ni correo, **solo con su música sugerida**; el resto de músicas y meditaciones, con un plan. Espacio para respirar: la respiración cuadrada gratis. Con plan, todo abierto. Hellen elegirá la gratuita de cada espacio. | `content/spaces.ts` (`free`). |
+| 2026-12-06 | Meditaciones nuevas | **Una nueva cada semana** (texto de planes y preguntas frecuentes). | — |
+| 2026-12-06 | Tienda de experiencias | Se cargan meditación personalizada, sesión 1 a 1, diario de sanación y viaje sonoro, pero **solo se muestra la meditación personalizada**. | `config/store.ts` (`visible`). Falta crear su producto en Hotmart: mientras tanto el botón dice «Muy pronto». |
+| 2026-12-06 | Testimonios | Se publica el de **Andrea**. El de **Enoc** queda oculto porque habla de aliviar un dolor físico (posible promesa de salud, brief §9) hasta que Hellen decida. | `content/testimonials.ts`. |
 
 ## Abiertas
+
+- Meditación gratuita de cada espacio (hoy: Volver a ti en 7 minutos, Soltar un dolor muy grande, Encontrando tu propósito, Gratitud antes de abrir los ojos, Conectar con lo divino y Dormir en paz, la única de Noches).
+- Producto de Hotmart para la meditación personalizada (y su formulario).
+- Valor exclusivo adicional para Premium (revisión comercial del PDF).
+- Testimonio de Enoc.
 
 
 - Espacio divino y Entrar en calma: descripción, "lo que te puede regalar" y dato curioso de sus 7 meditaciones.

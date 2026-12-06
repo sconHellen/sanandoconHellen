@@ -26,7 +26,11 @@ export interface PlayerMeditation {
 export interface PlayerSound {
   id: string;
   name: string;
+  /** Shown but not selectable without a plan (free samples keep only their suggested music). */
+  locked?: boolean;
 }
+
+const RATES = [0.75, 1, 1.25, 1.5, 2] as const;
 
 type Phase = "intro" | "loading" | "playing" | "paused" | "ended" | "error";
 
@@ -45,12 +49,18 @@ export function MeditationPlayer({
   startAt,
   watermark,
   trackProgress,
+  endCta,
+  lockedHref = "/#planes",
 }: {
   meditation: PlayerMeditation;
   sounds: PlayerSound[];
   startAt?: number;
   watermark?: string;
   trackProgress: boolean;
+  /** Shown when the meditation ends (free samples: the way to the plans). */
+  endCta?: { href: string; label: string };
+  /** Where locked options lead. */
+  lockedHref?: string;
 }) {
   const voice = useRef<HTMLAudioElement | null>(null);
   const music = useRef<HTMLAudioElement | null>(null);
@@ -66,6 +76,9 @@ export function MeditationPlayer({
   const [musicVol, setMusicVol] = useState(0.7);
   const [bg, setBg] = useState<string>(m.music ? "own" : m.sug ?? "off");
   const [corner, setCorner] = useState(0);
+  const [intro, setIntro] = useState(true);
+  const [rate, setRate] = useState<(typeof RATES)[number]>(1);
+  const [lockedHint, setLockedHint] = useState(false);
 
   const line = m.ln[indexAt(m.ln, t)]?.[1] ?? "";
   const chapterIndex = indexAt(m.ch, t);
@@ -156,6 +169,12 @@ export function MeditationPlayer({
     }
   }, [musicSrc, bg]);
 
+  // Speed (Hellen's player: 0.75x–2x). Her own music follows the voice; a background keeps its pace.
+  useEffect(() => {
+    if (voice.current) voice.current.playbackRate = rate;
+    if (music.current && bg === "own") music.current.playbackRate = rate;
+  }, [rate, bg]);
+
   // Volumes.
   useEffect(() => {
     if (voice.current) voice.current.volume = voiceVol;
@@ -222,19 +241,23 @@ export function MeditationPlayer({
         setT(from);
       }
       if (phase === "intro" || phase === "error") setPhase("loading");
+      v.playbackRate = rate;
       ensureGraph();
       await graph.current?.ctx.resume().catch(() => undefined);
       try {
         await v.play();
         if (music.current && musicSrc) {
-          if (bg === "own") music.current.currentTime = v.currentTime;
+          if (bg === "own") {
+            music.current.currentTime = v.currentTime;
+            music.current.playbackRate = rate;
+          }
           void music.current.play().catch(() => undefined);
         }
       } catch {
         setPhase("error");
       }
     },
-    [ensureVoice, ensureGraph, phase, musicSrc, bg],
+    [ensureVoice, ensureGraph, phase, musicSrc, bg, rate],
   );
 
   const pause = useCallback(() => {
@@ -300,7 +323,7 @@ export function MeditationPlayer({
           <div className={styles.intro}>
             <p>Siéntate o acuéstate como te resulte más cómodo, usa audífonos si puedes y deja que la voz te guíe. No la escuches mientras conduces.</p>
             <div className={styles.introActions}>
-              <button type="button" className={styles.start} onClick={() => void play(resumeAt || undefined)}>
+              <button type="button" className={styles.start} onClick={() => void play(resumeAt || (!intro && m.ch[1] ? m.ch[1][0] : undefined))}>
                 <PlayIcon size={18} /> {resumeAt ? `Seguir desde ${clock(resumeAt)}` : "Comenzar"}
               </button>
               {resumeAt ? (
@@ -329,9 +352,16 @@ export function MeditationPlayer({
         {phase === "ended" ? (
           <div className={styles.intro}>
             <p>Gracias por darte este espacio.</p>
-            <button type="button" className={styles.ghost} onClick={() => void play(0)}>
-              Escucharla otra vez
-            </button>
+            <div className={styles.introActions}>
+              {endCta ? (
+                <a className={styles.start} href={endCta.href}>
+                  {endCta.label}
+                </a>
+              ) : null}
+              <button type="button" className={styles.ghost} onClick={() => void play(0)}>
+                Escucharla otra vez
+              </button>
+            </div>
           </div>
         ) : null}
       </div>
@@ -375,6 +405,25 @@ export function MeditationPlayer({
             <span key={at} className={styles.tick} style={{ left: `${(at / m.end) * 100}%` }} aria-hidden="true" />
           ))}
         </div>
+        <div className={styles.options}>
+          <div role="group" aria-label="Inicio" className={styles.segment}>
+            <span>Inicio</span>
+            <button type="button" aria-pressed={intro} onClick={() => setIntro(true)} disabled={phase !== "intro"}>
+              Con introducción
+            </button>
+            <button type="button" aria-pressed={!intro} onClick={() => setIntro(false)} disabled={phase !== "intro" || !m.ch[1]}>
+              Directo a la meditación
+            </button>
+          </div>
+          <div role="group" aria-label="Velocidad de la voz" className={styles.segment}>
+            <span>Velocidad</span>
+            {RATES.map((r) => (
+              <button key={r} type="button" aria-pressed={rate === r} onClick={() => setRate(r)}>
+                {String(r).replace(".", ",")}x
+              </button>
+            ))}
+          </div>
+        </div>
         <div className={styles.mix}>
           <label>
             Voz
@@ -387,18 +436,35 @@ export function MeditationPlayer({
           {m.music ? null : (
             <label>
               Fondo
-              <select value={bg} onChange={(e) => setBg(e.target.value)}>
+              <select
+                value={bg}
+                onChange={(e) => {
+                  const s = sounds.find((x) => x.id === e.target.value);
+                  if (s?.locked) {
+                    setLockedHint(true);
+                    return;
+                  }
+                  setLockedHint(false);
+                  setBg(e.target.value);
+                }}
+              >
                 <option value="off">Sin música</option>
                 {sounds.map((s) => (
                   <option key={s.id} value={s.id}>
                     {s.name}
-                    {s.id === m.sug ? " (sugerido)" : ""}
+                    {s.id === m.sug ? " (sugerida)" : ""}
+                    {s.locked ? " · con un plan" : ""}
                   </option>
                 ))}
               </select>
             </label>
           )}
         </div>
+        {lockedHint ? (
+          <p className={styles.locked} role="status">
+            Esa música se abre con cualquiera de los planes. <a href={lockedHref}>Ver los planes</a>
+          </p>
+        ) : null}
         <p className={styles.hint}>La música baja sola cuando habla la voz. Toca un capítulo para ir directamente a esa parte.</p>
       </div>
 

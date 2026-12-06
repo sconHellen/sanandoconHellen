@@ -3,22 +3,33 @@ import { asNewVisitor } from "./helpers";
 import { LANDING } from "../../config/landing.ts";
 
 test.describe("landing", () => {
-  test("simple landing: Hellen and the plans first, then meditations, breathing, plans and services", async ({ page }) => {
+  test("landing follows the proposal: hero, needs, free trial, platform, plans, store, Hellen, testimonials, FAQ, closing", async ({ page }) => {
     await page.goto("/");
+    await expect(page.locator("h1")).toHaveText(/Una mente en calma\.\s*Una vida más ligera\./);
+    await expect(page.getByText(/19 meditaciones · 22 respiraciones · A tu ritmo, 24\/7/)).toBeVisible();
     const headings = await page.locator("main h2").allInnerTexts();
     expect(headings).toEqual([
-      ...(LANDING.gift ? ["Empieza gratis: una respiración y una meditación"] : []),
-      "Las meditaciones",
-      "22 respiraciones guiadas",
+      "¿Qué necesitas hoy?",
+      "Escucha la voz de Hellen",
+      "Descubre la plataforma",
       "Elige cómo quieres acompañarte",
-      "Solo una meditación, una sesión o un acompañamiento",
+      "Tienda de experiencias",
+      "Conoce a Hellen",
+      "Lo que dicen quienes ya lo vivieron",
+      ...(LANDING.gift ? ["Empieza gratis: una respiración y una meditación"] : []),
       ...(LANDING.faq ? ["Preguntas frecuentes"] : []),
+      "Un lugar para volver a ti, cada vez que lo necesites",
     ]);
-    await expect(page.locator("h1")).toHaveText("Un lugar para volver a ti, cada vez que lo necesites");
-    await expect(page.getByRole("img", { name: "Retrato de Hellen sonriendo" })).toBeVisible();
-    await page.getByRole("link", { name: /Quiero el Básico · / }).click();
-    await expect(page).toHaveURL(/#planes$/);
-    // Premium is Basic + a personalised meditation (extras wait for Hellen's decision).
+    // Header: Explorar · Planes · Mi espacio
+    const nav = page.getByRole("navigation", { name: "Principal" });
+    await expect(nav.getByRole("link", { name: "Explorar" })).toHaveAttribute("href", "/#que-necesitas");
+    await expect(page.getByRole("link", { name: "Mi espacio" }).first()).toHaveAttribute("href", "/miembros");
+    // Store: only the personalised meditation is public for now.
+    await expect(page.locator("#tienda li")).toHaveCount(1);
+    await expect(page.locator("#tienda")).toContainText("Meditación personalizada");
+    // Platform: real screenshots.
+    await expect(page.locator("#plataforma img")).toHaveCount(3);
+    // Premium = Basic + personalised meditation (extras wait for Hellen).
     await expect(page.locator("#planes").getByText("Comunidad de WhatsApp")).toHaveCount(LANDING.premiumExtras ? 1 : 0);
   });
 
@@ -68,19 +79,19 @@ test.describe("landing", () => {
     const premium = page.locator("#planes article").nth(1);
     const visible = (card: typeof basic, text: string) => card.getByText(text, { exact: true });
 
-    await expect(visible(basic, "49")).toBeVisible();
-    await expect(basic.getByText("Como pagar 4,08 al mes")).toBeVisible();
-    await expect(visible(basic, "7,90")).toBeHidden();
+    await expect(visible(basic, "4,08")).toBeVisible();
+    await expect(basic.getByText("49 USD facturados al año · ahorras 45,80 USD")).toBeVisible();
+    await expect(premium.getByText("99 USD facturados al año · ahorras 79,80 USD")).toBeVisible();
 
     await page.getByText("Pago mensual").click();
     await expect(visible(basic, "7,90")).toBeVisible();
     await expect(visible(premium, "14,90")).toBeVisible();
-    await expect(visible(basic, "49")).toBeHidden();
+    await expect(visible(basic, "4,08")).toBeHidden();
 
     // Keyboard: arrow keys move between the native radios.
     await page.getByLabel("Pago mensual").focus();
     await page.keyboard.press("ArrowRight");
-    await expect(visible(premium, "99")).toBeVisible();
+    await expect(visible(premium, "8,25")).toBeVisible();
   });
 
   test("structured data is valid JSON with the required types", async ({ page }) => {
@@ -111,11 +122,4 @@ test.describe("landing", () => {
     }
     expect((await page.goto("/legal/otra"))?.status()).toBe(404);
   });
-});
-
-test("accompaniment opens Hellen's WhatsApp with a pre-filled message", async ({ page }) => {
-  await page.goto("/");
-  const link = page.getByRole("link", { name: "Escríbeme por WhatsApp" });
-  await expect(link).toHaveAttribute("href", /^https:\/\/wa\.me\/50663120838\?text=Hola/);
-  await expect(link).toHaveAttribute("rel", /noopener/);
 });

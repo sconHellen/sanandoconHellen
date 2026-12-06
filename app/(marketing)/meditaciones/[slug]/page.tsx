@@ -3,7 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import buttons from "@/components/Button.module.css";
 import { JsonLd } from "@/components/JsonLd";
-import { LANDING } from "@/config/landing";
+import { spaceOfGroup } from "@/content/spaces";
 import { descriptionOf } from "@/content/meditations";
 import { PUBLIC_MEDITATIONS, meditationBySlug, plain } from "@/content/public-catalog";
 import { SITE_URL } from "@/lib/site";
@@ -48,7 +48,7 @@ export default async function MeditationPage({ params }: { params: Promise<{ slu
             inLanguage: "es",
             genre: group.title,
             author: { "@type": "Person", name: "Hellen" },
-            isAccessibleForFree: item.availability === "free" && LANDING.gift,
+            isAccessibleForFree: item.availability === "free",
           },
           {
             "@context": "https://schema.org",
@@ -94,11 +94,14 @@ export default async function MeditationPage({ params }: { params: Promise<{ slu
           <p className={styles.note}>Las meditaciones acompañan tu bienestar, pero no sustituyen la atención médica o psicológica.</p>
         </article>
         <aside className={styles.aside} aria-label="Cómo escucharla">
-          {item.availability === "free" && LANDING.gift ? (
+          {item.availability === "free" ? (
             <>
-              <h2>Es parte del regalo</h2>
-              <p>Déjame tu correo y escúchala gratis, junto con la respiración cuadrada.</p>
-              <Link className={buttons.primary} href="/#regalo">Recibir mi regalo gratis</Link>
+              <h2>Escúchala gratis</h2>
+              <p>Es la meditación gratuita de su espacio: sin registro ni tarjeta.</p>
+              <Link className={buttons.primary} href={`/espacios/${spaceOfGroup(group.title)?.slug ?? ""}?m=${item.slug}`}>
+                Escuchar gratis
+              </Link>
+              <Link href="/#planes">O ábrelas todas con un plan</Link>
             </>
           ) : item.availability === "soon" ? (
             <>
