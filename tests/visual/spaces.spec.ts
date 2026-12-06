@@ -1,0 +1,57 @@
+/** "¿Qué necesitas hoy?" and the meditation spaces (redesign 2026-12-06). */
+import { expect, test } from "@playwright/test";
+import { SPACES } from "../../content/spaces.ts";
+
+test("the six needs open their spaces; each has one free meditation and the rest locked", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("link", { name: "Comienza tu viaje" }).first().click();
+  await expect(page).toHaveURL(/#que-necesitas$/);
+  const cards = page.locator("#que-necesitas").getByRole("link");
+  for (const s of SPACES) await expect(cards.filter({ hasText: s.need })).toHaveAttribute("href", `/espacios/${s.slug}`);
+
+  await page.goto("/espacios/sanar-mis-emociones");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Sanar mis emociones");
+  const list = page.getByRole("list").filter({ has: page.getByRole("button", { name: /Sanando a mamá/ }) });
+  await expect(list.getByText("Gratis", { exact: true })).toHaveCount(1);
+  await expect(list.getByRole("img", { name: "Con un plan" })).toHaveCount(4);
+  await expect(page.getByRole("button", { name: "Comenzar" })).toBeVisible(); // the free one is selected
+
+  // A locked one shows the way to the plans instead of the player.
+  await list.getByRole("button", { name: /Sanando a mamá/ }).click();
+  await expect(page).toHaveURL(/\?m=mama$/);
+  await expect(page.getByText("Esta meditación se abre con cualquiera de los planes")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Comenzar" })).toHaveCount(0);
+});
+
+test("free sample: only its suggested music; the rest of the music asks for a plan", async ({ page }) => {
+  await page.goto("/espacios/empezar-bien-mi-dia?m=gratitud");
+  const select = page.getByLabel("Fondo");
+  await expect(select).toHaveValue("amanecer");
+  await expect(select.locator("option", { hasText: "con un plan" }).first()).toBeAttached();
+  await select.selectOption("rio");
+  await expect(page.getByText("Esa música se abre con cualquiera de los planes")).toBeVisible();
+  await expect(select).toHaveValue("amanecer");
+  // Speed and "Directo a la meditación" from Hellen's player.
+  await page.getByRole("button", { name: "1,5x" }).click();
+  await expect(page.getByRole("button", { name: "1,5x" })).toHaveAttribute("aria-pressed", "true");
+  await page.getByRole("button", { name: "Directo a la meditación" }).click();
+  await expect(page.getByRole("button", { name: "Directo a la meditación" })).toHaveAttribute("aria-pressed", "true");
+});
+
+test("server: free samples and their suggested music are open, the rest needs a plan", async ({ request }) => {
+  for (const path of ["voz/gratitud", "fondo/amanecer", "voz/divino", "musica/divino"]) {
+    expect((await request.get(`/api/media/meditaciones/${path}`)).status(), path).toBe(200);
+  }
+  for (const path of ["voz/mama", "voz/angel", "musica/angel", "fondo/rio"]) {
+    expect((await request.get(`/api/media/meditaciones/${path}`)).status(), path).toBe(403);
+  }
+});
+
+test("landing free trial plays without sign-up and invites to the plans", async ({ page }) => {
+  await page.goto("/#gratis");
+  const trial = page.locator("#gratis");
+  await expect(trial.getByRole("heading", { name: "Volver a ti en 7 minutos" })).toBeVisible();
+  await trial.getByRole("button", { name: "Escuchar gratis" }).click();
+  await expect(trial.getByRole("button", { name: "Comenzar" })).toBeVisible();
+  await expect(trial.getByRole("link", { name: "Desbloquea todas las meditaciones" }).first()).toHaveAttribute("href", "#planes");
+});

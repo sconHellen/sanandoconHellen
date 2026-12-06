@@ -112,6 +112,34 @@ Después: **Redeploy** de Production (y de la Preview que quieras probar).
    Si algo está mal configurado, el script se detiene en el primer error y explica qué revisar (por ejemplo `NoSuchBucket` = nombre o jurisdicción del bucket). Los cortes de red se reintentan solos.
 5. En Cloudflare → `sch-media` → **Objects** deben aparecer las carpetas `respiraciones/` y `originales/`.
 
+## Agregar una meditación nueva (paquete de Hellen)
+
+Cada meditación nueva llega como un `.zip` con `index.html` (la escena), `voz.mp4` y, a veces, `musica.mp4` (música propia que va sincronizada con la voz).
+
+1. El desarrollador agrega sus datos (capítulos, frases, duración, colores) a `content/meditations.json` y la escena a `design/meditaciones/<grupo>/escenas/`. Así se hizo con *Espacio divino* (2026-12-01).
+2. Tú, en tu computadora, descomprimes el `.zip` y ejecutas, con el **id** que te indique el desarrollador:
+   ```bash
+   npm run media:paquete -- divino "C:\Descargas\Conectar con lo divino"
+   ```
+   Copia los audios **sin cambios** a `media-out/` con el nombre correcto (no borra lo que ya había).
+3. Sube:
+   ```bash
+   npm run media:upload
+   ```
+   Solo se envían los archivos nuevos; los que ya están en R2 se saltan.
+
+| Id | Meditación |
+|---|---|
+| `divino` | Conectar con lo divino |
+| `angel` | Tu ángel de la guarda |
+| `arcangeles` | Arcángeles Miguel y Rafael |
+| `escalera` | Subir la escalera de las emociones |
+| `ansiedad` | Liberarte de la ansiedad y volver al presente |
+| `volver` | Volver a ti en 7 minutos |
+| `futuro` | Miedo al futuro |
+
+La música propia se guarda en `meditaciones/musica/<id>-musica.mp4` y solo la oye quien tiene un plan (como las voces).
+
 ## Paso 6 · Comprobar en el sitio
 
 En la Preview o en Production, después del Redeploy:

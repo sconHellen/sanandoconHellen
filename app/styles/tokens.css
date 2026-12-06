@@ -29,6 +29,13 @@
   --cream-warm: #efe4d3;
   --cream-warm-2: #f2e9dc;
   --cream-warm-3: #efe6d8;  /* testimonials section */
+  /* Card tones of "¿Qué necesitas hoy?" and the store (redesign 2026-12-06). */
+  --tone-lavender: #e5daf2;
+  --tone-celeste: #dce8eb;
+  --tone-rose: #ecdedd;
+  --tone-sand: #efe0c6;
+  --tone-line: #b9a3d6;
+  --tone-sun: #fbf7f0;
   --tone-6: #e8def3;        /* card art tone (placeholder variety) */
 
   --text-strong: #3a2c55;   /* headings and base text */
@@ -81,10 +88,11 @@
   --font-serif: var(--font-cormorant), Georgia, serif;
   --font-sans: var(--font-nunito), system-ui, sans-serif;
 
-  --fs-display: clamp(2.875rem, 1.6rem + 4vw, 4.875rem); /* hero h1: 46 → 78px */
-  --fs-page-title: clamp(2.625rem, 1.7rem + 3vw, 4rem); /* tab page h1: 42 → 64px */
-  --fs-h2: clamp(2.25rem, 1.6rem + 2vw, 3.25rem);        /* 36 → 52px */
-  --fs-h2-sm: clamp(1.875rem, 1.5rem + 1.2vw, 2.5rem);   /* 30 → 40px */
+  /* 2026-12-07: the largest sizes are 20% smaller so the site feels less oversized on laptops. */
+  --fs-display: clamp(2.5rem, 1.6rem + 3vw, 3.875rem);   /* hero h1: 40 → 62px */
+  --fs-page-title: clamp(2.25rem, 1.6rem + 2.4vw, 3.25rem); /* page h1: 36 → 52px */
+  --fs-h2: clamp(2rem, 1.5rem + 1.6vw, 2.625rem);        /* 32 → 42px */
+  --fs-h2-sm: clamp(1.75rem, 1.45rem + 1vw, 2.125rem);   /* 28 → 34px */
   --fs-h3: 1.5625rem;      /* 25px */
   --fs-quote: 1.4375rem;   /* 23px serif italic */
   --fs-lead: 1.1875rem;    /* 19px */
@@ -130,7 +138,7 @@
   --space-8: 3.5rem;   /* 56px column gap */
   --section-y: clamp(3.5rem, 2.5rem + 4vw, 6rem); /* 88–96px on desktop */
   --gutter: 1.5rem;    /* 24px */
-  --container-max: 75rem; /* 1200px */
+  --container-max: 60rem; /* 960px: 20% narrower than the design's 1200px (2026-12-07) */
 
   /* ---- Interaction ---- */
   --tap-min: 44px;
@@ -161,6 +169,12 @@
   --cream-warm: #2e2535;
   --cream-warm-2: #332a3b;
   --cream-warm-3: #2b2232;
+  --tone-lavender: #3b2e57;
+  --tone-celeste: #22303a;
+  --tone-rose: #352a35;
+  --tone-sand: #3a3128;
+  --tone-line: #8f7ab8;
+  --tone-sun: #e9e1d4;
   --tone-6: #3a2f45;
   --text-strong: #f6f0fa;
   --text: #e6dcef;
@@ -212,6 +226,12 @@
     --cream-warm: #2e2535;
     --cream-warm-2: #332a3b;
     --cream-warm-3: #2b2232;
+    --tone-lavender: #3b2e57;
+    --tone-celeste: #22303a;
+    --tone-rose: #352a35;
+    --tone-sand: #3a3128;
+    --tone-line: #8f7ab8;
+    --tone-sun: #e9e1d4;
     --tone-6: #3a2f45;
     --text-strong: #f6f0fa;
     --text: #e6dcef;
@@ -250,7 +270,7 @@
 /* ---------- Large screens / TV ("3-metre UI") ---------- */
 @media (min-width: 1920px) {
   :root {
-    --container-max: 100rem;
+    --container-max: 80rem; /* TV: 20% narrower too */
     --focus-width: 5px;
   }
 }

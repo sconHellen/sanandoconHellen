@@ -10,9 +10,12 @@ export interface MeditationMediaIndex {
   voices: Record<string, string>;
   /** Background sound id → file name. */
   sounds: Record<string, string>;
-  giftMeditation: string;
-  /** Suggested background of the gift meditation (also free with the gift). */
-  giftSound: string;
+  /** Meditation id → own music file (only meditations that ship with their own track). */
+  music: Record<string, string>;
+  /** Free samples, open to everyone (one per space, content/spaces.ts). */
+  giftMeditations: readonly string[];
+  /** Suggested backgrounds of the free samples (also open to everyone). */
+  giftSounds: readonly string[];
 }
 
 export function soundKey(file: string): string {
@@ -25,12 +28,17 @@ export function resolveMeditationAsset(segments: string[], index: MeditationMedi
   if (kind === "voz") {
     const file = Object.hasOwn(index.voices, id) ? index.voices[id] : undefined;
     if (!file) return null;
-    return { key: `meditaciones/voz/${file}`, requires: id === index.giftMeditation ? "gift" : "plan" };
+    return { key: `meditaciones/voz/${file}`, requires: index.giftMeditations.includes(id) ? "gift" : "plan" };
+  }
+  if (kind === "musica") {
+    const file = Object.hasOwn(index.music, id) ? index.music[id] : undefined;
+    if (!file) return null;
+    return { key: `meditaciones/musica/${file}`, requires: index.giftMeditations.includes(id) ? "gift" : "plan" };
   }
   if (kind === "fondo") {
     const file = Object.hasOwn(index.sounds, id) ? index.sounds[id] : undefined;
     if (!file) return null;
-    return { key: soundKey(file), requires: id === index.giftSound ? "gift" : "plan" };
+    return { key: soundKey(file), requires: index.giftSounds.includes(id) ? "gift" : "plan" };
   }
   return null;
 }

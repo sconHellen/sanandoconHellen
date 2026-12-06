@@ -4,12 +4,21 @@
  */
 import { and, count, desc, eq, gte, ilike, inArray, isNull, or, sql } from "drizzle-orm";
 import { PLANS, monthlyEquivalent, type PlanKey } from "../../config/plans.ts";
+import { recomputeEntitlements } from "../hotmart/repo.ts";
 import * as schema from "../../db/schema.ts";
 import type { Db } from "../../db/types.ts";
 
 const { accessTokens, auditLog, devices, emailSignups, entitlements, hotmartEvents, legalAcceptances, legalDocuments, orders, playbackLocks, playbackProgress, sessions, subscriptions, users } = schema;
 
 export const PAGE_SIZE = 50;
+
+/**
+ * Courtesy access (tests, collaborations, gifts) is a subscription row that never touches
+ * Hotmart: its code starts with this prefix, its status is "canceled" and it ends at
+ * current_period_end, so it expires on its own through the normal entitlement rules.
+ */
+export const COURTESY_PREFIX = "cortesia:";
+export const isCourtesy = (code: string | null | undefined) => Boolean(code?.startsWith(COURTESY_PREFIX));
 const startOfMonth = (now: Date) => new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1));
 
 async function audit(db: Db, actor: string, action: string, subjectType: string, subjectId: string, metadata?: Record<string, unknown>) {
@@ -20,7 +29,9 @@ async function audit(db: Db, actor: string, action: string, subjectType: string,
 
 export async function summary(db: Db, now: Date) {
   const month = startOfMonth(now);
-  const subs = await db.select({ planKey: subscriptions.planKey, status: subscriptions.status, createdAt: subscriptions.createdAt, updatedAt: subscriptions.updatedAt, periodEnd: subscriptions.currentPeriodEnd }).from(subscriptions);
+  const all = await db.select({ planKey: subscriptions.planKey, status: subscriptions.status, createdAt: subscriptions.createdAt, updatedAt: subscriptions.updatedAt, periodEnd: subscriptions.currentPeriodEnd, code: subscriptions.hotmartSubscriberCode }).from(subscriptions);
+  const courtesyActive = all.filter((s) => isCourtesy(s.code) && s.status === "canceled" && s.periodEnd !== null && s.periodEnd > now).length;
+  const subs = all.filter((s) => !isCourtesy(s.code));
 
   const byPlan: Record<string, number> = Object.fromEntries(Object.keys(PLANS).map((k) => [k, 0]));
   let monthlyRevenue = 0;
@@ -54,6 +65,7 @@ export async function summary(db: Db, now: Date) {
     reviews30d: reviews?.n ?? 0,
     pendingDevices: pendingDevices?.n ?? 0,
     ordersThisMonth: ordersMonth?.n ?? 0,
+    courtesyActive,
   };
 }
 
@@ -69,9 +81,9 @@ export async function listPeople(db: Db, q: string, page: number) {
       name: users.name,
       isAdmin: users.isAdmin,
       createdAt: users.createdAt,
-      plan: sql<string | null>`(select s.plan_key from subscriptions s where s.user_id = ${users.id} order by s.updated_at desc limit 1)`,
-      status: sql<string | null>`(select s.status from subscriptions s where s.user_id = ${users.id} order by s.updated_at desc limit 1)`,
-      lastSeen: sql<Date | null>`(select max(d.last_seen_at) from devices d where d.user_id = ${users.id})`.mapWith((v) => (v ? new Date(v) : null)),
+      plan: sql<string | null>`(select case when s.hotmart_subscriber_code like 'cortesia:%' then 'courtesy_' || s.tier else s.plan_key end from subscriptions s where s.user_id = "users"."id" order by s.updated_at desc limit 1)`,
+      status: sql<string | null>`(select case when s.hotmart_subscriber_code like 'cortesia:%' then (case when s.status <> 'revoked' and s.current_period_end > now() then 'courtesy_active' else 'courtesy_ended' end) else s.status::text end from subscriptions s where s.user_id = "users"."id" order by s.updated_at desc limit 1)`,
+      lastSeen: sql<Date | null>`(select max(d.last_seen_at) from devices d where d.user_id = "users"."id")`.mapWith((v) => (v ? new Date(v) : null)),
     })
     .from(users)
     .where(where)
@@ -254,5 +266,43 @@ export async function erasePerson(db: Db, actor: string, userId: string, now: Da
     await tx.update(users).set({ email: `borrado-${userId}@invalid.invalid`, name: null, deletedAt: now }).where(eq(users.id, userId));
     await tx.insert(auditLog).values({ actorUserId: actor, action: "admin_gdpr_erase", subjectType: "user", subjectId: userId });
     return true;
+  });
+}
+
+
+// ------------------------------------------------------------ courtesy access
+
+export async function grantCourtesy(
+  db: Db,
+  actor: string,
+  input: { email: string; name?: string | null; tier: "basic" | "premium"; days: number },
+  now: Date,
+): Promise<{ userId: string; activated: boolean }> {
+  const email = input.email.trim().toLowerCase();
+  const days = Math.max(1, Math.min(366, Math.round(input.days)));
+  const planKey: PlanKey = input.tier === "premium" ? "premium_monthly" : "basic_monthly";
+  return db.transaction(async (tx) => {
+    const found = await tx.select({ id: users.id, deletedAt: users.deletedAt }).from(users).where(sql`lower(${users.email}) = ${email}`).limit(1);
+    if (found[0]?.deletedAt) throw new Error("account erased");
+    const userId = found[0]?.id ?? (await tx.insert(users).values({ email, name: input.name?.trim() || null }).returning({ id: users.id }))[0]!.id;
+    const before = (await tx.select({ n: count() }).from(entitlements).where(eq(entitlements.userId, userId)))[0]?.n ?? 0;
+    const end = new Date(now.getTime() + days * 86400_000);
+    const [sub] = await tx
+      .insert(subscriptions)
+      .values({ userId, planKey, tier: input.tier, period: "monthly", status: "canceled", hotmartSubscriberCode: `${COURTESY_PREFIX}${crypto.randomUUID()}`, currentPeriodEnd: end })
+      .returning({ id: subscriptions.id });
+    await recomputeEntitlements(tx, userId, now);
+    await tx.insert(auditLog).values({ actorUserId: actor, action: "admin_courtesy_granted", subjectType: "user", subjectId: userId, metadata: { tier: input.tier, days, until: end.toISOString(), subscription: sub!.id } });
+    return { userId, activated: before === 0 };
+  });
+}
+
+export async function revokeCourtesy(db: Db, actor: string, subscriptionId: string, now: Date): Promise<string | null> {
+  return db.transaction(async (tx) => {
+    const [sub] = await tx.update(subscriptions).set({ status: "revoked", updatedAt: now }).where(and(eq(subscriptions.id, subscriptionId), sql`${subscriptions.hotmartSubscriberCode} like ${COURTESY_PREFIX + "%"}`)).returning({ userId: subscriptions.userId });
+    if (!sub) return null;
+    await recomputeEntitlements(tx, sub.userId, now);
+    await tx.insert(auditLog).values({ actorUserId: actor, action: "admin_courtesy_revoked", subjectType: "user", subjectId: sub.userId, metadata: { subscription: subscriptionId } });
+    return sub.userId;
   });
 }

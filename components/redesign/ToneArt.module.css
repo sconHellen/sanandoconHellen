@@ -1,0 +1,26 @@
+.art {
+  border-radius: var(--radius-card-lg);
+  overflow: hidden;
+  background: var(--tone-lavender);
+}
+
+.art[data-tone="celeste"] { background: var(--tone-celeste); }
+.art[data-tone="rose"] { background: var(--tone-rose); }
+.art[data-tone="sand"] { background: var(--tone-sand); }
+
+.art svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.sun {
+  fill: var(--tone-sun);
+}
+
+.wave {
+  fill: none;
+  stroke: var(--tone-line);
+  stroke-width: 2;
+  vector-effect: non-scaling-stroke;
+}

@@ -1,0 +1,236 @@
+/* Members' tabs: cards, filters and progress, from the SanandoConHellen design. */
+.intro {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  max-width: 720px;
+}
+
+.intro h1 {
+  font-size: var(--fs-page-title);
+  line-height: 1.05;
+}
+
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: 36px 0 32px;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tap-min);
+  padding: 0 20px;
+  border-radius: var(--radius-pill);
+  border: var(--border-strong-width) solid var(--lavender-200);
+  background: var(--surface);
+  color: var(--text-strong);
+  font-size: var(--fs-small);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.chip[aria-current="true"] {
+  border-color: var(--btn-primary-bg);
+  background: var(--btn-primary-bg);
+  color: var(--btn-primary-fg);
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr));
+  gap: 22px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow: hidden;
+  background: var(--surface);
+  border: var(--border-width) solid var(--border);
+  border-radius: var(--radius-card-lg);
+}
+
+.art {
+  position: relative;
+  height: 150px;
+  display: grid;
+  place-items: center;
+}
+
+.art::after {
+  content: "";
+  width: 96px;
+  height: 96px;
+  border-radius: 50%;
+  background: currentColor;
+  opacity: 0.35;
+  filter: blur(1px);
+}
+
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  flex: 1;
+  padding: 20px 22px 22px;
+}
+
+.meta {
+  font-size: var(--fs-meta);
+  color: var(--text-muted);
+}
+
+.body h2,
+.body h3 {
+  font-size: var(--fs-h3);
+  line-height: 1.15;
+}
+
+.purpose {
+  font-size: var(--fs-small);
+  color: var(--text-muted);
+}
+
+.bar {
+  height: 6px;
+  border-radius: var(--radius-pill);
+  background: var(--lavender-50);
+  overflow: hidden;
+}
+
+.bar span {
+  display: block;
+  height: 100%;
+  background: var(--lavender-400);
+}
+
+.done {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--fs-meta);
+  font-weight: 700;
+  color: var(--text-strong);
+}
+
+.cta {
+  margin-top: auto;
+  align-self: flex-start;
+}
+
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  margin-top: 72px;
+}
+
+.section h2 {
+  font-size: var(--fs-h2-sm);
+}
+
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+  gap: var(--space-4);
+}
+
+.tile {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: var(--space-5);
+  border-radius: var(--radius-card);
+  background: var(--surface);
+  border: var(--border-width) solid var(--border);
+  color: var(--text);
+  text-decoration: none;
+}
+
+.tile strong {
+  font-family: var(--font-serif);
+  font-size: var(--fs-h3);
+  font-weight: 600;
+  color: var(--text-strong);
+}
+
+.resume {
+  display: grid;
+  gap: var(--space-5);
+  align-items: center;
+  padding: var(--space-6);
+  border-radius: var(--radius-card-lg);
+  background: var(--surface);
+  border: var(--border-width) solid var(--border);
+}
+
+@media (min-width: 768px) {
+  .resume {
+    grid-template-columns: 180px minmax(0, 1fr) auto;
+  }
+}
+
+.resume .art {
+  height: 120px;
+  border-radius: var(--radius-card-sm);
+}
+
+.notice {
+  padding: var(--space-4) var(--space-5);
+  border-radius: var(--radius-card-sm);
+  background: var(--surface-soft);
+  border: var(--border-width) solid var(--border);
+}
+
+.group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  margin-top: var(--space-5);
+}
+
+.group h3 {
+  font-size: var(--fs-h3);
+}
+
+.body h4 {
+  font-family: var(--font-serif);
+  font-size: var(--fs-h3);
+  font-weight: 600;
+  line-height: 1.15;
+  color: var(--text-strong);
+}
+
+a.card {
+  color: var(--text);
+  text-decoration: none;
+}
+
+a.card:hover {
+  border-color: var(--lavender-300);
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  margin-block: var(--space-3);
+}
+
+/* Phones: meditations as compact rows (small sky on the left) so the page stays short. */
+@media (max-width: 599px) {
+  .grid { gap: 12px; }
+  .card { flex-direction: row; }
+  .card > .art { flex: none; width: 88px; height: auto; min-height: 100%; }
+  .card > .art::after { width: 40px; height: 40px; }
+  .body { padding: 12px 14px; gap: 4px; }
+  .body h4 { font-size: 1.25rem; }
+  .purpose { display: none; }
+}

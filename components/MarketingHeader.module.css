@@ -136,7 +136,13 @@
   color: var(--btn-outline);
 }
 
+/* Members' "Salir": beside the menu from 480px, inside it on small phones. */
+.exitWide {
+  display: none;
+}
+
 @media (min-width: 480px) {
+  .exitWide { display: inline-flex; }
   .enter { display: inline-flex; }
   .enterItem { display: none; }
 }

@@ -160,3 +160,35 @@ for (const width of [390, 1280]) {
     await ctx.close();
   });
 }
+
+test("courtesy access from the panel: the person gets the link, enters and hears paid audio", async ({ browser, baseURL }) => {
+  const adminCtx = await browser.newContext();
+  await adminContext(adminCtx, baseURL!);
+  const page = await adminCtx.newPage();
+  const email = `cortesia-${Date.now()}@prueba.test`;
+  await page.goto("/admin/personas");
+  await page.getByText("Dar acceso de cortesía (sin pasar por Hotmart)").click();
+  await page.getByLabel("Correo", { exact: true }).fill(email);
+  await page.getByLabel("Plan").selectOption("basic");
+  await page.getByLabel("Duración").selectOption("7");
+  await page.getByRole("button", { name: "Dar acceso de cortesía" }).click();
+  await expect(page.getByText(`Básico por 7 días para ${email}`)).toBeVisible();
+
+  await page.getByLabel("Buscar por correo o nombre").fill(email);
+  await page.getByRole("button", { name: "Buscar" }).click();
+  await expect(page.getByRole("row", { name: new RegExp(email) })).toContainText("Cortesía Básico");
+
+  // The person enters with the emailed link and the paid audio opens.
+  const member = await browser.newContext();
+  await asNewVisitor(member);
+  const m = await member.newPage();
+  await m.goto(linkIn((await lastEmailTo(email, /acceso/i)).text, "/acceso/confirmar?token="));
+  await m.getByRole("button", { name: "Entrar desde este dispositivo" }).click();
+  await expect(m).toHaveURL(/\/acceso\/terminos$/);
+  await expect(m.getByRole("checkbox")).toHaveCount(3);
+  for (const b of await m.getByRole("checkbox").all()) await b.check();
+  await m.getByRole("button", { name: "Aceptar y continuar" }).click();
+  await expect(m).toHaveURL(/\/miembros$/);
+  expect((await member.request.get("/api/media/respiraciones/fondo/seda", { maxRedirects: 0 })).status()).toBe(200);
+  await Promise.all([adminCtx.close(), member.close()]);
+});

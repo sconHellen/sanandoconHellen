@@ -12,7 +12,7 @@ export interface Meditation {
   group: string;
   /** Purpose (short line). */
   p: string;
-  /** Description. */
+  /** Description ("" while Hellen's text is pending: the purpose line is shown instead). */
   d: string;
   /** Length in seconds. */
   end: number;
@@ -20,8 +20,12 @@ export interface Meditation {
   file: string;
   /** Animated scene (design/meditaciones/<group>/escenas/). */
   scene: string;
-  /** Suggested background sound id. */
-  sug: string;
+  /** Suggested background sound id (meditations that ship with their own music have none). */
+  sug?: string;
+  /** Own music track, kept in sync with the voice (meditaciones/musica/<file>). */
+  music?: string;
+  /** Voice envelope for ducking the music: one char per half second, "1" = voice speaking. */
+  env?: string;
   /** Accent colour and sky gradient. */
   a: string;
   top: number[];
@@ -69,3 +73,6 @@ export const BACKGROUND_SOUNDS = data.sounds as BackgroundSound[];
 export const GIFT_MEDITATION_ID = "gratitud";
 
 export const minutesOf = (m: Meditation) => Math.round(m.end / 60);
+
+/** Description to show: Hellen's text, or the purpose line while it is pending. */
+export const descriptionOf = (m: Meditation) => m.d || `${m.p}.`;

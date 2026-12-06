@@ -9,6 +9,11 @@ const PAGES = [
   { name: "miembros", path: "/miembros", member: true },
   { name: "acceso", path: "/acceso/entrar" },
   { name: "gracias", path: "/acceso/gracias" },
+  { name: "espacio", path: "/espacios/sanar-mis-emociones" },
+  { name: "respirar", path: "/espacios/respirar" },
+  { name: "meditaciones", path: "/meditaciones" },
+  { name: "meditacion", path: "/meditaciones/soltar-un-dolor-muy-grande" },
+  { name: "respiracion", path: "/respiraciones/respiracion-cuadrada" },
 ] as const;
 
 for (const page of PAGES) {
@@ -80,4 +85,21 @@ test("system dark preference applies with no cookie", async ({ page }) => {
   await page.goto("/");
   const bg = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
   expect(bg).toBe("rgb(27, 21, 38)"); // --bg dark #1b1526
+});
+
+test("computers and large tablets: the page sits in a frame with side margins (20% narrower)", async ({ browser }) => {
+  for (const [width, frame] of [[1280, 1024], [1920, 1536]] as const) {
+    const ctx = await browser.newContext({ viewport: { width, height: 900 } });
+    const page = await ctx.newPage();
+    await page.goto("/");
+    const box = await page.locator(".site-frame").boundingBox();
+    expect(Math.round(box!.width)).toBe(frame);
+    expect(Math.round(box!.x)).toBe((width - frame) / 2);
+    await ctx.close();
+  }
+  const phone = await browser.newContext({ viewport: { width: 390, height: 800 } });
+  const p = await phone.newPage();
+  await p.goto("/");
+  expect(Math.round((await p.locator(".site-frame").boundingBox())!.width)).toBe(390);
+  await phone.close();
 });

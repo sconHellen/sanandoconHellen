@@ -17,7 +17,8 @@ export function buildCsp(nonce: string, isDev: boolean, mediaHost: string | null
     "font-src 'self'",
     // Audio is fetched from short-lived signed URLs on the media storage host.
     `connect-src 'self'${mediaHost ? ` https://${mediaHost}` : ""}`,
-    "media-src 'self' blob:",
+    // <audio> elements follow the protected route's redirect to the signed storage URL.
+    `media-src 'self' blob:${mediaHost ? ` https://${mediaHost}` : ""}`,
     "object-src 'none'",
     "base-uri 'self'",
     "form-action 'self'",

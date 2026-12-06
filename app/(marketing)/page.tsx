@@ -1,21 +1,28 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import Image from "next/image";
 import buttons from "@/components/Button.module.css";
-import { ChatIcon } from "@/components/icons";
 import { JsonLd } from "@/components/JsonLd";
 import { GiftSection } from "@/components/landing/GiftSection";
 import { Plans } from "@/components/landing/Plans";
-import { SERVICES, checkoutHref, formatUsd } from "@/config/plans";
-import { Catalog } from "@/components/landing/Catalog";
+import { FreeTrial } from "@/components/redesign/FreeTrial";
+import { ToneArt } from "@/components/redesign/ToneArt";
+import { LANDING } from "@/config/landing";
+import { PLANS, SERVICES, checkoutHref, formatUsd } from "@/config/plans";
+import { STORE } from "@/config/store";
 import { BREATHINGS } from "@/content/breathing";
-import { getViewerAccess } from "@/lib/media/viewer";
 import { FAQ } from "@/content/faq";
+import { MEDITATIONS, MEDITATION_GROUP_LIST } from "@/content/meditations";
+import { BREATHING_SPACE, FREE_TRIAL_MEDITATION, SPACES } from "@/content/spaces";
 import { landingStructuredData } from "@/content/structured-data";
+import { TESTIMONIALS } from "@/content/testimonials";
+import { getViewerAccess } from "@/lib/media/viewer";
+import bowls from "@/public/images/hellen-cuencos.jpg";
 import portrait from "@/public/images/hellen-retrato.jpg";
 import styles from "./page.module.css";
 
 const DESCRIPTION =
-  "Meditaciones guiadas en español para sanar heridas, encontrar tu propósito, bajar el estrés y dormir mejor. Empieza gratis con una respiración y una meditación.";
+  "Meditaciones y respiraciones guiadas en español para descansar, gestionar tus emociones y reconectar contigo. Escucha una gratis, sin registro.";
 
 export const metadata: Metadata = {
   title: { absolute: "Sanando con Hellen · Meditaciones guiadas en español" },
@@ -50,213 +57,187 @@ function SectionHead({ eyebrow, title, id, text }: { eyebrow: string; title: str
 
 export default async function HomePage() {
   const access = await getViewerAccess();
+  const meditationCount = Object.keys(MEDITATIONS).length;
+  const trial = MEDITATIONS[FREE_TRIAL_MEDITATION]!;
+  const countOf = (group: string) => MEDITATION_GROUP_LIST.find((g) => g.title === group)?.items.length ?? 0;
+  const store = STORE.filter((i) => i.visible);
+
   return (
     <>
       <JsonLd data={landingStructuredData()} />
 
-      {/* Hero */}
+      {/* 01 · Portada emocional */}
       <section className={`container ${styles.hero}`}>
         <div className={styles.heroText}>
-          <span className="eyebrow">Meditaciones guiadas en español</span>
-          <h1 className={styles.display}>Un lugar para volver a ti, cada vez que lo necesites</h1>
-          <p className={styles.heroLead}>
-            Meditaciones para sanar heridas, encontrar tu propósito, bajar el estrés y dormir mejor. Con mi voz, con música y
-            con una meditación nueva cada mes.
-          </p>
+          <span className="eyebrow">Tu momento de calma</span>
+          <h1 className={styles.display}>
+            Una mente en calma.
+            <br />
+            Una vida más ligera.
+          </h1>
+          <p className={styles.heroLead}>Meditaciones y respiraciones guiadas para descansar, gestionar tus emociones y reconectar contigo.</p>
           <div className={styles.ctas}>
-            <a className={buttons.primary} href="#regalo">
-              Recibir mi regalo gratis
+            <a className={buttons.primary} href="#que-necesitas">
+              Comienza tu viaje
             </a>
-            <a className={buttons.outline} href="#planes">
-              Ver los planes
-            </a>
-          </div>
-        </div>
-        <div className={styles.breath} aria-hidden="true">
-          <span className={styles.breathRing} />
-          <span className={styles.breathCircle} />
-          <span className={styles.breathWord}>respira</span>
-        </div>
-      </section>
-
-      {/* Gift */}
-      <section id="regalo" className={styles.band} aria-labelledby="regalo-titulo">
-        <div className={`container ${styles.narrow}`}>
-          <SectionHead
-            eyebrow="Un regalo para ti"
-            id="regalo-titulo"
-            title="Empieza gratis: una respiración y una meditación"
-            text="Déjame tu correo y te abro las dos ahora mismo."
-          />
-          <GiftSection initialUnlocked={access.gift} />
-          <div className={styles.centerCta}>
-            <p>¿Ya quieres todas las meditaciones y respiraciones?</p>
-            <a className={buttons.outline} href="#planes">
-              Ver los planes
+            <a className={styles.textLink} href="#gratis">
+              Escucha una meditación gratis
             </a>
           </div>
+          <p className={styles.stats}>
+            {meditationCount} meditaciones · {BREATHINGS.length} respiraciones · A tu ritmo, 24/7
+          </p>
+          <p className={styles.heroNote}>Un lugar para volver a ti, cada vez que lo necesites. Desde {formatUsd(PLANS.basic_monthly.priceUsd)} USD al mes.</p>
+        </div>
+        <div className={styles.heroPhoto}>
+          <Image src={portrait} alt="Retrato de Hellen sonriendo" sizes="(min-width: 1024px) 440px, 90vw" placeholder="blur" priority />
         </div>
       </section>
 
-      {/* About */}
-      <section className={`container ${styles.about}`} aria-labelledby="hellen-titulo">
-        <div className={styles.portrait}>
-          <Image src={portrait} alt="Retrato de Hellen sonriendo" sizes="(min-width: 1024px) 380px, 90vw" placeholder="blur" />
-        </div>
-        <div className={styles.aboutText}>
-          <span className="eyebrow">Quién soy</span>
-          <h2 id="hellen-titulo">Hola, soy Hellen</h2>
-          <p className={styles.role}>Profesora de yoga y sonoterapeuta</p>
-          <p>
-            Hubo una época en la que me enfermé muchísimo. Por más que lo intentaba, no lograba sentirme bien, ni en el cuerpo
-            ni en el alma.
-          </p>
-          <p>
-            En ese camino empecé a crear mis propias meditaciones: para liberar las emociones que llevaba guardadas, para
-            calmar mi sistema nervioso y para volver a vivir en coherencia, con lo que siento, lo que pienso y lo que hago
-            caminando en la misma dirección.
-          </p>
-          <p>
-            Lo que nació de una necesidad se convirtió en mi camino de crecimiento. Hoy las comparto contigo, para que tú
-            también tengas un lugar al que volver cada vez que lo necesites.
-          </p>
-        </div>
-      </section>
-
-      {/* Catalogue */}
-      <section id="que-incluye" className={styles.bandSoft} aria-labelledby="catalogo-titulo">
+      {/* 02 · ¿Qué necesitas hoy? */}
+      <section id="que-necesitas" className={styles.bandSoft} aria-labelledby="necesitas-titulo">
         <div className="container">
-          <SectionHead
-            eyebrow="Todo lo que te espera"
-            id="catalogo-titulo"
-            title="Las meditaciones"
-            text="Las que tienen candado se abren con tu regalo o con cualquiera de los planes."
-          />
-          <Catalog initialAccess={access} show="meditations" />
+          <SectionHead eyebrow="Explorar" id="necesitas-titulo" title="¿Qué necesitas hoy?" text="Elige un espacio. En cada uno hay una meditación gratuita para empezar." />
+          <ul className={styles.needs}>
+            {SPACES.map((s) => (
+              <li key={s.slug}>
+                <Link className={styles.need} href={`/espacios/${s.slug}`}>
+                  <ToneArt tone={s.tone} className={styles.needArt} />
+                  <h3>{s.need}</h3>
+                  <p>{s.line}</p>
+                  <span className={styles.needMeta}>
+                    {countOf(s.group) === 1 ? "1 meditación · gratis" : `${countOf(s.group)} meditaciones · 1 gratis`}
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+          <Link className={styles.breathCard} href={`/espacios/${BREATHING_SPACE.slug}`}>
+            <span className={styles.breathOrb} aria-hidden="true" />
+            <span>
+              <strong>Espacio para respirar</strong>
+              <span>
+                {BREATHINGS.length} respiraciones guiadas · la respiración cuadrada es gratis
+              </span>
+            </span>
+          </Link>
         </div>
       </section>
 
-      {/* Breathing */}
-      <section id="respiraciones" className={styles.band} aria-labelledby="respiraciones-titulo">
-        <div className="container">
-          <SectionHead
-            eyebrow="Espacio para respirar"
-            id="respiraciones-titulo"
-            title={`${BREATHINGS.length} respiraciones guiadas`}
-            text="De 3, 5 o 10 minutos, con un círculo que respira contigo y mi voz guiándote."
-          />
-          <Catalog initialAccess={access} show="breathings" />
-          <div className={styles.centerCta}>
-            <a className={buttons.primary} href="#planes">
-              Abrir todo con un plan
-            </a>
-          </div>
-        </div>
-      </section>
-
-      {/* Premium */}
-      <section id="premium" className={`container ${styles.section} ${styles.narrow}`} aria-labelledby="premium-titulo">
-        <SectionHead
-          eyebrow="Solo en Premium"
-          id="premium-titulo"
-          title="Una meditación hecha para ti, y una comunidad que te acompaña"
+      {/* 03 · Experiencia gratuita */}
+      <section id="gratis" className={`container ${styles.section} ${styles.narrow}`} aria-labelledby="gratis-titulo">
+        <SectionHead eyebrow="Prueba antes de comprar" id="gratis-titulo" title="Escucha la voz de Hellen" text="Sin tarjeta ni registro. Si te hace bien, con un plan se abre todo." />
+        <FreeTrial
+          meditation={{ id: trial.id, n: trial.n, group: trial.group, end: trial.end, a: trial.a, top: trial.top, bot: trial.bot, ch: trial.ch, ln: trial.ln, env: trial.env, sug: trial.sug, music: trial.music }}
         />
-        <div className={styles.twoCards}>
-          <article className={styles.card}>
-            <h3>Tu meditación personalizada</h3>
-            <p>
-              Después de unirte te llega un formulario: me cuentas qué estás viviendo y cómo te quieres sentir. Con tu historia
-              creo una meditación de 15 a 20 minutos con tu nombre, y te llega a tu correo entre 8 y 10 días después de unirte.
-            </p>
-          </article>
-          <article className={styles.card}>
-            <h3>Comunidad de WhatsApp</h3>
-            <p>
-              Tips de bienestar varias veces por semana: respiraciones cortas, ideas para dormir mejor, pequeños hábitos y el
-              aviso de cada meditación nueva.
-            </p>
-          </article>
-        </div>
       </section>
 
-      {/* Plans */}
-      <section id="planes" className={styles.band} aria-labelledby="planes-titulo">
+      {/* 05 · Planes */}
+      <section id="planes" className={styles.bandSoft} aria-labelledby="planes-titulo">
         <div className={`container ${styles.narrow}`}>
-          <SectionHead eyebrow="Planes" id="planes-titulo" title="Elige cómo quieres acompañarte" />
+          <SectionHead eyebrow="Planes" id="planes-titulo" title="Elige cómo quieres acompañarte" text="Todas las meditaciones, respiraciones y sonidos, y una meditación nueva cada semana." />
           <Plans />
         </div>
       </section>
 
-      {/* One-off services */}
-      <section id="uno-a-uno" className={`container ${styles.section} ${styles.narrow}`} aria-labelledby="servicios-titulo">
-        <SectionHead
-          eyebrow="Solo para ti"
-          id="servicios-titulo"
-          title="Solo una meditación, una sesión o un acompañamiento"
-          text="Para ti, aunque no tengas un plan. Cupos limitados cada mes."
-        />
-        <div className={styles.services}>
-          <article className={styles.card}>
-            <h3>Meditación creada para ti</h3>
-            <p className={styles.servicePrice}>{formatUsd(SERVICES.custom_meditation.priceUsd ?? 0)} USD</p>
+      {/* 06 · Tienda de experiencias */}
+      <section id="tienda" className={`container ${styles.section} ${styles.narrow}`} aria-labelledby="tienda-titulo">
+        <SectionHead eyebrow="Sin suscripción" id="tienda-titulo" title="Tienda de experiencias" text="Compras individuales, sin necesidad de un plan." />
+        <ul className={styles.store}>
+          {store.map((item) => {
+            const href = item.service ? checkoutHref(SERVICES[item.service], "") : "";
+            return (
+              <li key={item.key} className={styles.storeItem}>
+                <ToneArt tone={item.tone} className={styles.storeArt} />
+                <h3>{item.title}</h3>
+                <p>{item.line}</p>
+                <p className={styles.storePrice}>{formatUsd(item.priceUsd)} USD</p>
+                {href ? (
+                  <a className={buttons.primary} href={href}>
+                    {item.cta}
+                  </a>
+                ) : (
+                  <span className={buttons.outline} aria-disabled="true">
+                    Muy pronto
+                  </span>
+                )}
+              </li>
+            );
+          })}
+        </ul>
+      </section>
+
+      {/* 07 · Conoce a Hellen */}
+      <section id="hellen" className={styles.bandWarm} aria-labelledby="hellen-titulo">
+        <div className={`container ${styles.about}`}>
+          <div className={styles.portrait}>
+            <Image src={bowls} alt="Hellen meditando junto a cuencos tibetanos" sizes="(min-width: 1024px) 380px, 90vw" placeholder="blur" />
+          </div>
+          <div className={styles.aboutText}>
+            <span className="eyebrow">La voz que te acompaña</span>
+            <h2 id="hellen-titulo">Conoce a Hellen</h2>
+            <p className={styles.role}>Profesora de yoga y sonoterapeuta</p>
             <p>
-              Me cuentas en un formulario qué estás viviendo y cómo te quieres sentir. Te llega tu meditación de 15 a 20
-              minutos, con tu nombre, entre 8 y 10 días después de tu compra.
+              Hubo una época en la que me enfermé muchísimo. Por más que lo intentaba, no lograba sentirme bien, ni en el cuerpo
+              ni en el alma.
             </p>
-            <a className={`${buttons.primary} ${buttons.small} ${styles.cardCta}`} href={checkoutHref(SERVICES.custom_meditation, "#uno-a-uno")}>
-              Pedir mi meditación
-            </a>
-          </article>
-          <article className={styles.card}>
-            <h3>Sesión 1 a 1</h3>
-            <p className={styles.servicePrice}>{formatUsd(SERVICES.one_on_one.priceUsd ?? 0)} USD</p>
-            <p>Una hora por Zoom para conversar, respirar y meditar juntos. Te quedas con la grabación. Con Premium pagas 15% menos.</p>
-            <a className={`${buttons.primary} ${buttons.small} ${styles.cardCta}`} href={checkoutHref(SERVICES.one_on_one, "#uno-a-uno")}>
-              Agendar mi sesión
-            </a>
-          </article>
-          <article className={styles.card}>
-            <h3>Acompañamiento personalizado</h3>
-            <p>Un proceso personal, a tu medida y a tu ritmo. Escríbeme y conversamos qué necesitas.</p>
-            <span className={`${buttons.outline} ${buttons.small} ${styles.cardCta}`} aria-disabled="true">
-              <ChatIcon /> Escríbeme por WhatsApp [PENDIENTE: enlace]
-            </span>
-          </article>
-        </div>
-      </section>
-
-      {/* FAQ */}
-      <section className={styles.bandWarm} aria-labelledby="faq-titulo">
-        <div className={`container ${styles.faqWrap}`}>
-          <h2 id="faq-titulo" className={styles.centerTitle}>
-            Preguntas frecuentes
-          </h2>
-          <dl className={styles.faq}>
-            {FAQ.map(({ q, a }) => (
-              <div key={q}>
-                <dt>{q}</dt>
-                <dd>{a}</dd>
-              </div>
-            ))}
-          </dl>
-        </div>
-      </section>
-
-      {/* Closing */}
-      <section className={`container ${styles.section}`} aria-labelledby="cierre-titulo">
-        <div className={styles.closing}>
-          <h2 id="cierre-titulo">Empieza hoy, con tu regalo gratis</h2>
-          <p className="lead">Un ratito al día para ti. Lo demás llega solo.</p>
-          <div className={styles.ctas}>
-            <a className={buttons.primary} href="#regalo">
-              Recibir mi regalo gratis
-            </a>
-            <a className={buttons.outline} href="#planes">
-              Ver los planes
-            </a>
+            <p>
+              En ese camino empecé a crear mis propias meditaciones: para liberar las emociones que llevaba guardadas, para
+              calmar mi sistema nervioso y para volver a vivir en coherencia, con lo que siento, lo que pienso y lo que hago
+              caminando en la misma dirección.
+            </p>
+            <p>
+              Lo que nació de una necesidad se convirtió en mi camino de crecimiento. Hoy las comparto contigo, para que tú
+              también tengas un lugar al que volver cada vez que lo necesites.
+            </p>
           </div>
         </div>
       </section>
+
+      {/* 08 · Testimonios */}
+      <section id="testimonios" className={`container ${styles.section} ${styles.narrow}`} aria-labelledby="testimonios-titulo">
+        <SectionHead eyebrow="Experiencias reales" id="testimonios-titulo" title="Lo que dicen quienes ya lo vivieron" />
+        <ul className={styles.quotes}>
+          {TESTIMONIALS.filter((t) => t.visible).map((t) => (
+            <li key={t.who}>
+              <blockquote>
+                <p>«{t.text}»</p>
+                <footer>{t.who}</footer>
+              </blockquote>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      {/* Free gift with email: hidden (config/landing.ts) */}
+      {LANDING.gift ? (
+        <section id="regalo" className={styles.band} aria-labelledby="regalo-titulo">
+          <div className={`container ${styles.narrow}`}>
+            <SectionHead eyebrow="Un regalo para ti" id="regalo-titulo" title="Empieza gratis: una respiración y una meditación" text="Déjame tu correo y te abro las dos ahora mismo." />
+            <GiftSection initialUnlocked={access.gift} />
+          </div>
+        </section>
+      ) : null}
+
+      {/* 09 · Preguntas frecuentes */}
+      {LANDING.faq ? (
+        <section id="preguntas" className={styles.bandWarm} aria-labelledby="faq-titulo">
+          <div className={`container ${styles.faqWrap}`}>
+            <h2 id="faq-titulo" className={styles.centerTitle}>
+              Preguntas frecuentes
+            </h2>
+            <dl className={styles.faq}>
+              {FAQ.map(({ q, a }) => (
+                <div key={q}>
+                  <dt>{q}</dt>
+                  <dd>{a}</dd>
+                </div>
+              ))}
+            </dl>
+          </div>
+        </section>
+      ) : null}
+
     </>
   );
 }

@@ -2,18 +2,18 @@ import Link from "next/link";
 import styles from "./SiteFooter.module.css";
 
 const EXPLORE = [
-  { href: "/miembros", label: "Inicio" },
-  { href: "/miembros/meditaciones", label: "Meditaciones" },
-  { href: "/miembros/respiraciones", label: "Respiraciones conscientes" },
-  { href: "/miembros/sonidos", label: "Sonidos" },
-  { href: "/miembros/sesiones", label: "Sesiones 1 a 1" },
+  { href: "/#que-necesitas", label: "¿Qué necesitas hoy?" },
+  { href: "/espacios/respirar", label: "Espacio para respirar" },
+  { href: "/miembros", label: "Mi espacio" },
+  { href: "/miembros#mi-plan", label: "Mi plan" },
 ];
 
 const LANDING = [
-  { href: "#que-incluye", label: "Qué incluye" },
-  { href: "#premium", label: "Premium" },
-  { href: "#planes", label: "Planes" },
-  { href: "#uno-a-uno", label: "1 a 1" },
+  { href: "/#que-necesitas", label: "¿Qué necesitas hoy?" },
+  { href: "/espacios/respirar", label: "Espacio para respirar" },
+  { href: "/#planes", label: "Planes" },
+  { href: "/#tienda", label: "Tienda de experiencias" },
+  { href: "/miembros", label: "Mi espacio" },
 ];
 
 export function SiteFooter({ variant }: { variant: "marketing" | "members" }) {

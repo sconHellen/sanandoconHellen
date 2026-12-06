@@ -1,22 +1,34 @@
 import { expect, test } from "@playwright/test";
 import { asNewVisitor } from "./helpers";
+import { LANDING } from "../../config/landing.ts";
 
 test.describe("landing", () => {
-  test("sections follow the brief order", async ({ page }) => {
+  test("landing: hero, needs, free trial, plans, store, Hellen and testimonials", async ({ page }) => {
     await page.goto("/");
+    await expect(page.locator("h1")).toHaveText(/Una mente en calma\.\s*Una vida más ligera\./);
+    await expect(page.getByText(/19 meditaciones · 22 respiraciones · A tu ritmo, 24\/7/)).toBeVisible();
     const headings = await page.locator("main h2").allInnerTexts();
     expect(headings).toEqual([
-      "Empieza gratis: una respiración y una meditación",
-      "Hola, soy Hellen",
-      "Las meditaciones",
-      "22 respiraciones guiadas",
-      "Una meditación hecha para ti, y una comunidad que te acompaña",
+      "¿Qué necesitas hoy?",
+      "Escucha la voz de Hellen",
       "Elige cómo quieres acompañarte",
-      "Solo una meditación, una sesión o un acompañamiento",
-      "Preguntas frecuentes",
-      "Empieza hoy, con tu regalo gratis",
+      "Tienda de experiencias",
+      "Conoce a Hellen",
+      "Lo que dicen quienes ya lo vivieron",
+      ...(LANDING.gift ? ["Empieza gratis: una respiración y una meditación"] : []),
+      ...(LANDING.faq ? ["Preguntas frecuentes"] : []),
     ]);
-    await expect(page.locator("h1")).toHaveText("Un lugar para volver a ti, cada vez que lo necesites");
+    // Header: Explorar · Planes · Mi espacio
+    const nav = page.getByRole("navigation", { name: "Principal" });
+    await expect(nav.getByRole("link", { name: "Explorar" })).toHaveAttribute("href", "/#que-necesitas");
+    await expect(page.getByRole("link", { name: "Mi espacio" }).first()).toHaveAttribute("href", "/miembros");
+    // Store: only the personalised meditation is public for now.
+    await expect(page.locator("#tienda li")).toHaveCount(1);
+    await expect(page.locator("#tienda")).toContainText("Meditación personalizada");
+    // Removed at Hellen's request (2026-12-08).
+    await expect(page.locator("#plataforma")).toHaveCount(0);
+    // Premium = Basic + personalised meditation (extras wait for Hellen).
+    await expect(page.locator("#planes").getByText("Comunidad de WhatsApp")).toHaveCount(LANDING.premiumExtras ? 1 : 0);
   });
 
   test("no console errors (CSP, hydration)", async ({ page }) => {
@@ -29,6 +41,7 @@ test.describe("landing", () => {
   });
 
   test("gift form validates, then unlocks the gifts", async ({ page }) => {
+    test.skip(!LANDING.gift, "gift hidden in config/landing.ts");
     await asNewVisitor(page.context());
     await page.goto("/#regalo");
     await page.getByLabel("Tu correo").fill("no-es-correo");
@@ -45,6 +58,7 @@ test.describe("landing", () => {
   });
 
   test("gift form works without JavaScript", async ({ browser, baseURL }) => {
+    test.skip(!LANDING.gift, "gift hidden in config/landing.ts");
     const context = await browser.newContext({ javaScriptEnabled: false });
     await asNewVisitor(context);
     const page = await context.newPage();
@@ -63,19 +77,19 @@ test.describe("landing", () => {
     const premium = page.locator("#planes article").nth(1);
     const visible = (card: typeof basic, text: string) => card.getByText(text, { exact: true });
 
-    await expect(visible(basic, "49")).toBeVisible();
-    await expect(basic.getByText("Como pagar 4,08 al mes")).toBeVisible();
-    await expect(visible(basic, "7,90")).toBeHidden();
+    await expect(visible(basic, "4,08")).toBeVisible();
+    await expect(basic.getByText("49 USD facturados al año · ahorras 45,80 USD")).toBeVisible();
+    await expect(premium.getByText("99 USD facturados al año · ahorras 79,80 USD")).toBeVisible();
 
     await page.getByText("Pago mensual").click();
     await expect(visible(basic, "7,90")).toBeVisible();
     await expect(visible(premium, "14,90")).toBeVisible();
-    await expect(visible(basic, "49")).toBeHidden();
+    await expect(visible(basic, "4,08")).toBeHidden();
 
     // Keyboard: arrow keys move between the native radios.
     await page.getByLabel("Pago mensual").focus();
     await page.keyboard.press("ArrowRight");
-    await expect(visible(premium, "99")).toBeVisible();
+    await expect(visible(premium, "8,25")).toBeVisible();
   });
 
   test("structured data is valid JSON with the required types", async ({ page }) => {
@@ -83,14 +97,14 @@ test.describe("landing", () => {
     const raw = await page.locator('script[type="application/ld+json"]').textContent();
     const data = JSON.parse(raw ?? "{}");
     const types = data["@graph"].map((n: { "@type": string }) => n["@type"]);
-    expect(types).toEqual(["Organization", "Person", "Product", "FAQPage"]);
+    expect(types).toEqual(["Organization", "Person", "Product", ...(LANDING.faq ? ["FAQPage"] : [])]);
     const offers = data["@graph"][2].offers.map((o: { price: string }) => o.price);
     expect(offers).toEqual(["7.90", "49.00", "14.90", "99.00"]);
   });
 
   test("SEO basics: meta, canonical, OG, sitemap, robots", async ({ page, request }) => {
     await page.goto("/");
-    await expect(page.locator('meta[name="description"]')).toHaveAttribute("content", /Meditaciones guiadas/);
+    await expect(page.locator('meta[name="description"]')).toHaveAttribute("content", /Meditaciones y respiraciones guiadas/);
     await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", /^https?:\/\/[^/]+\/?$/);
     await expect(page.locator('meta[property="og:image"]')).toHaveAttribute("content", /hellen-cuencos/);
     expect((await request.get("/sitemap.xml")).status()).toBe(200);

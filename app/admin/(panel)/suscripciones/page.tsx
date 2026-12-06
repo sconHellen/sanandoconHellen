@@ -3,7 +3,7 @@ import Link from "next/link";
 import { Pager, pageFrom } from "@/components/admin/Pager";
 import { getDb } from "@/db/client";
 import { fmtDate, label, PLAN_LABEL, SUB_STATUS_LABEL } from "@/lib/admin/format";
-import { listSubscriptions, SUB_STATUSES } from "@/lib/admin/ops";
+import { isCourtesy, listSubscriptions, SUB_STATUSES } from "@/lib/admin/ops";
 import { requireAdmin } from "@/lib/admin/session";
 import styles from "../panel.module.css";
 
@@ -41,7 +41,7 @@ export default async function Subscriptions({ searchParams }: { searchParams: Pr
             {rows.map((s) => (
               <tr key={s.id}>
                 <td><Link href={`/admin/personas/${s.userId}`}>{s.email}</Link></td>
-                <td>{label(PLAN_LABEL, s.planKey)}</td>
+                <td>{isCourtesy(s.code) ? "Cortesía" : label(PLAN_LABEL, s.planKey)}</td>
                 <td>{label(SUB_STATUS_LABEL, s.status)}{s.graceUntil && s.status === "past_due" ? ` · gracia hasta ${fmtDate(s.graceUntil, false)}` : ""}</td>
                 <td>{fmtDate(s.periodEnd, false)}</td>
                 <td>{fmtDate(s.createdAt, false)}</td>
