@@ -55,3 +55,14 @@ test("landing free trial plays without sign-up and invites to the plans", async 
   await expect(trial.getByRole("button", { name: "Comenzar" })).toBeVisible();
   await expect(trial.getByRole("link", { name: "Desbloquea todas las meditaciones" }).first()).toHaveAttribute("href", "#planes");
 });
+
+test("if the browser cannot stream the audio directly, the player downloads it and still plays", async ({ page }) => {
+  // Block the <audio> element's own requests (what happens when the signed link is refused).
+  await page.route("**/api/media/meditaciones/**", (route) => (route.request().resourceType() === "media" ? route.abort() : route.continue()));
+  const downloaded = page.waitForResponse((r) => r.url().includes("/api/media/meditaciones/voz/divino") && r.request().resourceType() === "fetch");
+  await page.goto("/espacios/conexion-espiritual?m=divino");
+  await page.getByRole("button", { name: "Comenzar" }).click();
+  expect((await downloaded).status()).toBe(200);
+  await expect(page.getByRole("button", { name: "Pausar" })).toBeVisible({ timeout: 10_000 });
+  await expect(page.getByText("No se pudo cargar el audio")).toHaveCount(0);
+});

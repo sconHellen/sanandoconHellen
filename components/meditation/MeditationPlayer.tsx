@@ -35,6 +35,25 @@ const RATES = [0.75, 1, 1.25, 1.5, 2] as const;
 type Phase = "intro" | "loading" | "playing" | "paused" | "ended" | "error";
 
 const MEDIA = "/api/media/meditaciones";
+
+/**
+ * Downloads a protected audio file with fetch (same path as the breathing player: connect-src,
+ * CORS) and returns a local blob URL. Used when the <audio> element cannot stream the signed URL
+ * directly (browser rules, an expired link on a long meditation...). Logs the server's reason.
+ */
+async function loadAsBlob(url: string): Promise<string | null> {
+  try {
+    const res = await fetch(url);
+    if (!res.ok) {
+      console.error(`[player] ${url}: ${res.status} ${(await res.text()).slice(0, 200)}`);
+      return null;
+    }
+    return URL.createObjectURL(await res.blob());
+  } catch (e) {
+    console.error(`[player] ${url}: ${e instanceof Error ? e.message : e}`);
+    return null;
+  }
+}
 const SAVE_EVERY_MS = 15_000;
 
 /**
@@ -67,6 +86,7 @@ export function MeditationPlayer({
   const graph = useRef<{ ctx: AudioContext; duck: GainNode; level: GainNode } | null>(null);
   const stage = useRef<HTMLDivElement | null>(null);
   const retries = useRef(0);
+  const startedRef = useRef(false);
   const lastSave = useRef(0);
 
   const resumeAt = resumePoint(startAt, m.end);
@@ -118,14 +138,31 @@ export function MeditationPlayer({
       save(true);
     });
     el.addEventListener("error", () => {
-      // Signed URLs last minutes: on a long meditation the browser may need a fresh one to keep
-      // reading. Ask the protected route again and continue from the same point.
-      if (retries.current < 3) {
-        retries.current++;
-        const at = el.currentTime;
-        el.src = `${MEDIA}/voz/${m.id}?r=${Date.now()}`;
-        el.addEventListener("loadedmetadata", () => ((el.currentTime = at), void el.play().catch(() => undefined)), { once: true });
-      } else setPhase("error");
+      // Streaming the signed URL failed (blocked by the browser, or the link expired on a long
+      // meditation). Download the file once and keep playing from the same point.
+      console.warn(`[player] voice stream error ${el.error?.code ?? "?"} — downloading instead`);
+      if (retries.current >= 1) {
+        setPhase("error");
+        return;
+      }
+      retries.current++;
+      const at = el.currentTime;
+      const wasPlaying = startedRef.current;
+      void loadAsBlob(`${MEDIA}/voz/${m.id}`).then((blobUrl) => {
+        if (!blobUrl) {
+          setPhase("error");
+          return;
+        }
+        el.src = blobUrl;
+        el.addEventListener(
+          "loadedmetadata",
+          () => {
+            el.currentTime = at;
+            if (wasPlaying) void el.play().catch(() => setPhase("error"));
+          },
+          { once: true },
+        );
+      });
     });
     voice.current = el;
     return el;
@@ -158,10 +195,25 @@ export function MeditationPlayer({
       const el = new Audio();
       el.crossOrigin = "anonymous"; // needed to route it through Web Audio for the ducking
       el.preload = "none"; // nothing is downloaded until the person presses play
+      el.addEventListener("error", () => {
+        // Same fallback as the voice: download the track once.
+        const src = el.dataset.route;
+        if (!src || el.dataset.blob === src) return;
+        el.dataset.blob = src;
+        const at = voice.current?.currentTime ?? 0;
+        void loadAsBlob(src).then((blobUrl) => {
+          if (!blobUrl || el.dataset.route !== src) return;
+          el.src = blobUrl;
+          if (voice.current && !voice.current.paused) {
+            el.addEventListener("loadedmetadata", () => ((el.currentTime = el.loop ? 0 : at), void el.play().catch(() => undefined)), { once: true });
+          }
+        });
+      });
       music.current = el;
     }
     const el = music.current;
     el.loop = bg !== "own";
+    el.dataset.route = musicSrc;
     el.src = musicSrc;
     if (voice.current && !voice.current.paused) {
       if (bg === "own") el.currentTime = voice.current.currentTime;
@@ -244,6 +296,7 @@ export function MeditationPlayer({
       v.playbackRate = rate;
       ensureGraph();
       await graph.current?.ctx.resume().catch(() => undefined);
+      startedRef.current = true;
       try {
         await v.play();
         if (music.current && musicSrc) {
@@ -253,8 +306,9 @@ export function MeditationPlayer({
           }
           void music.current.play().catch(() => undefined);
         }
-      } catch {
-        setPhase("error");
+      } catch (e) {
+        // A failing source raises the element's "error" event, which downloads the file instead.
+        if (!(e instanceof DOMException && (e.name === "NotSupportedError" || e.name === "AbortError"))) setPhase("error");
       }
     },
     [ensureVoice, ensureGraph, phase, musicSrc, bg, rate],
