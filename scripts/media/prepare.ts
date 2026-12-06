@@ -42,10 +42,13 @@ const meditationData = JSON.parse(readFileSync("content/meditations.json", "utf8
   meditations: Record<string, { file: string; music?: string }>;
   sounds: { file: string }[];
 };
-const VOICES = Object.values(meditationData.meditations).map((m) => m.file);
-const MUSIC = Object.values(meditationData.meditations).flatMap((m) => (m.music ? [m.music] : []));
+// Meditations with their own music arrive as packages (voz.mp4 + musica.mp4) and are added
+// with `npm run media:paquete`; here they are copied only when present under their final name.
+const meditationList = Object.values(meditationData.meditations);
+const VOICES = meditationList.filter((m) => !m.music).map((m) => m.file);
+const PACKAGED = meditationList.flatMap((m) => (m.music ? [m.file, m.music] : []));
 const AMBIENCES = meditationData.sounds.map((s) => s.file).filter((f) => f.endsWith(".mp4"));
-const need = [SOURCE_INTROS, SOURCE_WORDS, ...SONGS.map((s) => s.file), ...VOICES, ...MUSIC, ...AMBIENCES];
+const need = [SOURCE_INTROS, SOURCE_WORDS, ...SONGS.map((s) => s.file), ...VOICES, ...AMBIENCES];
 const missing = need.filter((n) => !files.has(n));
 if (missing.length) {
   console.error("Faltan estos archivos en la carpeta indicada:\n  " + missing.join("\n  "));
@@ -87,7 +90,12 @@ for (const s of SONGS) copy(files.get(s.file)!, `respiraciones/fondos/${s.file}`
 
 // Meditations: voices and .mp4 ambience backgrounds (audio-only AAC), unchanged.
 for (const f of VOICES) copy(files.get(f)!, `meditaciones/voz/${f}`);
-for (const f of MUSIC) copy(files.get(f)!, `meditaciones/musica/${f}`);
+const packagedMissing: string[] = [];
+for (const f of PACKAGED) {
+  const from = files.get(f);
+  if (!from) packagedMissing.push(f);
+  else copy(from, `meditaciones/${f.endsWith("-musica.mp4") ? "musica" : "voz"}/${f}`);
+}
 for (const f of AMBIENCES) copy(files.get(f)!, `meditaciones/fondos/${f}`);
 
 const manifest = {
@@ -100,4 +108,10 @@ writeFileSync("content/breathing-audio.json", JSON.stringify(manifest, null, 2) 
 
 const total = Object.keys(outputs).reduce((n, k) => n + statSync(join(OUT, k)).size, 0);
 console.log(`Listo: ${Object.keys(outputs).length} archivos en ./${OUT} (${(total / 1048576).toFixed(1)} MB).`);
+if (packagedMissing.length) {
+  console.log("\nAhora agrega las meditaciones con música propia (no estaban en la carpeta):");
+  const ids = [...new Set(packagedMissing.map((f) => f.replace(/(-musica)?\.mp4$/, "")))];
+  for (const id of ids) console.log(`  npm run media:paquete -- ${id} "<carpeta con voz.mp4 y musica.mp4>"`);
+  console.log("Y después: npm run media:upload\n");
+}
 console.log(`Manifiesto actualizado: ${relative(process.cwd(), "content/breathing-audio.json")}`);
