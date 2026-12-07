@@ -22,7 +22,10 @@ const MARKUP = /[<>{}]/;
 const CRISIS = [
   /\bsuicid/i,
   /\bquitarme la vida\b/i,
-  /\bno quiero (seguir )?vivir\b/i,
+  /\bno quiero (seguir )?(vivir|viviendo)\b/i,
+  /\bquiero morir(me)?\b/i,
+  /\bacabar con mi vida\b/i,
+  /\bno vale la pena (vivir|seguir)\b/i,
   /\bhacerme daño\b/i,
   /\bautolesi/i,
   /\bmatarme\b/i,

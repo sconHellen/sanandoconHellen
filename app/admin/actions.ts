@@ -1,19 +1,23 @@
 "use server";
 
-import { createHash } from "node:crypto";
+import { createHash, randomBytes } from "node:crypto";
 import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import type { AuthenticationResponseJSON, RegistrationResponseJSON } from "@simplewebauthn/server";
+import { CUSTOM_MEDITATION } from "@/config/custom-meditation";
 import { hotmartEnvironment } from "@/config/plans";
 import { getDb } from "@/db/client";
 import { auditLog } from "@/db/schema";
 import { adminEmails, beginLogin, beginRegistration, createEnrollLink, deletePasskey, enrollLinkUser, finishAddPasskey, finishEnrollment, finishLogin, revokeAdminSession } from "@/lib/admin/auth";
-import { approveDevice, erasePerson, grantCourtesy, rejectDevice, revokeCourtesy } from "@/lib/admin/ops";
+import { approveDevice, customMediaKeys, erasePerson, grantCourtesy, rejectDevice, revokeCourtesy } from "@/lib/admin/ops";
 import { ADMIN_COOKIE, clearAdminCookie, relyingParty, requireAdmin, setAdminCookie, setChallengeCookie, takeChallengeCookie } from "@/lib/admin/session";
 import { deviceLabel } from "@/lib/auth/device-label";
 import { welcomeHook } from "@/lib/auth/mail-server";
-import { sendAccessLink } from "@/lib/auth/mailer";
+import { sendAccessLink, sendCustomReady } from "@/lib/auth/mailer";
+import { customById, deliver, uploadKey } from "@/lib/custom-meditation/service";
+import { uploadExtension } from "@/lib/custom-meditation/validate";
+import { deleteMedia, mediaExists, uploadTarget } from "@/lib/media/storage";
 import { sendEmail } from "@/lib/email/send";
 import { adminEnrollEmail } from "@/lib/email/templates";
 import { processStoredEvent } from "@/lib/hotmart/repo";
@@ -163,7 +167,13 @@ export async function erasePersonAction(formData: FormData) {
   const typed = String(formData.get("confirmacion") ?? "").trim().toLowerCase();
   const expected = String(formData.get("email") ?? "").trim().toLowerCase();
   if (!typed || typed !== expected) redirect(`/admin/personas/${userId}?borrado=confirmacion`);
+  const keys = await customMediaKeys(db, userId);
   const ok = await erasePerson(db, admin.userId, userId, new Date());
+  if (ok) {
+    for (const key of keys) {
+      if (!(await deleteMedia(key).catch(() => false))) console.error(`[admin] erase: could not delete ${key}; delete it in Cloudflare R2`);
+    }
+  }
   redirect(ok ? "/admin/personas?borrado=1" : `/admin/personas/${userId}?borrado=error`);
 }
 
@@ -216,4 +226,41 @@ export async function revokeCourtesyAction(formData: FormData) {
   const userId = await revokeCourtesy(getDb(), admin.userId, String(formData.get("id") ?? ""), new Date());
   revalidatePath("/admin", "layout");
   if (userId) redirect(`/admin/personas/${userId}`);
+}
+
+// ------------------------------------------------------------ personalised meditation
+
+export type UploadTicket = { ok: true; url: string; key: string; contentType: string } | { ok: false; error: string };
+
+/** Step 1 of a delivery: checks the file and returns where the browser uploads it. */
+export async function prepareCustomUpload(id: string, fileName: string, size: number): Promise<UploadTicket> {
+  await requireAdmin();
+  const row = await customById(getDb(), id);
+  if (!row) return { ok: false, error: "No encontramos este pedido." };
+  const ext = uploadExtension(fileName);
+  if (!ext) return { ok: false, error: "Sube el audio en MP3, M4A, MP4 o WAV." };
+  if (!Number.isFinite(size) || size <= 0 || size > CUSTOM_MEDITATION.maxUploadBytes) {
+    return { ok: false, error: `El archivo debe pesar menos de ${Math.round(CUSTOM_MEDITATION.maxUploadBytes / 1048576)} MB.` };
+  }
+  const key = uploadKey(id, ext, randomBytes(8).toString("hex"));
+  const url = uploadTarget(key);
+  if (!url) return { ok: false, error: "El almacenamiento no está configurado. Avísale a Keyron." };
+  return { ok: true, url, key, contentType: CUSTOM_MEDITATION.uploadTypes[ext]! };
+}
+
+/** Step 2: the file is in storage → mark delivered and email the person. */
+export async function confirmCustomDelivery(id: string, key: string): Promise<{ ok: boolean; error?: string }> {
+  const admin = await requireAdmin();
+  const db = getDb();
+  if (!key.startsWith(`personalizadas/${id}/`) || !(await mediaExists(key))) return { ok: false, error: "El archivo no terminó de subirse. Inténtalo de nuevo." };
+  const row = await customById(db, id);
+  if (!row) return { ok: false, error: "No encontramos este pedido." };
+  const now = new Date();
+  if (!(await deliver(db, id, key, admin.userId, now))) return { ok: false, error: "No se pudo guardar la entrega." };
+  // A replacement of an already delivered file does not email again.
+  if (!row.brief.deliveredAt) {
+    await sendCustomReady(db, sendEmail, SITE_URL, row.brief.userId).catch((e) => console.error(`[custom] ready email failed: ${e instanceof Error ? e.message : e}`));
+  }
+  revalidatePath("/admin/personalizadas", "layout");
+  return { ok: true };
 }

@@ -66,7 +66,8 @@ export interface Service {
 
 // One-off services, as listed in the landing design (confirmed by the owner).
 export const SERVICES: Record<ServiceKey, Service> = {
-  custom_meditation: { priceUsd: 22, hotmart: { sandbox: { ...EMPTY }, production: { ...EMPTY } } },
+  // Production product "I108842216S" (2026-12-07): one-off payment, recognised by its product id.
+  custom_meditation: { priceUsd: 22, hotmart: { sandbox: { ...EMPTY }, production: { productId: "9180377", planId: "", offerCode: "", checkoutUrl: "https://pay.hotmart.com/I108842216S" } } },
   one_on_one: { priceUsd: 55, hotmart: { sandbox: { ...EMPTY }, production: { ...EMPTY } } }, // booked via Calendly after payment
   accompaniment: { priceUsd: null, hotmart: { sandbox: { ...EMPTY }, production: { ...EMPTY } } }, // contact via WhatsApp (config/contact.ts)
 };

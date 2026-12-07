@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import buttons from "@/components/Button.module.css";
+import { CustomMeditation, type CustomOrderView } from "@/components/custom/CustomMeditation";
 import { CheckIcon, PlayIcon } from "@/components/icons";
 import { Catalog } from "@/components/landing/Catalog";
 import { Plans } from "@/components/landing/Plans";
@@ -9,6 +10,7 @@ import { PLANS, checkoutHref, formatUsd } from "@/config/plans";
 import { MEDITATION_GROUP_LIST, MEDITATIONS } from "@/content/meditations";
 import { fmtDate } from "@/lib/admin/format";
 import { requireMember } from "@/lib/auth/session";
+import { memberCustomOrders } from "@/lib/custom-meditation/service";
 import { getViewerAccess } from "@/lib/media/viewer";
 import { progressFor, resumeCandidate } from "@/lib/members/catalog";
 import { currentPlan } from "@/lib/members/plan";
@@ -30,12 +32,20 @@ export default async function PersonalPage() {
   const db = await syncedDb();
   const now = new Date();
   const hasPlan = member.entitlements.has("catalog");
-  const [progress, resume, plan, access] = await Promise.all([
+  const [progress, resume, plan, access, customOrders] = await Promise.all([
     progressFor(db, member.userId),
     hasPlan ? resumeCandidate(db, member.userId) : Promise.resolve(null),
     currentPlan(db, member.userId, now),
     getViewerAccess(),
+    memberCustomOrders(db, member.userId),
   ]);
+  const custom: CustomOrderView[] = customOrders.map((o) => ({
+    orderId: o.orderId,
+    boughtAt: fmtDate(o.boughtAt, false),
+    brief: o.brief
+      ? { id: o.brief.id, callName: o.brief.callName, intention: o.brief.intention, dueLabel: fmtDate(o.brief.dueAt, false), delivered: Boolean(o.brief.deliveredAt), crisis: o.brief.crisis }
+      : null,
+  }));
   const resumeMed = resume && Object.hasOwn(MEDITATIONS, resume.id) ? MEDITATIONS[resume.id] : undefined;
 
   return (
@@ -45,6 +55,13 @@ export default async function PersonalPage() {
         <h1>Mi espacio</h1>
         <p className="lead">Todas tus meditaciones, respiraciones y sonidos, en un solo lugar. Elige lo que necesitas hoy.</p>
       </header>
+
+      {custom.length ? (
+        <section id="personalizada" className={m.section} aria-labelledby="personalizada-titulo">
+          <h2 id="personalizada-titulo">Tu meditación personalizada</h2>
+          <CustomMeditation orders={custom} defaultName={member.name ?? ""} />
+        </section>
+      ) : null}
 
       {resume && resumeMed ? (
         <section className={m.section} aria-labelledby="retomar">

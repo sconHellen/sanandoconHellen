@@ -105,6 +105,26 @@ export const orders = pgTable("orders", {
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
 }, (t) => [uniqueIndex("orders_hotmart_transaction_uq").on(t.hotmartTransaction), index("orders_user_idx").on(t.userId)]);
 
+// Personalised meditation (one per approved order): what the buyer wants to work on, Hellen's
+// delivery and the 8-day deadline, counted from the brief (decision of 2026-12-07).
+export const customMeditations = pgTable("custom_meditations", {
+  id: id(),
+  orderId: uuid("order_id").notNull().references(() => orders.id, { onDelete: "cascade" }),
+  userId: uuid("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+  callName: text("call_name").notNull(),
+  intention: text("intention").notNull(),
+  /** Crisis language detected by lib/moderation: Hellen sees it first, marked as a priority. */
+  crisis: boolean("crisis").notNull().default(false),
+  moderation: jsonb("moderation"),
+  briefAt: timestamp("brief_at", { withTimezone: true }).notNull(),
+  dueAt: timestamp("due_at", { withTimezone: true }).notNull(),
+  /** Storage key of the delivered audio (personalizadas/<id>/...). */
+  mediaKey: text("media_key"),
+  deliveredAt: timestamp("delivered_at", { withTimezone: true }),
+  createdAt: createdAt(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+}, (t) => [uniqueIndex("custom_meditations_order_uq").on(t.orderId), index("custom_meditations_user_idx").on(t.userId)]);
+
 // ---------- Access ----------
 export const accessTokens = pgTable("access_tokens", {
   id: id(),

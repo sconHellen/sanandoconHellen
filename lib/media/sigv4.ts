@@ -6,7 +6,7 @@
 import { createHash, createHmac } from "node:crypto";
 
 export interface PresignInput {
-  method: "GET" | "PUT" | "HEAD";
+  method: "GET" | "PUT" | "HEAD" | "DELETE";
   host: string; // e.g. "<account>.r2.cloudflarestorage.com"
   path: string; // e.g. "/<bucket>/<key>" (unencoded)
   region: string; // "auto" for R2
