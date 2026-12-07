@@ -63,3 +63,44 @@ export function adminEnrollEmail(input: { url: string }) {
   const text = `Hola:\n\nCrea tu passkey para el panel de administración: ${input.url}\n\nSirve una sola vez y vence en ${ACCESS.linkMinutes} minutos.\n\n¿No lo pediste? Ignora este correo.`;
   return { subject, html, text };
 }
+
+/** After buying the personalised meditation: link to sign in and tell Hellen what to work on. */
+export function customOrderEmail(input: { name?: string | null; url: string; loginUrl: string; dueDays: number }) {
+  const subject = "Tu meditación personalizada: cuéntale a Hellen qué quieres trabajar";
+  const hello = input.name ? `Hola, ${esc(input.name)}:` : "Hola:";
+  const html = layout(
+    subject,
+    `<p>${hello}</p><p>Gracias por tu compra. Hellen va a crear una meditación solo para ti, con su voz y a partir de lo que estás viviendo.</p>
+<p>Entra a tu espacio y cuéntale qué te gustaría trabajar:</p>${button(input.url, "Contarle a Hellen")}
+<p>Tu meditación estará lista <strong>a más tardar ${input.dueDays} días</strong> después de que se lo cuentes. Te avisaremos por correo y la escucharás en <strong>Mi espacio</strong>.</p>
+<p style="font-size:14px">El enlace sirve <strong>una sola vez</strong> y vence en <strong>${ACCESS.linkMinutes} minutos</strong>. Si venció, pide otro en <a href="${esc(input.loginUrl)}" style="color:#5B4880">${esc(input.loginUrl)}</a> con este mismo correo.</p>`,
+  );
+  const text = `${input.name ? `Hola, ${input.name}:` : "Hola:"}\n\nGracias por tu compra. Hellen va a crear una meditación solo para ti.\n\nEntra y cuéntale qué te gustaría trabajar: ${input.url}\n\nEstará lista a más tardar ${input.dueDays} días después de que se lo cuentes.\n\nEl enlace sirve una sola vez y vence en ${ACCESS.linkMinutes} minutos. Si venció, pide otro en ${input.loginUrl}`;
+  return { subject, html, text };
+}
+
+/** Hellen delivered the personalised meditation. */
+export function customReadyEmail(input: { name?: string | null; url: string }) {
+  const subject = "Tu meditación personalizada está lista";
+  const hello = input.name ? `Hola, ${esc(input.name)}:` : "Hola:";
+  const html = layout(
+    subject,
+    `<p>${hello}</p><p>Hellen terminó tu meditación personalizada. Ya la puedes escuchar en tu espacio, las veces que quieras.</p>${button(input.url, "Escuchar mi meditación")}
+<p style="font-size:14px">Busca un lugar tranquilo, usa audífonos si puedes y no la escuches mientras conduces.</p>`,
+  );
+  const text = `${input.name ? `Hola, ${input.name}:` : "Hola:"}\n\nHellen terminó tu meditación personalizada. Escúchala en tu espacio: ${input.url}\n\nNo la escuches mientras conduces.`;
+  return { subject, html, text };
+}
+
+/** To Hellen: a brief arrived (marked when it contains crisis language). */
+export function customBriefNoticeEmail(input: { crisis: boolean; url: string; dueAt: Date }) {
+  const subject = input.crisis ? "PRIORIDAD: pedido de meditación personalizada con señales de crisis" : "Nuevo pedido de meditación personalizada";
+  const due = input.dueAt.toLocaleDateString("es-ES", { dateStyle: "long", timeZone: "Europe/Malta" });
+  const html = layout(
+    subject,
+    `<p>Hola, Hellen:</p><p>${input.crisis ? "<strong>El texto contiene palabras de crisis.</strong> A la persona ya se le mostraron líneas de ayuda; revísalo cuanto antes." : "Llegó un nuevo pedido de meditación personalizada."}</p>
+<p>Fecha límite de entrega: <strong>${esc(due)}</strong>.</p>${button(input.url, "Ver el pedido en el panel")}`,
+  );
+  const text = `Hola, Hellen:\n\n${input.crisis ? "El texto contiene palabras de crisis; revísalo cuanto antes." : "Llegó un nuevo pedido de meditación personalizada."}\n\nFecha límite: ${due}.\n\n${input.url}`;
+  return { subject, html, text };
+}

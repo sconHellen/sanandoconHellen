@@ -62,6 +62,17 @@ Al terminar de pagar, Hotmart puede llevar a la persona a nuestra página de agr
 
 La página no da acceso por sí misma ni lee parámetros de Hotmart: el acceso solo llega por correo.
 
+**Meditación personalizada** (producto aparte, `I108842216S`, ID 9180377): usa `https://www.sanandoconhellen.com/acceso/gracias?compra=personalizada`. Ese parámetro solo cambia el texto (explica el correo *"Tu meditación personalizada: cuéntale a Hellen qué quieres trabajar"*).
+
+### Meditación personalizada: qué pasa después de pagar
+
+1. Hotmart avisa la compra aprobada → se crea el pedido y **un** correo con un enlace para entrar (aunque llegue también *compra completa*, no se repite).
+2. La persona entra (no necesita un plan: con este pedido puede pedir enlace en `/acceso/entrar`), cuenta en *Mi espacio* cómo quiere que la llamen y qué quiere trabajar. Se revisa con la moderación: los enlaces se rechazan; las palabras de crisis **no bloquean**, muestran líneas de ayuda y marcan el pedido como prioridad.
+3. Hellen lo ve en el panel (**Personalizadas**), sube el audio y la persona recibe el correo de que está lista.
+4. Reembolso o contracargo → el pedido deja de estar aprobado y el audio deja de reproducirse.
+
+Recuerda incluir este producto en la configuración del **webhook** (paso 2).
+
 ## 3 · Cambiar planes, precios, ofertas o enlaces de pago
 
 **Un solo archivo: `config/plans.ts`.** Para cada plan (Básico/Premium × mensual/anual) y cada servicio hay dos bloques, `sandbox` y `production`:

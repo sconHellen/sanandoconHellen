@@ -55,10 +55,12 @@ export interface ApplyResult {
   notes: string[];
   /** Users who had no access before and have some now (they get a welcome link after commit). */
   activated: string[];
+  /** Personalised-meditation orders that just became approved (the buyer gets an email). */
+  ordersApproved: string[];
 }
 
 /** Called AFTER the transaction commits with the users whose access just started. */
-export type ActivationHook = (userIds: string[]) => Promise<void>;
+export type ActivationHook = (userIds: string[], approvedOrderIds?: string[]) => Promise<void>;
 
 async function hasAccess(tx: Tx, userId: string, now: Date): Promise<boolean> {
   const rows = await tx.select({ expiresAt: entitlements.expiresAt }).from(entitlements).where(eq(entitlements.userId, userId));
@@ -68,6 +70,7 @@ async function hasAccess(tx: Tx, userId: string, now: Date): Promise<boolean> {
 export async function applyEffects(tx: Tx, effects: Effect[], now: Date, eventRowId: string): Promise<ApplyResult> {
   const notes: string[] = [];
   const touchedUsers = new Set<string>();
+  const ordersApproved: string[] = [];
 
   for (const fx of effects) {
     switch (fx.type) {
@@ -130,10 +133,14 @@ export async function applyEffects(tx: Tx, effects: Effect[], now: Date, eventRo
       }
       case "order.upsert": {
         const userId = await upsertUser(tx, fx.email, fx.name);
-        await tx
+        const before = await tx.select({ status: orders.status }).from(orders).where(eq(orders.hotmartTransaction, fx.transaction)).limit(1);
+        const [saved] = await tx
           .insert(orders)
           .values({ userId, serviceKey: fx.serviceKey, status: fx.status, hotmartTransaction: fx.transaction })
-          .onConflictDoUpdate({ target: orders.hotmartTransaction, set: { status: fx.status, updatedAt: now } });
+          .onConflictDoUpdate({ target: orders.hotmartTransaction, set: { status: fx.status, updatedAt: now } })
+          .returning({ id: orders.id });
+        // PURCHASE_APPROVED and PURCHASE_COMPLETE both arrive: email only on the first approval.
+        if (fx.serviceKey === "custom_meditation" && fx.status === "approved" && before[0]?.status !== "approved") ordersApproved.push(saved!.id);
         break;
       }
       case "sessions.revoke": {
@@ -157,7 +164,7 @@ export async function applyEffects(tx: Tx, effects: Effect[], now: Date, eventRo
     await recomputeEntitlements(tx, userId, now);
     if (!before && (await hasAccess(tx, userId, now))) activated.push(userId);
   }
-  return { notes, activated };
+  return { notes, activated, ordersApproved };
 }
 
 /**
@@ -181,8 +188,9 @@ export async function processStoredEvent(
     const plan = planEffects(parsed.event, env, now);
     let notes: string[] = [];
     let activated: string[] = [];
+    let ordersApproved: string[] = [];
     await db.transaction(async (tx) => {
-      ({ notes, activated } = await applyEffects(tx, plan.effects, now, row.id));
+      ({ notes, activated, ordersApproved } = await applyEffects(tx, plan.effects, now, row.id));
       await tx.insert(auditLog).values({
         action: "hotmart_event",
         subjectType: "hotmart_event",
@@ -199,9 +207,9 @@ export async function processStoredEvent(
         })
         .where(eq(hotmartEvents.id, row.id));
     });
-    if (activated.length && onActivated) {
+    if ((activated.length || ordersApproved.length) && onActivated) {
       // Outside the transaction: an email failure must never undo a processed payment.
-      await onActivated(activated).catch((e) => console.error(`[access] welcome emails failed: ${e instanceof Error ? e.message : e}`));
+      await onActivated(activated, ordersApproved).catch((e) => console.error(`[access] welcome emails failed: ${e instanceof Error ? e.message : e}`));
     }
     return plan.ignored ? "ignored" : "processed";
   } catch (error) {

@@ -68,6 +68,8 @@ export const ACTION_LABEL: Record<string, string> = {
   admin_gift_export: "Panel: lista del regalo descargada",
   admin_courtesy_granted: "Panel: acceso de cortesía",
   admin_courtesy_revoked: "Panel: cortesía quitada",
+  custom_brief_sent: "Contó qué quiere trabajar (personalizada)",
+  admin_custom_delivered: "Panel: meditación personalizada entregada",
 };
 export const label = (map: Record<string, string>, key: string | null | undefined) => (key ? map[key] ?? key : "—");
 export const formatMoney = (n: number) => n.toLocaleString("es-ES", { style: "currency", currency: "USD" });

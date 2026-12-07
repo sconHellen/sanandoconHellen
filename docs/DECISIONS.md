@@ -46,11 +46,14 @@ Registro de decisiones tomadas por la dueña del proyecto. Donde difieran del br
 | 2026-12-06 | Testimonios | Se publica el de **Andrea**. El de **Enoc** queda oculto porque habla de aliviar un dolor físico (posible promesa de salud, brief §9) hasta que Hellen decida. | `content/testimonials.ts`. |
 | 2026-12-07 | Tamaño del sitio | El contenido ocupa **20% menos de ancho** (960 px en vez de 1200; 1280 en vez de 1600 en TV) y los títulos más grandes son **20% más pequeños**, para que no se vea todo tan grande. En celulares no cambia. | `--container-max` y `--fs-*` en `app/styles/tokens.css`. |
 | 2026-12-08 | Marco y secciones | En computadoras y tablets grandes (≥ 1024 px) **toda la página va en un marco del 80% del ancho**, con márgenes a los lados; en celulares, ancho completo. Se quitan **«Descubre la plataforma»**, las **preguntas frecuentes** (`LANDING.faq`) y la **llamada final** («Un lugar para volver a ti…», redundante). | `.site-frame` en `app/styles/globals.css`. |
+| 2026-12-07 | Meditación personalizada | Producto de **pago único** en Hotmart (`I108842216S`, ID 9180377), 22 USD, formato *Audio*; Hotmart entrega un PDF con los pasos. Plazo: **a más tardar 8 días después de que la persona cuente qué quiere trabajar** (no desde la compra). Contacto en el PDF: WhatsApp de Malta **+356 9962 4012**. Flujo: correo → formulario en *Mi espacio* → Hellen sube el audio en el panel → correo «está lista». | `config/plans.ts`, `config/custom-meditation.ts`, `docs/HOTMART.md`. |
+| 2026-12-07 | Aviso al tocar algo bloqueado | Una ventana amable: «… es parte de los planes», con **Ver los planes** y **Ahora no**. | `components/subscribe/SubscribeNotice.tsx`. |
 
 ## Abiertas
 
 - Meditación gratuita de cada espacio (hoy: Volver a ti en 7 minutos, Soltar un dolor muy grande, Encontrando tu propósito, Gratitud antes de abrir los ojos, Conectar con lo divino y Dormir en paz, la única de Noches).
-- Producto de Hotmart para la meditación personalizada (y su formulario).
+- Líneas de ayuda en crisis que se muestran en el formulario de la meditación personalizada: revisarlas y ampliarlas (`CRISIS_RESOURCES` en `config/custom-meditation.ts`).
+- ¿El WhatsApp de contacto de la web pasa también al de Malta (+356 9962 4012)? Hoy `config/contact.ts` tiene el de Costa Rica.
 - Valor exclusivo adicional para Premium (revisión comercial del PDF).
 - Testimonio de Enoc.
 

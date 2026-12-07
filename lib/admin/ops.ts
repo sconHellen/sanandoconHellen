@@ -8,7 +8,7 @@ import { recomputeEntitlements } from "../hotmart/repo.ts";
 import * as schema from "../../db/schema.ts";
 import type { Db } from "../../db/types.ts";
 
-const { accessTokens, auditLog, devices, emailSignups, entitlements, hotmartEvents, legalAcceptances, legalDocuments, orders, playbackLocks, playbackProgress, sessions, subscriptions, users } = schema;
+const { accessTokens, auditLog, customMeditations, devices, emailSignups, entitlements, hotmartEvents, legalAcceptances, legalDocuments, orders, playbackLocks, playbackProgress, sessions, subscriptions, users } = schema;
 
 export const PAGE_SIZE = 50;
 
@@ -235,8 +235,12 @@ export async function exportPerson(db: Db, actor: string, userId: string) {
     db.select({ meditationId: playbackProgress.meditationId, positionSeconds: playbackProgress.positionSeconds, completedAt: playbackProgress.completedAt }).from(playbackProgress).where(eq(playbackProgress.userId, userId)),
     db.select({ list: emailSignups.list, consentAt: emailSignups.consentAt, privacyVersion: emailSignups.privacyVersion }).from(emailSignups).where(sql`lower(${emailSignups.email}) = lower(${user.email})`),
   ]);
+  const custom = await db
+    .select({ callName: customMeditations.callName, intention: customMeditations.intention, briefAt: customMeditations.briefAt, deliveredAt: customMeditations.deliveredAt })
+    .from(customMeditations)
+    .where(eq(customMeditations.userId, userId));
   await audit(db, actor, "admin_gdpr_export", "user", userId);
-  return { exportedAt: new Date().toISOString(), user, subscriptions: subs, orders: ords, devices: devs, entitlements: ents, legalAcceptances: legal, playbackProgress: progress, emailSignups: signups };
+  return { exportedAt: new Date().toISOString(), user, subscriptions: subs, orders: ords, devices: devs, entitlements: ents, legalAcceptances: legal, playbackProgress: progress, emailSignups: signups, customMeditations: custom };
 }
 
 /**
@@ -256,6 +260,9 @@ export async function erasePerson(db: Db, actor: string, userId: string, now: Da
     await tx.delete(entitlements).where(eq(entitlements.userId, userId));
     await tx.delete(playbackProgress).where(eq(playbackProgress.userId, userId));
     await tx.delete(legalAcceptances).where(eq(legalAcceptances.userId, userId));
+    // Personalised meditations: the text and the audio carry personal data (the audio files are
+    // deleted from storage by the calling action, with the keys from customMediaKeys()).
+    await tx.update(customMeditations).set({ callName: "", intention: "", moderation: null, mediaKey: null, updatedAt: now }).where(eq(customMeditations.userId, userId));
     await tx.update(subscriptions).set({ status: "revoked", updatedAt: now }).where(and(eq(subscriptions.userId, userId), inArray(subscriptions.status, ["active", "past_due", "canceled"])));
     // Stored Hotmart notices: drop the buyer's email and name, keep the billing facts.
     await tx
@@ -305,4 +312,10 @@ export async function revokeCourtesy(db: Db, actor: string, subscriptionId: stri
     await tx.insert(auditLog).values({ actorUserId: actor, action: "admin_courtesy_revoked", subjectType: "user", subjectId: sub.userId, metadata: { subscription: subscriptionId } });
     return sub.userId;
   });
+}
+
+/** Stored audio files of a person's personalised meditations (deleted on erasure). */
+export async function customMediaKeys(db: Db, userId: string): Promise<string[]> {
+  const rows = await db.select({ key: customMeditations.mediaKey }).from(customMeditations).where(eq(customMeditations.userId, userId));
+  return rows.map((r) => r.key).filter((k): k is string => Boolean(k));
 }

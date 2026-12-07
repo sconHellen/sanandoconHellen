@@ -12,7 +12,7 @@ export function RequestLinkForm() {
   if (state.status === "sent") {
     return (
       <p className={styles.note} role="status">
-        Si ese correo tiene una suscripción activa, te enviamos un enlace para entrar. Revisa tu bandeja (y la carpeta de
+        Si ese correo tiene una suscripción activa o una compra en la tienda, te enviamos un enlace para entrar. Revisa tu bandeja (y la carpeta de
         spam). El enlace vence en 15 minutos y sirve una sola vez.
       </p>
     );
