@@ -15,6 +15,7 @@ import { canPractise, type ViewerAccess } from "@/lib/media/breathing-assets";
 import { usePlaybackLock } from "@/lib/use-playback-lock";
 import { LANDING } from "@/config/landing";
 import { BreathingEngine, fmt, type Guide, type RunState } from "@/lib/breathing/engine";
+import { SubscribeNotice } from "@/components/subscribe/SubscribeNotice";
 import { GIFT_EVENT } from "@/lib/landing-events";
 import styles from "./BreathingPlayer.module.css";
 
@@ -62,6 +63,7 @@ export function BreathingPlayer({
   const [volume, setVolume] = useState(0.5);
   const [runState, setRunState] = useState<RunState>("idle");
   const [skippable, setSkippable] = useState(false);
+  const [notice, setNotice] = useState(false);
 
   const playerRef = useRef<HTMLElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -147,6 +149,7 @@ export function BreathingPlayer({
 
   return (
     <div className={styles.wrap} style={{ ["--sage" as string]: palette.a }}>
+      <SubscribeNotice open={notice} onClose={() => setNotice(false)} what={practisable ? "Esa música" : "Esta respiración"} onPlans={onLeave} />
       <section ref={playerRef} className={styles.player} aria-label="Reproductor de respiraciones">
         <div className={styles.stage}>
           <canvas ref={canvasRef} aria-hidden="true" />
@@ -180,9 +183,9 @@ export function BreathingPlayer({
                 Ábrela con tu regalo gratis
               </a>
             ) : (
-              <a className={styles.go} href="#planes" onClick={onLeave}>
+              <button type="button" className={styles.go} onClick={() => setNotice(true)}>
                 Ábrela con un plan
-              </a>
+              </button>
             )}
             {running ? (
               <button type="button" className={styles.ghost} onClick={() => engineRef.current?.stop(false)}>
@@ -232,9 +235,14 @@ export function BreathingPlayer({
               <label className={styles.lab} htmlFor="bgsel">
                 Fondo
               </label>
-              <select id="bgsel" className={styles.sel} value={bgChoice} onChange={(e) => setBgChoice(e.target.value)}>
+              <select
+                id="bgsel"
+                className={styles.sel}
+                value={bgChoice}
+                onChange={(e) => (songAllowed(e.target.value) || e.target.value === "off" ? setBgChoice(e.target.value) : setNotice(true))}
+              >
                 {songs.map((s) => (
-                  <option key={s.id} value={s.id} disabled={!songAllowed(s.id)}>
+                  <option key={s.id} value={s.id}>
                     {s.n}
                     {s.id === sug ? "  ★ sugerida" : ""}
                     {songAllowed(s.id) ? "" : " · con un plan"}

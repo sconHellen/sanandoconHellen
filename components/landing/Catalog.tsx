@@ -9,6 +9,7 @@ import { MEDITATION_GROUPS, type CatalogItem } from "@/content/catalog";
 import { MEDITATIONS, descriptionOf, type Meditation } from "@/content/meditations";
 import { breathingState, meditationState, type ItemState } from "@/lib/catalog-access";
 import { CALM_SOUNDS } from "@/lib/members/sounds";
+import { SubscribeNotice } from "@/components/subscribe/SubscribeNotice";
 import { GIFT_EVENT, OPEN_ITEM_EVENT, type CatalogKind, type OpenItemDetail } from "@/lib/landing-events";
 import type { ViewerAccess } from "@/lib/media/breathing-assets";
 import styles from "./Catalog.module.css";
@@ -48,17 +49,21 @@ function Badge({ state }: { state: ItemState }) {
 interface Opened {
   kind: CatalogKind;
   id: string;
+  /** Needs a plan: the reminder opens on top of the details. */
+  locked?: boolean;
 }
 
 /**
  * Landing catalogue lists. `show="meditations"`: the six meditation groups.
  * `show="breathings"`: the 22 breathings ("Espacio para respirar", its own section).
- * Every item opens in a dialog; locked items still open, to show what they are and how to get them.
+ * Every item opens in a dialog; items that need a plan also show a short reminder to subscribe on top
+ * ("Ahora no" leaves the details visible).
  */
 export function Catalog({ initialAccess, show }: { initialAccess: ViewerAccess; show: "meditations" | "breathings" }) {
   const ownKind: CatalogKind = show === "breathings" ? "breathing" : "meditation";
   const [access, setAccess] = useState(initialAccess);
   const [opened, setOpened] = useState<Opened | null>(null);
+  const [notice, setNotice] = useState(false);
   const dialogRef = useRef<HTMLDialogElement>(null);
 
   const close = useCallback(() => {
@@ -68,6 +73,8 @@ export function Catalog({ initialAccess, show }: { initialAccess: ViewerAccess; 
 
   useEffect(() => {
     if (opened && !dialogRef.current?.open) dialogRef.current?.showModal();
+    // After the details dialog, so the reminder lands on top of it.
+    if (opened?.locked) setNotice(true);
   }, [opened]);
 
   useEffect(() => {
@@ -98,7 +105,7 @@ export function Catalog({ initialAccess, show }: { initialAccess: ViewerAccess; 
         <button
           type="button"
           className={`${styles.item} ${state === "available" ? styles.itemOpen : ""}`}
-          onClick={() => setOpened({ kind, id })}
+          onClick={() => setOpened({ kind, id, locked: state === "locked-plan" })}
           aria-haspopup="dialog"
         >
           <span className={styles.itemText}>
@@ -115,6 +122,7 @@ export function Catalog({ initialAccess, show }: { initialAccess: ViewerAccess; 
 
   return (
     <>
+      <SubscribeNotice open={notice} onClose={() => setNotice(false)} what={show === "breathings" ? "Esta respiración" : "Esta meditación"} onPlans={close} />
       {show === "meditations" ? (
         <div className={styles.groups}>
           {MEDITATION_GROUPS.map((group) => (
@@ -235,7 +243,7 @@ function MeditationPanel({ item, group, state, hasPlan, onLeave }: { item: Catal
       ) : (
         <>
           <p className={styles.notice}>Se abre con cualquiera de los planes.</p>
-          <a className={buttons.primary} href="#planes" onClick={onLeave}>
+          <a className={buttons.primary} href="/#planes" onClick={onLeave}>
             Ver los planes
           </a>
         </>

@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import buttons from "@/components/Button.module.css";
 import { LockIcon, PlayIcon } from "@/components/icons";
 import { MeditationPlayer, type PlayerMeditation } from "@/components/meditation/MeditationPlayer";
+import { SubscribeNotice } from "@/components/subscribe/SubscribeNotice";
 import styles from "./SpaceView.module.css";
 
 export interface SpaceMeditation extends PlayerMeditation {
@@ -37,6 +38,7 @@ export function SpaceView({
   trackProgress: boolean;
 }) {
   const [id, setId] = useState(initialId);
+  const [notice, setNotice] = useState(false);
   const m = meditations.find((x) => x.id === id) ?? meditations[0]!;
   const open = hasPlan || m.free;
 
@@ -51,6 +53,7 @@ export function SpaceView({
 
   return (
     <div className={styles.space}>
+      <SubscribeNotice open={notice} onClose={() => setNotice(false)} what="Esta meditación" />
       <div className={styles.main}>
         {open ? (
           <MeditationPlayer
@@ -107,7 +110,7 @@ export function SpaceView({
             const can = hasPlan || x.free;
             return (
               <li key={x.id}>
-                <button type="button" className={styles.item} aria-current={x.id === m.id ? "true" : undefined} onClick={() => setId(x.id)}>
+                <button type="button" className={styles.item} aria-current={x.id === m.id ? "true" : undefined} onClick={() => (setId(x.id), setNotice(!can))}>
                   <span className={styles.itemText}>
                     <b>{x.n}</b>
                     <span>

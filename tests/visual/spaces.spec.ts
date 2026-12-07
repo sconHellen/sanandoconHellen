@@ -16,9 +16,13 @@ test("the six needs open their spaces; each has one free meditation and the rest
   await expect(list.getByRole("img", { name: "Con un plan" })).toHaveCount(4);
   await expect(page.getByRole("button", { name: "Comenzar" })).toBeVisible(); // the free one is selected
 
-  // A locked one shows the way to the plans instead of the player.
+  // A locked one reminds to subscribe and shows the way to the plans instead of the player.
   await list.getByRole("button", { name: /Sanando a mamá/ }).click();
   await expect(page).toHaveURL(/\?m=mama$/);
+  const notice = page.getByRole("dialog", { name: "Esta meditación es parte de los planes" });
+  await expect(notice.getByRole("link", { name: "Ver los planes" })).toHaveAttribute("href", "/#planes");
+  await notice.getByRole("button", { name: "Ahora no" }).click();
+  await expect(notice).toBeHidden();
   await expect(page.getByText("Esta meditación se abre con cualquiera de los planes")).toBeVisible();
   await expect(page.getByRole("button", { name: "Comenzar" })).toHaveCount(0);
 });
@@ -29,7 +33,9 @@ test("free sample: only its suggested music; the rest of the music asks for a pl
   await expect(select).toHaveValue("amanecer");
   await expect(select.locator("option", { hasText: "con un plan" }).first()).toBeAttached();
   await select.selectOption("rio");
-  await expect(page.getByText("Esa música se abre con cualquiera de los planes")).toBeVisible();
+  const notice = page.getByRole("dialog", { name: "Esa música es parte de los planes" });
+  await expect(notice).toBeVisible();
+  await notice.getByRole("button", { name: "Ahora no" }).click();
   await expect(select).toHaveValue("amanecer");
   // Speed and "Directo a la meditación" from Hellen's player.
   await page.getByRole("button", { name: "1,5x" }).click();
