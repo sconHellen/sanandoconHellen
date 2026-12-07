@@ -109,8 +109,9 @@ Las tablas se crean con las migraciones del repositorio. Se hace desde la comput
    $env:DATABASE_URL="postgresql://…pruebas…"; npm run db:migrate
    ```
 
-3. Debe terminar con **migrations applied successfully**.
-   - Si la cadena termina en `&channel_binding=require`, **quita ese trozo** y deja solo `?sslmode=require`: el conector postgres.js no lo admite y `drizzle-kit` puede quedarse esperando o cerrarse sin mostrar error.
+3. Debe terminar con **`Migrations applied: N → M`** (M = número de archivos `.sql` en `db/migrations`). Si algo falla, aparece **`Migration failed:`** con el motivo exacto de la base de datos.
+   - Si la cadena termina en `&channel_binding=require`, **quita ese trozo** y deja solo `?sslmode=require`: el conector postgres.js no lo admite.
+   - `npm run db:migrate` usa `scripts/db/migrate.ts` y no `drizzle-kit migrate`, porque este último puede cerrarse sin mostrar el error.
    - Para confirmar: Vercel → **Storage → la base → Browse data** debe mostrar las tablas (`users`, `email_signups`, `audit_log`…).
 4. Repite con la cadena de **`sch-produccion`**.
 5. Cierra la terminal (para que la cadena no quede en memoria) y no la pegues en ningún archivo.
