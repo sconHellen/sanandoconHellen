@@ -1,0 +1,64 @@
+.notice {
+  width: min(420px, calc(100vw - 2 * var(--gutter)));
+  max-width: none;
+  padding: 0;
+  border: 0;
+  border-radius: 24px;
+  background: var(--surface);
+  color: var(--text-strong);
+  box-shadow: var(--shadow-soft, 0 18px 40px rgb(0 0 0 / 0.18));
+}
+
+.notice::backdrop {
+  background: rgb(15 20 36 / 0.6);
+  backdrop-filter: blur(3px);
+}
+
+.body {
+  display: grid;
+  justify-items: center;
+  gap: 0.75rem;
+  padding: 1.75rem 1.5rem 1.5rem;
+  text-align: center;
+}
+
+.body h2 {
+  margin: 0;
+  font-size: var(--fs-h3, 1.4rem);
+}
+
+.body p {
+  margin: 0;
+  color: var(--text-muted);
+}
+
+.icon {
+  display: grid;
+  place-items: center;
+  width: 3rem;
+  height: 3rem;
+  border-radius: 50%;
+  background: var(--lavender-100);
+  color: var(--text-strong);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.6rem;
+  margin-top: 0.5rem;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .notice[open] {
+    animation: aparece 0.22s ease-out;
+  }
+}
+
+@keyframes aparece {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}

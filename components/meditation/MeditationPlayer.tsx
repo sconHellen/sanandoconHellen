@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { PlayIcon } from "@/components/icons";
+import { SubscribeNotice } from "@/components/subscribe/SubscribeNotice";
 import { clock, emphasisParts, indexAt, musicGainAt, resumePoint } from "@/lib/meditation/timeline";
 import { usePlaybackLock } from "@/lib/use-playback-lock";
 import styles from "./MeditationPlayer.module.css";
@@ -498,7 +499,6 @@ export function MeditationPlayer({
                     setLockedHint(true);
                     return;
                   }
-                  setLockedHint(false);
                   setBg(e.target.value);
                 }}
               >
@@ -514,11 +514,7 @@ export function MeditationPlayer({
             </label>
           )}
         </div>
-        {lockedHint ? (
-          <p className={styles.locked} role="status">
-            Esa música se abre con cualquiera de los planes. <a href={lockedHref}>Ver los planes</a>
-          </p>
-        ) : null}
+        <SubscribeNotice open={lockedHint} onClose={() => setLockedHint(false)} what="Esa música" plansHref={lockedHref} />
         <p className={styles.hint}>La música baja sola cuando habla la voz. Toca un capítulo para ir directamente a esa parte.</p>
       </div>
 

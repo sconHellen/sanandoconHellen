@@ -18,23 +18,44 @@ test.describe("breathing space", () => {
     }
   });
 
-  test("a locked breathing opens in a dialog with its details and a plan link that closes it", async ({ page }) => {
+  test("a locked breathing reminds to subscribe; its details stay behind and the plan link closes everything", async ({ page }) => {
     await open(page);
     await item(page, "Respiración 4 · 7 · 8").click();
+    const notice = page.getByRole("dialog", { name: "Esta respiración es parte de los planes" });
+    await expect(notice).toBeVisible();
+    await notice.getByRole("button", { name: "Ahora no" }).click();
+    await expect(notice).toBeHidden();
     await expect(dialog(page).getByRole("heading", { name: "Respiración 4 · 7 · 8" })).toBeVisible();
     await expect(dialog(page).getByText(/Andrew Weil/)).toBeVisible();
-    await dialog(page).getByRole("link", { name: "Ábrela con un plan" }).click();
-    await expect(dialog(page)).toBeHidden();
-    await expect(page).toHaveURL(/#planes$/);
+    // The player's own button brings the reminder back; "Ver los planes" closes both and goes to the plans.
+    await dialog(page).getByRole("button", { name: "Ábrela con un plan" }).click();
+    await notice.getByRole("link", { name: "Ver los planes" }).click();
+    await expect(page.getByRole("dialog")).toHaveCount(0);
+    await expect(page).toHaveURL(/\/#planes$/);
+  });
+
+  test("in the free breathing, a music that needs a plan reminds to subscribe and keeps the current one", async ({ page }) => {
+    await open(page);
+    await item(page, "Respiración cuadrada").click();
+    const select = dialog(page).getByLabel("Fondo");
+    const before = await select.inputValue();
+    const locked = await select.locator("option", { hasText: "con un plan" }).first().getAttribute("value");
+    await select.selectOption(locked!);
+    const notice = page.getByRole("dialog", { name: "Esa música es parte de los planes" });
+    await expect(notice).toBeVisible();
+    await notice.getByRole("button", { name: "Ahora no" }).click();
+    await expect(select).toHaveValue(before);
   });
 
   test("the dialog closes with Escape and with the close button", async ({ page }) => {
     await open(page);
     await item(page, "La vela").click();
+    await page.keyboard.press("Escape"); // closes the reminder first
     await expect(dialog(page)).toBeVisible();
     await page.keyboard.press("Escape");
     await expect(dialog(page)).toBeHidden();
     await item(page, "La vela").click();
+    await page.getByRole("button", { name: "Ahora no" }).click();
     await dialog(page).getByRole("button", { name: "Cerrar" }).click();
     await expect(dialog(page)).toBeHidden();
   });
@@ -42,6 +63,7 @@ test.describe("breathing space", () => {
   test("the fire breathing shows its safety warning", async ({ page }) => {
     await open(page);
     await item(page, "Respiración de fuego").click();
+    await page.getByRole("button", { name: "Ahora no" }).click();
     await expect(dialog(page).getByText(/No se recomienda en el embarazo/)).toBeVisible();
   });
 
