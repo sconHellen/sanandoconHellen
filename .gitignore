@@ -21,3 +21,5 @@ Espacios/
 *.rar
 .outbox/
 tests/.outbox-e2e/
+# Files uploaded by the admin e2e test (personalised meditations)
+tests/fixtures/media/personalizadas/

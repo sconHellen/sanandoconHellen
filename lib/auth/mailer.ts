@@ -7,12 +7,13 @@ import { eq } from "drizzle-orm";
 import * as schema from "../../db/schema.ts";
 import type { Db } from "../../db/types.ts";
 import type { EmailMessage } from "../email/send.ts";
-import { accessLinkEmail, newDeviceEmail } from "../email/templates.ts";
+import { CUSTOM_MEDITATION } from "../../config/custom-meditation.ts";
+import { accessLinkEmail, customOrderEmail, customReadyEmail, newDeviceEmail } from "../email/templates.ts";
 import { createAccessLink, type LinkPurpose } from "./service.ts";
 
 export type Sender = (msg: EmailMessage) => Promise<void>;
 
-const { auditLog, users } = schema;
+const { auditLog, orders, users } = schema;
 
 export const confirmUrl = (base: string, token: string) => `${base}/acceso/confirmar?token=${encodeURIComponent(token)}`;
 export const revokeUrl = (base: string, token: string) => `${base}/acceso/no-fui-yo?token=${encodeURIComponent(token)}`;
@@ -51,4 +52,31 @@ export async function sendNewDeviceNotice(db: Db, send: Sender, base: string, us
   if (!user) return;
   const token = await createAccessLink(db, userId, "revoke_device", now, deviceId);
   await send({ to: user.email, ...newDeviceEmail({ name: user.name, deviceLabel: label, when: now, revokeUrl: revokeUrl(base, token) }) });
+}
+
+/** After a personalised-meditation purchase: a sign-in link to tell Hellen what to work on. */
+export async function sendCustomOrderLinks(db: Db, send: Sender, base: string, orderIds: string[], now: Date): Promise<void> {
+  for (const orderId of orderIds) {
+    try {
+      const rows = await db.select({ userId: orders.userId }).from(orders).where(eq(orders.id, orderId)).limit(1);
+      const user = rows[0] && (await userById(db, rows[0].userId));
+      if (!rows[0] || !user) continue;
+      const token = await createAccessLink(db, rows[0].userId, "welcome", now);
+      await send({
+        to: user.email,
+        ...customOrderEmail({ name: user.name, url: confirmUrl(base, token), loginUrl: `${base}/acceso/entrar`, dueDays: CUSTOM_MEDITATION.dueDays }),
+      });
+      await db.insert(auditLog).values({ actorUserId: rows[0].userId, action: "access_link_sent", subjectType: "order", subjectId: orderId, metadata: { purpose: "custom_meditation" } });
+    } catch (e) {
+      // The buyer can still ask for a link at /acceso/entrar.
+      console.error(`[custom] purchase email failed for order ${orderId}: ${e instanceof Error ? e.message : e}`);
+    }
+  }
+}
+
+/** "Tu meditación personalizada está lista". */
+export async function sendCustomReady(db: Db, send: Sender, base: string, userId: string): Promise<void> {
+  const user = await userById(db, userId);
+  if (!user) return;
+  await send({ to: user.email, ...customReadyEmail({ name: user.name, url: `${base}/miembros#personalizada` }) });
 }

@@ -1,0 +1,30 @@
+/**
+ * Personalised meditation (decision of 2026-12-07): Hellen delivers within 8 days of the
+ * buyer telling her what to work on. Change the numbers here only.
+ */
+export const CUSTOM_MEDITATION = {
+  /** Days from the brief to the latest delivery. */
+  dueDays: 8,
+  /** Length limits of the form fields. */
+  maxCallName: 60,
+  maxIntention: 2000,
+  minIntention: 20,
+  /** Largest audio file Hellen can upload (bytes). */
+  maxUploadBytes: 300 * 1024 * 1024,
+  /** Audio formats accepted for the delivery, by extension. */
+  uploadTypes: { mp3: "audio/mpeg", m4a: "audio/mp4", mp4: "video/mp4", wav: "audio/wav" } as Record<string, string>,
+} as const;
+
+/**
+ * Help shown at once when the form text contains crisis language (brief §9). Hispanic audience
+ * plus Malta, where the business is. [PENDIENTE: que Hellen revise y amplíe la lista]
+ */
+export const CRISIS_RESOURCES: { country: string; line: string }[] = [
+  { country: "Emergencias en cualquier país", line: "112 en Europa · 911 en América" },
+  { country: "España", line: "024 (atención a la conducta suicida, 24 h)" },
+  { country: "México", line: "800 911 2000 (Línea de la Vida)" },
+  { country: "Estados Unidos", line: "988 (también en español)" },
+  { country: "Argentina", line: "135 (Centro de Asistencia al Suicida)" },
+  { country: "Chile", line: "*4141 (prevención del suicidio)" },
+  { country: "Malta", line: "112 · 179 (línea de apoyo)" },
+];

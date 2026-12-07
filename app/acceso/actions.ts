@@ -8,6 +8,7 @@ import { deviceLabel } from "@/lib/auth/device-label";
 import { sendAccessLink, sendNewDeviceNotice } from "@/lib/auth/mailer";
 import { acceptLegal, consumeAccessLink, findActiveUserByEmail, revokeDeviceWithLink, revokeSessionToken, signInDevice, userEntitlements } from "@/lib/auth/service";
 import { clearSessionCookie, DEVICE_COOKIE, setDeviceCookie, getMember, SESSION_COOKIE, setSessionCookies } from "@/lib/auth/session";
+import { hasCustomOrder } from "@/lib/custom-meditation/service";
 import { sendEmail } from "@/lib/email/send";
 import { rateLimit } from "@/lib/rate-limit";
 import { SITE_URL } from "@/lib/site";
@@ -42,7 +43,7 @@ export async function requestAccessLink(_prev: RequestLinkState, formData: FormD
     const db = getDb();
     const now = new Date();
     const user = await findActiveUserByEmail(db, email);
-    if (user && (await userEntitlements(db, user.id, now)).size > 0) {
+    if (user && ((await userEntitlements(db, user.id, now)).size > 0 || (await hasCustomOrder(db, user.id)))) {
       const sameDevice = Boolean((await cookies()).get(DEVICE_COOKIE)?.value);
       await sendAccessLink(db, sendEmail, SITE_URL, user.id, sameDevice ? "login" : "device_change", now);
     }

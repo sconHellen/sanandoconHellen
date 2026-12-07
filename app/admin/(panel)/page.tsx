@@ -6,6 +6,7 @@ import { getDb } from "@/db/client";
 import { fmtDate, formatMoney, PLAN_LABEL } from "@/lib/admin/format";
 import { pendingDevices, summary } from "@/lib/admin/ops";
 import { requireAdmin } from "@/lib/admin/session";
+import { pendingCustomCount } from "@/lib/custom-meditation/service";
 import { approveDeviceAction, rejectDeviceAction } from "../actions";
 import styles from "./panel.module.css";
 
@@ -15,10 +16,15 @@ export default async function Summary() {
   await requireAdmin();
   const db = getDb();
   const now = new Date();
-  const [s, pending] = await Promise.all([summary(db, now), pendingDevices(db)]);
+  const [s, pending, custom] = await Promise.all([summary(db, now), pendingDevices(db), pendingCustomCount(db)]);
   return (
     <>
       <h1>Resumen</h1>
+      {custom ? (
+        <p className={styles.alert} role="status">
+          Hay {custom} meditación(es) personalizada(s) por entregar. <Link href="/admin/personalizadas">Verlas</Link>
+        </p>
+      ) : null}
       {s.failedEvents ? (
         <p className={styles.alert} role="status">
           Hay {s.failedEvents} aviso(s) de Hotmart que fallaron. <Link href="/admin/hotmart?estado=failed">Revisarlos</Link>

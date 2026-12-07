@@ -277,12 +277,6 @@
   cursor: default;
 }
 
-.locked {
-  font-size: var(--fs-small);
-  font-weight: 600;
-  color: var(--text-strong);
-}
-
 .mix {
   display: flex;
   flex-wrap: wrap;

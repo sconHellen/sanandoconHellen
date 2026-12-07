@@ -1,5 +1,5 @@
 import "server-only";
-import { readFile } from "node:fs/promises";
+import { readFile, rm } from "node:fs/promises";
 import { join, resolve } from "node:path";
 import { r2HostFromEnv } from "./r2";
 import { presignUrl } from "./sigv4";
@@ -68,4 +68,76 @@ export async function deliverMedia(key: string): Promise<MediaDelivery | null> {
   }
   console.error(`[media] VIDEO_PROVIDER is "${process.env.VIDEO_PROVIDER ?? ""}" (expected "r2" on Vercel)`);
   return null;
+}
+
+function r2Config() {
+  const host = r2Host();
+  const accessKeyId = process.env.R2_ACCESS_KEY_ID?.trim();
+  const secretAccessKey = process.env.R2_SECRET_ACCESS_KEY?.trim();
+  const bucket = process.env.R2_BUCKET?.trim();
+  return host && accessKeyId && secretAccessKey && bucket ? { host, accessKeyId, secretAccessKey, bucket } : null;
+}
+
+/**
+ * Where the admin's browser uploads a file: a 15-minute presigned PUT to R2 (needs a CORS rule
+ * on the bucket, docs/MEDIA.md), or a local admin-only route in development and tests.
+ */
+export function uploadTarget(key: string): string | null {
+  const provider = mediaProvider();
+  if (provider === "r2") {
+    const c = r2Config();
+    if (!c) return null;
+    return presignUrl({ method: "PUT", host: c.host, path: `/${c.bucket}/${key}`, region: "auto", accessKeyId: c.accessKeyId, secretAccessKey: c.secretAccessKey, expiresSeconds: 900 });
+  }
+  if (provider === "local") return `/api/admin/subida-local?key=${encodeURIComponent(key)}`;
+  return null;
+}
+
+/** Whether a stored object exists (checked before a delivery is confirmed). */
+export async function mediaExists(key: string): Promise<boolean> {
+  const provider = mediaProvider();
+  if (provider === "r2") {
+    const c = r2Config();
+    if (!c) return false;
+    const url = presignUrl({ method: "HEAD", host: c.host, path: `/${c.bucket}/${key}`, region: "auto", accessKeyId: c.accessKeyId, secretAccessKey: c.secretAccessKey, expiresSeconds: 60 });
+    const res = await fetch(url, { method: "HEAD" });
+    return res.ok;
+  }
+  if (provider === "local") {
+    const path = localPath(key);
+    if (!path) return false;
+    try {
+      await readFile(path);
+      return true;
+    } catch {
+      return false;
+    }
+  }
+  return false;
+}
+
+/** Absolute path of a key in the local media folder (dev/tests), or null if it escapes it. */
+export function localPath(key: string): string | null {
+  const root = resolve(/* turbopackIgnore: true */ process.cwd(), process.env.MEDIA_LOCAL_DIR ?? "media-out");
+  const path = resolve(join(root, key));
+  return path.startsWith(root + "/") ? path : null;
+}
+
+/** Deletes a stored object (right to erasure). Missing objects count as deleted. */
+export async function deleteMedia(key: string): Promise<boolean> {
+  const provider = mediaProvider();
+  if (provider === "r2") {
+    const c = r2Config();
+    if (!c) return false;
+    const url = presignUrl({ method: "DELETE", host: c.host, path: `/${c.bucket}/${key}`, region: "auto", accessKeyId: c.accessKeyId, secretAccessKey: c.secretAccessKey, expiresSeconds: 60 });
+    const res = await fetch(url, { method: "DELETE" });
+    return res.ok || res.status === 404;
+  }
+  if (provider === "local") {
+    const path = localPath(key);
+    if (!path) return false;
+    await rm(path, { force: true });
+    return true;
+  }
+  return false;
 }

@@ -1,0 +1,70 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { CustomUpload } from "@/components/admin/CustomUpload";
+import { getDb } from "@/db/client";
+import { fmtDate, label, ORDER_STATUS_LABEL } from "@/lib/admin/format";
+import { requireAdmin } from "@/lib/admin/session";
+import { customById } from "@/lib/custom-meditation/service";
+import { daysLeft } from "@/lib/custom-meditation/validate";
+import styles from "../../panel.module.css";
+
+export const metadata: Metadata = { title: "Meditación personalizada" };
+
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+export default async function CustomDetail({ params }: { params: Promise<{ id: string }> }) {
+  await requireAdmin();
+  const { id } = await params;
+  if (!UUID.test(id)) notFound();
+  const row = await customById(getDb(), id);
+  if (!row) notFound();
+  const b = row.brief;
+  const left = daysLeft(b.dueAt, new Date());
+  return (
+    <>
+      <p>
+        <Link href="/admin/personalizadas">← Todas las personalizadas</Link>
+      </p>
+      <h1>Meditación para {b.callName}</h1>
+      {b.crisis ? (
+        <p className={styles.alert} role="status">
+          Prioridad: el texto contiene palabras de crisis. A la persona ya se le mostraron líneas de ayuda. Considera escribirle
+          directamente.
+        </p>
+      ) : null}
+      <dl className={styles.dl}>
+        <dt>Persona</dt>
+        <dd>
+          <Link href={`/admin/personas/${b.userId}`}>{row.email}</Link>
+          {row.name ? ` · ${row.name}` : ""}
+        </dd>
+        <dt>Nombre en la meditación</dt>
+        <dd>{b.callName}</dd>
+        <dt>Lo contó el</dt>
+        <dd>{fmtDate(b.briefAt)}</dd>
+        <dt>Fecha límite</dt>
+        <dd>
+          {fmtDate(b.dueAt, false)}
+          {b.deliveredAt ? "" : left < 0 ? ` (atrasada ${-left} día(s))` : ` (faltan ${left} día(s))`}
+        </dd>
+        <dt>Pago</dt>
+        <dd>{label(ORDER_STATUS_LABEL, row.orderStatus)}</dd>
+      </dl>
+      <h2>Lo que quiere trabajar</h2>
+      <p className={styles.pre}>{b.intention}</p>
+
+      <h2>{b.deliveredAt ? `Entregada el ${fmtDate(b.deliveredAt)}` : "Entregar"}</h2>
+      {b.deliveredAt ? (
+        <audio controls preload="none" src={`/api/media/personalizada/${b.id}`} style={{ width: "100%" }}>
+          Tu navegador no puede reproducir este audio.
+        </audio>
+      ) : null}
+      {row.orderStatus === "approved" ? (
+        <CustomUpload id={b.id} replacing={Boolean(b.deliveredAt)} />
+      ) : (
+        <p className={styles.muted}>El pago ya no está aprobado ({label(ORDER_STATUS_LABEL, row.orderStatus)}); no se puede entregar.</p>
+      )}
+    </>
+  );
+}

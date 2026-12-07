@@ -44,11 +44,19 @@ El navegador descarga los audios directamente desde R2, así que el bucket debe 
     "AllowedMethods": ["GET"],
     "AllowedHeaders": ["*"],
     "MaxAgeSeconds": 3600
+  },
+  {
+    "AllowedOrigins": ["https://www.sanandoconhellen.com", "https://sanandoconhellen.com", "https://stg.sanandoconhellen.com"],
+    "AllowedMethods": ["PUT"],
+    "AllowedHeaders": ["content-type"],
+    "MaxAgeSeconds": 3600
   }
 ]
 ```
 
-> `*` es seguro aquí: CORS no es lo que protege los audios; los protege la firma del enlace, que solo emite nuestro servidor y caduca en 5 minutos. Permite además que funcionen las Previews (cada una tiene una dirección distinta).
+> `*` es seguro para `GET`: CORS no es lo que protege los audios; los protege la firma del enlace, que solo emite nuestro servidor y caduca en 5 minutos. Permite además que funcionen las Previews.
+>
+> La segunda regla (**`PUT`**, añadida el 2026-12-07) deja que Hellen suba desde el panel el audio de una **meditación personalizada** directamente a R2 (los archivos pesan más de lo que acepta Vercel). Solo desde el dominio del sitio, y además cada subida necesita un enlace firmado de 15 minutos que solo da el panel a un administrador. Sin esta regla, el panel dice *"No se pudo subir el archivo"*.
 
 ## Paso 3 · Clave de API
 
