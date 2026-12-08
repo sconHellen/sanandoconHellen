@@ -1,17 +1,18 @@
 import { PLANS, type PlanKey } from "@/config/plans";
+import { SOCIAL } from "@/config/contact";
 import { LANDING } from "@/config/landing";
 import { FAQ } from "@/content/faq";
 import { SITE_NAME, SITE_URL } from "@/lib/site";
 
 const PLAN_NAMES: Record<PlanKey, string> = {
-  basic_monthly: "Plan Básico mensual",
-  basic_yearly: "Plan Básico anual",
+  basic_monthly: "Plan Bienestar mensual",
+  basic_yearly: "Plan Bienestar anual",
   premium_monthly: "Plan Premium mensual",
   premium_yearly: "Plan Premium anual",
 };
 
 export function landingStructuredData() {
-  const org = { "@type": "Organization", "@id": `${SITE_URL}/#org`, name: SITE_NAME, url: SITE_URL, logo: `${SITE_URL}/icon.svg` };
+  const org = { "@type": "Organization", "@id": `${SITE_URL}/#org`, name: SITE_NAME, url: SITE_URL, logo: `${SITE_URL}/icon.svg`, sameAs: SOCIAL.map((s) => s.href) };
   const person = {
     "@type": "Person",
     "@id": `${SITE_URL}/#hellen`,

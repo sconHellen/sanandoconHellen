@@ -55,6 +55,12 @@ export const PLANS: Record<PlanKey, Plan> = {
   premium_yearly: { tier: "premium", period: "yearly", priceUsd: 99, entitlements: PREMIUM, hotmart: { sandbox: { ...EMPTY }, production: { productId: "", planId: "", offerCode: "cdkqp2yu", checkoutUrl: "https://pay.hotmart.com/A108721332M?off=cdkqp2yu" } } },
 };
 
+/** Public names and taglines of the plans (Hellen, 2026-12-08: Básico is now "Bienestar"). */
+export const PLAN_DISPLAY = {
+  basic: { name: "Bienestar", tagline: "Tu espacio de calma cotidiana" },
+  premium: { name: "Premium", tagline: "Una experiencia creada para ti" },
+} as const;
+
 /** Premium members pay this much less on 1:1 sessions (landing design). */
 export const PREMIUM_SESSION_DISCOUNT = 0.15;
 

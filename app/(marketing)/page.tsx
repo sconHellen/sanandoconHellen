@@ -15,6 +15,7 @@ import { FAQ } from "@/content/faq";
 import { MEDITATIONS, MEDITATION_GROUP_LIST } from "@/content/meditations";
 import { BREATHING_SPACE, FREE_TRIAL_MEDITATION, SPACES } from "@/content/spaces";
 import { landingStructuredData } from "@/content/structured-data";
+import { Testimonials } from "@/components/landing/Testimonials";
 import { TESTIMONIALS } from "@/content/testimonials";
 import { getViewerAccess } from "@/lib/media/viewer";
 import bowls from "@/public/images/hellen-cuencos.jpg";
@@ -140,32 +141,34 @@ export default async function HomePage() {
         </div>
       </section>
 
-      {/* 06 · Tienda de experiencias */}
-      <section id="tienda" className={`container ${styles.section} ${styles.narrow}`} aria-labelledby="tienda-titulo">
-        <SectionHead eyebrow="Sin suscripción" id="tienda-titulo" title="Tienda de experiencias" text="Compras individuales, sin necesidad de un plan." />
-        <ul className={styles.store}>
-          {store.map((item) => {
-            const href = item.service ? checkoutHref(SERVICES[item.service], "") : "";
-            return (
-              <li key={item.key} className={styles.storeItem}>
-                <ToneArt tone={item.tone} className={styles.storeArt} />
-                <h3>{item.title}</h3>
-                <p>{item.line}</p>
-                <p className={styles.storePrice}>{formatUsd(item.priceUsd)} USD</p>
-                {href ? (
-                  <a className={buttons.primary} href={href}>
-                    {item.cta}
-                  </a>
-                ) : (
-                  <span className={buttons.outline} aria-disabled="true">
-                    Muy pronto
-                  </span>
-                )}
-              </li>
-            );
-          })}
-        </ul>
-      </section>
+      {/* 06 · Tienda de experiencias (only when something is for sale, config/store.ts) */}
+      {store.length ? (
+        <section id="tienda" className={`container ${styles.section} ${styles.narrow}`} aria-labelledby="tienda-titulo">
+          <SectionHead eyebrow="Sin suscripción" id="tienda-titulo" title="Tienda de experiencias" text="Compras individuales, sin necesidad de un plan." />
+          <ul className={styles.store}>
+            {store.map((item) => {
+              const href = item.service ? checkoutHref(SERVICES[item.service], "") : "";
+              return (
+                <li key={item.key} className={styles.storeItem}>
+                  <ToneArt tone={item.tone} className={styles.storeArt} />
+                  <h3>{item.title}</h3>
+                  <p>{item.line}</p>
+                  <p className={styles.storePrice}>{formatUsd(item.priceUsd)} USD</p>
+                  {href ? (
+                    <a className={buttons.primary} href={href}>
+                      {item.cta}
+                    </a>
+                  ) : (
+                    <span className={buttons.outline} aria-disabled="true">
+                      Muy pronto
+                    </span>
+                  )}
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+      ) : null}
 
       {/* 07 · Conoce a Hellen */}
       <section id="hellen" className={styles.bandWarm} aria-labelledby="hellen-titulo">
@@ -195,18 +198,10 @@ export default async function HomePage() {
       </section>
 
       {/* 08 · Testimonios */}
-      <section id="testimonios" className={`container ${styles.section} ${styles.narrow}`} aria-labelledby="testimonios-titulo">
+      <section id="testimonios" className={`container ${styles.section}`} aria-labelledby="testimonios-titulo">
         <SectionHead eyebrow="Experiencias reales" id="testimonios-titulo" title="Lo que dicen quienes ya lo vivieron" />
-        <ul className={styles.quotes}>
-          {TESTIMONIALS.filter((t) => t.visible).map((t) => (
-            <li key={t.who}>
-              <blockquote>
-                <p>«{t.text}»</p>
-                <footer>{t.who}</footer>
-              </blockquote>
-            </li>
-          ))}
-        </ul>
+        <Testimonials items={TESTIMONIALS.filter((t) => t.visible)} />
+        <p className={styles.quotesNote}>Experiencias personales en sesiones con Hellen. Cada proceso es distinto: no sustituye la atención médica o psicológica.</p>
       </section>
 
       {/* Free gift with email: hidden (config/landing.ts) */}

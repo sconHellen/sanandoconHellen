@@ -82,12 +82,12 @@ export async function premiumCustomState(db: Db, userId: string, now: Date): Pro
   const plan = await currentPlan(db, userId, now);
   if (!plan || plan.tier !== "premium") return null;
   const used = await db
-    .select({ cycleStart: customMeditations.cycleStart })
+    .select({ cycleStart: customMeditations.cycleStart, briefAt: customMeditations.briefAt })
     .from(customMeditations)
     .where(eq(customMeditations.subscriptionId, plan.subscriptionId));
   const allowance = premiumAllowance(
     { period: plan.period, startedAt: plan.startedAt },
-    used.map((u) => u.cycleStart).filter((d): d is Date => d !== null),
+    used.filter((u): u is { cycleStart: Date; briefAt: Date } => u.cycleStart !== null),
     now,
   );
   const waitingPayment = plan.status === "past_due";
