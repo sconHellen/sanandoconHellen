@@ -172,6 +172,39 @@ npm run design:espacios
 
 Actualiza `content/meditations.json` (textos y colores; los audios no se tocan) y genera `content/escenas/<id>.html` sin los enlaces a Google Fonts. Las escenas se sirven en `/api/escenas/<id>` con la misma regla que los audios (la muestra gratis de cada espacio para todos; el resto con un plan) y **aisladas**: sin acceso a cookies ni a la página, sin red, y solo este sitio puede mostrarlas (`lib/media/scenes.ts`).
 
+## Revisar que estén todos los audios (sin subir nada)
+
+Desde tu computadora, en la carpeta del proyecto (usa las mismas claves de `.env.local`):
+
+```bash
+npm run media:revisar
+```
+
+Pregunta a R2 por **cada audio que usa el sitio** (voces de las 19 meditaciones, su música original, las 13 canciones, los ambientes, las 22 explicaciones de respiración, las palabras y el cierre) y dice cuáles faltan. No sube ni borra nada.
+
+Para saber además si los archivos que tienes en una carpeta ya están en R2:
+
+```bash
+npm run media:revisar -- "C:\Descargas\Audios"
+```
+
+Recorre la carpeta y sus subcarpetas, **abre los `.zip` en memoria** (no los descomprime en el disco) y reconoce cada audio por su nombre:
+
+- el mismo nombre que en R2 (`rio-sereno.mp3`, `piedra.mp4`…);
+- `palabras-v3.mp3` e `intros-v5.mp3` (de este último salen las 22 explicaciones y el cierre: solo se comprueba que existan);
+- los paquetes de Hellen: `voz.mp4` y `musica.mp4` dentro de un zip o carpeta con el **título o el id** de la meditación (`Conectar con lo divino.zip`, `divino/`), con o sin tildes;
+- un audio con el título de la meditación o de la canción (`Miedo al futuro.mp4`).
+
+| Marca | Significa |
+|---|---|
+| ✓ | Está en R2 y es idéntico |
+| ≠ | Está en R2, pero el archivo es distinto (normal si `media:prepare` lo recortó; si no, súbelo de nuevo) |
+| ✗ | Falta en R2: pásalo por `media:prepare` / `media:paquete` y `media:upload` |
+| ? | No sé a qué audio del sitio corresponde (revisa el nombre) |
+| ! | No lo pude leer: los `.rar` y `.7z` hay que descomprimirlos antes; los `.zip` de más de 2 GB también |
+
+Termina con el código 0 si está todo, o 2 si falta algo.
+
 ## Paso 6 · Comprobar en el sitio
 
 En la Preview o en Production, después del Redeploy:
