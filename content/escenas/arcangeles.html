@@ -1,0 +1,312 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>html,body{margin:0!important;padding:0!important;overflow:hidden;background:#000}.wrap{max-width:none!important;gap:0!important;margin:0!important}.wrap>*:not(.stage){display:none!important}.stage{position:fixed!important;inset:0!important;width:100vw!important;height:100vh!important;aspect-ratio:auto!important;border-radius:0!important;border:0!important}.overlay,.cover,#cover{display:none!important}</style>
+<style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<meta charset="utf-8">
+<title>Miguel y Rafael</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* Layout: una pantalla 16:9 que pinta escenas en canvas siguiendo la voz grabada; debajo, controles, mezcla de volumen y capítulos. La luz azul de Miguel y la luz verde de Rafael. */
+:root{
+  --night:#0b1620;
+  --dusk:#12222e;
+  --mist:#2b4352;
+  --linen:#f6efe6;
+  --haze:#a9bcc4;
+  --ember:#f0a074;
+  --sage:#a8d8ff;
+  --display:"Instrument Serif","Iowan Old Style",Georgia,serif;
+  --body:"Figtree","Segoe UI",system-ui,sans-serif;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{background:var(--night);color:var(--linen)}
+body{font-family:var(--body);font-size:16px;line-height:1.55;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:24px 40px}
+.wrap{max-width:1080px;margin:0 auto;display:flex;flex-direction:column;gap:16px}
+header{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+h1{font-family:var(--display);font-weight:400;font-size:clamp(28px,4vw,40px);margin:0;line-height:1.1}
+h1 em{color:var(--sage)}
+.eyebrow{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--haze)}
+
+.stage{position:relative;width:100%;aspect-ratio:16/9;border-radius:14px;overflow:hidden;background:var(--dusk);border:1px solid var(--mist)}
+@media (max-width:640px){.stage{aspect-ratio:4/5}}
+.stage:fullscreen{border-radius:0;border:0;aspect-ratio:auto}
+canvas#scene{position:absolute;inset:0;width:100%;height:100%;display:block}
+.overlay{position:absolute;left:0;right:0;bottom:0;padding:clamp(16px,4vw,44px);display:flex;flex-direction:column;gap:6px;pointer-events:none;background:linear-gradient(to top,#08121a99,transparent)}
+.chap-name{font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--haze);transition:opacity 1.2s}
+.line{font-family:var(--display);font-size:clamp(24px,3.6vw,44px);line-height:1.12;max-width:24ch;text-wrap:balance;transition:opacity 1.4s ease, transform 1.4s ease;text-shadow:0 2px 18px #0008}
+.line.out{opacity:0;transform:translateY(6px)}
+.line em{color:var(--sage)}
+
+.cover{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;text-align:center;padding:24px;background:radial-gradient(circle at 50% 45%,#3a2e52cc 0%,#08121ae6 70%)}
+.cover h2{font-family:var(--display);font-weight:400;font-size:clamp(34px,6vw,64px);margin:0;line-height:1}
+.cover h2 em{color:var(--sage)}
+.cover p{margin:0;color:var(--haze);max-width:46ch;font-size:15px}
+.bigplay{display:flex;align-items:center;gap:10px;background:var(--linen);color:var(--night);border:0;border-radius:999px;padding:13px 24px 13px 18px;font:inherit;font-weight:600;cursor:pointer;box-shadow:0 10px 30px #0007}
+.bigplay svg{width:20px;height:20px}
+.bigplay:focus-visible{outline:3px solid var(--sage);outline-offset:3px}
+.err{color:var(--ember);font-size:14px}
+[hidden]{display:none!important}
+
+.bar{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.ctl{width:42px;height:42px;border-radius:50%;border:1px solid var(--mist);background:var(--dusk);color:var(--linen);display:grid;place-items:center;cursor:pointer;flex:none}
+.ctl svg{width:18px;height:18px}
+.ctl:focus-visible{outline:2px solid var(--sage);outline-offset:2px}
+.track{position:relative;flex:1 1 260px;height:28px;cursor:pointer;min-width:0}
+.track .rail{position:absolute;left:0;right:0;top:12px;height:4px;border-radius:2px;background:var(--mist)}
+.track .fill{position:absolute;left:0;top:12px;height:4px;border-radius:2px;background:var(--linen);width:0}
+.track .tick{position:absolute;top:8px;width:2px;height:12px;background:var(--night);border-radius:1px}
+.track .knob{position:absolute;top:7px;width:14px;height:14px;margin-left:-7px;border-radius:50%;background:var(--linen);left:0}
+.track:focus-visible{outline:2px solid var(--sage);outline-offset:4px;border-radius:4px}
+.time{font-variant-numeric:tabular-nums;font-size:13px;color:var(--haze);min-width:96px;text-align:right}
+
+.mix{display:flex;gap:20px;flex-wrap:wrap;font-size:14px;color:var(--haze)}
+.mix label{display:flex;align-items:center;gap:10px}
+.mix input[type=range]{width:130px;accent-color:var(--sage)}
+
+.chapters{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0;padding:0;list-style:none}
+@media (max-width:760px){.chapters{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:420px){.chapters{grid-template-columns:1fr}}
+.chapters button{width:100%;text-align:left;display:flex;gap:12px;align-items:baseline;background:none;border:0;border-top:1px solid var(--mist);color:var(--haze);font:inherit;font-size:14px;padding:10px 2px;cursor:pointer}
+.chapters button b{font-weight:500;color:var(--linen)}
+.chapters button span{font-variant-numeric:tabular-nums;font-size:12px;min-width:38px}
+.chapters button[aria-current="true"]{border-top-color:var(--sage)}
+.chapters button[aria-current="true"] b{color:var(--sage)}
+.chapters button:focus-visible{outline:2px solid var(--sage);outline-offset:2px}
+.note{font-size:13px;color:var(--haze);border-top:1px solid var(--mist);padding-top:12px}
+@media (prefers-reduced-motion:reduce){*{transition-duration:.01ms!important}}
+</style>
+
+<div class="wrap">
+  <header>
+    <h1>Arcángeles <em>Miguel y Rafael</em></h1>
+    <span class="eyebrow">Meditación guiada · 16 min · luz azul y luz verde</span>
+  </header>
+
+  <div class="stage" id="stage">
+    <canvas id="scene"></canvas>
+    <div class="overlay" aria-live="polite">
+      <span class="chap-name" id="chapName">Miguel y Rafael</span>
+      <div class="line" id="line">Conectar con <em>Miguel y Rafael</em>.</div>
+    </div>
+    <div class="cover" id="cover">
+      <h2>Arcángeles <em>Miguel y Rafael</em></h2>
+      <p>Siéntate o acuéstate como te resulte más cómodo, usa audífonos si puedes y deja que la voz te guíe. No la escuches mientras conduces.</p>
+      <button class="bigplay" id="bigplay"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>Comenzar</button>
+      <span class="err" id="err" hidden>No se pudo cargar el audio. Recarga la página para intentarlo de nuevo.</span>
+    </div>
+  </div>
+
+  <div class="bar">
+    <button class="ctl" id="back" aria-label="Retroceder 15 segundos"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 5V1L7 6l5 5V7a6 6 0 1 1-6 6H4a8 8 0 1 0 8-8z"/></svg></button>
+    <button class="ctl" id="play" aria-label="Reproducir"><svg viewBox="0 0 24 24" fill="currentColor" id="playIcon"><path d="M8 5v14l11-7z"/></svg></button>
+    <div class="track" id="track" tabindex="0" role="slider" aria-label="Posición" aria-valuemin="0" aria-valuemax="953" aria-valuenow="0">
+      <div class="rail"></div><div class="fill" id="fill"></div><div id="ticks"></div><div class="knob" id="knob"></div>
+    </div>
+    <span class="time" id="time">0:00 / 15:53</span>
+    <button class="ctl" id="full" aria-label="Pantalla completa"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M4 4h6v2H6v4H4zm10 0h6v6h-2V6h-4zM4 14h2v4h4v2H4zm14 0h2v6h-6v-2h4z"/></svg></button>
+  </div>
+
+  <div class="mix">
+    <label for="vVoice">Voz <input type="range" id="vVoice" min="0" max="1" step="0.01" value="1"></label>
+    <label for="vMusic">Música <input type="range" id="vMusic" min="0" max="1" step="0.01" value="0.5"></label>
+  </div>
+
+  <ol class="chapters" id="chapters"></ol>
+
+  <p class="note">La música baja sola cuando habla la voz. Toca un capítulo para ir directamente a esa parte.</p>
+</div>
+
+<audio id="voice" preload="auto"></audio>
+<audio id="music" preload="auto"></audio>
+
+<script>
+(function(){
+// Cada capítulo: inicio (s), nombre y frases en pantalla con su segundo exacto.
+const SC=[
+ {t:0, n:"Miguel y Rafael", l:[[0, "Conectar con <em>Miguel y Rafael</em>."], [30.75, "Espalda apoyada, <em>párpados abajo</em>."]]},
+ {t:49.89, n:"Respirar luz", l:[[49.89, "Cuatro, dos, <em>seis</em>."], [83.31, "Toma luz… sostén… <em>suelta lo gris</em>."], [108.83, "Una vez más."], [132.35, "Seis veces más, <em>a tu paso</em>."], [207.29, "El aire entra y sale <em>solo</em>."]]},
+ {t:216.93, n:"Descansar el cuerpo", l:[[216.93, "Afloja la frente, <em>los ojos</em>."], [238.94, "Que el cuerpo <em>se abra a la luz</em>."]]},
+ {t:263.51, n:"La luz azul de Miguel", l:[[263.51, "Una luz azul, <em>intensa y serena</em>."], [292.87, "Los lazos que <em>te quitan energía</em>."], [335.0, "Miguel <em>corta el lazo</em>."], [373.76, "Si hay otro lazo, <em>que también lo corte</em>."]]},
+ {t:389.64, n:"Valentía", l:[[389.64, "Una situación en la que <em>necesitas fuerza</em>."], [419.52, "Su mano <em>en tu espalda</em>."]]},
+ {t:453.24, n:"El manto azul", l:[[453.24, "Un manto de luz azul <em>sobre tus hombros</em>."], [495.43, "El manto cubre <em>también tu casa</em>."], [517.6, "Gracias, <em>Miguel</em>."]]},
+ {t:524.64, n:"La luz verde de Rafael", l:[[524.64, "Una luz verde <em>esmeralda</em>."], [545.96, "Lo que necesita <em>sanar en ti</em>."], [579.61, "Sus manos <em>sobre las tuyas</em>."], [621.66, "Se suaviza <em>con cada salida del aire</em>."]]},
+ {t:639.36, n:"Luz por todo el cuerpo", l:[[639.36, "La cabeza, <em>la cara, el cuello</em>."], [656.25, "Los hombros, <em>los brazos, las manos</em>."], [667.06, "El pecho, <em>el corazón</em>."], [677.66, "El vientre, <em>la espalda</em>."], [687.8, "Las piernas <em>y los pies</em>."], [713.0, "Un bálsamo <em>para el corazón</em>."]]},
+ {t:748.85, n:"Enviar luz", l:[[748.85, "Luz verde para <em>alguien que quieres</em>."], [781.49, "Gracias, <em>Rafael</em>."]]},
+ {t:788.49, n:"Las dos luces", l:[[788.49, "Azul por fuera, <em>verde por dentro</em>."], [802.49, "Estás <em>en buenas manos</em>."]]},
+ {t:828.02, n:"Tu gesto", l:[[828.02, "Mano derecha por Miguel, <em>izquierda por Rafael</em>."], [855.73, "Di conmigo por dentro."], [859.38, "El arcángel Miguel <em>me protege</em>."], [867.94, "Suelto lo que <em>ya no me sirve</em>."], [876.54, "Rafael sana <em>mi cuerpo y mi corazón</em>."], [886.98, "Estoy en manos <em>de la luz</em>."], [899.45, "Baja las manos <em>despacio</em>."]]},
+ {t:905.25, n:"Volver", l:[[905.25, "El manto azul, <em>la luz verde</em>."], [931.38, "Toma aire <em>profundo</em>."], [945.48, "Bajo <em>su cuidado</em>."]]}
+];
+// luz 4-2-6: [toma, sostén, suelta, fin]
+const BR=[[84.81, 92.01, 95.25, 106.87], [111.56, 117.88, 121.02, 130.41]];
+const FREE=[135.59, 207.09];
+const AFF=[859.38, 867.94, 876.54, 886.98];
+const S={"mig": 264.51, "cut": 344.0, "cut2": 376.76, "back": 420.52, "house": 496.43, "raf": 525.64, "hands": 580.61, "scan": [639.36, 656.25, 667.06, 677.66, 687.8, 713.0], "other": 751.85, "ret": 905.25};
+const END=953.5;
+const audio={currentTime:0,paused:true,ended:false,volume:1,duration:0,play(){return Promise.resolve()},pause(){},load(){},addEventListener(){}};addEventListener('message',e=>{if(e.data&&typeof e.data.t==='number')audio.currentTime=e.data.t;});
+const $=id=>document.getElementById(id);
+const fmt=s=>{s=Math.max(0,Math.floor(s));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0');};
+
+// capítulos + marcas
+const list=$('chapters'),ticks=$('ticks');
+const chapBtns=SC.map((s,i)=>{const li=document.createElement('li');const b=document.createElement('button');b.innerHTML='<span>'+fmt(s.t)+'</span><b>'+s.n+'</b>';b.onclick=()=>seek(s.t+0.05,true);li.appendChild(b);list.appendChild(li);
+  if(i>0){const t=document.createElement('div');t.className='tick';t.style.left=(s.t/END*100)+'%';ticks.appendChild(t);}return b;});
+
+function sceneAt(t){let k=0;for(let i=0;i<SC.length;i++)if(t>=SC[i].t)k=i;return k;}
+function sceneEnd(k){return k<SC.length-1?SC[k+1].t:END;}
+
+// ---------- audio / música
+// La voz suena directa desde su elemento <audio>, sin procesamiento.
+// La música es un archivo aparte que se mantiene sincronizado con la voz y baja cuando hablas.
+const ENV="111111110111111111111111101111011111110000011111111111111100011111111111111111110011011100000000000111111111110011111101111111011111110011111111111011111111111111110111100001110110110010011101100111101101101101101100011100011011001101011101100111011011011011011000011011100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000111111110000000000001111001111011101110000000111101111110000000011100111011101100111111110000000000000000000000000000111111111100111001111111001111111100111111100000000000111111111111111011111011111111011111111011111011111111100000000000000000000000000000011111111001111110111111001110011111110011111111100000000000000000000000000000111111110000000000000000000000001111101111111100111111101111011111011111000000000000000000001111110111110011111011111111110111111100000000000000000000000000000111111111011110110111011001111110011011101111111011111100000000000000000000000000000011111101111011111011111110000000000000000000111110000000001111111111101111101111111111111000000000000111111111101111110111111001111101111111111111111000000000000000000011111111011111111110011111011101101111111111100000000000000000000000000000000000000011111111111100000000000000000000000111111111111001110011001100000000011110111001100000000001110111001110000000001110111011100000000011110111011101111111100000000000000000000000000000011111101111110011101110111110011111110111100000000000000000000000000000011111111011110111111111001111111111000000000000000000000000000000111100000000001111110111111111001111110110111111111110000000000000000000000000000000000000000111111111101111111111011001111101100111110011101110000011110001111110000000000001111110000000000011111111100000000000011111000000000000000000001111000000011111011111111111100000001111110111110111110000000001111111101111101111000000000011111001111111100000000";
+const mus=document.getElementById('music');
+let ctx=null,musicOut=null,duck=null,lastDuck=1;
+function initAudio(){
+  if(ctx)return;
+  const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
+  try{ctx=new AC();const src=ctx.createMediaElementSource(mus);duck=ctx.createGain();musicOut=ctx.createGain();musicOut.gain.value=+$('vMusic').value*0.7;src.connect(duck);duck.connect(musicOut);musicOut.connect(ctx.destination);}
+  catch(e){ctx=null;mus.volume=+$('vMusic').value*0.7;}
+}
+function syncMusic(force){
+  if(!mus)return;const d=Math.abs(mus.currentTime-audio.currentTime);
+  if(force||d>0.35){try{mus.currentTime=audio.currentTime;}catch(e){}}
+}
+function updateDuck(){
+  const i=Math.floor((audio.currentTime||0)*2);const target=ENV[i]==='1'?0.45:1;
+  if(target!==lastDuck){lastDuck=target;if(duck&&ctx)duck.gain.setTargetAtTime(target,ctx.currentTime,target<1?0.6:1.8);}
+  if(!audio.paused)syncMusic(false);
+}
+$('vMusic').oninput=e=>{const v=+e.target.value*0.7;if(musicOut)musicOut.gain.setTargetAtTime(v,ctx.currentTime,0.1);else mus.volume=Math.min(1,v);};
+$('vVoice').oninput=e=>{audio.volume=+e.target.value;};
+
+// ---------- reproducción
+const playIcon=$('playIcon');
+function setIcon(){const p=!audio.paused;playIcon.innerHTML=p?'<path d="M7 5h4v14H7zm6 0h4v14h-4z"/>':'<path d="M8 5v14l11-7z"/>';$('play').setAttribute('aria-label',p?'Pausar':'Reproducir');}
+async function play(){
+  initAudio();
+  try{if(ctx&&ctx.state!=='running')await ctx.resume();}catch(e){}
+  try{await audio.play();}catch(e){$('err').hidden=false;return;}
+  $('cover').hidden=true;
+  if(musicOut&&ctx)musicOut.gain.setTargetAtTime(+$('vMusic').value*0.7,ctx.currentTime,0.3);
+  syncMusic(true);mus.play().catch(()=>{});
+}
+function pause(){audio.pause();}
+$('bigplay').onclick=play;
+$('play').onclick=()=>audio.paused?play():pause();
+$('back').onclick=()=>seek(audio.currentTime-15);
+audio.addEventListener('play',setIcon);audio.addEventListener('pause',()=>{setIcon();if(!audio.ended)mus.pause();});
+audio.addEventListener('seeked',()=>syncMusic(true));
+audio.addEventListener('error',()=>{$('err').hidden=false;});
+audio.addEventListener('ended',()=>{setIcon();if(ctx&&duck){duck.gain.setTargetAtTime(1,ctx.currentTime,1);musicOut.gain.setTargetAtTime(0,ctx.currentTime+6,2);}setTimeout(()=>mus.pause(),15000);});
+function seek(t,autoplay){audio.currentTime=Math.min(END-0.5,Math.max(0,t));if(autoplay&&audio.paused)play();}
+$('full').onclick=()=>{const s=$('stage');try{if(document.fullscreenElement)document.exitFullscreen();else s.requestFullscreen().catch(()=>{});}catch(e){}};
+
+// barra de progreso
+const track=$('track');let dragging=false;
+function posFrom(e){const r=track.getBoundingClientRect();return Math.min(1,Math.max(0,(e.clientX-r.left)/r.width))*END;}
+track.addEventListener('pointerdown',e=>{dragging=true;track.setPointerCapture(e.pointerId);seek(posFrom(e));});
+track.addEventListener('pointermove',e=>{if(dragging)seek(posFrom(e));});
+track.addEventListener('pointerup',()=>dragging=false);
+track.addEventListener('keydown',e=>{if(e.key==='ArrowRight'){seek(audio.currentTime+10);e.preventDefault();}if(e.key==='ArrowLeft'){seek(audio.currentTime-10);e.preventDefault();}});
+document.addEventListener('keydown',e=>{if(e.code==='Space'&&!e.target.closest('button,input,.track')){e.preventDefault();audio.paused?play():pause();}});
+
+// ---------- textos (cada frase aparece en su segundo)
+let curK=-1,curL=-1;const lineEl=$('line'),nameEl=$('chapName');
+function updateText(t){
+  const k=sceneAt(t),s=SC[k];let li=0;for(let i=0;i<s.l.length;i++)if(t>=s.l[i][0]-0.3)li=i;
+  if(k!==curK){curK=k;nameEl.textContent=s.n;chapBtns.forEach((b,i)=>b.setAttribute('aria-current',i===k));}
+  if(k*20+li!==curL){curL=k*20+li;lineEl.classList.add('out');setTimeout(()=>{lineEl.innerHTML=s.l[li][1];lineEl.classList.remove('out');},700);}
+}
+
+// ---------- escenas en canvas: noche azul profunda, la luz azul de Miguel a un lado y la verde esmeralda de Rafael al otro
+const cv=$('scene'),g=cv.getContext('2d');let W=0,H=0,U=0,DPR=1;
+function size(){DPR=Math.min(2,window.devicePixelRatio||1);const r=cv.getBoundingClientRect();W=Math.max(1,r.width);H=Math.max(1,r.height);U=Math.min(W,H);cv.width=W*DPR;cv.height=H*DPR;g.setTransform(DPR,0,0,DPR,0,0);}
+addEventListener('resize',size);size();
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const rnd=(a=>()=>(a=(a*16807)%2147483647)/2147483647)(31);
+const stars=Array.from({length:140},()=>({x:rnd(),y:rnd()*.75,s:rnd()*1.3+.3,tw:rnd()*6}));
+const motes=Array.from({length:50},()=>({x:rnd(),y:rnd(),s:rnd()*1.6+.4,v:rnd()*.5+.2,ph:rnd()*6}));
+const greys=Array.from({length:26},()=>({a:rnd()*7,v:rnd()*.6+.4,s:rnd()*2+1}));
+const ease=x=>x<0?0:x>1?1:x*x*(3-2*x);
+const seg=(p,a,b)=>ease((p-a)/(b-a));
+const mix=(a,b,m)=>a+(b-a)*m;
+function rgb(a,b,m){return 'rgb('+[0,1,2].map(i=>Math.round(mix(a[i],b[i],m))).join(',')+')';}
+function glow(x,y,r,col,a){if(r<=0||a<=0)return;const gr=g.createRadialGradient(x,y,0,x,y,r);gr.addColorStop(0,col.replace('A',a));gr.addColorStop(1,col.replace('A',0));g.fillStyle=gr;g.beginPath();g.arc(x,y,r,0,7);g.fill();}
+function sky(top,bot){const s=g.createLinearGradient(0,0,0,H);s.addColorStop(0,top);s.addColorStop(1,bot);g.fillStyle=s;g.fillRect(0,0,W,H);}
+function ring(x,y,r,col,a,w){if(a<=0||r<=0)return;g.strokeStyle=col.replace('A',a);g.lineWidth=w||1.5;g.beginPath();g.arc(x,y,r,0,7);g.stroke();}
+const WHITE='rgba(255,252,246,A)',BLUE='rgba(110,170,255,A)',GREEN='rgba(90,220,160,A)',GREY='rgba(90,90,104,A)';
+function night(){sky('#0b1026','#1c2a4a');}
+function starfield(a,T){if(a<=0)return;stars.forEach(st=>{g.fillStyle=`rgba(255,250,240,${a*(.25+.4*Math.sin(T*.7+st.tw))})`;g.fillRect(st.x*W,st.y*H,st.s,st.s);});}
+function floatMotes(a,T,col){motes.forEach(m=>{const f=(T*m.v*.03+m.ph)%1;g.fillStyle=(col||WHITE).replace('A',a*.5*Math.sin(Math.PI*f));g.beginPath();g.arc(m.x*W,H*(1-f),m.s,0,7);g.fill();});}
+function bodyPath(x,y,s){g.beginPath();g.arc(x,y-s*.95,s*.22,0,7);g.moveTo(x-s*.36,y+s*.7);g.quadraticCurveTo(x-s*.42,y-s*.6,x,y-s*.68);g.quadraticCurveTo(x+s*.42,y-s*.6,x+s*.36,y+s*.7);g.closePath();}
+function being(x,y,s,a){g.fillStyle=`rgba(236,240,252,${.14*a})`;bodyPath(x,y,s);g.fill();g.strokeStyle=`rgba(236,240,252,${.45*a})`;g.lineWidth=1.5;bodyPath(x,y,s);g.stroke();}
+// presencia de un arcángel: columna de luz con un núcleo que respira
+function angel(x,y,s,col,a,T){if(a<=0)return;const b=.5+.5*Math.sin(T*.9);glow(x,y-s*.5,s*(1.6+.15*b),col,.35*a);glow(x,y-s*.6,s*.5,col,.7*a);glow(x,y-s*.6,s*.14,WHITE,.9*a);
+  const gr=g.createLinearGradient(x,y-s*1.6,x,y+s*.7);gr.addColorStop(0,col.replace('A',0));gr.addColorStop(.5,col.replace('A',.35*a));gr.addColorStop(1,col.replace('A',0));g.fillStyle=gr;g.fillRect(x-s*.12,y-s*1.6,s*.24,s*2.3);}
+function sword(x,y,s,a,ang){if(a<=0)return;g.save();g.translate(x,y);g.rotate(ang);glow(0,-s*.5,s*.5,BLUE,.4*a);g.strokeStyle=`rgba(200,225,255,${.95*a})`;g.lineWidth=3;g.beginPath();g.moveTo(0,0);g.lineTo(0,-s);g.stroke();
+  g.lineWidth=2.5;g.beginPath();g.moveTo(-s*.12,0);g.lineTo(s*.12,0);g.stroke();g.restore();}
+function breath(t){
+  for(const q of BR){if(t>=q[0]-.2&&t<q[3]){if(t<q[1])return{f:(t-q[0])/(q[1]-q[0]),ph:0};if(t<q[2])return{f:(t-q[1])/(q[2]-q[1]),ph:1};return{f:(t-q[2])/(q[3]-q[2]),ph:2};}}
+  if(t>=FREE[0]&&t<FREE[1]){const c=(t-FREE[0])%12;if(c<4)return{f:c/4,ph:0};if(c<6)return{f:(c-4)/2,ph:1};return{f:(c-6)/6,ph:2};}
+  return null;}
+function scene(k,p,T,lt){
+  const cx=W/2,cy=H*.46,br=.5+.5*Math.sin(T*2*Math.PI/10),bx=cx,by=H*.6,bs=U*.24,mx=W*.2,rx=W*.8;
+  switch(k){
+  case 0:{night();starfield(.6,T);angel(mx,H*.6,U*.18,BLUE,.5+.1*br,T);angel(rx,H*.6,U*.18,GREEN,.5+.1*br,T);floatMotes(.4,T);break;}
+  case 1:{// la luz entra, se queda y sale lo gris
+    sky('#0a0e20','#18223c');starfield(.4,T);const b=breath(lt);let r=.45;
+    if(b){r=b.ph===0?mix(.45,1,ease(b.f)):b.ph===1?1:mix(1,.45,ease(b.f));}
+    glow(cx,cy,U*.32*r,WHITE,.35);g.fillStyle='rgba(255,252,246,.12)';g.beginPath();g.arc(cx,cy,U*.2*r,0,7);g.fill();ring(cx,cy,U*.2*r,WHITE,.6,2);
+    if(b&&b.ph===2){greys.forEach(q=>{const d=U*(.2+.35*b.f*q.v);g.fillStyle=GREY.replace('A',.7*(1-b.f));g.beginPath();g.arc(cx+Math.cos(q.a)*d,cy+Math.sin(q.a)*d,q.s,0,7);g.fill();});}
+    if(b&&b.ph===0){greys.forEach(q=>{const d=U*(.55-.35*b.f*q.v);g.fillStyle=WHITE.replace('A',.6*b.f);g.beginPath();g.arc(cx+Math.cos(q.a+1)*d,cy+Math.sin(q.a+1)*d,q.s*.8,0,7);g.fill();});}
+    g.font=`${Math.round(U*.026)}px Figtree,system-ui,sans-serif`;g.textAlign='center';['toma luz','sostén','suelta lo gris'].forEach((s,i)=>{g.fillStyle=b&&b.ph===i?'rgba(220,235,255,.95)':'rgba(255,250,240,.22)';g.fillText(s,cx+(i-1)*U*.28,H*.1);});break;}
+  case 2:{night();starfield(.4,T);glow(bx,by-bs*.3,bs*(1.2+.1*br),WHITE,.15);being(bx,by,bs,.9);floatMotes(.35,T);break;}
+  case 3:{// Miguel aparece y corta los lazos
+    night();starfield(.4,T);const a=seg(lt,S.mig,S.mig+6);angel(mx,by,U*.2,BLUE,a,T);being(bx,by,bs,1);
+    const cut=seg(lt,S.cut,S.cut+3),cut2=seg(lt,S.cut2,S.cut2+3),show=seg(lt,SC[3].l[1][0],SC[3].l[1][0]+6);
+    [[W*.95,H*.25,cut],[W*.97,H*.6,cut2],[W*.9,H*.92,cut2]].forEach((c,i)=>{const al=show*(1-c[2]);if(al<=0)return;g.strokeStyle=GREY.replace('A',.8*al);g.lineWidth=2;g.beginPath();const sx=bx+bs*.3,sy=by-bs*.3+i*bs*.25;g.moveTo(sx,sy);g.bezierCurveTo(mix(sx,c[0],.3),sy-U*.08*Math.sin(T+i),mix(sx,c[0],.7),c[1]+U*.05*Math.sin(T*.8+i),c[0],c[1]);g.stroke();});
+    const sw=seg(lt,S.cut-5,S.cut-1),swa=a*(1-seg(lt,S.cut+4,S.cut+8));sword(mix(mx+U*.08,bx+bs*.9,sw),by-bs*.1,U*.22,swa,mix(0,-.5,sw)-1.2*seg(lt,S.cut-1,S.cut+.6));
+    if(cut>0&&cut<1)glow(bx+bs*.9,by-bs*.3,U*.15,BLUE,.8*(1-cut));break;}
+  case 4:{// valentía: su mano en tu espalda, los pies firmes
+    night();starfield(.4,T);const a=seg(lt,S.back,S.back+6);angel(bx,by-bs*.15,U*.26,BLUE,.55*a,T);being(bx,by,bs,1);
+    g.fillStyle=`rgba(110,170,255,${.35*a})`;g.fillRect(bx-bs*.6,by+bs*.7,bs*1.2,2);for(let i=0;i<3;i++){const f=(T*.1+i/3)%1;ring(bx,by-bs*.3,bs*(.8+.6*f),BLUE,.25*a*(1-f));}break;}
+  case 5:{// el manto azul, que luego cubre la casa
+    night();starfield(.4,T);const a=seg(lt,SC[5].t,SC[5].t+8),h=seg(lt,S.house,S.house+8);
+    const hx=mix(bx,W*.62,h),hs=mix(1,.55,h);being(mix(bx,W*.4,h),by,bs*hs,1);
+    if(h>0){g.strokeStyle=`rgba(236,240,252,${.45*h})`;g.lineWidth=1.5;const x0=W*.58,y0=by+bs*.7,w=U*.22;g.beginPath();g.moveTo(x0,y0);g.lineTo(x0,y0-w*.6);g.lineTo(x0+w/2,y0-w);g.lineTo(x0+w,y0-w*.6);g.lineTo(x0+w,y0);g.stroke();g.fillStyle=`rgba(255,220,150,${.6*h})`;g.fillRect(x0+w*.4,y0-w*.4,w*.2,w*.2);}
+    const R=mix(bs*1.15,U*.5,h),ccx=mix(bx,W*.5,h);g.fillStyle=`rgba(110,170,255,${.13*a})`;g.beginPath();g.ellipse(ccx,by+bs*.7,R,R*1.35,0,Math.PI,0);g.fill();g.strokeStyle=`rgba(150,195,255,${.5*a})`;g.lineWidth=2;g.beginPath();g.ellipse(ccx,by+bs*.7,R,R*1.35,0,Math.PI,0);g.stroke();
+    floatMotes(.3,T,BLUE);break;}
+  case 6:{// Rafael: luz verde esmeralda, sus manos sobre las tuyas
+    night();starfield(.4,T);const a=seg(lt,S.raf,S.raf+6),hd=seg(lt,S.hands,S.hands+6);angel(rx,by,U*.2,GREEN,a,T);being(bx,by,bs,1);
+    glow(bx,by-bs*.2,bs*.6*(1+.1*br),GREEN,.6*hd);floatMotes(.3*hd,T,GREEN);break;}
+  case 7:{// la luz verde baja por todo el cuerpo
+    night();starfield(.4,T);being(bx,by,bs,1);const ys=[by-bs*.95,by-bs*.5,by-bs*.3,by,by+bs*.45,by-bs*.35];let yy=ys[0];
+    for(let i=0;i<S.scan.length;i++){if(lt>=S.scan[i]){const nx=i+1<S.scan.length?S.scan[i+1]:END;yy=i<5?mix(ys[i],ys[Math.min(i+1,4)],seg(lt,S.scan[i],S.scan[i]+6)):ys[5];}}
+    if(lt>=S.scan[4]+6){g.fillStyle='rgba(90,220,160,.18)';bodyPath(bx,by,bs);g.fill();}
+    glow(bx,yy,bs*.55,GREEN,.7);floatMotes(.3,T,GREEN);break;}
+  case 8:{// enviar luz a alguien que quieres
+    night();starfield(.4,T);being(W*.35,by,bs*.9,1);glow(W*.35,by-bs*.3,bs*.6,GREEN,.4);const o=seg(lt,S.other,S.other+6);being(W*.72,by+bs*.1,bs*.7,.8*o);
+    for(let i=0;i<8;i++){const f=(T*.15+i/8)%1;glow(mix(W*.38,W*.7,f),by-bs*.35-Math.sin(Math.PI*f)*U*.08,U*.025,GREEN,.7*o*(1-Math.abs(f-.5)));}glow(W*.72,by-bs*.2,bs*.6,GREEN,.45*o);break;}
+  case 9:{// las dos luces a la vez
+    night();starfield(.5,T);being(bx,by,bs,1);g.fillStyle=`rgba(110,170,255,.1)`;g.beginPath();g.ellipse(bx,by+bs*.7,bs*1.15,bs*1.55,0,Math.PI,0);g.fill();
+    g.strokeStyle='rgba(150,195,255,.5)';g.lineWidth=2;g.beginPath();g.ellipse(bx,by+bs*.7,bs*1.15,bs*1.55,0,Math.PI,0);g.stroke();glow(bx,by-bs*.3,bs*(.6+.06*br),GREEN,.6);floatMotes(.3,T);break;}
+  case 10:{// el gesto: las dos manos en el pecho
+    night();starfield(.5,T);being(bx,by,bs,1);glow(bx,by-bs*.4,bs*.5,BLUE,.5);glow(bx,by-bs*.4,bs*.3,GREEN,.6);
+    AFF.forEach((q,i)=>{const r=seg(lt,q,q+3);ring(bx,by-bs*.4,U*(.12+i*.05)*r,i%2?GREEN:BLUE,.4*r);});break;}
+  case 11:{const d=seg(lt,S.ret,END);sky(rgb([11,16,38],[150,190,230],d),rgb([28,42,74],[240,230,200],d));starfield(.5*(1-d),T);glow(W*.3,H*.8,U*(.25+.2*d),BLUE,.3+.2*d);glow(W*.7,H*.8,U*(.25+.2*d),GREEN,.3+.2*d);glow(cx,H*.9,U*(.3+.3*d),WHITE,.3+.4*d);floatMotes(.5,T);break;}
+  }
+}
+function frame(now){
+  const T=reduce?0:now/1000;const t=audio.currentTime||0;const k=sceneAt(t);const s0=SC[k].t;const p=(t-s0)/(sceneEnd(k)-s0);
+  g.globalAlpha=1;scene(k,p,T,t);
+  const into=t-s0;if(k>0&&into<4){g.globalAlpha=1-ease(into/4);scene(k-1,1,T,s0-0.01);g.globalAlpha=1;}
+  const f=t/END*100;$('fill').style.width=f+'%';$('knob').style.left=f+'%';track.setAttribute('aria-valuenow',Math.round(t));
+  $('time').textContent=fmt(t)+' / '+fmt(END);
+  updateText(t);updateDuck();
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+})();
+</script>
+
+
+
+</body></html>

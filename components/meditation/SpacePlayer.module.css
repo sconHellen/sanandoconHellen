@@ -1,0 +1,348 @@
+/*
+ * Player in Hellen's space design (design/meditaciones/<space>/index.html, 2026-12-08), kept as
+ * she drew it. Always night. --sage is the colour of the meditation playing (set by the page).
+ */
+.player {
+  --dusk: #171e33;
+  --mist: #2b3552;
+  --linen: #f4efe6;
+  --haze: #aab3c9;
+  --glass: rgba(255, 255, 255, 0.1);
+  display: grid;
+  gap: 14px;
+  color: var(--linen);
+}
+
+.stage {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  aspect-ratio: 16 / 9;
+  max-width: 100%;
+  border-radius: 22px;
+  background: var(--dusk);
+  border: 1px solid var(--glass);
+  box-shadow:
+    0 30px 90px #0009,
+    0 0 60px color-mix(in srgb, var(--sage) 12%, transparent);
+}
+
+@media (max-width: 640px) {
+  .stage {
+    aspect-ratio: 4 / 5;
+  }
+}
+
+.stage:fullscreen {
+  border-radius: 0;
+  aspect-ratio: auto;
+}
+
+.scene {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  pointer-events: none;
+  background: var(--dusk);
+}
+
+.shade {
+  position: absolute;
+  inset: auto 0 0;
+  height: 55%;
+  background: linear-gradient(to top, #0b0d18cc, transparent);
+  pointer-events: none;
+}
+
+.meta {
+  position: absolute;
+  top: 14px;
+  left: 18px;
+  right: 56px;
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 13px;
+  color: var(--haze);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.04em;
+}
+
+/* The watermark moves between corners, below the time line. */
+.mark[data-corner="0"],
+.mark[data-corner="1"] {
+  top: 40px;
+}
+
+.cap {
+  position: absolute;
+  inset: auto 0 84px;
+  display: grid;
+  gap: 6px;
+  justify-items: center;
+  padding: 0 28px;
+  text-align: center;
+  pointer-events: none;
+}
+
+.stage[data-drawn] .cap {
+  justify-items: start;
+  text-align: left;
+  padding: 0 clamp(18px, 4vw, 40px);
+}
+
+.chap {
+  font-size: 12px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--sage);
+  transition: color 1.2s;
+}
+
+.line {
+  max-width: 26ch;
+  font-family: var(--font-serif);
+  font-size: clamp(24px, 3.6vw, 40px);
+  line-height: 1.15;
+  text-wrap: balance;
+  text-shadow: 0 2px 18px #000a;
+  animation: lineIn 0.7s both;
+}
+
+.stage[data-drawn] .line {
+  max-width: 20ch;
+}
+
+.line em {
+  font-style: italic;
+  color: var(--sage);
+}
+
+@keyframes lineIn {
+  from {
+    opacity: 0;
+  }
+}
+
+.actions {
+  position: absolute;
+  inset: auto 0 18px;
+  z-index: 2;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  padding: 0 12px;
+}
+
+.go {
+  min-height: 44px;
+  padding: 12px 28px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--linen);
+  color: #0f1424;
+  font: inherit;
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 10px 30px #0007;
+}
+
+.ghost {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 10px 16px;
+  border: 1px solid rgba(244, 239, 230, 0.35);
+  border-radius: 999px;
+  background: rgba(15, 20, 36, 0.45);
+  color: var(--linen);
+  font: inherit;
+  font-size: 14px;
+  text-decoration: none;
+  cursor: pointer;
+  backdrop-filter: blur(4px);
+}
+
+.full {
+  position: absolute;
+  top: 8px;
+  right: 10px;
+  z-index: 2;
+  width: 36px;
+  height: 36px;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(15, 20, 36, 0.45);
+  color: var(--haze);
+  font-size: 16px;
+  cursor: pointer;
+}
+
+.bar {
+  position: relative;
+  height: 28px;
+  cursor: pointer;
+  touch-action: none;
+}
+
+.track,
+.fill {
+  position: absolute;
+  top: 12px;
+  left: 0;
+  height: 4px;
+  border-radius: 4px;
+}
+
+.track {
+  right: 0;
+  background: var(--mist);
+}
+
+.fill {
+  background: var(--sage);
+}
+
+.tick {
+  position: absolute;
+  top: 8px;
+  width: 2px;
+  height: 12px;
+  border-radius: 2px;
+  background: rgba(244, 239, 230, 0.35);
+}
+
+.times {
+  display: flex;
+  justify-content: space-between;
+  font-size: 13px;
+  color: var(--haze);
+  font-variant-numeric: tabular-nums;
+}
+
+.panel {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 28px;
+  align-items: start;
+}
+
+@media (max-width: 760px) {
+  .panel {
+    grid-template-columns: 1fr;
+  }
+}
+
+.info,
+.controls {
+  display: grid;
+  min-width: 0;
+  padding: 18px;
+  border: 1px solid var(--glass);
+  border-radius: 20px;
+  background: rgba(255, 255, 255, 0.04);
+  backdrop-filter: blur(6px);
+}
+
+.info {
+  gap: 10px;
+}
+
+.controls {
+  gap: 14px;
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.lab {
+  width: 72px;
+  font-size: 12px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--haze);
+}
+
+.chip {
+  min-height: 36px;
+  padding: 6px 14px;
+  border: 1px solid var(--mist);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--haze);
+  font: inherit;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.chip[aria-pressed="true"] {
+  border-color: var(--sage);
+  color: var(--linen);
+  background: color-mix(in srgb, var(--sage) 18%, transparent);
+}
+
+.chip:disabled {
+  cursor: default;
+  opacity: 0.6;
+}
+
+.sel {
+  flex: 1 1 200px;
+  min-width: 0;
+  max-width: 100%;
+  min-height: 36px;
+  padding: 7px 14px;
+  border: 1px solid var(--mist);
+  border-radius: 999px;
+  background: #141030;
+  color: var(--linen);
+  font: inherit;
+  font-size: 14px;
+}
+
+.hint {
+  margin: 0;
+  font-size: 13px;
+  color: var(--haze);
+}
+
+.vol {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--haze);
+}
+
+.vol input {
+  width: 120px;
+  accent-color: var(--sage);
+}
+
+.chip:focus-visible,
+.go:focus-visible,
+.ghost:focus-visible,
+.sel:focus-visible,
+.bar:focus-visible,
+.full:focus-visible {
+  outline: 2px solid var(--sage);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .line {
+    animation: none;
+  }
+
+  .chap {
+    transition: none;
+  }
+}

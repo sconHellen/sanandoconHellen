@@ -1,0 +1,313 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>html,body{margin:0!important;padding:0!important;overflow:hidden;background:#000}.wrap{max-width:none!important;gap:0!important;margin:0!important}.wrap>*:not(.stage){display:none!important}.stage{position:fixed!important;inset:0!important;width:100vw!important;height:100vh!important;aspect-ratio:auto!important;border-radius:0!important;border:0!important}.overlay,.cover,#cover{display:none!important}</style><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<meta charset="utf-8">
+<title>Subir la escalera de las emociones</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* Layout: una pantalla 16:9 que pinta escenas en canvas siguiendo la voz grabada; debajo, controles, mezcla de volumen y capítulos. Una escalera de piedra clara que sube, escalón a escalón, hacia una luz cálida. */
+:root{
+  --night:#0b1620;
+  --dusk:#12222e;
+  --mist:#2b4352;
+  --linen:#f6efe6;
+  --haze:#a9bcc4;
+  --ember:#f0a074;
+  --sage:#f3c98b;
+  --display:"Instrument Serif","Iowan Old Style",Georgia,serif;
+  --body:"Figtree","Segoe UI",system-ui,sans-serif;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{background:var(--night);color:var(--linen)}
+body{font-family:var(--body);font-size:16px;line-height:1.55;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:24px 40px}
+.wrap{max-width:1080px;margin:0 auto;display:flex;flex-direction:column;gap:16px}
+header{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+h1{font-family:var(--display);font-weight:400;font-size:clamp(28px,4vw,40px);margin:0;line-height:1.1}
+h1 em{color:var(--sage)}
+.eyebrow{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--haze)}
+
+.stage{position:relative;width:100%;aspect-ratio:16/9;border-radius:14px;overflow:hidden;background:var(--dusk);border:1px solid var(--mist)}
+@media (max-width:640px){.stage{aspect-ratio:4/5}}
+.stage:fullscreen{border-radius:0;border:0;aspect-ratio:auto}
+canvas#scene{position:absolute;inset:0;width:100%;height:100%;display:block}
+.overlay{position:absolute;left:0;right:0;bottom:0;padding:clamp(16px,4vw,44px);display:flex;flex-direction:column;gap:6px;pointer-events:none;background:linear-gradient(to top,#08121a99,transparent)}
+.chap-name{font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--haze);transition:opacity 1.2s}
+.line{font-family:var(--display);font-size:clamp(24px,3.6vw,44px);line-height:1.12;max-width:24ch;text-wrap:balance;transition:opacity 1.4s ease, transform 1.4s ease;text-shadow:0 2px 18px #0008}
+.line.out{opacity:0;transform:translateY(6px)}
+.line em{color:var(--sage)}
+
+.cover{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;text-align:center;padding:24px;background:radial-gradient(circle at 50% 45%,#4a4058cc 0%,#08121ae6 70%)}
+.cover h2{font-family:var(--display);font-weight:400;font-size:clamp(34px,6vw,64px);margin:0;line-height:1}
+.cover h2 em{color:var(--sage)}
+.cover p{margin:0;color:var(--haze);max-width:46ch;font-size:15px}
+.bigplay{display:flex;align-items:center;gap:10px;background:var(--linen);color:var(--night);border:0;border-radius:999px;padding:13px 24px 13px 18px;font:inherit;font-weight:600;cursor:pointer;box-shadow:0 10px 30px #0007}
+.bigplay svg{width:20px;height:20px}
+.bigplay:focus-visible{outline:3px solid var(--sage);outline-offset:3px}
+.err{color:var(--ember);font-size:14px}
+[hidden]{display:none!important}
+
+.bar{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.ctl{width:42px;height:42px;border-radius:50%;border:1px solid var(--mist);background:var(--dusk);color:var(--linen);display:grid;place-items:center;cursor:pointer;flex:none}
+.ctl svg{width:18px;height:18px}
+.ctl:focus-visible{outline:2px solid var(--sage);outline-offset:2px}
+.track{position:relative;flex:1 1 260px;height:28px;cursor:pointer;min-width:0}
+.track .rail{position:absolute;left:0;right:0;top:12px;height:4px;border-radius:2px;background:var(--mist)}
+.track .fill{position:absolute;left:0;top:12px;height:4px;border-radius:2px;background:var(--linen);width:0}
+.track .tick{position:absolute;top:8px;width:2px;height:12px;background:var(--night);border-radius:1px}
+.track .knob{position:absolute;top:7px;width:14px;height:14px;margin-left:-7px;border-radius:50%;background:var(--linen);left:0}
+.track:focus-visible{outline:2px solid var(--sage);outline-offset:4px;border-radius:4px}
+.time{font-variant-numeric:tabular-nums;font-size:13px;color:var(--haze);min-width:96px;text-align:right}
+
+.mix{display:flex;gap:20px;flex-wrap:wrap;font-size:14px;color:var(--haze)}
+.mix label{display:flex;align-items:center;gap:10px}
+.mix input[type=range]{width:130px;accent-color:var(--sage)}
+
+.chapters{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0;padding:0;list-style:none}
+@media (max-width:760px){.chapters{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:420px){.chapters{grid-template-columns:1fr}}
+.chapters button{width:100%;text-align:left;display:flex;gap:12px;align-items:baseline;background:none;border:0;border-top:1px solid var(--mist);color:var(--haze);font:inherit;font-size:14px;padding:10px 2px;cursor:pointer}
+.chapters button b{font-weight:500;color:var(--linen)}
+.chapters button span{font-variant-numeric:tabular-nums;font-size:12px;min-width:38px}
+.chapters button[aria-current="true"]{border-top-color:var(--sage)}
+.chapters button[aria-current="true"] b{color:var(--sage)}
+.chapters button:focus-visible{outline:2px solid var(--sage);outline-offset:2px}
+.note{font-size:13px;color:var(--haze);border-top:1px solid var(--mist);padding-top:12px}
+@media (prefers-reduced-motion:reduce){*{transition-duration:.01ms!important}}
+</style>
+
+<div class="wrap">
+  <header>
+    <h1>Subir la escalera <em>de las emociones</em></h1>
+    <span class="eyebrow">Meditación guiada · 19 min · música suave</span>
+  </header>
+
+  <div class="stage" id="stage">
+    <canvas id="scene"></canvas>
+    <div class="overlay" aria-live="polite">
+      <span class="chap-name" id="chapName">La escalera de las emociones</span>
+      <div class="line" id="line">Soltar lo que pesa, <em>y subir poco a poco</em>.</div>
+    </div>
+    <div class="cover" id="cover">
+      <h2>Subir la escalera <em>de las emociones</em></h2>
+      <p>Siéntate o acuéstate como te resulte más cómodo, usa audífonos si puedes y deja que la voz te guíe. No la escuches mientras conduces.</p>
+      <button class="bigplay" id="bigplay"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>Comenzar</button>
+      <span class="err" id="err" hidden>No se pudo cargar el audio. Recarga la página para intentarlo de nuevo.</span>
+    </div>
+  </div>
+
+  <div class="bar">
+    <button class="ctl" id="back" aria-label="Retroceder 15 segundos"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 5V1L7 6l5 5V7a6 6 0 1 1-6 6H4a8 8 0 1 0 8-8z"/></svg></button>
+    <button class="ctl" id="play" aria-label="Reproducir"><svg viewBox="0 0 24 24" fill="currentColor" id="playIcon"><path d="M8 5v14l11-7z"/></svg></button>
+    <div class="track" id="track" tabindex="0" role="slider" aria-label="Posición" aria-valuemin="0" aria-valuemax="1169" aria-valuenow="0">
+      <div class="rail"></div><div class="fill" id="fill"></div><div id="ticks"></div><div class="knob" id="knob"></div>
+    </div>
+    <span class="time" id="time">0:00 / 19:29</span>
+    <button class="ctl" id="full" aria-label="Pantalla completa"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M4 4h6v2H6v4H4zm10 0h6v6h-2V6h-4zM4 14h2v4h4v2H4zm14 0h2v6h-6v-2h4z"/></svg></button>
+  </div>
+
+  <div class="mix">
+    <label for="vVoice">Voz <input type="range" id="vVoice" min="0" max="1" step="0.01" value="1"></label>
+    <label for="vMusic">Música <input type="range" id="vMusic" min="0" max="1" step="0.01" value="0.5"></label>
+  </div>
+
+  <ol class="chapters" id="chapters"></ol>
+
+  <p class="note">La música baja sola cuando habla la voz. Toca un capítulo para ir directamente a esa parte.</p>
+</div>
+
+<audio id="voice" preload="auto"></audio>
+<audio id="music" preload="auto"></audio>
+
+<script>
+(function(){
+// Cada capítulo: inicio (s), nombre y frases en pantalla con su segundo exacto.
+const SC=[
+ {t:0, n:"La escalera de las emociones", l:[[0,"Soltar lo que pesa, <em>y subir poco a poco</em>."],[9.54,"Tus emociones, <em>como una escalera</em>."],[48.64,"Ninguna emoción <em>es mala</em>."],[71.45,"Hombros sueltos. <em>Baja los párpados</em>."]]},
+ {t:86.10, n:"Silencio por dentro", l:[[86.10,"Silencio <em>por dentro</em>."],[95,"Cuatro, <em>seis</em>, <em>cuatro</em>."],[109.6,"Toma aire… <em>suelta… sin aire</em>."],[137.33,"Una vez más."],[165.53,"Tres veces más, <em>a tu paso</em>."],[214.76,"El aire entra y sale <em>tranquilo</em>."]]},
+ {t:224.26, n:"Al pie de la escalera", l:[[224.26,"Una escalera ancha <em>de piedra clara</em>."],[238,"Un escalón <em>a la vez</em>."]]},
+ {t:254.87, n:"La vergüenza", l:[[254.87,"Primer escalón: <em>la vergüenza</em>."],[272.36,"Una burla, <em>algo que nunca contaste</em>."],[284,"¿Qué parte de mí <em>todavía escondo</em>?"],[304.34,"No eres <em>lo que te pasó</em>."],[316,"El pecho <em>se abre un poco</em>."]]},
+ {t:336.57, n:"La culpa", l:[[336.57,"El escalón <em>de la culpa</em>."],[352,"Una culpa <em>que todavía cargas</em>."],[371.69,"¿Le hablarías así <em>a alguien que quieres</em>?"],[387.75,"Hiciste lo que pudiste <em>con lo que sabías</em>."],[397,"Desde el amor, <em>no desde el castigo</em>."]]},
+ {t:410.58, n:"La tristeza", l:[[410.58,"El escalón <em>de la tristeza</em>."],[429,"¿Qué extraño? <em>¿Qué todavía me duele?</em>"],[451.44,"La forma del corazón <em>de despedirse</em>."],[458,"Las lágrimas <em>también limpian</em>."]]},
+ {t:481.34, n:"El miedo", l:[[481.34,"El escalón <em>del miedo</em>."],[489,"Se escucha como <em>un «¿y si…?»</em>"],[520.19,"¿De qué me quieres <em>proteger</em>?"],[534.18,"Seguir, <em>aunque tiemble un poco</em>."]]},
+ {t:555.59, n:"El enojo", l:[[555.59,"El escalón <em>del enojo</em>."],[568,"Calor en la cara, <em>la mandíbula apretada</em>."],[593.08,"¿Qué me dolió <em>de verdad</em>?"],[615.29,"Mereces <em>un trato distinto</em>."],[628,"Fuerza para cuidarte, <em>no para herir</em>."],[650.58,"Con esa fuerza, <em>sube</em>."]]},
+ {t:655.54, n:"El coraje", l:[[655.54,"Un escalón más ancho: <em>el coraje</em>."],[689.14,"Un paso pequeño: <em>un límite, pedir ayuda</em>."],[704,"Una fuerza tranquila <em>en las piernas</em>."]]},
+ {t:723.87, n:"La neutralidad", l:[[723.87,"El escalón <em>de la neutralidad</em>."],[738,"«Pase lo que pase, <em>voy a estar bien</em>»."],[765.02,"Confías en que <em>puedes adaptarte</em>."],[780,"Sin ganar <em>cada batalla</em>."]]},
+ {t:803.73, n:"La aceptación", l:[[803.73,"Aceptar <em>no es abandonar</em>."],[841.14,"Abres las manos <em>despacio</em>."],[864.75,"La escalera <em>se vuelve más ligera</em>."]]},
+ {t:871.34, n:"El amor", l:[[871.34,"El escalón <em>del amor</em>."],[884,"Un amor <em>sin condiciones</em>."],[907.94,"Ese mismo amor, <em>hacia ti</em>."]]},
+ {t:938.65, n:"La alegría", l:[[938.65,"Una alegría tranquila, <em>sin motivo</em>."],[952,"El sol en la cara <em>una mañana fría</em>."]]},
+ {t:976.88, n:"La paz", l:[[976.88,"En lo alto, <em>la paz</em>."],[988,"Nada que demostrar. <em>Solo estar</em>."],[1012.78,"Cada emoción es un escalón, <em>no un lugar donde quedarte</em>."]]},
+ {t:1045.23, n:"Tu gesto", l:[[1045.23,"Una mano <em>del vientre al pecho</em>."],[1079.89,"Di conmigo por dentro."],[1083.70,"Puedo sentirlo todo, <em>y puedo elegir subir</em>."],[1093.81,"Cada emoción tiene algo <em>que enseñarme</em>."],[1103.01,"Cada escalón <em>me acerca a la paz</em>."],[1111.88,"La paz <em>ya vive en mí</em>."],[1124.16,"Baja la mano <em>despacio</em>."]]},
+ {t:1129.97, n:"Volver", l:[[1129.97,"Con la luz <em>de lo alto de la escalera</em>."],[1141.18,"Mueve los dedos, <em>toma aire profundo</em>."],[1156.28,"Cuando quieras, <em>abre los ojos</em>."]]}
+];
+const BR=[[109.6,115.6,127.6,135.5],[140.4,146.9,158.4,163.8]];
+const FREE=[172.8,214.8];
+const AFF=[1083.70,1093.81,1103.01,1111.88];
+const S={gest0:1051,gest1:1062,aff0:1079.89,down:1124.16,back:1129.97};
+const END=1169;
+const audio={currentTime:0,paused:true,ended:false,volume:1,duration:0,play(){return Promise.resolve()},pause(){},load(){},addEventListener(){}};addEventListener('message',e=>{if(e.data&&typeof e.data.t==='number')audio.currentTime=e.data.t;});
+const $=id=>document.getElementById(id);
+const fmt=s=>{s=Math.max(0,Math.floor(s));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0');};
+
+// capítulos + marcas
+const list=$('chapters'),ticks=$('ticks');
+const chapBtns=SC.map((s,i)=>{const li=document.createElement('li');const b=document.createElement('button');b.innerHTML='<span>'+fmt(s.t)+'</span><b>'+s.n+'</b>';b.onclick=()=>seek(s.t+0.05,true);li.appendChild(b);list.appendChild(li);
+  if(i>0){const t=document.createElement('div');t.className='tick';t.style.left=(s.t/END*100)+'%';ticks.appendChild(t);}return b;});
+
+function sceneAt(t){let k=0;for(let i=0;i<SC.length;i++)if(t>=SC[i].t)k=i;return k;}
+function sceneEnd(k){return k<SC.length-1?SC[k+1].t:END;}
+
+// ---------- audio / música
+// La voz suena directa desde su elemento <audio>, sin procesamiento.
+// La música es un archivo aparte que se mantiene sincronizado con la voz y baja cuando hablas.
+const ENV="11111110111111110001111111110011111111011101110111011101100111111110111110111011101111110110110001111011111011111100111111101111111111111111000111111110111101111000000000001111111110111111011111101111110111111001110000011100111011101100001110110110111111011001101110110010000110001110110111011000110111111011011011001101110110100001111110111111110000000000000000000000000000000000000000000000000000000000000000000000000000000000001111111000000000000111111111001111100111111110011110011111101111111100000000000011111011111111111011111101111111000111110011111110111110111111111111011111110000000000000000000000011111110111111110111111111110111111000000000000000011111111000001111101111111110111110111111011111111111111111100000000000000000000000111111111111111110000000000000000111111111111111111111111111111111100000000000111110111111110111011101111011110111111011011101111110000000000000000000000000000011111011111110111111011111000000000000000000011111111110000011110111110111110011111111111110111111011111001110011100000000000000000000000111101111000000000000000000011111110111111111111111011111111000000000001111101111111101111011110111101111101111111101111111000000000000000000000001111111101101110011110000000000000000000000001111110111111011101111111111110111111011001111110111111000000000000000111110000011111011110111011111111111111111011111111111000000000000000000000001111110111111111111011011101100111111111000000000000000000001111100000111111011111111011111111111111111111001111110011111111111110000000000000000000000011111110111111011111111110111111001111111111111000000000000000000011111100000111111110111111011111110111111110111111100111011111100000000000000000000000111111110111111110011111111100000000000000000000111111110000011111001111100111111101111111001111111111011110110011100000000000000000001111110111111101111111110111111100000000000000000000000000000111111101111011111111101111111111111111111001111011111000000000000000000000001111111011111110111110011100111001110000000000000000000000000000000000001111111111101110111110111011110111111111011110000000000000000000011111101111000111100111111110011110011111111111011111111011111110000011110001111011110000000000001111111000000000001111111000000000001111100000000000000000001111100000001111110111111110000000011111101111111101111000000000011111101111111111100000000";
+const mus=document.getElementById('music');
+let ctx=null,musicOut=null,duck=null,lastDuck=1;
+function initAudio(){
+  if(ctx)return;
+  const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
+  try{ctx=new AC();const src=ctx.createMediaElementSource(mus);duck=ctx.createGain();musicOut=ctx.createGain();musicOut.gain.value=+$('vMusic').value*0.7;src.connect(duck);duck.connect(musicOut);musicOut.connect(ctx.destination);}
+  catch(e){ctx=null;mus.volume=+$('vMusic').value*0.7;}
+}
+function syncMusic(force){
+  if(!mus)return;const d=Math.abs(mus.currentTime-audio.currentTime);
+  if(force||d>0.35){try{mus.currentTime=audio.currentTime;}catch(e){}}
+}
+function updateDuck(){
+  const i=Math.floor((audio.currentTime||0)*2);const target=ENV[i]==='1'?0.45:1;
+  if(target!==lastDuck){lastDuck=target;if(duck&&ctx)duck.gain.setTargetAtTime(target,ctx.currentTime,target<1?0.6:1.8);}
+  if(!audio.paused)syncMusic(false);
+}
+$('vMusic').oninput=e=>{const v=+e.target.value*0.7;if(musicOut)musicOut.gain.setTargetAtTime(v,ctx.currentTime,0.1);else mus.volume=Math.min(1,v);};
+$('vVoice').oninput=e=>{audio.volume=+e.target.value;};
+
+// ---------- reproducción
+const playIcon=$('playIcon');
+function setIcon(){const p=!audio.paused;playIcon.innerHTML=p?'<path d="M7 5h4v14H7zm6 0h4v14h-4z"/>':'<path d="M8 5v14l11-7z"/>';$('play').setAttribute('aria-label',p?'Pausar':'Reproducir');}
+async function play(){
+  initAudio();
+  try{if(ctx&&ctx.state!=='running')await ctx.resume();}catch(e){}
+  try{await audio.play();}catch(e){$('err').hidden=false;return;}
+  $('cover').hidden=true;
+  if(musicOut&&ctx)musicOut.gain.setTargetAtTime(+$('vMusic').value*0.7,ctx.currentTime,0.3);
+  syncMusic(true);mus.play().catch(()=>{});
+}
+function pause(){audio.pause();}
+$('bigplay').onclick=play;
+$('play').onclick=()=>audio.paused?play():pause();
+$('back').onclick=()=>seek(audio.currentTime-15);
+audio.addEventListener('play',setIcon);audio.addEventListener('pause',()=>{setIcon();if(!audio.ended)mus.pause();});
+audio.addEventListener('seeked',()=>syncMusic(true));
+audio.addEventListener('error',()=>{$('err').hidden=false;});
+audio.addEventListener('ended',()=>{setIcon();if(ctx&&duck){duck.gain.setTargetAtTime(1,ctx.currentTime,1);musicOut.gain.setTargetAtTime(0,ctx.currentTime+6,2);}setTimeout(()=>mus.pause(),15000);});
+function seek(t,autoplay){audio.currentTime=Math.min(END-0.5,Math.max(0,t));if(autoplay&&audio.paused)play();}
+$('full').onclick=()=>{const s=$('stage');try{if(document.fullscreenElement)document.exitFullscreen();else s.requestFullscreen().catch(()=>{});}catch(e){}};
+
+// barra de progreso
+const track=$('track');let dragging=false;
+function posFrom(e){const r=track.getBoundingClientRect();return Math.min(1,Math.max(0,(e.clientX-r.left)/r.width))*END;}
+track.addEventListener('pointerdown',e=>{dragging=true;track.setPointerCapture(e.pointerId);seek(posFrom(e));});
+track.addEventListener('pointermove',e=>{if(dragging)seek(posFrom(e));});
+track.addEventListener('pointerup',()=>dragging=false);
+track.addEventListener('keydown',e=>{if(e.key==='ArrowRight'){seek(audio.currentTime+10);e.preventDefault();}if(e.key==='ArrowLeft'){seek(audio.currentTime-10);e.preventDefault();}});
+document.addEventListener('keydown',e=>{if(e.code==='Space'&&!e.target.closest('button,input,.track')){e.preventDefault();audio.paused?play():pause();}});
+
+// ---------- textos (cada frase aparece en su segundo)
+let curK=-1,curL=-1;const lineEl=$('line'),nameEl=$('chapName');
+function updateText(t){
+  const k=sceneAt(t),s=SC[k];let li=0;for(let i=0;i<s.l.length;i++)if(t>=s.l[i][0]-0.3)li=i;
+  if(k!==curK){curK=k;nameEl.textContent=s.n;chapBtns.forEach((b,i)=>b.setAttribute('aria-current',i===k));}
+  if(k*20+li!==curL){curL=k*20+li;lineEl.classList.add('out');setTimeout(()=>{lineEl.innerHTML=s.l[li][1];lineEl.classList.remove('out');},700);}
+}
+
+// ---------- escenas en canvas: una escalera de piedra clara que sube hacia una luz cálida
+const cv=$('scene'),g=cv.getContext('2d');let W=0,H=0,U=0,DPR=1;
+function size(){DPR=Math.min(2,window.devicePixelRatio||1);const r=cv.getBoundingClientRect();W=Math.max(1,r.width);H=Math.max(1,r.height);U=Math.min(W,H);cv.width=W*DPR;cv.height=H*DPR;g.setTransform(DPR,0,0,DPR,0,0);}
+addEventListener('resize',size);size();
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const rnd=(a=>()=>(a=(a*16807)%2147483647)/2147483647)(31);
+const stars=Array.from({length:120},()=>({x:rnd(),y:rnd()*.7,s:rnd()*1.3+.3,tw:rnd()*6}));
+const fog=Array.from({length:60},()=>({x:rnd(),y:rnd(),s:rnd()*2+.6,v:rnd()*.5+.2,ph:rnd()*6}));
+const motes=Array.from({length:50},()=>({x:rnd(),y:rnd(),s:rnd()*1.6+.4,v:rnd()*.6+.2,ph:rnd()*6}));
+const ease=x=>x<0?0:x>1?1:x*x*(3-2*x);
+const seg=(p,a,b)=>ease((p-a)/(b-a));
+const mix=(a,b,m)=>a+(b-a)*m;
+function rgb(a,b,m){return 'rgb('+[0,1,2].map(i=>Math.round(mix(a[i],b[i],m))).join(',')+')';}
+function glow(x,y,r,col,a){if(r<=0||a<=0)return;const gr=g.createRadialGradient(x,y,0,x,y,r);gr.addColorStop(0,col.replace('A',a));gr.addColorStop(1,col.replace('A',0));g.fillStyle=gr;g.beginPath();g.arc(x,y,r,0,7);g.fill();}
+function sky(top,bot){const s=g.createLinearGradient(0,0,0,H);s.addColorStop(0,top);s.addColorStop(1,bot);g.fillStyle=s;g.fillRect(0,0,W,H);}
+const GOLD='rgba(255,214,150,A)',WARM='rgba(255,190,130,A)',PALE='rgba(246,239,230,A)',CALM='rgba(160,190,220,A)';
+// escalones: 0 = el pie de la escalera; 1…11 = emociones, de las que más pesan a la paz
+const STEP=[['',[70,70,84]],['vergüenza',[74,64,88]],['culpa',[78,70,96]],['tristeza',[68,82,110]],['miedo',[74,90,114]],['enojo',[122,74,72]],
+  ['coraje',[176,112,74]],['neutralidad',[154,154,144]],['aceptación',[143,176,160]],['amor',[224,154,154]],['alegría',[240,192,112]],['paz',[246,230,200]]];
+function starfield(a,T){if(a<=0)return;stars.forEach(st=>{g.fillStyle=`rgba(246,239,230,${a*(.3+.35*Math.sin(T*.8+st.tw))})`;g.fillRect(st.x*W,st.y*H,st.s,st.s);});}
+function bgFor(L){const m=L/11;sky(rgb([14,16,28],[120,96,90],m),rgb([40,38,56],[255,206,160],m));}
+// dibuja la escalera vista de lado, con la cámara centrada en el nivel L
+function stairs(L,T,z,you){
+  const sw=U*.2*z,sh=U*.11*z,ox=W*.5-L*sw,oy=H*.66+L*sh;
+  const top=[ox+12*sw,oy-12*sh];
+  glow(top[0],top[1],U*(.55+.05*Math.sin(T*.5)),GOLD,.25+.4*(L/11));glow(top[0],top[1],U*.14,PALE,.5);
+  for(let i=0;i<=11;i++){
+    const x=ox+i*sw,y=oy-i*sh,c=STEP[i][1],near=Math.max(0,1-Math.abs(i-L));
+    const lit=.55+.45*(i/11);
+    g.fillStyle=`rgb(${c.map(v=>Math.round(v*lit)).join(',')})`;g.fillRect(x,y,sw+1,H-y+1);
+    g.fillStyle=`rgba(255,240,220,${.12+.4*near+.2*(i/11)})`;g.fillRect(x,y,sw+1,Math.max(2,sh*.08));
+    g.fillStyle='rgba(0,0,0,.18)';g.fillRect(x,y+sh*.08,2,H);
+    if(i>0&&z>.6){g.font=`${Math.round(U*.026*z)}px Figtree,system-ui,sans-serif`;g.textAlign='center';g.fillStyle=`rgba(255,244,230,${.22+.55*near})`;g.fillText(STEP[i][0],x+sw/2,y+sh*.55);}
+  }
+  if(you!=null){const fl=Math.floor(you),fr=you-fl,hop=Math.sin(Math.PI*fr)*sh*.9;
+    const x=ox+you*sw+sw*.5,y=oy-fl*sh-ease(fr)*sh-hop-U*.035*z;
+    glow(x,y,U*.12*z,GOLD,.45);g.fillStyle='rgba(255,246,232,.95)';g.beginPath();g.arc(x,y,U*.018*z,0,7);g.fill();}
+}
+function fogLayer(a,T){if(a<=0)return;fog.forEach(f=>{const x=((f.x+T*f.v*.004)%1)*W,y=H*(.55+.45*f.y)+Math.sin(T*.3+f.ph)*8;g.fillStyle=`rgba(180,180,200,${a*.25})`;g.beginPath();g.arc(x,y,f.s*U*.01,0,7);g.fill();});}
+function risingMotes(a,T,col){if(a<=0)return;motes.forEach(m=>{const f=((T*m.v*.04+m.ph)%1);g.fillStyle=col.replace('A',a*(1-f)*.6);g.beginPath();g.arc(m.x*W,H*(1-f),m.s,0,7);g.fill();});}
+// respiración 4·6·4: v = tamaño (0…1) y fase (0 toma aire, 1 suelta, 2 sin aire)
+function breath(t){
+  for(const q of BR){if(t>=q[0]-.2&&t<q[3]){if(t<q[1])return{v:ease((t-q[0]+.2)/(q[1]-q[0])),ph:0};if(t<q[2])return{v:1-ease((t-q[1])/(q[2]-q[1])),ph:1};return{v:0,ph:2};}}
+  if(t>=FREE[0]&&t<FREE[1]){const c=(t-FREE[0])%14;if(c<4)return{v:ease(c/4),ph:0};if(c<10)return{v:1-ease((c-4)/6),ph:1};return{v:0,ph:2};}
+  return null;}
+function levelAt(k,lt){// nivel de la escalera en cada capítulo, subiendo en los primeros segundos
+  if(k<=2)return 0;if(k>=14)return 11;const s0=SC[k].t;return (k-3)+ease((lt-s0)/6);}
+function scene(k,p,T,lt){
+  const cx=W/2,cy=H*.44,br=.5+.5*Math.sin(T*2*Math.PI/10);
+  if(k===0){// la escalera completa, vista desde lejos
+    bgFor(1.5);starfield(.6,T);const z=.42+.04*p;stairs(5.5,T,z,null);fogLayer(.6,T);
+    const sh=U*.11*z;glow(W*.5-5.5*U*.2*z+12*U*.2*z,H*.66+5.5*sh-12*sh,U*.08,PALE,.25+.1*br);return;}
+  if(k===1){// respiración: un círculo que se llena, se vacía y descansa vacío
+    sky('#0d1220','#232a40');starfield(.5,T);const b=breath(lt),on=!!b,v=on?b.v:.12+.06*br,R=U*(.07+.2*v);
+    glow(cx,cy,R*2.6,CALM,.1+.18*v);glow(cx,cy,R*1.3,GOLD,.15+.3*v);g.fillStyle=`rgba(255,236,210,${.1+.22*v})`;g.beginPath();g.arc(cx,cy,R,0,7);g.fill();
+    g.strokeStyle=`rgba(255,236,214,${.3+.4*v})`;g.lineWidth=2;g.beginPath();g.arc(cx,cy,R,0,7);g.stroke();
+    if(on&&b.ph===2){g.setLineDash([4,8]);g.strokeStyle='rgba(200,220,240,.55)';g.beginPath();g.arc(cx,cy,U*.27,0,7);g.stroke();g.setLineDash([]);}
+    const lab=['toma aire','suelta','sin aire'];g.font=`${Math.round(U*.028)}px Figtree,system-ui,sans-serif`;g.textAlign='center';
+    lab.forEach((s,i)=>{const x=cx+(i-1)*U*.26,y=cy+U*.34;g.fillStyle=on&&b.ph===i?'rgba(255,226,180,.95)':'rgba(246,239,230,.22)';g.fillText(s,x,y);});
+    return;}
+  if(k<=13){// subir la escalera, un escalón a la vez
+    const L=levelAt(k,lt);bgFor(L);starfield(.6*(1-L/11),T);stairs(L,T,1,L);
+    fogLayer(Math.max(0,1-L/5)*.9,T);risingMotes(seg(L,5,11),T,GOLD);
+    if(k===13){glow(cx,H*.3,U*(.5+.05*br),PALE,.18*seg(lt,SC[13].t,SC[13].t+10));}
+    return;}
+  if(k===14){// el gesto: una mano que sube del vientre al centro del pecho
+    sky('#1a1626','#4a3a44');starfield(.3,T);const px=cx,belly=H*.74,chest=H*.42;
+    g.strokeStyle='rgba(255,236,220,.18)';g.lineWidth=2;g.beginPath();g.moveTo(px,H*.86);g.lineTo(px,H*.3);g.stroke();
+    for(let i=1;i<=11;i++){const y=mix(belly,chest,i/11);g.fillStyle=`rgba(${STEP[i][1].join(',')},.55)`;g.fillRect(px-U*.03,y,U*.06,2);}
+    const m=seg(lt,S.gest0,S.gest1),rep=lt>S.gest1+4&&lt<S.aff0?seg((lt-S.gest1-4)%12,0,6):1;const y=mix(belly,chest,lt<S.aff0?Math.min(m,rep):m);
+    glow(px,y,U*(.14+.03*br),GOLD,.6);g.fillStyle='rgba(255,246,232,.95)';g.beginPath();g.arc(px,y,U*.02,0,7);g.fill();
+    AFF.forEach((a,i)=>{const r=seg(lt,a,a+3);if(r>0){g.strokeStyle=WARM.replace('A',.4*r);g.lineWidth=1.5;g.beginPath();g.arc(px,chest,U*(.18+i*.06)*r,0,7);g.stroke();}});
+    const dn=seg(lt,S.down,S.down+5);if(dn>0){g.fillStyle=`rgba(20,18,30,${.4*dn})`;g.fillRect(0,0,W,H);}
+    return;}
+  // volver: amanece sobre la escalera
+  const d=seg(lt,S.back,END);sky(rgb([60,52,70],[150,170,200],d),rgb([200,150,120],[255,226,190],d));stairs(9+2*d,T,.7,null);risingMotes(.6,T,PALE);
+}
+function frame(now){
+  const T=reduce?0:now/1000;const t=audio.currentTime||0;const k=sceneAt(t);const s0=SC[k].t;const p=(t-s0)/(sceneEnd(k)-s0);
+  g.globalAlpha=1;scene(k,p,T,t);
+  const into=t-s0;const climb=k>=3&&k<=13;// al subir escalones la cámara se mueve sola, sin fundido
+  if(k>0&&!climb&&into<4){g.globalAlpha=1-ease(into/4);scene(k-1,1,T,s0-0.01);g.globalAlpha=1;}
+  const f=t/END*100;$('fill').style.width=f+'%';$('knob').style.left=f+'%';track.setAttribute('aria-valuenow',Math.round(t));
+  $('time').textContent=fmt(t)+' / '+fmt(END);
+  updateText(t);updateDuck();
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+})();
+</script>
+
+
+</body></html>

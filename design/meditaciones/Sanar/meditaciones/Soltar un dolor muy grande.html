@@ -1,0 +1,300 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<meta charset="utf-8">
+<title>Soltar un dolor muy grande</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Figtree:wght@400;500;600&display=swap">
+<style>
+/* Layout: una pantalla 16:9 que pinta escenas en canvas siguiendo la voz grabada; debajo, controles, mezcla de volumen y capítulos. Un mar al atardecer donde una piedra caliente se enfría y descansa. */
+:root{
+  --night:#0b1620;
+  --dusk:#12222e;
+  --mist:#2b4352;
+  --linen:#f6efe6;
+  --haze:#a9bcc4;
+  --ember:#f0a074;
+  --sage:#f2b48a;
+  --display:"Instrument Serif","Iowan Old Style",Georgia,serif;
+  --body:"Figtree","Segoe UI",system-ui,sans-serif;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{background:var(--night);color:var(--linen)}
+body{font-family:var(--body);font-size:16px;line-height:1.55;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:24px 40px}
+.wrap{max-width:1080px;margin:0 auto;display:flex;flex-direction:column;gap:16px}
+header{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+h1{font-family:var(--display);font-weight:400;font-size:clamp(28px,4vw,40px);margin:0;line-height:1.1}
+h1 em{color:var(--sage)}
+.eyebrow{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--haze)}
+
+.stage{position:relative;width:100%;aspect-ratio:16/9;border-radius:14px;overflow:hidden;background:var(--dusk);border:1px solid var(--mist)}
+@media (max-width:640px){.stage{aspect-ratio:4/5}}
+.stage:fullscreen{border-radius:0;border:0;aspect-ratio:auto}
+canvas#scene{position:absolute;inset:0;width:100%;height:100%;display:block}
+.overlay{position:absolute;left:0;right:0;bottom:0;padding:clamp(16px,4vw,44px);display:flex;flex-direction:column;gap:6px;pointer-events:none;background:linear-gradient(to top,#08121a99,transparent)}
+.chap-name{font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--haze);transition:opacity 1.2s}
+.line{font-family:var(--display);font-size:clamp(24px,3.6vw,44px);line-height:1.12;max-width:24ch;text-wrap:balance;transition:opacity 1.4s ease, transform 1.4s ease;text-shadow:0 2px 18px #0008}
+.line.out{opacity:0;transform:translateY(6px)}
+.line em{color:var(--sage)}
+
+.cover{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;text-align:center;padding:24px;background:radial-gradient(circle at 50% 45%,#5a3a44cc 0%,#08121ae6 70%)}
+.cover h2{font-family:var(--display);font-weight:400;font-size:clamp(34px,6vw,64px);margin:0;line-height:1}
+.cover h2 em{color:var(--sage)}
+.cover p{margin:0;color:var(--haze);max-width:46ch;font-size:15px}
+.bigplay{display:flex;align-items:center;gap:10px;background:var(--linen);color:var(--night);border:0;border-radius:999px;padding:13px 24px 13px 18px;font:inherit;font-weight:600;cursor:pointer;box-shadow:0 10px 30px #0007}
+.bigplay svg{width:20px;height:20px}
+.bigplay:focus-visible{outline:3px solid var(--sage);outline-offset:3px}
+.err{color:var(--ember);font-size:14px}
+[hidden]{display:none!important}
+
+.bar{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.ctl{width:42px;height:42px;border-radius:50%;border:1px solid var(--mist);background:var(--dusk);color:var(--linen);display:grid;place-items:center;cursor:pointer;flex:none}
+.ctl svg{width:18px;height:18px}
+.ctl:focus-visible{outline:2px solid var(--sage);outline-offset:2px}
+.track{position:relative;flex:1 1 260px;height:28px;cursor:pointer;min-width:0}
+.track .rail{position:absolute;left:0;right:0;top:12px;height:4px;border-radius:2px;background:var(--mist)}
+.track .fill{position:absolute;left:0;top:12px;height:4px;border-radius:2px;background:var(--linen);width:0}
+.track .tick{position:absolute;top:8px;width:2px;height:12px;background:var(--night);border-radius:1px}
+.track .knob{position:absolute;top:7px;width:14px;height:14px;margin-left:-7px;border-radius:50%;background:var(--linen);left:0}
+.track:focus-visible{outline:2px solid var(--sage);outline-offset:4px;border-radius:4px}
+.time{font-variant-numeric:tabular-nums;font-size:13px;color:var(--haze);min-width:96px;text-align:right}
+
+.mix{display:flex;gap:20px;flex-wrap:wrap;font-size:14px;color:var(--haze)}
+.mix label{display:flex;align-items:center;gap:10px}
+.mix input[type=range]{width:130px;accent-color:var(--sage)}
+
+.chapters{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0;padding:0;list-style:none}
+@media (max-width:760px){.chapters{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:420px){.chapters{grid-template-columns:1fr}}
+.chapters button{width:100%;text-align:left;display:flex;gap:12px;align-items:baseline;background:none;border:0;border-top:1px solid var(--mist);color:var(--haze);font:inherit;font-size:14px;padding:10px 2px;cursor:pointer}
+.chapters button b{font-weight:500;color:var(--linen)}
+.chapters button span{font-variant-numeric:tabular-nums;font-size:12px;min-width:38px}
+.chapters button[aria-current="true"]{border-top-color:var(--sage)}
+.chapters button[aria-current="true"] b{color:var(--sage)}
+.chapters button:focus-visible{outline:2px solid var(--sage);outline-offset:2px}
+.note{font-size:13px;color:var(--haze);border-top:1px solid var(--mist);padding-top:12px}
+@media (prefers-reduced-motion:reduce){*{transition-duration:.01ms!important}}
+</style>
+
+<div class="wrap">
+  <header>
+    <h1>Soltar un dolor <em>muy grande</em></h1>
+    <span class="eyebrow">Meditación guiada · 12 min · sonido del mar</span>
+  </header>
+
+  <div class="stage" id="stage">
+    <canvas id="scene"></canvas>
+    <div class="overlay" aria-live="polite">
+      <span class="chap-name" id="chapName">Un lugar para el dolor</span>
+      <div class="line" id="line">Soltar un dolor <em>muy grande</em>.</div>
+    </div>
+    <div class="cover" id="cover">
+      <h2>Soltar un dolor <em>muy grande</em></h2>
+      <p>Siéntate o acuéstate como te resulte más cómodo, usa audífonos si puedes y deja que la voz te guíe. No la escuches mientras conduces.</p>
+      <button class="bigplay" id="bigplay"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>Comenzar</button>
+      <span class="err" id="err" hidden>No se pudo cargar el audio. Recarga la página para intentarlo de nuevo.</span>
+    </div>
+  </div>
+
+  <div class="bar">
+    <button class="ctl" id="back" aria-label="Retroceder 15 segundos"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 5V1L7 6l5 5V7a6 6 0 1 1-6 6H4a8 8 0 1 0 8-8z"/></svg></button>
+    <button class="ctl" id="play" aria-label="Reproducir"><svg viewBox="0 0 24 24" fill="currentColor" id="playIcon"><path d="M8 5v14l11-7z"/></svg></button>
+    <div class="track" id="track" tabindex="0" role="slider" aria-label="Posición" aria-valuemin="0" aria-valuemax="724" aria-valuenow="0">
+      <div class="rail"></div><div class="fill" id="fill"></div><div id="ticks"></div><div class="knob" id="knob"></div>
+    </div>
+    <span class="time" id="time">0:00 / 12:04</span>
+    <button class="ctl" id="full" aria-label="Pantalla completa"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M4 4h6v2H6v4H4zm10 0h6v6h-2V6h-4zM4 14h2v4h4v2H4zm14 0h2v6h-6v-2h4z"/></svg></button>
+  </div>
+
+  <div class="mix">
+    <label for="vVoice">Voz <input type="range" id="vVoice" min="0" max="1" step="0.01" value="1"></label>
+    <label for="vMusic">Música <input type="range" id="vMusic" min="0" max="1" step="0.01" value="0.5"></label>
+  </div>
+
+  <ol class="chapters" id="chapters"></ol>
+
+  <p class="note">La música baja sola cuando habla la voz. Toca un capítulo para ir directamente a esa parte.</p>
+</div>
+
+<audio id="voice" src="voz.mp4" preload="auto"></audio>
+<audio id="music" src="musica.mp4" preload="auto"></audio>
+
+<script>
+(function(){
+// Cada capítulo: inicio (s), nombre y frases en pantalla con su segundo exacto.
+const SC=[
+ {t:0, n:"Un lugar para el dolor", l:[[0,"Para cuando el dolor <em>es muy grande</em>."],[18.16,"No tienes que contar <em>lo que pasó</em>."],[34.16,"Acompaña, <em>pero no sustituye a un profesional</em>."],[46.77,"Un lugar tranquilo. <em>Baja los párpados</em>."]]},
+ {t:61.74, n:"Tres tomas de aire", l:[[61.74,"Soltar la tensión <em>del cuerpo</em>."],[86.4,"Uno… dos… tres… <em>y suelta todo</em>."],[103.56,"Una vez más."],[117.86,"Cinco veces más, <em>a tu paso</em>."],[121.4,"Si llegan lágrimas, <em>deja que salgan</em>."],[165.02,"El cuerpo, <em>un poco más suelto</em>."]]},
+ {t:179.72, n:"La piedra en el pecho", l:[[179.72,"Un peso, un nudo, <em>algo que quema</em>."],[196.27,"Una piedra caliente <em>en el centro del pecho</em>."],[230.65,"Te veo. <em>Sé que estás aquí</em>."]]},
+ {t:254.89, n:"El camino al mar", l:[[254.89,"Un sendero de arena <em>al atardecer</em>."],[269.29,"Llevas la piedra <em>entre tus manos</em>."],[291.93,"Las olas llegan… <em>y se van</em>."]]},
+ {t:320.83, n:"Lo que guarda la piedra", l:[[320.83,"Lo que guarda <em>esta piedra</em>."],[328.8,"Las palabras que <em>no alcanzaste a decir</em>."],[361.13,"Pesa tanto porque <em>fue importante</em>."]]},
+ {t:375.34, n:"Dejarla en el agua", l:[[375.34,"El agua tibia <em>te sostiene</em>."],[396.79,"Deja la piedra <em>con cuidado</em>."],[411.13,"Se enfría, <em>se vuelve liviana</em>."],[444.25,"Ya no está en tu pecho. <em>Puede descansar</em>."]]},
+ {t:466.25, n:"Sentir lo que llegue", l:[[466.25,"Lágrimas, un suspiro, <em>un silencio nuevo</em>."]]},
+ {t:500.58, n:"La luz en el pecho", l:[[500.58,"Cada ola se lleva <em>un poco más</em>."],[524.41,"Una luz tibia, <em>donde estaba la piedra</em>."]]},
+ {t:553.79, n:"Lo que necesitas", l:[[553.79,"¿Qué necesitas <em>hoy</em>?"],[589.82,"Hoy lo vas a cuidar <em>un poco más</em>."]]},
+ {t:600.09, n:"Tu gesto", l:[[600.09,"Una mano abierta <em>sobre el pecho</em>."],[624.22,"Di conmigo por dentro."],[628.11,"Mi dolor es verdadero, <em>y lo dejo descansar</em>."],[638.41,"No tengo que cargarlo todo <em>en el cuerpo</em>."],[647.47,"Me permito sentir, <em>y me permito sanar</em>."],[656.66,"El mar sostiene <em>lo que ya no puedo cargar</em>."]]},
+ {t:676.37, n:"Volver", l:[[676.37,"Con los pasos <em>más livianos</em>."],[689.47,"El apoyo <em>debajo de tu cuerpo</em>."],[713.87,"Cuando quieras, <em>abre los ojos</em>."],[717.1,"Y hoy, trátate <em>con mucha ternura</em>."]]}
+];
+const BR=[[87.4,89.4,93.4,94.4,100.6],[107.05,109.55,112.05,112.8,117.4]];
+const FREE=[124.4,164.0];
+const AFF=[628.11,638.41,647.47,656.66];
+const S={stone:196.27,hand:222.7,path:254.89,shore:291.93,drop:400.8,cool0:411.13,cool1:425.1,sink0:417.1,sink1:444.25,rest:444.25,chest:524.41,back:676.37};
+const END=724.77;
+const audio=document.getElementById('voice');
+const $=id=>document.getElementById(id);
+const fmt=s=>{s=Math.max(0,Math.floor(s));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0');};
+
+// capítulos + marcas
+const list=$('chapters'),ticks=$('ticks');
+const chapBtns=SC.map((s,i)=>{const li=document.createElement('li');const b=document.createElement('button');b.innerHTML='<span>'+fmt(s.t)+'</span><b>'+s.n+'</b>';b.onclick=()=>seek(s.t+0.05,true);li.appendChild(b);list.appendChild(li);
+  if(i>0){const t=document.createElement('div');t.className='tick';t.style.left=(s.t/END*100)+'%';ticks.appendChild(t);}return b;});
+
+function sceneAt(t){let k=0;for(let i=0;i<SC.length;i++)if(t>=SC[i].t)k=i;return k;}
+function sceneEnd(k){return k<SC.length-1?SC[k+1].t:END;}
+
+// ---------- audio / música
+// La voz suena directa desde su elemento <audio>, sin procesamiento.
+// La música es un archivo aparte que se mantiene sincronizado con la voz y baja cuando hablas.
+const ENV="111111110111100111110111100111111000111110011110001111111001111110001111110111111101111111000011110111111110011100000000000011111110001111111111101111110011111101111011100000011000011100011011111011111100000111000011000110001101110000001111111001111110000000000000000000000000000000000000000000000000000000000000000000000000000000111111110011111111000000000001111110111111110011110011001110000111111110011111111100011110111001111011101111000000000000000000000001111111110111110011100110011110000000000000000000111111111001111011111000000001111110110011111111011111111110000000000000001110111101111111101100111111111111000000000000000000000000111111011111110111111011111111111110111111111111111000000000000000000000000000001111111111111100000000000000011111011111101111111111111110111111000000001111111111011101100000000000111101111111011111011110111111111111100000000000000000000000000000011111111111111111111101100000000000000000000111111111011101111111011111111111000000000000000000000000000000000001111111111111111111111111011100000000000000000001111111111111111110111111111011111100000000000000000000000011111110111001111001111101111111111110111100000000000000000000000000000011111111100000000000111111111111111111011110111110111111011011100000011110001111101111000000000001111111000000000001111111000000000001111111110000000000000000000111110000000111110111111101111100000001111110111110000000000111111101111011111000000000111110011111100000000";
+const mus=document.getElementById('music');
+let ctx=null,musicOut=null,duck=null,lastDuck=1;
+function initAudio(){
+  if(ctx)return;
+  const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
+  try{ctx=new AC();const src=ctx.createMediaElementSource(mus);duck=ctx.createGain();musicOut=ctx.createGain();musicOut.gain.value=+$('vMusic').value*0.7;src.connect(duck);duck.connect(musicOut);musicOut.connect(ctx.destination);}
+  catch(e){ctx=null;mus.volume=+$('vMusic').value*0.7;}
+}
+function syncMusic(force){
+  if(!mus)return;const d=Math.abs(mus.currentTime-audio.currentTime);
+  if(force||d>0.35){try{mus.currentTime=audio.currentTime;}catch(e){}}
+}
+function updateDuck(){
+  const i=Math.floor((audio.currentTime||0)*2);const target=ENV[i]==='1'?0.45:1;
+  if(target!==lastDuck){lastDuck=target;if(duck&&ctx)duck.gain.setTargetAtTime(target,ctx.currentTime,target<1?0.6:1.8);}
+  if(!audio.paused)syncMusic(false);
+}
+$('vMusic').oninput=e=>{const v=+e.target.value*0.7;if(musicOut)musicOut.gain.setTargetAtTime(v,ctx.currentTime,0.1);else mus.volume=Math.min(1,v);};
+$('vVoice').oninput=e=>{audio.volume=+e.target.value;};
+
+// ---------- reproducción
+const playIcon=$('playIcon');
+function setIcon(){const p=!audio.paused;playIcon.innerHTML=p?'<path d="M7 5h4v14H7zm6 0h4v14h-4z"/>':'<path d="M8 5v14l11-7z"/>';$('play').setAttribute('aria-label',p?'Pausar':'Reproducir');}
+async function play(){
+  initAudio();
+  try{if(ctx&&ctx.state!=='running')await ctx.resume();}catch(e){}
+  try{await audio.play();}catch(e){$('err').hidden=false;return;}
+  $('cover').hidden=true;
+  if(musicOut&&ctx)musicOut.gain.setTargetAtTime(+$('vMusic').value*0.7,ctx.currentTime,0.3);
+  syncMusic(true);mus.play().catch(()=>{});
+}
+function pause(){audio.pause();}
+$('bigplay').onclick=play;
+$('play').onclick=()=>audio.paused?play():pause();
+$('back').onclick=()=>seek(audio.currentTime-15);
+audio.addEventListener('play',setIcon);audio.addEventListener('pause',()=>{setIcon();if(!audio.ended)mus.pause();});
+audio.addEventListener('seeked',()=>syncMusic(true));
+audio.addEventListener('error',()=>{$('err').hidden=false;});
+audio.addEventListener('ended',()=>{setIcon();if(ctx&&duck){duck.gain.setTargetAtTime(1,ctx.currentTime,1);musicOut.gain.setTargetAtTime(0,ctx.currentTime+6,2);}setTimeout(()=>mus.pause(),15000);});
+function seek(t,autoplay){audio.currentTime=Math.min(END-0.5,Math.max(0,t));if(autoplay&&audio.paused)play();}
+$('full').onclick=()=>{const s=$('stage');try{if(document.fullscreenElement)document.exitFullscreen();else s.requestFullscreen().catch(()=>{});}catch(e){}};
+
+// barra de progreso
+const track=$('track');let dragging=false;
+function posFrom(e){const r=track.getBoundingClientRect();return Math.min(1,Math.max(0,(e.clientX-r.left)/r.width))*END;}
+track.addEventListener('pointerdown',e=>{dragging=true;track.setPointerCapture(e.pointerId);seek(posFrom(e));});
+track.addEventListener('pointermove',e=>{if(dragging)seek(posFrom(e));});
+track.addEventListener('pointerup',()=>dragging=false);
+track.addEventListener('keydown',e=>{if(e.key==='ArrowRight'){seek(audio.currentTime+10);e.preventDefault();}if(e.key==='ArrowLeft'){seek(audio.currentTime-10);e.preventDefault();}});
+document.addEventListener('keydown',e=>{if(e.code==='Space'&&!e.target.closest('button,input,.track')){e.preventDefault();audio.paused?play():pause();}});
+
+// ---------- textos (cada frase aparece en su segundo)
+let curK=-1,curL=-1;const lineEl=$('line'),nameEl=$('chapName');
+function updateText(t){
+  const k=sceneAt(t),s=SC[k];let li=0;for(let i=0;i<s.l.length;i++)if(t>=s.l[i][0]-0.3)li=i;
+  if(k!==curK){curK=k;nameEl.textContent=s.n;chapBtns.forEach((b,i)=>b.setAttribute('aria-current',i===k));}
+  if(k*20+li!==curL){curL=k*20+li;lineEl.classList.add('out');setTimeout(()=>{lineEl.innerHTML=s.l[li][1];lineEl.classList.remove('out');},700);}
+}
+
+// ---------- escenas en canvas: el mar al atardecer y una piedra que se enfría
+const cv=$('scene'),g=cv.getContext('2d');let W=0,H=0,U=0,DPR=1;
+function size(){DPR=Math.min(2,window.devicePixelRatio||1);const r=cv.getBoundingClientRect();W=Math.max(1,r.width);H=Math.max(1,r.height);U=Math.min(W,H);cv.width=W*DPR;cv.height=H*DPR;g.setTransform(DPR,0,0,DPR,0,0);}
+addEventListener('resize',size);size();
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const rnd=(a=>()=>(a=(a*16807)%2147483647)/2147483647)(23);
+const stars=Array.from({length:140},()=>({x:rnd(),y:rnd()*.5,s:rnd()*1.3+.3,tw:rnd()*6}));
+const motes=Array.from({length:40},()=>({x:rnd(),y:rnd(),s:rnd()*1.6+.4,v:rnd()*.6+.2,ph:rnd()*6}));
+const bub=Array.from({length:24},()=>({x:rnd()-.5,ph:rnd(),s:rnd()*.006+.003}));
+const ease=x=>x<0?0:x>1?1:x*x*(3-2*x);
+const seg=(p,a,b)=>ease((p-a)/(b-a));
+const mix=(a,b,m)=>a+(b-a)*m;
+function rgb(a,b,m){return 'rgb('+[0,1,2].map(i=>Math.round(mix(a[i],b[i],m))).join(',')+')';}
+function glow(x,y,r,col,a){if(r<=0||a<=0)return;const gr=g.createRadialGradient(x,y,0,x,y,r);gr.addColorStop(0,col.replace('A',a));gr.addColorStop(1,col.replace('A',0));g.fillStyle=gr;g.beginPath();g.arc(x,y,r,0,7);g.fill();}
+function sky(top,bot,hy){const s=g.createLinearGradient(0,0,0,hy||H);s.addColorStop(0,top);s.addColorStop(1,bot);g.fillStyle=s;g.fillRect(0,0,W,hy||H);}
+const CORAL='rgba(242,160,120,A)',EMB='rgba(255,140,70,A)',PEACH='rgba(255,214,170,A)',SEA='rgba(120,190,205,A)',PALE='rgba(246,239,230,A)';
+function starfield(a,T){if(a<=0)return;stars.forEach(st=>{g.fillStyle=`rgba(246,239,230,${a*(.3+.35*Math.sin(T*.8+st.tw))})`;g.fillRect(st.x*W,st.y*H,st.s,st.s);});}
+function sea(hy,T,light,sunX){// mar con olas suaves y un camino de luz del sol
+  const s=g.createLinearGradient(0,hy,0,H);s.addColorStop(0,rgb([40,70,92],[150,120,120],light));s.addColorStop(1,rgb([8,22,34],[40,52,70],light));g.fillStyle=s;g.fillRect(0,hy,W,H-hy);
+  for(let i=0;i<26;i++){const f=i/26,y=hy+(H-hy)*f*f,amp=U*.004*(1+f*3);g.strokeStyle=`rgba(255,226,200,${(.05+.12*light)*(1-f*.5)})`;g.lineWidth=1+f*1.5;g.beginPath();
+    for(let x=0;x<=W;x+=W/40){const yy=y+Math.sin(x/W*12+T*.6+i)*amp;x?g.lineTo(x,yy):g.moveTo(x,yy);}g.stroke();}
+  if(light>0&&sunX!=null){for(let i=0;i<30;i++){const f=i/30,y=hy+(H-hy)*f;const w=U*(.02+.12*f)*(.6+.4*Math.sin(T*1.3+i));g.fillStyle=`rgba(255,200,150,${.35*light*(1-f*.6)})`;g.fillRect(sunX-w/2,y,w,(H-hy)/30*.5);}}}
+function sun(x,y,r,a){glow(x,y,r*7,'rgba(255,170,120,A)',.4*a);glow(x,y,r*2.2,'rgba(255,214,170,A)',.7*a);g.fillStyle=`rgba(255,236,214,${a})`;g.beginPath();g.arc(x,y,r,0,7);g.fill();}
+function dusk(m){sky(rgb([16,26,48],[70,60,96],m),rgb([60,58,86],[240,150,120],m),H*.58);}
+function stone(x,y,r,heat,T){// piedra redondeada: caliente (naranja) o fría (gris azulado)
+  if(heat>0)glow(x,y,r*3.2,EMB,.45*heat*(.85+.15*Math.sin(T*2)));
+  g.save();g.translate(x,y);g.beginPath();for(let i=0;i<=12;i++){const a=i/12*Math.PI*2,rr=r*(1+.08*Math.sin(i*2.3)+.05*Math.cos(i*1.7));const px=Math.cos(a)*rr*1.2,py=Math.sin(a)*rr*.9;i?g.lineTo(px,py):g.moveTo(px,py);}g.closePath();
+  const gr=g.createRadialGradient(-r*.3,-r*.3,r*.1,0,0,r*1.3);gr.addColorStop(0,rgb([120,130,140],[255,190,120],heat));gr.addColorStop(1,rgb([52,62,74],[180,70,30],heat));g.fillStyle=gr;g.fill();
+  g.strokeStyle=`rgba(255,230,200,${.15+.35*heat})`;g.lineWidth=1.5;g.stroke();g.restore();}
+function steps(n,T){// pisadas en la arena hacia el mar
+  for(let i=0;i<n;i++){const f=i/14;const x=W*(.5+(i%2?.025:-.025)*(1-f*.6)),y=mix(H*.97,H*.66,f);g.fillStyle=`rgba(90,70,60,${.45*(1-f*.5)})`;g.beginPath();g.ellipse(x,y,U*.012*(1-f*.6),U*.02*(1-f*.6),0,0,7);g.fill();}}
+function sand(hy){const s=g.createLinearGradient(0,hy,0,H);s.addColorStop(0,'rgb(176,140,120)');s.addColorStop(1,'rgb(110,84,76)');g.fillStyle=s;g.beginPath();g.moveTo(0,H);g.lineTo(0,hy+U*.03);g.quadraticCurveTo(W*.5,hy-U*.02,W,hy+U*.04);g.lineTo(W,H);g.closePath();g.fill();}
+function breathLevel(t){for(const q of BR){if(t>=q[0]-0.2&&t<q[4]){if(t<q[1])return .33*ease((t-q[0]+.2)/.8);if(t<q[2])return .33+.33*ease((t-q[1])/.8);if(t<q[3])return .66+.34*ease((t-q[2])/.8);return 1-ease((t-q[3])/(q[4]-q[3]));}}
+  if(t>=FREE[0]&&t<FREE[1]){const c=(t-FREE[0])%8;if(c<.8)return .33*ease(c/.8);if(c<1.6)return .33+.33*ease((c-.8)/.8);if(c<2.4)return .66+.34*ease((c-1.6)/.8);return 1-ease((c-2.4)/5.6);}return -1;}
+function scene(k,p,T,lt){
+  const cx=W/2,cy=H*.44,br=.5+.5*Math.sin(T*2*Math.PI/10);
+  switch(k){
+  case 0:{sky('#0d1a2c','#3a3a5a');starfield(.8,T);glow(cx,H*1.05,U*.8,CORAL,.18+.06*br);break;}
+  case 1:{sky('#0c1a26','#1d3442');starfield(.3,T);const v=breathLevel(lt),on=v>=0,lv=on?v:.15+.05*br,R=U*(.08+.2*lv);
+    glow(cx,cy,R*2.6,SEA,.12+.2*lv);glow(cx,cy,R*1.3,PEACH,.2+.35*lv);g.fillStyle=`rgba(255,226,200,${.12+.25*lv})`;g.beginPath();g.arc(cx,cy,R,0,7);g.fill();
+    g.strokeStyle=`rgba(255,230,210,${.3+.4*lv})`;g.lineWidth=2;g.beginPath();g.arc(cx,cy,R,0,7);g.stroke();
+    for(let i=0;i<3;i++){const a=-Math.PI/2+(i-1)*.45,full=on&&v>=.32*(i+1)-.01&&lt<1e9;const x=cx+Math.cos(a)*U*.36,y=cy+Math.sin(a)*U*.36;g.fillStyle=full&&v>(i+1)*.33-.02?'rgba(255,214,170,.9)':'rgba(255,214,170,.18)';g.beginPath();g.arc(x,y,U*.012,0,7);g.fill();}
+    break;}
+  case 2:{sky('#120f1c','#2a1a24');const h=seg(lt,S.stone,S.stone+8);stone(cx,cy+H*.05,U*.09*(.6+.4*h),.6+.4*h,T);
+    const hand=seg(lt,S.hand,S.hand+6);if(hand>0){glow(cx,cy+H*.05,U*.3,PALE,.25*hand);g.strokeStyle=`rgba(255,240,225,${.5*hand})`;g.lineWidth=2;g.beginPath();g.ellipse(cx,cy+H*.05,U*.2,U*.16,0,0,7);g.stroke();}break;}
+  case 3:{const m=.55;dusk(m);starfield(.15,T);sun(W*.62,H*.56,U*.045,.9);sea(H*.58,T,.6,W*.62);sand(H*.72);steps(Math.floor(seg(lt,S.path,S.path+40)*14),T);
+    if(lt<S.shore)stone(W*.5,H*.9,U*.03,1,T);break;}
+  case 4:{sky('#141a2a','#3a2a34');const sx=cx,sy=cy+H*.06;stone(sx,sy,U*.1,1,T);
+    motes.forEach((m,i)=>{const f=((T*m.v*.05+m.ph)%1);const x=sx+(m.x-.5)*U*.5,y=sy-f*U*.45;g.fillStyle=`rgba(255,214,170,${.5*(1-f)})`;g.beginPath();g.arc(x,y,m.s,0,7);g.fill();});break;}
+  case 5:{// la piedra entra al agua, se enfría y baja hasta el fondo
+    const wl=H*.28;sky('#3a3a5e','#d69a86',wl);sun(W*.7,wl-U*.01,U*.035,.8);
+    const w=g.createLinearGradient(0,wl,0,H);w.addColorStop(0,'rgb(60,104,124)');w.addColorStop(1,'rgb(10,28,42)');g.fillStyle=w;g.fillRect(0,wl,W,H-wl);
+    for(let i=0;i<8;i++){const x=((i/8+T*.01)%1)*W;g.fillStyle='rgba(255,236,214,.05)';g.fillRect(x,wl,U*.02,H-wl);}
+    g.fillStyle='rgb(70,62,60)';g.beginPath();g.moveTo(0,H);g.lineTo(0,H*.9);g.quadraticCurveTo(W*.5,H*.86,W,H*.92);g.lineTo(W,H);g.fill();
+    const heat=1-seg(lt,S.cool0,S.cool1),down=seg(lt,S.sink0,S.sink1),inW=seg(lt,S.drop,S.drop+3);
+    const y=mix(wl-U*.08,wl+U*.06,inW)+down*(H*.86-wl-U*.1);stone(cx,y,U*.07,heat,T);
+    if(inW>0&&down<1)bub.forEach(b=>{const f=((T*.25+b.ph)%1);g.strokeStyle=`rgba(220,240,250,${.4*(1-f)*(1-down*.5)})`;g.lineWidth=1;g.beginPath();g.arc(cx+b.x*U*.2,y-f*(y-wl),U*b.s,0,7);g.stroke();});
+    if(lt>S.rest)glow(cx,y,U*.2,SEA,.15*seg(lt,S.rest,S.rest+6));break;}
+  case 6:{dusk(.35);starfield(.3,T);sun(W*.5,H*.6,U*.04,.6);sea(H*.58,T,.4,W*.5);break;}
+  case 7:{const m=.8;dusk(m);sun(cx,H*.57,U*.05,1);sea(H*.58,T,.9,cx);const c=seg(lt,S.chest,S.chest+12);glow(cx,H*.4,U*(.12+.15*c),PEACH,.5*c);break;}
+  case 8:{sky('#0a1424','#262c48');starfield(.9,T);sea(H*.62,T,.15,null);glow(cx,cy,U*(.12+.03*br),CORAL,.35);break;}
+  case 9:{sky('#10182a','#2c2a44');starfield(.4,T);const px=cx,py=cy+H*.04;glow(px,py,U*(.16+.03*br),PEACH,.55);
+    g.strokeStyle='rgba(255,236,220,.55)';g.lineWidth=2;g.beginPath();g.ellipse(px,py,U*.11,U*.15,0,0,7);g.stroke();
+    for(let i=0;i<4;i++){g.beginPath();g.ellipse(px-U*.055+i*U*.037,py-U*.2,U*.016,U*.06,0,0,7);g.stroke();}
+    AFF.forEach((a,i)=>{const r=seg(lt,a,a+3);if(r>0){g.strokeStyle=CORAL.replace('A',.4*r);g.lineWidth=1.5;g.beginPath();g.arc(px,py,U*(.24+i*.06)*r,0,7);g.stroke();}});break;}
+  case 10:{const d=seg(lt,S.back,END);sky(rgb([20,30,50],[120,150,190],d),rgb([80,70,100],[255,214,180],d),H*.58);sun(W*.4,H*.58-d*H*.08,U*.04,.5+.5*d);sea(H*.58,T,.5+.4*d,W*.4);sand(H*.74);steps(14,T);break;}
+  }
+}
+function frame(now){
+  const T=reduce?0:now/1000;const t=audio.currentTime||0;const k=sceneAt(t);const s0=SC[k].t;const p=(t-s0)/(sceneEnd(k)-s0);
+  g.globalAlpha=1;scene(k,p,T,t);
+  const into=t-s0;if(k>0&&into<4){g.globalAlpha=1-ease(into/4);scene(k-1,1,T,s0-0.01);g.globalAlpha=1;}
+  const f=t/END*100;$('fill').style.width=f+'%';$('knob').style.left=f+'%';track.setAttribute('aria-valuenow',Math.round(t));
+  $('time').textContent=fmt(t)+' / '+fmt(END);
+  updateText(t);updateDuck();
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+})();
+</script>
+
+</body></html>

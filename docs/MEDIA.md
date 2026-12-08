@@ -152,6 +152,26 @@ Cada meditación nueva llega como un `.zip` con `index.html` (la escena), `voz.m
 
 La música propia se guarda en `meditaciones/musica/<id>-musica.mp4` y solo la oye quien tiene un plan (como las voces).
 
+## Diseños de los espacios y escenas (HTML de Hellen)
+
+Cada meditación se abre **dentro de su espacio**, como lo diseñó Hellen (2026-12-08): el nombre del espacio, el reproductor con **la escena animada propia de esa meditación**, su información al lado de los controles y, debajo, las demás meditaciones del mismo espacio.
+
+Los HTML viven en `design/meditaciones/<espacio>/`:
+
+| Archivo | Qué es |
+|---|---|
+| `index.html` | El diseño del espacio, con los textos de cada meditación (descripción, *Lo que te puede regalar*, *Un dato curioso*, canción sugerida, colores, capítulos y frases). |
+| `escenas/<nombre>.html` | La escena animada de una meditación (solo dibuja el escenario; sigue el tiempo que le manda el reproductor). |
+| `meditaciones/<título>.html` | La página suelta de cada meditación (referencia). |
+
+**Cuando Hellen mande versiones nuevas:** reemplaza esos archivos y ejecuta
+
+```bash
+npm run design:espacios
+```
+
+Actualiza `content/meditations.json` (textos y colores; los audios no se tocan) y genera `content/escenas/<id>.html` sin los enlaces a Google Fonts. Las escenas se sirven en `/api/escenas/<id>` con la misma regla que los audios (la muestra gratis de cada espacio para todos; el resto con un plan) y **aisladas**: sin acceso a cookies ni a la página, sin red, y solo este sitio puede mostrarlas (`lib/media/scenes.ts`).
+
 ## Paso 6 · Comprobar en el sitio
 
 En la Preview o en Production, después del Redeploy:
