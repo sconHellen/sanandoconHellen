@@ -54,9 +54,9 @@ export const PLANS: Record<PlanKey, Plan> = {
   basic_monthly: { tier: "basic", period: "monthly", priceUsd: 7.9, entitlements: BASIC, hotmart: { sandbox: { ...EMPTY }, production: { productId: "", planId: "", offerCode: "yc23g95u", checkoutUrl: "https://pay.hotmart.com/A108721332M?off=yc23g95u" } } },
   basic_yearly: { tier: "basic", period: "yearly", priceUsd: 49, entitlements: BASIC, hotmart: { sandbox: { ...EMPTY }, production: { productId: "", planId: "", offerCode: "a0a6ror5", checkoutUrl: "https://pay.hotmart.com/A108721332M?off=a0a6ror5" } } },
   premium_monthly: { tier: "premium", period: "monthly", priceUsd: 14.9, entitlements: PREMIUM, hotmart: { sandbox: { ...EMPTY }, production: { productId: "", planId: "", offerCode: "3kr9st7c", checkoutUrl: "https://pay.hotmart.com/A108721332M?off=3kr9st7c" } } },
-  // 99 USD again in Hellen's plans of 2026-12-08 (second proposal). [PENDIENTE: confirmar la oferta de
-  // Hotmart de 99 USD; "zsf0odvf" se creó a 149 USD y "cdkqp2yu" era la de 99 USD.]
-  premium_yearly: { tier: "premium", period: "yearly", priceUsd: 99, entitlements: PREMIUM, hotmart: { sandbox: { ...EMPTY }, production: { productId: "", planId: "", offerCode: "zsf0odvf", checkoutUrl: "https://pay.hotmart.com/A108721332M?off=zsf0odvf", legacyOfferCodes: ["cdkqp2yu"] } } },
+  // 99 USD again in Hellen's plans of 2026-12-08 (second proposal): back to offer "cdkqp2yu"
+  // (confirmed by the owner). The 149 USD offer "zsf0odvf" is still recognised, just in case.
+  premium_yearly: { tier: "premium", period: "yearly", priceUsd: 99, entitlements: PREMIUM, hotmart: { sandbox: { ...EMPTY }, production: { productId: "", planId: "", offerCode: "cdkqp2yu", checkoutUrl: "https://pay.hotmart.com/A108721332M?off=cdkqp2yu", legacyOfferCodes: ["zsf0odvf"] } } },
 };
 
 /**
