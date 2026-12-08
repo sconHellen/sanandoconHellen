@@ -12,6 +12,7 @@ export const PLAN_LABEL: Record<string, string> = {
 };
 export const SERVICE_LABEL: Record<string, string> = {
   custom_meditation: "Meditación creada para ti",
+  custom_pack: "Paquete de 3 meditaciones",
   one_on_one: "Sesión 1 a 1",
   accompaniment: "Acompañamiento",
 };

@@ -19,7 +19,7 @@
 export type Entitlement = "catalog" | "breathing" | "sounds" | "custom_meditation" | "community";
 
 export type PlanKey = "basic_monthly" | "basic_yearly" | "premium_monthly" | "premium_yearly";
-export type ServiceKey = "custom_meditation" | "one_on_one" | "accompaniment";
+export type ServiceKey = "custom_meditation" | "custom_pack" | "one_on_one" | "accompaniment";
 export type HotmartEnvironment = "sandbox" | "production";
 
 /** How Hotmart identifies an item. Any non-empty field is used for matching webhooks. */
@@ -54,9 +54,16 @@ export const PLANS: Record<PlanKey, Plan> = {
   basic_monthly: { tier: "basic", period: "monthly", priceUsd: 7.9, entitlements: BASIC, hotmart: { sandbox: { ...EMPTY }, production: { productId: "", planId: "", offerCode: "yc23g95u", checkoutUrl: "https://pay.hotmart.com/A108721332M?off=yc23g95u" } } },
   basic_yearly: { tier: "basic", period: "yearly", priceUsd: 49, entitlements: BASIC, hotmart: { sandbox: { ...EMPTY }, production: { productId: "", planId: "", offerCode: "a0a6ror5", checkoutUrl: "https://pay.hotmart.com/A108721332M?off=a0a6ror5" } } },
   premium_monthly: { tier: "premium", period: "monthly", priceUsd: 14.9, entitlements: PREMIUM, hotmart: { sandbox: { ...EMPTY }, production: { productId: "", planId: "", offerCode: "3kr9st7c", checkoutUrl: "https://pay.hotmart.com/A108721332M?off=3kr9st7c" } } },
-  // 149 USD since 2026-12-08 (offer "zsf0odvf"); the earlier 99 USD offer "cdkqp2yu" is no longer sold.
-  premium_yearly: { tier: "premium", period: "yearly", priceUsd: 149, entitlements: PREMIUM, hotmart: { sandbox: { ...EMPTY }, production: { productId: "", planId: "", offerCode: "zsf0odvf", checkoutUrl: "https://pay.hotmart.com/A108721332M?off=zsf0odvf", legacyOfferCodes: ["cdkqp2yu"] } } },
+  // 99 USD again in Hellen's plans of 2026-12-08 (second proposal). [PENDIENTE: confirmar la oferta de
+  // Hotmart de 99 USD; "zsf0odvf" se creó a 149 USD y "cdkqp2yu" era la de 99 USD.]
+  premium_yearly: { tier: "premium", period: "yearly", priceUsd: 99, entitlements: PREMIUM, hotmart: { sandbox: { ...EMPTY }, production: { productId: "", planId: "", offerCode: "zsf0odvf", checkoutUrl: "https://pay.hotmart.com/A108721332M?off=zsf0odvf", legacyOfferCodes: ["cdkqp2yu"] } } },
 };
+
+/**
+ * Plans on sale, in the order the landing shows them (Hellen's plans of 2026-12-08: Premium is
+ * yearly only). Premium monthly stays in PLANS for the people already subscribed to it.
+ */
+export const PLANS_ON_SALE: readonly PlanKey[] = ["basic_monthly", "basic_yearly", "premium_yearly"];
 
 /** Public names and taglines of the plans (Hellen, 2026-12-08: Básico is now "Bienestar"). */
 export const PLAN_DISPLAY = {
@@ -76,7 +83,11 @@ export interface Service {
 // One-off services, as listed in the landing design (confirmed by the owner).
 export const SERVICES: Record<ServiceKey, Service> = {
   // Production product "I108842216S" (2026-12-07): one-off payment, recognised by its product id.
-  custom_meditation: { priceUsd: 22, hotmart: { sandbox: { ...EMPTY }, production: { productId: "9180377", planId: "", offerCode: "", checkoutUrl: "https://pay.hotmart.com/I108842216S" } } },
+  // 25 USD in Hellen's plans of 2026-12-08. [PENDIENTE: confirmar que el producto de Hotmart cobra 25 USD]
+  custom_meditation: { priceUsd: 25, hotmart: { sandbox: { ...EMPTY }, production: { productId: "9180377", planId: "", offerCode: "", checkoutUrl: "https://pay.hotmart.com/I108842216S" } } },
+  // Three personalised meditations to ask for within a year of the purchase (config/custom-meditation.ts).
+  // [PENDIENTE: producto y enlace de Hotmart]
+  custom_pack: { priceUsd: 65, hotmart: { sandbox: { ...EMPTY }, production: { ...EMPTY } } },
   one_on_one: { priceUsd: 55, hotmart: { sandbox: { ...EMPTY }, production: { ...EMPTY } } }, // booked via Calendly after payment
   accompaniment: { priceUsd: null, hotmart: { sandbox: { ...EMPTY }, production: { ...EMPTY } } }, // contact via WhatsApp (config/contact.ts)
 };

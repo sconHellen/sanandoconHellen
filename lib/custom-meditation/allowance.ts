@@ -4,11 +4,11 @@
  * - Premium monthly: one per paid month. Months are counted from the day the subscription started
  *   (the day Hotmart charges). A month not used is not carried over, so nobody can save several
  *   and ask for them at once.
- * - Premium yearly: twelve per subscription year, with at least 15 days between one request and
+ * - Premium yearly: three per subscription year (twelve until Hellen's plans of 2026-12-08), with at least 15 days between one request and
  *   the next (Hellen, 2026-12-08: each one is made and checked by a person), with a counter.
  */
 
-export const PREMIUM_PER_YEAR = 12;
+export const PREMIUM_PER_YEAR = 3;
 /** Yearly plan: minimum days between two requests. */
 export const YEARLY_MIN_GAP_DAYS = 15;
 const DAY = 86_400_000;

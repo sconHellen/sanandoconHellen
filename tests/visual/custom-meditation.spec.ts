@@ -6,11 +6,11 @@ import { adminContext, createMember, lastEmailTo, signInContext, TEST_DB, testDb
 
 test.skip(!TEST_DB, "needs TEST_DATABASE_URL");
 
-async function buyer() {
+async function buyer(serviceKey: "custom_meditation" | "custom_pack" = "custom_meditation") {
   const m = await createMember({ keys: [] }); // no plan: only the personalised meditation
   const [order] = await testDb()
     .insert(schema.orders)
-    .values({ userId: m.id, serviceKey: "custom_meditation", status: "approved", hotmartTransaction: `HP-E2E-${m.id.slice(0, 8)}` })
+    .values({ userId: m.id, serviceKey, status: "approved", hotmartTransaction: `HP-E2E-${m.id.slice(0, 8)}` })
     .returning({ id: schema.orders.id });
   return { ...m, orderId: order!.id };
 }
@@ -132,7 +132,7 @@ test("Premium yearly: counter, 15 days between requests, private to the member",
   await page.goto("/miembros#personalizada");
   const section = page.locator("#personalizada");
   await expect(section.getByRole("heading", { name: "Pide tu próxima meditación" })).toBeVisible();
-  await expect(section.getByText(/Te quedan 12 de 12 este año · puedes pedir una cada 15 días\./)).toBeVisible();
+  await expect(section.getByText(/Te quedan 3 de 3 este año · puedes pedir una cada 15 días\./)).toBeVisible();
   await expect(page.getByText("Tu plan incluye meditaciones personalizadas.")).toBeVisible();
 
   await section.getByRole("link", { name: "Completar el formulario" }).click();
@@ -141,7 +141,7 @@ test("Premium yearly: counter, 15 days between requests, private to the member",
   await send(page);
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Tu meditación ya está en camino");
   await page.goto("/miembros#personalizada");
-  await expect(section.getByText(/Te quedan 11 de 12 este año/)).toBeVisible();
+  await expect(section.getByText(/Te quedan 2 de 3 este año/)).toBeVisible();
   await expect(section.getByText(/Podrás pedir la siguiente el/)).toBeVisible();
   await expect(section.getByRole("heading", { name: "Hellen está creando tu meditación" })).toBeVisible();
   await expect(section.getByText(/Incluida en Premium · pedida el/)).toBeVisible();
@@ -153,4 +153,25 @@ test("Premium yearly: counter, 15 days between requests, private to the member",
   await panel.goto("/admin/personalizadas");
   await expect(panel.getByRole("row", { name: new RegExp(m.email) })).toContainText("Premium");
   await Promise.all([context.close(), admin.close()]);
+});
+
+test("pack of 3: one form per meditation, with what is left", async ({ browser, baseURL }) => {
+  const b = await buyer("custom_pack");
+  const member = await browser.newContext();
+  await signInContext(member, baseURL!, b.id);
+  const page = await member.newPage();
+  await page.goto("/miembros");
+  const section = page.locator("#personalizada");
+  await expect(section.getByRole("heading", { name: "Pide tu próxima meditación del paquete" })).toBeVisible();
+  await expect(section.getByText(/Paquete de 3 · te quedan 3 · puedes pedirlas hasta el/)).toBeVisible();
+
+  await section.getByRole("link", { name: "Completar el formulario" }).click();
+  await fillForm(page, "Sol", "Quiero acompañar mi proceso de cambio de trabajo con calma.");
+  await send(page);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Tu meditación ya está en camino");
+
+  await page.goto("/miembros");
+  await expect(section.getByText(/Paquete de 3 · te quedan 2/)).toBeVisible();
+  await expect(section.getByRole("heading", { name: "Hellen está creando tu meditación" })).toHaveCount(1);
+  await member.close();
 });

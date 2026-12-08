@@ -5,6 +5,9 @@
 export const CUSTOM_MEDITATION = {
   /** Days from the brief to the latest delivery. */
   dueDays: 8,
+  /** Pack of meditations (service "custom_pack"): how many, and for how long they can be asked for. */
+  packSize: 3,
+  packValidMonths: 12,
   /** Length limits of the form fields. */
   maxCallName: 60,
   maxIntention: 2000,

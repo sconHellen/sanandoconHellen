@@ -65,6 +65,8 @@ La página no da acceso por sí misma ni lee parámetros de Hotmart: el acceso s
 
 **Meditación personalizada** (producto aparte, `I108842216S`, ID 9180377): usa `https://www.sanandoconhellen.com/acceso/gracias?compra=personalizada`. Ese parámetro solo cambia el texto (explica el correo *"Tu meditación personalizada: cuéntale a Hellen qué quieres trabajar"*).
 
+**Paquete de 3 meditaciones** (`custom_pack`, 65 USD, pendiente de crear en Hotmart): usa la misma página de agradecimiento. Cuando exista, pega su ID de producto y su enlace de pago en `SERVICES.custom_pack` de `config/plans.ts`; mientras esté vacío, el landing muestra «Muy pronto» en su botón. Cada compra aprobada da 3 meditaciones para pedir durante un año (`config/custom-meditation.ts`: `packSize`, `packValidMonths`).
+
 ### Meditación personalizada: qué pasa después de pagar
 
 1. Hotmart avisa la compra aprobada → se crea el pedido y **un** correo con un enlace para entrar (aunque llegue también *compra completa*, no se repite).

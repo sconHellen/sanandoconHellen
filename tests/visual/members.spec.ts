@@ -80,7 +80,7 @@ test("without a plan: locked, the player page closed, and the plans to choose fr
   await page.locator("#meditaciones").getByRole("button", { name: "Respirar" }).click();
   await expect(page.locator("#respiraciones").getByText("Con un plan", { exact: true })).toHaveCount(21); // the free one stays open
   await expect(page.getByText("Los sonidos se abren con tu plan")).toBeVisible();
-  await expect(page.locator("#mi-plan").getByRole("heading", { name: "Elige cómo quieres acompañarte" }).or(page.locator("#mi-plan").getByText("Pago anual"))).toBeVisible();
+  await expect(page.locator("#mi-plan").getByRole("heading", { name: "Anual Premium" })).toBeVisible();
   await page.goto("/miembros/meditaciones/piedra");
   await expect(page).toHaveURL(/\/miembros#mi-plan$/);
   await ctx.close();
