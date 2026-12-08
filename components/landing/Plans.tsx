@@ -13,9 +13,9 @@ const FEATURES = {
   ],
   premium: [
     "Todo lo del plan Básico",
-    "Una meditación creada para ti, con tu nombre",
+    "Una meditación creada para ti cada mes, con tu nombre",
     "Adaptada a lo que estás viviendo",
-    "Anual: desde el inicio · mensual: desde tu tercer mes",
+    "Anual: 12 en el año, una por mes",
     // Extras pending Hellen's decision (config/landing.ts).
     ...(LANDING.premiumExtras ? ["Comunidad de WhatsApp con tips de bienestar", "15% de descuento en las sesiones 1 a 1"] : []),
   ],

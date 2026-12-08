@@ -35,6 +35,18 @@ export default async function LegalPage({ params }: { params: Promise<{ doc: str
         [PENDIENTE: texto legal definitivo. Responsable del tratamiento con sede en Malta; aplica el Reglamento General de
         Protección de Datos (RGPD).]
       </p>
+      {doc === "terminos" ? (
+        <>
+          <h2>Derechos de autor</h2>
+          <p className={styles.pending}>
+            [PENDIENTE: cláusula definitiva. Puntos a cubrir: las meditaciones, respiraciones, voces, música, textos e imágenes son
+            obra de Sanando con Hellen y están protegidos por derechos de autor; el acceso es una licencia personal e
+            intransferible, solo para uso propio; no se permite grabar, descargar, copiar, compartir, revender ni publicar el
+            contenido; las meditaciones personalizadas son solo para la persona que las pidió; el incumplimiento permite cerrar la
+            cuenta sin reembolso.]
+          </p>
+        </>
+      ) : null}
     </article>
   );
 }

@@ -14,7 +14,7 @@ import * as schema from "../../db/schema.ts";
 import { SERVICES } from "../../config/plans.ts";
 import { parseHotmartEvent } from "../../lib/hotmart/events.ts";
 import { processStoredEvent, storeEvent, type Db } from "../../lib/hotmart/repo.ts";
-import { adminCustomList, deliver, deliveredKeyFor, hasCustomOrder, memberCustomOrders, pendingCustomCount, submitBrief, uploadKey } from "../../lib/custom-meditation/service.ts";
+import { adminCustomList, customById, deliver, deliveredKeyFor, hasCustomOrder, memberCustomOrders, memberPremiumBriefs, pendingCustomCount, premiumCustomState, submitBrief, submitPremiumBrief, uploadKey } from "../../lib/custom-meditation/service.ts";
 import { ruleModerator } from "../../lib/moderation/index.ts";
 import { customMediaKeys, erasePerson } from "../../lib/admin/ops.ts";
 
@@ -133,4 +133,73 @@ test("erasure wipes the text and returns the audio files to delete", { skip: !ur
   const [row] = await db.select().from(schema.customMeditations).where(eq(schema.customMeditations.userId, user.id));
   assert.equal(row?.intention, "");
   assert.equal(row?.mediaKey, null);
+});
+
+// ------------------------------------------------------------ included in Premium (2026-12-08)
+
+async function subscriber(email: string, tier: "basic" | "premium", period: "monthly" | "yearly", startedAt: Date) {
+  const [u] = await db.insert(schema.users).values({ email }).returning();
+  const [s] = await db
+    .insert(schema.subscriptions)
+    .values({ userId: u!.id, planKey: `${tier}_${period}`, tier, period, status: "active", hotmartSubscriberCode: `SUB-${email}`, createdAt: startedAt })
+    .returning();
+  return { userId: u!.id, subscriptionId: s!.id };
+}
+const brief = (userId: string) => ({ userId, callName: "Sol", intention: "Quiero dormir mejor y soltar el día", moderation: allow });
+
+test("Premium monthly: one per month, not carried over; Basic gets none", { skip: !url }, async () => {
+  const start = new Date("2026-09-05T10:00:00Z");
+  const p = await subscriber("premium-mes@prueba.test", "premium", "monthly", start);
+  const b = await subscriber("basico@prueba.test", "basic", "monthly", start);
+
+  assert.deepEqual(await submitPremiumBrief(db, brief(b.userId), new Date("2026-09-10T00:00:00Z")), { ok: false, reason: "not_premium" });
+  assert.equal(await premiumCustomState(db, b.userId, new Date()), null);
+
+  // Months 1 and 2 not used: in month 3 there is still only one.
+  const m3 = new Date("2026-11-20T00:00:00Z");
+  assert.ok((await submitPremiumBrief(db, brief(p.userId), m3)).ok);
+  assert.deepEqual(await submitPremiumBrief(db, brief(p.userId), m3), { ok: false, reason: "already_sent" });
+  const state = await premiumCustomState(db, p.userId, m3);
+  assert.equal(state?.allowance.canRequest, false);
+  assert.equal(state?.allowance.nextCycle.toISOString(), "2026-12-05T10:00:00.000Z");
+  assert.ok((await submitPremiumBrief(db, brief(p.userId), new Date("2026-12-05T10:00:00Z"))).ok, "the next month opens a new one");
+  assert.equal((await memberPremiumBriefs(db, p.userId)).length, 2);
+});
+
+test("Premium yearly: counter of 12, one per month; late payment waits", { skip: !url }, async () => {
+  const start = new Date("2026-01-15T08:00:00Z");
+  const y = await subscriber("premium-anual@prueba.test", "premium", "yearly", start);
+  assert.ok((await submitPremiumBrief(db, brief(y.userId), new Date("2026-01-20T00:00:00Z"))).ok);
+  assert.ok((await submitPremiumBrief(db, brief(y.userId), new Date("2026-02-16T00:00:00Z"))).ok);
+  const state = await premiumCustomState(db, y.userId, new Date("2026-02-20T00:00:00Z"));
+  assert.equal(state?.allowance.yearly?.left, 10);
+  assert.equal(state?.allowance.canRequest, false);
+
+  await db.update(schema.subscriptions).set({ status: "past_due", graceUntil: new Date("2026-03-30T00:00:00Z") }).where(eq(schema.subscriptions.id, y.subscriptionId));
+  assert.deepEqual(await submitPremiumBrief(db, brief(y.userId), new Date("2026-03-16T00:00:00Z")), { ok: false, reason: "waiting_payment" });
+});
+
+test("Premium meditations: in Hellen's list, private, kept after cancelling, gone after a refund", { skip: !url }, async () => {
+  const start = new Date("2026-10-01T00:00:00Z");
+  const p = await subscriber("premium-entrega@prueba.test", "premium", "monthly", start);
+  const r = await submitPremiumBrief(db, brief(p.userId), new Date("2026-10-02T00:00:00Z"));
+  assert.ok(r.ok);
+  const row = (await adminCustomList(db)).find((x) => x.brief?.id === r.id);
+  assert.equal(row?.source, "premium");
+  assert.equal(row?.payOk, true);
+  assert.equal((await customById(db, r.id))?.source, "premium");
+
+  const key = uploadKey(r.id, "mp3", "p1");
+  assert.equal(await deliver(db, r.id, key, p.userId, new Date()), true);
+  assert.equal(await deliveredKeyFor(db, p.userId, r.id), key);
+  const stranger = await userOf("otra@prueba.test");
+  assert.equal(await deliveredKeyFor(db, stranger.id, r.id), null, "never shared with anyone else");
+
+  await db.update(schema.subscriptions).set({ status: "expired" }).where(eq(schema.subscriptions.id, p.subscriptionId));
+  assert.equal(await deliveredKeyFor(db, p.userId, r.id), key, "it stays theirs after the plan ends");
+  assert.equal(await hasCustomOrder(db, p.userId), true);
+
+  await db.update(schema.subscriptions).set({ status: "revoked" }).where(eq(schema.subscriptions.id, p.subscriptionId));
+  assert.equal(await deliveredKeyFor(db, p.userId, r.id), null, "a refund takes it away");
+  assert.equal((await customById(db, r.id))?.payOk, false);
 });

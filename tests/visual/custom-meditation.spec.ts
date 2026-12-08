@@ -82,3 +82,36 @@ test("crisis language: warm message with help lines at once, and a priority mark
   expect((await lastEmailTo("admin-e2e@prueba.test", /PRIORIDAD/)).subject).toMatch(/crisis/);
   await context.close();
 });
+
+test("Premium yearly: counter, one per month, private to the member", async ({ browser, baseURL }) => {
+  const m = await createMember({ keys: ["catalog", "breathing", "sounds", "custom_meditation"] });
+  await testDb()
+    .insert(schema.subscriptions)
+    .values({ userId: m.id, planKey: "premium_yearly", tier: "premium", period: "yearly", status: "active", hotmartSubscriberCode: `E2E-${m.id}` });
+  const context = await browser.newContext();
+  await signInContext(context, baseURL!, m.id);
+  const page = await context.newPage();
+  await page.goto("/miembros#personalizada");
+  const section = page.locator("#personalizada");
+  await expect(section.getByRole("heading", { name: "Pide tu meditación de este mes" })).toBeVisible();
+  await expect(section.getByText("Te quedan 12 de 12 este año · una por mes.")).toBeVisible();
+  await expect(page.getByText("Tu plan incluye una meditación creada para ti cada mes.")).toBeVisible();
+
+  await section.getByLabel("¿Cómo te gustaría que Hellen te llame en la meditación?").fill("Sol");
+  await section.getByLabel("¿Qué te gustaría trabajar?").fill("Quiero recuperar la calma antes de dormir.");
+  await section.getByRole("button", { name: "Enviar a Hellen" }).click();
+  await expect(section.getByText("Hellen ya recibió lo que le contaste")).toBeVisible();
+  await page.reload();
+  await expect(section.getByText("Te quedan 11 de 12 este año · una por mes.")).toBeVisible();
+  await expect(section.getByText(/Ya pediste la de este mes\. La próxima se abre el/)).toBeVisible();
+  await expect(section.getByRole("heading", { name: "Hellen está creando tu meditación" })).toBeVisible();
+  await expect(section.getByText(/Incluida en Premium · pedida el/)).toBeVisible();
+  await expect(section.getByLabel("¿Qué te gustaría trabajar?")).toHaveCount(0);
+
+  const admin = await browser.newContext();
+  await adminContext(admin, baseURL!);
+  const panel = await admin.newPage();
+  await panel.goto("/admin/personalizadas");
+  await expect(panel.getByRole("row", { name: new RegExp(m.email) })).toContainText("Premium");
+  await Promise.all([context.close(), admin.close()]);
+});
