@@ -149,7 +149,8 @@ textarea {
   }
 
   /* The members area is one night sky from edge to edge (decision of 2026-12-08). */
-  .site-frame:has(.theme-night) {
+  .site-frame:has(.theme-night),
+  .site-frame:has(.admin-shell) {
     width: 100%;
   }
 }
