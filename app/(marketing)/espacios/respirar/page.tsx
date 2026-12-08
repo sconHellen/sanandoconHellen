@@ -1,9 +1,7 @@
 import type { Metadata } from "next";
-import Link from "next/link";
-import buttons from "@/components/Button.module.css";
-import { Catalog } from "@/components/landing/Catalog";
+import { BreathingPlayer } from "@/components/breathing/BreathingPlayer";
+import { NightArea } from "@/components/members/NightArea";
 import { getViewerAccess } from "@/lib/media/viewer";
-import styles from "../espacios.module.css";
 
 export const metadata: Metadata = {
   title: "Espacio para respirar · Respiraciones guiadas",
@@ -11,29 +9,12 @@ export const metadata: Metadata = {
   alternates: { canonical: "/espacios/respirar" },
 };
 
+/** Same "Espacio para respirar" as Mi espacio (Hellen's design): the square breathing is free. */
 export default async function BreathingSpace() {
   const access = await getViewerAccess();
   return (
-    <div className={`container ${styles.page}`}>
-      <nav aria-label="Ruta" className={styles.crumbs}>
-        <Link href="/#que-necesitas">¿Qué necesitas hoy?</Link> · Respirar
-      </nav>
-      <header className={styles.intro}>
-        <span className="eyebrow">Espacio para respirar</span>
-        <h1>Tu respiración es tu ancla</h1>
-        <p className="lead">
-          Sigue el círculo: cuando crece, inhala; cuando se queda quieto, sostén; cuando se encoge, exhala despacio.{" "}
-          {access.breathing ? "Todas abiertas con tu plan." : "La respiración cuadrada es gratuita, sin registro."}
-        </p>
-      </header>
-      <Catalog initialAccess={access} show="breathings" />
-      {access.breathing ? null : (
-        <p className={styles.center}>
-          <a className={buttons.primary} href="/#planes">
-            Desbloquea las 22 respiraciones
-          </a>
-        </p>
-      )}
-    </div>
+    <NightArea>
+      <BreathingPlayer space titleAs="h1" breathingId="cuadrada" initialAccess={access} plansHref="/#planes" />
+    </NightArea>
   );
 }

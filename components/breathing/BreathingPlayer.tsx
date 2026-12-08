@@ -53,6 +53,7 @@ export function BreathingPlayer({
   onLeave,
   space = false,
   plansHref,
+  titleAs = "h2",
 }: {
   initialAccess: ViewerAccess;
   breathingId: string;
@@ -60,7 +61,10 @@ export function BreathingPlayer({
   space?: boolean;
   /** Where "see the plans" leads (members: their own plan section). */
   plansHref?: string;
+  /** Heading level of the space title (h1 when it is the page's own title). */
+  titleAs?: "h1" | "h2";
 }) {
+  const Title = titleAs;
   const [access, setAccess] = useState(initialAccess);
   const [cur, setCur] = useState<Breathing>(byId(breathingId));
   const [mins, setMins] = useState(5);
@@ -158,6 +162,7 @@ export function BreathingPlayer({
     const s = SUGGESTED[b.id] ?? "rio";
     setBgChoice(songAllowed(s) ? s : "off");
     store.set("resp", b.id);
+    if (!canPractise(b.id, access)) setNotice(true); // public space: remind it comes with a plan
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     playerRef.current?.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
   };
@@ -174,9 +179,9 @@ export function BreathingPlayer({
       {space ? (
         <header className={styles.spaceHead}>
           <span className={styles.halo} aria-hidden="true" />
-          <h2 id="respiraciones-titulo">
+          <Title id="respiraciones-titulo">
             Espacio para <em>respirar</em>
-          </h2>
+          </Title>
           <p className={styles.sub}>
             Elige una respiración, ajusta la duración y sigue el círculo: crece al inhalar, se queda quieto al sostener y se encoge al exhalar, al
             ritmo exacto de los números.
