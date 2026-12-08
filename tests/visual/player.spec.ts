@@ -29,7 +29,10 @@ test.describe("members", () => {
     expect((await song).status()).toBe(200);
     await expect(page.getByRole("button", { name: "Pausar" })).toBeVisible();
     await expect(page.locator("[aria-live='polite']")).toContainText("Conectar con lo divino"); // first line on the stage
-    await expect(page.locator("[data-corner]")).toContainText("@prueba.test"); // watermark with the member's email
+    await expect(page.locator("[data-corner]")).toHaveText("© Sanando con Hellen · Ana"); // watermark with the member's name, not the email
+    // The rights notice flashes for about a second, then goes.
+    await expect(page.getByRole("note")).toContainText("uso personal de Ana");
+    await expect(page.getByRole("note")).toHaveCount(0, { timeout: 2_500 });
 
     // Her own synced music is still there to choose.
     const own = page.waitForResponse((r) => r.url().includes("/api/media/meditaciones/musica/divino"));
