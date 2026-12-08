@@ -102,7 +102,7 @@ test.describe("landing", () => {
 
     await expect(visible(basic, "4,08")).toBeVisible();
     await expect(basic.getByText("49 USD facturados al año · ahorras 48 %")).toBeVisible();
-    await expect(premium.getByText("99 USD facturados al año · ahorras 44 %")).toBeVisible();
+    await expect(premium.getByText("149 USD facturados al año · ahorras 16 %")).toBeVisible();
 
     await page.getByText("Pago mensual").click();
     await expect(visible(basic, "7,90")).toBeVisible();
@@ -112,7 +112,7 @@ test.describe("landing", () => {
     // Keyboard: arrow keys move between the native radios.
     await page.getByLabel("Pago mensual").focus();
     await page.keyboard.press("ArrowRight");
-    await expect(visible(premium, "8,25")).toBeVisible();
+    await expect(visible(premium, "12,42")).toBeVisible();
   });
 
   test("structured data is valid JSON with the required types", async ({ page }) => {
@@ -122,7 +122,7 @@ test.describe("landing", () => {
     const types = data["@graph"].map((n: { "@type": string }) => n["@type"]);
     expect(types).toEqual(["Organization", "Person", "Product", ...(LANDING.faq ? ["FAQPage"] : [])]);
     const offers = data["@graph"][2].offers.map((o: { price: string }) => o.price);
-    expect(offers).toEqual(["7.90", "49.00", "14.90", "99.00"]);
+    expect(offers).toEqual(["7.90", "49.00", "14.90", "149.00"]);
   });
 
   test("SEO basics: meta, canonical, OG, sitemap, robots", async ({ page, request }) => {

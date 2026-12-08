@@ -61,6 +61,7 @@ Registro de decisiones tomadas por la dueña del proyecto. Donde difieran del br
 | 2026-12-08 | Audios por carpetas y música original en todas | En R2: `meditaciones/<espacio>/<id>/voz.mp4` y `musica.mp4`, una sola carpeta `fondos/` compartida, y `respiraciones/` igual. `media:prepare` lee la carpeta de Hellen tal como viene (prefijos, versiones, copias repetidas) y elige cada voz por **duración contra los tiempos del diseño**; lo dudoso se informa y no se sube. Las 19 meditaciones ofrecen su música original en *Mi espacio* (siguen empezando con la canción sugerida); el landing no cambia. `fondo.mp3`, `intros-v2..v4` y `palabras-v2` son versiones anteriores y no se usan. | `lib/media/keys.ts`, `lib/media/organize.ts`, `lib/media/mp4.ts`, `scripts/media/prepare.ts`, `docs/MEDIA.md`. |
 | 2026-12-08 | Marca de agua con el nombre | La marca de agua del reproductor muestra el **nombre** de la persona (el correo solo si no tenemos su nombre), y el aviso de derechos aparece **1 segundo** al empezar. Sustituye al correo que pedía el brief (10.4). | `components/meditation/MeditationPlayer.tsx`, páginas de meditación y espacios. |
 | 2026-12-08 | Remitente de los correos | Todos los correos salen como **«Sanando con Hellen»** aunque `EMAIL_FROM` en Vercel tenga solo la dirección (Gmail mostraba «hola»). Cada tipo de correo ya tiene su propio asunto. | `lib/email/from.ts`, `lib/email/send.ts`. |
+| 2026-12-08 | Premium anual a 149 USD | Nueva oferta en Hotmart `zsf0odvf` (149 USD, se muestra «ahorras 16 %» y 12,42 al mes). La oferta anterior de 99 USD (`cdkqp2yu`) ya no se vende, pero el sitio la sigue reconociendo para quienes ya la tienen (renovaciones, cancelaciones). Planes en Hotmart renombrados a Bienestar/Premium con descripciones nuevas; el plan mensual «Meditación Personalizada» de la suscripción se eliminó. | `config/plans.ts` (`legacyOfferCodes`). |
 
 ## Abiertas
 
@@ -68,7 +69,6 @@ Registro de decisiones tomadas por la dueña del proyecto. Donde difieran del br
 - Líneas de ayuda en crisis que se muestran en el formulario de la meditación personalizada: revisarlas y ampliarlas (`CRISIS_RESOURCES` en `config/custom-meditation.ts`).
 - ¿El WhatsApp de contacto de la web pasa también al de Malta (+356 9962 4012)? Hoy `config/contact.ts` tiene el de Costa Rica.
 - Valor exclusivo adicional para Premium (revisión comercial del PDF).
-- **Premium anual a 149 USD** (propuesta de Hellen, aprobada): falta crear la oferta en Hotmart y pasar el enlace; hasta entonces se muestra y cobra 99 USD.
 - Enlace del grupo de Telegram «Círculo de Bienestar» (`TELEGRAM_CIRCLE_URL` en `config/contact.ts`).
 
 
