@@ -1,27 +1,5 @@
-/** Server-side validation of the personalised-meditation form (pure; unit-tested). */
+/** Deadlines and upload checks of the personalised meditation (pure; unit-tested). The form itself: ./form.ts. */
 import { CUSTOM_MEDITATION } from "../../config/custom-meditation.ts";
-
-export type BriefInput = { callName: string; intention: string };
-export type BriefResult = { ok: true; value: BriefInput } | { ok: false; error: string };
-
-const clean = (v: unknown) =>
-  typeof v === "string"
-    ? v
-        .replace(/\r\n?/g, "\n")
-        .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, "")
-        .trim()
-    : "";
-
-export function validateBrief(raw: { callName: unknown; intention: unknown }): BriefResult {
-  const callName = clean(raw.callName).replace(/\s+/g, " ");
-  const intention = clean(raw.intention).replace(/\n{3,}/g, "\n\n");
-  const c = CUSTOM_MEDITATION;
-  if (!callName) return { ok: false, error: "Escribe cómo te gustaría que Hellen te llame." };
-  if (callName.length > c.maxCallName) return { ok: false, error: `El nombre puede tener hasta ${c.maxCallName} caracteres.` };
-  if (intention.length < c.minIntention) return { ok: false, error: "Cuéntale a Hellen un poco más sobre lo que te gustaría trabajar." };
-  if (intention.length > c.maxIntention) return { ok: false, error: `El texto puede tener hasta ${c.maxIntention} caracteres.` };
-  return { ok: true, value: { callName, intention } };
-}
 
 /** Deadline: `dueDays` after the brief. */
 export function dueDate(briefAt: Date): Date {

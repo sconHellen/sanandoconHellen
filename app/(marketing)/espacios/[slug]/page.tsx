@@ -59,7 +59,7 @@ export default async function SpacePage({ params, searchParams }: { params: Prom
   const progress = member && hasPlan ? Object.fromEntries([...(await progressFor(await syncedDb(), member.userId))].filter(([, p]) => !p.completed).map(([k, p]) => [k, p.position])) : {};
   // Scenes only for what this visitor may open (the scene route checks it again).
   for (const x of meditations) if (hasPlan || x.free) x.scene = sceneUrl(x.id);
-  const initialId = meditations.some((x) => x.id === wanted) ? wanted! : space.free;
+  const initialId = meditations.some((x) => x.id === wanted) ? wanted! : (space.free ?? meditations[0]!.id);
 
   return (
     <NightArea>

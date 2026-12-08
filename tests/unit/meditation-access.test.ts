@@ -77,7 +77,7 @@ test("spaces: six needs, each mapped to a group, with its free sample inside tha
   assert.deepEqual(new Set(SPACES.map((s) => s.group)), new Set(data.groups.map((g: { title: string }) => g.title)));
   for (const s of SPACES) {
     const g = data.groups.find((x: { title: string }) => x.title === s.group);
-    assert.ok(g.items.includes(s.free), `${s.slug}: free sample belongs to ${s.group}`);
+    if (s.free) assert.ok(g.items.includes(s.free), `${s.slug}: free sample belongs to ${s.group}`);
   }
   assert.ok(FREE_MEDITATIONS.includes(FREE_TRIAL_MEDITATION));
   assert.equal(new Set(SPACES.map((s) => s.slug)).size, 6);
