@@ -1,6 +1,7 @@
 import "server-only";
 import { mkdir, writeFile } from "node:fs/promises";
 import { join, resolve } from "node:path";
+import { senderFrom } from "./from";
 
 export interface EmailMessage {
   to: string;
@@ -16,7 +17,7 @@ export interface EmailMessage {
  */
 export async function sendEmail(msg: EmailMessage): Promise<void> {
   const key = process.env.EMAIL_API_KEY?.trim();
-  const from = process.env.EMAIL_FROM?.trim() || "Sanando con Hellen <hola@sanandoconhellen.com>";
+  const from = senderFrom(process.env.EMAIL_FROM);
   const replyTo = process.env.EMAIL_REPLY_TO?.trim();
 
   if (!key) {
