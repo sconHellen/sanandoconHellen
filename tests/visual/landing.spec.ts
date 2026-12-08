@@ -29,6 +29,12 @@ test.describe("landing", () => {
     // Removed at Hellen's request (2026-12-08).
     await expect(page.locator("#plataforma")).toHaveCount(0);
     // Premium = Basic + personalised meditation (extras wait for Hellen).
+    // "Conoce a Hellen" as Hellen proposed (2026-12-08): her story, the quote and the way to the free sample.
+    const hellen = page.locator("#hellen");
+    await expect(hellen.getByRole("img", { name: "Hellen tocando cuencos tibetanos" })).toBeVisible();
+    await expect(hellen.getByRole("listitem")).toHaveText(["Profesora de yoga", "Sonoterapeuta certificada en Ecuador", "Desde Costa Rica"]);
+    await expect(hellen.getByText("Solo necesitas regalarte un momento para ti.", { exact: false })).toBeVisible();
+    await expect(hellen.getByRole("link", { name: "Escucha una meditación gratis" })).toHaveAttribute("href", "#gratis");
     // Plans as Hellen proposed (second proposal, 2026-12-08); Telegram perks wait for the group link.
     const planNames = page.locator("#planes article h3");
     await expect(planNames).toHaveText(["Mensual", "Anual Bienestar", "Anual Premium"]);

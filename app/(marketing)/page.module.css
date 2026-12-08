@@ -142,52 +142,6 @@
   color: var(--text-muted);
 }
 
-/* ---------- About ---------- */
-.about {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-8);
-  padding-block: var(--section-y);
-}
-
-.portrait {
-  flex: 1 1 300px;
-  max-width: 380px;
-  margin-inline: auto;
-  aspect-ratio: 4 / 5;
-  overflow: hidden;
-  border-radius: var(--radius-arch);
-  background: var(--lavender-100);
-}
-
-.portrait img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: 50% 30%;
-}
-
-.aboutText {
-  flex: 999 1 420px;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
-  font-size: var(--fs-body);
-  line-height: var(--leading-loose);
-  color: var(--text-muted);
-}
-
-.role {
-  margin-top: -8px;
-  font-family: var(--font-serif);
-  font-size: 1.5rem;
-  font-style: italic;
-  line-height: 1.35;
-  color: var(--link);
-}
-
 /* ---------- Premium & services ---------- */
 .twoCards,
 .services {
