@@ -126,7 +126,7 @@ export default async function Person({ params, searchParams }: { params: Promise
             <tbody>
               {p.subscriptions.map((s) => (
                 <tr key={s.id}>
-                  <td>{isCourtesy(s.hotmartSubscriberCode) ? `Cortesía ${s.tier === "premium" ? "Premium" : "Básico"}` : label(PLAN_LABEL, s.planKey)}</td>
+                  <td>{isCourtesy(s.hotmartSubscriberCode) ? `Cortesía ${s.tier === "premium" ? "Premium" : "Bienestar"}` : label(PLAN_LABEL, s.planKey)}</td>
                   <td>
                     {isCourtesy(s.hotmartSubscriberCode)
                       ? s.status === "revoked"

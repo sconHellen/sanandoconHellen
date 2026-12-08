@@ -214,7 +214,7 @@ export async function grantCourtesyAction(_prev: CourtesyState, formData: FormDa
       sent = await sendAccessLink(db, sendEmail, SITE_URL, r.userId, r.activated ? "welcome" : "login", now).catch(() => false);
     }
     revalidatePath("/admin", "layout");
-    return { status: "done", userId: r.userId, message: `Listo: ${tier === "premium" ? "Premium" : "Básico"} por ${days} días para ${email}.${sent ? " Le enviamos su enlace de acceso." : ""}` };
+    return { status: "done", userId: r.userId, message: `Listo: ${tier === "premium" ? "Premium" : "Bienestar"} por ${days} días para ${email}.${sent ? " Le enviamos su enlace de acceso." : ""}` };
   } catch (e) {
     console.error(`[admin] courtesy failed: ${e instanceof Error ? e.message : e}`);
     return { status: "error", message: "No se pudo dar el acceso (¿la cuenta fue borrada?)." };

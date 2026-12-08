@@ -172,11 +172,11 @@ test("courtesy access from the panel: the person gets the link, enters and hears
   await page.getByLabel("Plan").selectOption("basic");
   await page.getByLabel("Duración").selectOption("7");
   await page.getByRole("button", { name: "Dar acceso de cortesía" }).click();
-  await expect(page.getByText(`Básico por 7 días para ${email}`)).toBeVisible();
+  await expect(page.getByText(`Bienestar por 7 días para ${email}`)).toBeVisible();
 
   await page.getByLabel("Buscar por correo o nombre").fill(email);
   await page.getByRole("button", { name: "Buscar" }).click();
-  await expect(page.getByRole("row", { name: new RegExp(email) })).toContainText("Cortesía Básico");
+  await expect(page.getByRole("row", { name: new RegExp(email) })).toContainText("Cortesía Bienestar");
 
   // The person enters with the emailed link and the paid audio opens.
   const member = await browser.newContext();

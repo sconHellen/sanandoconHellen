@@ -141,32 +141,34 @@ export default async function HomePage() {
         </div>
       </section>
 
-      {/* 06 · Tienda de experiencias */}
-      <section id="tienda" className={`container ${styles.section} ${styles.narrow}`} aria-labelledby="tienda-titulo">
-        <SectionHead eyebrow="Sin suscripción" id="tienda-titulo" title="Tienda de experiencias" text="Compras individuales, sin necesidad de un plan." />
-        <ul className={styles.store}>
-          {store.map((item) => {
-            const href = item.service ? checkoutHref(SERVICES[item.service], "") : "";
-            return (
-              <li key={item.key} className={styles.storeItem}>
-                <ToneArt tone={item.tone} className={styles.storeArt} />
-                <h3>{item.title}</h3>
-                <p>{item.line}</p>
-                <p className={styles.storePrice}>{formatUsd(item.priceUsd)} USD</p>
-                {href ? (
-                  <a className={buttons.primary} href={href}>
-                    {item.cta}
-                  </a>
-                ) : (
-                  <span className={buttons.outline} aria-disabled="true">
-                    Muy pronto
-                  </span>
-                )}
-              </li>
-            );
-          })}
-        </ul>
-      </section>
+      {/* 06 · Tienda de experiencias (only when something is for sale, config/store.ts) */}
+      {store.length ? (
+        <section id="tienda" className={`container ${styles.section} ${styles.narrow}`} aria-labelledby="tienda-titulo">
+          <SectionHead eyebrow="Sin suscripción" id="tienda-titulo" title="Tienda de experiencias" text="Compras individuales, sin necesidad de un plan." />
+          <ul className={styles.store}>
+            {store.map((item) => {
+              const href = item.service ? checkoutHref(SERVICES[item.service], "") : "";
+              return (
+                <li key={item.key} className={styles.storeItem}>
+                  <ToneArt tone={item.tone} className={styles.storeArt} />
+                  <h3>{item.title}</h3>
+                  <p>{item.line}</p>
+                  <p className={styles.storePrice}>{formatUsd(item.priceUsd)} USD</p>
+                  {href ? (
+                    <a className={buttons.primary} href={href}>
+                      {item.cta}
+                    </a>
+                  ) : (
+                    <span className={buttons.outline} aria-disabled="true">
+                      Muy pronto
+                    </span>
+                  )}
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+      ) : null}
 
       {/* 07 · Conoce a Hellen */}
       <section id="hellen" className={styles.bandWarm} aria-labelledby="hellen-titulo">

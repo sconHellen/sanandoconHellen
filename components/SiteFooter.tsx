@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { SOCIAL } from "@/config/contact";
+import { STORE } from "@/config/store";
 import styles from "./SiteFooter.module.css";
 
 const EXPLORE = [
@@ -13,7 +14,7 @@ const LANDING = [
   { href: "/#que-necesitas", label: "¿Qué necesitas hoy?" },
   { href: "/espacios/respirar", label: "Espacio para respirar" },
   { href: "/#planes", label: "Planes" },
-  { href: "/#tienda", label: "Tienda de experiencias" },
+  ...(STORE.some((i) => i.visible) ? [{ href: "/#tienda", label: "Tienda de experiencias" }] : []),
   { href: "/miembros", label: "Mi espacio" },
 ];
 

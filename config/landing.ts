@@ -8,8 +8,8 @@ export const LANDING = {
   /** Frequently asked questions (and its FAQPage structured data). */
   faq: false, // removed again at Hellen's request (2026-12-08)
   /**
-   * Premium extras besides the personalised meditation: WhatsApp community and 15 % off 1:1
-   * sessions. Off until Hellen decides; Premium = Basic + one personalised meditation.
+   * Premium extras that depend on the Telegram group (Hellen's plans of 2026-12-08): "Círculo de
+   * Bienestar" and the weekly tips. Shown once TELEGRAM_CIRCLE_URL in config/contact.ts is set.
    */
   premiumExtras: false,
 } as const;

@@ -1,6 +1,8 @@
 import { expect, test } from "@playwright/test";
 import { asNewVisitor } from "./helpers";
 import { LANDING } from "../../config/landing.ts";
+import { TELEGRAM_CIRCLE_URL } from "../../config/contact.ts";
+import { STORE } from "../../config/store.ts";
 
 test.describe("landing", () => {
   test("landing: hero, needs, free trial, plans, store, Hellen and testimonials", async ({ page }) => {
@@ -12,7 +14,7 @@ test.describe("landing", () => {
       "¿Qué necesitas hoy?",
       "Escucha la voz de Hellen",
       "Elige cómo quieres acompañarte",
-      "Tienda de experiencias",
+      ...(STORE.some((i) => i.visible) ? ["Tienda de experiencias"] : []),
       "Conoce a Hellen",
       "Lo que dicen quienes ya lo vivieron",
       ...(LANDING.gift ? ["Empieza gratis: una respiración y una meditación"] : []),
@@ -22,13 +24,16 @@ test.describe("landing", () => {
     const nav = page.getByRole("navigation", { name: "Principal" });
     await expect(nav.getByRole("link", { name: "Explorar" })).toHaveAttribute("href", "/#que-necesitas");
     await expect(page.getByRole("link", { name: "Mi espacio" }).first()).toHaveAttribute("href", "/miembros");
-    // Store: only the personalised meditation is public for now.
-    await expect(page.locator("#tienda li")).toHaveCount(1);
-    await expect(page.locator("#tienda")).toContainText("Meditación personalizada");
+    // Store: hidden while nothing is for sale (2026-12-08: Premium includes the personalised one).
+    await expect(page.locator("#tienda li")).toHaveCount(STORE.filter((i) => i.visible).length);
     // Removed at Hellen's request (2026-12-08).
     await expect(page.locator("#plataforma")).toHaveCount(0);
     // Premium = Basic + personalised meditation (extras wait for Hellen).
-    await expect(page.locator("#planes").getByText("Comunidad de WhatsApp")).toHaveCount(LANDING.premiumExtras ? 1 : 0);
+    // Plans as Hellen proposed (2026-12-08); Telegram extras wait for the group link.
+    await expect(page.locator("#planes article").first().getByRole("heading", { name: "Bienestar" })).toBeVisible();
+    await expect(page.locator("#planes").getByText("Todo lo incluido en Bienestar, más:")).toBeVisible();
+    await expect(page.locator("#planes").getByText("12 meditaciones personalizadas con el plan anual")).toBeVisible();
+    await expect(page.locator("#planes").getByText("Círculo de Bienestar exclusivo en Telegram")).toHaveCount(LANDING.premiumExtras || TELEGRAM_CIRCLE_URL ? 1 : 0);
   });
 
   test("testimonials carousel and social links", async ({ page }) => {
@@ -96,8 +101,8 @@ test.describe("landing", () => {
     const visible = (card: typeof basic, text: string) => card.getByText(text, { exact: true });
 
     await expect(visible(basic, "4,08")).toBeVisible();
-    await expect(basic.getByText("49 USD facturados al año · ahorras 45,80 USD")).toBeVisible();
-    await expect(premium.getByText("99 USD facturados al año · ahorras 79,80 USD")).toBeVisible();
+    await expect(basic.getByText("49 USD facturados al año · ahorras 48 %")).toBeVisible();
+    await expect(premium.getByText("99 USD facturados al año · ahorras 44 %")).toBeVisible();
 
     await page.getByText("Pago mensual").click();
     await expect(visible(basic, "7,90")).toBeVisible();

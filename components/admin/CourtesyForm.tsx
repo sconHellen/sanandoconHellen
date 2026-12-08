@@ -23,7 +23,7 @@ export function CourtesyForm({ email = "" }: { email?: string }) {
       <label className={styles.field}>
         Plan
         <select name="tier" defaultValue="premium">
-          <option value="basic">Básico</option>
+          <option value="basic">Bienestar</option>
           <option value="premium">Premium</option>
         </select>
       </label>

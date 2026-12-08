@@ -4,6 +4,7 @@ import { useActionState, useState } from "react";
 import { sendCustomBrief, type BriefState } from "@/app/(members)/miembros/actions";
 import buttons from "@/components/Button.module.css";
 import { CRISIS_RESOURCES, CUSTOM_MEDITATION } from "@/config/custom-meditation";
+import { YEARLY_MIN_GAP_DAYS } from "@/lib/custom-meditation/allowance";
 import styles from "./CustomMeditation.module.css";
 
 export interface CustomItemView {
@@ -17,6 +18,7 @@ export interface CustomItemView {
 
 /** What Premium lets the person ask for this month (decision of 2026-12-08). */
 export interface PremiumView {
+  period: "monthly" | "yearly";
   canRequest: boolean;
   waitingPayment: boolean;
   /** Date the next one opens. */
@@ -93,7 +95,7 @@ function BriefForm({ slot, defaultName }: { slot: string; defaultName: string })
         {pending ? "Enviando…" : "Enviar a Hellen"}
       </button>
       <p className={styles.small}>
-        Tu meditación estará lista a más tardar {CUSTOM_MEDITATION.dueDays} días después de enviarlo. {slot === "premium" ? "Una por cada mes de tu suscripción." : "Solo se puede enviar una vez."}
+        Tu meditación estará lista a más tardar {CUSTOM_MEDITATION.dueDays} días después de enviarlo. {slot === "premium" ? "Incluida en tu Premium." : "Solo se puede enviar una vez."}
       </p>
     </form>
   );
@@ -103,9 +105,13 @@ function PremiumCard({ premium, defaultName }: { premium: PremiumView; defaultNa
   const y = premium.yearly;
   return (
     <article className={styles.card} aria-labelledby="premium-personalizada">
-      <h3 id="premium-personalizada">{premium.canRequest ? "Pide tu meditación de este mes" : "Incluida en tu Premium"}</h3>
+      <h3 id="premium-personalizada">
+        {premium.canRequest ? (y ? "Pide tu próxima meditación" : "Pide tu meditación de este mes") : "Incluida en tu Premium"}
+      </h3>
       <p className={styles.meta}>
-        {y ? `Te quedan ${y.left} de ${y.total} este año · una por mes.` : "Una meditación creada para ti cada mes de tu suscripción."}
+        {y
+          ? `Te quedan ${y.left} de ${y.total} este año · puedes pedir una cada ${YEARLY_MIN_GAP_DAYS} días. Cada una la crea y revisa Hellen, a mano.`
+          : "Una meditación creada para ti cada mes de tu suscripción."}
       </p>
       {premium.canRequest ? (
         <BriefForm slot="premium" defaultName={defaultName} />
@@ -114,6 +120,10 @@ function PremiumCard({ premium, defaultName }: { premium: PremiumView; defaultNa
       ) : y && y.left === 0 ? (
         <p>
           Ya pediste las {y.total} de este año. Se renuevan el <b>{y.renewsLabel}</b>.
+        </p>
+      ) : y ? (
+        <p>
+          Podrás pedir la siguiente el <b>{premium.nextLabel}</b>.
         </p>
       ) : (
         <p>
