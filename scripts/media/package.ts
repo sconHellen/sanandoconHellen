@@ -10,10 +10,11 @@
  */
 import { copyFileSync, existsSync, mkdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
+import { meditationKey } from "../../lib/media/keys.ts";
 
 const [id, folder] = process.argv.slice(2);
 const data = JSON.parse(readFileSync("content/meditations.json", "utf8")) as {
-  meditations: Record<string, { n: string; file: string; music?: string }>;
+  meditations: Record<string, { id: string; n: string; group: string; file: string }>;
 };
 const m = id ? data.meditations[id] : undefined;
 if (!m || !folder) {
@@ -28,8 +29,10 @@ function looksLikeMp4(path: string): boolean {
   return head.subarray(4, 8).toString("latin1") === "ftyp";
 }
 
-const jobs: [string, string][] = [["voz.mp4", `meditaciones/voz/${m.file}`]];
-if (m.music) jobs.push(["musica.mp4", `meditaciones/musica/${m.music}`]);
+const jobs: [string, string][] = [
+  ["voz.mp4", meditationKey(m, "voz")],
+  ["musica.mp4", meditationKey(m, "musica")],
+];
 
 for (const [name, key] of jobs) {
   const from = join(folder, name);

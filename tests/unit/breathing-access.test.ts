@@ -10,7 +10,7 @@ const member = { gift: false, breathing: true };
 test("only whitelisted assets resolve (no path tricks, originals never exposed)", () => {
   assert.equal(resolveBreathingAsset(["palabras"])?.key, "respiraciones/palabras.mp3");
   assert.equal(resolveBreathingAsset(["intro", "478"])?.key, "respiraciones/intros/478.mp3");
-  assert.equal(resolveBreathingAsset(["fondo", "rio"])?.key, "respiraciones/fondos/rio-sereno.mp3");
+  assert.equal(resolveBreathingAsset(["fondo", "rio"])?.key, "fondos/rio-sereno.mp3");
   for (const bad of [["originales", "intros-v5.mp3"], ["intro", "../originales"], ["fondo", "nope"], ["palabras", "x"], ["intro"], []]) {
     assert.equal(resolveBreathingAsset(bad), null, bad.join("/"));
   }

@@ -16,13 +16,13 @@ export interface Meditation {
   d: string;
   /** Length in seconds. */
   end: number;
-  /** Voice file name inside meditaciones/voz/. */
+  /** Voice file name in Hellen's design (storage key: lib/media/keys.ts). */
   file: string;
   /** Animated scene (design/meditaciones/<group>/escenas/). */
   scene: string;
   /** Suggested background sound id (meditations that ship with their own music have none). */
   sug?: string;
-  /** Own music track, kept in sync with the voice (meditaciones/musica/<file>). */
+  /** Set for meditations whose classic player starts with their own music (every meditation has it in the space player). */
   music?: string;
   /** Voice envelope for ducking the music: one char per half second, "1" = voice speaking. */
   env?: string;

@@ -555,7 +555,7 @@ export function MeditationPlayer({
                 Música
               </label>
               <select id={`bg-${m.id}`} className={space.sel} value={bg} onChange={(e) => choose(e.target.value)}>
-                {m.music ? <option value="own">Música original de la meditación</option> : null}
+                <option value="own">Música original de la meditación</option>
                 {sounds.map((s) => (
                   <option key={s.id} value={s.id}>
                     {s.name}
