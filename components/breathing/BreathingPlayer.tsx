@@ -43,15 +43,23 @@ const byId = (id: string | null): Breathing => BREATHINGS.find((b) => b.id === i
  * reference (stage, info, controls), rendered with the project's identity. It opens one
  * technique inside the catalogue dialog; `onLeave` closes the dialog when the visitor
  * follows a "gift" or "plan" link.
+ *
+ * `space` is Hellen's "Espacio para respirar" page as she designed it (2026-12-08): the glowing
+ * title, the player on the night sky and the 22 techniques below, chosen in place.
  */
 export function BreathingPlayer({
   initialAccess,
   breathingId,
   onLeave,
+  space = false,
+  plansHref,
 }: {
   initialAccess: ViewerAccess;
   breathingId: string;
   onLeave?: () => void;
+  space?: boolean;
+  /** Where "see the plans" leads (members: their own plan section). */
+  plansHref?: string;
 }) {
   const [access, setAccess] = useState(initialAccess);
   const [cur, setCur] = useState<Breathing>(byId(breathingId));
@@ -95,8 +103,10 @@ export function BreathingPlayer({
     engineRef.current = engine;
     if (store.get("num") === "on") setCountAloud(true);
     if (store.get("intro") === "off") setIntroOn(false);
-    const initial = byId(breathingId);
+    // Hellen's space reopens the last technique practised.
+    const initial = byId(space ? (store.get("resp") ?? breathingId) : breathingId);
     setCur(initial);
+    setBgChoice(SUGGESTED[initial.id] ?? "rio");
     engine.select(initial);
     engine.ambient();
     return () => engine.destroy();
@@ -141,6 +151,17 @@ export function BreathingPlayer({
     else void engineRef.current?.start();
   };
 
+  // Space: another technique from the list, in the same player.
+  const choose = (b: Breathing) => {
+    engineRef.current?.select(b);
+    setCur(b);
+    const s = SUGGESTED[b.id] ?? "rio";
+    setBgChoice(songAllowed(s) ? s : "off");
+    store.set("resp", b.id);
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    playerRef.current?.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
+  };
+
   const chip = (pressed: boolean, onClick: () => void, label: string) => (
     <button type="button" className={styles.chip} aria-pressed={pressed} onClick={onClick}>
       {label}
@@ -148,8 +169,20 @@ export function BreathingPlayer({
   );
 
   return (
-    <div className={styles.wrap} style={{ ["--sage" as string]: palette.a }}>
-      <SubscribeNotice open={notice} onClose={() => setNotice(false)} what={practisable ? "Esa música" : "Esta respiración"} onPlans={onLeave} />
+    <div className={styles.wrap} data-space={space ? "" : undefined} style={{ ["--sage" as string]: palette.a }}>
+      <SubscribeNotice open={notice} onClose={() => setNotice(false)} what={practisable ? "Esa música" : "Esta respiración"} onPlans={onLeave} plansHref={plansHref} />
+      {space ? (
+        <header className={styles.spaceHead}>
+          <span className={styles.halo} aria-hidden="true" />
+          <h2 id="respiraciones-titulo">
+            Espacio para <em>respirar</em>
+          </h2>
+          <p className={styles.sub}>
+            Elige una respiración, ajusta la duración y sigue el círculo: crece al inhalar, se queda quieto al sostener y se encoge al exhalar, al
+            ritmo exacto de los números.
+          </p>
+        </header>
+      ) : null}
       <section ref={playerRef} className={styles.player} aria-label="Reproductor de respiraciones">
         <div className={styles.stage}>
           <canvas ref={canvasRef} aria-hidden="true" />
@@ -198,9 +231,13 @@ export function BreathingPlayer({
         <div className={styles.panel}>
           <div className={styles.info}>
             <div className={styles.eyebrow}>{cur.p}</div>
-            <h2 className={styles.name} id="dialog-title">
-              {cur.n}
-            </h2>
+            {space ? (
+              <h3 className={styles.name}>{cur.n}</h3>
+            ) : (
+              <h2 className={styles.name} id="dialog-title">
+                {cur.n}
+              </h2>
+            )}
             <div className={styles.rhythm}>{cur.r}</div>
             <p>{cur.how}</p>
             <div className={styles.fact}>
@@ -265,6 +302,35 @@ export function BreathingPlayer({
         </div>
       </section>
 
+      {space ? (
+        <section className={styles.lib} aria-labelledby="respiraciones-lista">
+          <h3 id="respiraciones-lista">Las respiraciones</h3>
+          <p className={styles.sub}>Veintidós técnicas, de las más calmantes a las más activadoras. Cada una empieza con una explicación hablada.</p>
+          <div className={styles.grid}>
+            {BREATHINGS.map((b) => {
+              const pal = paletteOf(b);
+              return (
+                <button
+                  key={b.id}
+                  type="button"
+                  className={styles.card}
+                  aria-current={b.id === cur.id ? "true" : "false"}
+                  style={{ ["--c" as string]: pal.a, ["--t" as string]: pal.t }}
+                  onClick={() => choose(b)}
+                >
+                  <span className={styles.top}>
+                    <span className={styles.dot} aria-hidden="true" />
+                    <span className={styles.n}>{b.n}</span>
+                  </span>
+                  <span className={styles.r}>{b.r}</span>
+                  <span className={styles.p}>{b.p}</span>
+                  {canPractise(b.id, access) ? null : <span className={styles.tag}>Con un plan</span>}
+                </button>
+              );
+            })}
+          </div>
+        </section>
+      ) : null}
     </div>
   );
 }

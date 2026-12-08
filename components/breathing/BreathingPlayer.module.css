@@ -383,3 +383,151 @@
 @media (prefers-reduced-motion: reduce) {
   .wrap * { transition: none !important; }
 }
+
+/* ---- Hellen's "Espacio para respirar" (2026-12-08): the magic style, on the night sky ---- */
+.wrap[data-space] {
+  --ritual-night: #07061a;
+  --ritual-dusk: rgba(255, 255, 255, 0.045);
+  --ritual-mist: rgba(255, 255, 255, 0.1);
+  max-width: 1080px;
+  margin-inline: auto;
+  padding: 0;
+  border-radius: 0;
+  background: none;
+}
+
+.spaceHead {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  text-align: center;
+}
+
+.halo {
+  width: 64px;
+  height: 64px;
+  margin-bottom: 6px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 38% 36%, #fff8ea 0%, color-mix(in srgb, var(--sage) 70%, #fff) 38%, transparent 70%);
+  box-shadow: 0 0 50px 14px color-mix(in srgb, var(--sage) 30%, transparent);
+  animation: haloBreath 10s ease-in-out infinite;
+  transition:
+    background 1.2s,
+    box-shadow 1.2s;
+}
+
+@keyframes haloBreath {
+  0%,
+  100% {
+    transform: scale(0.94);
+    opacity: 0.85;
+  }
+  50% {
+    transform: scale(1.05);
+    opacity: 1;
+  }
+}
+
+.spaceHead h2 {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-weight: 400;
+  font-size: clamp(32px, 4.6vw, 46px);
+  line-height: 1.05;
+  color: var(--ritual-linen);
+}
+
+.spaceHead h2 em {
+  font-style: normal;
+  color: var(--sage);
+  transition: color 1.2s;
+}
+
+.spaceHead .sub {
+  margin: 0 auto;
+}
+
+.wrap[data-space] .stage {
+  border: 1px solid var(--ritual-mist);
+  box-shadow:
+    0 30px 90px #0009,
+    0 0 60px color-mix(in srgb, var(--sage) 12%, transparent);
+}
+
+.wrap[data-space] .info,
+.wrap[data-space] .controls {
+  padding: 18px;
+  border: 1px solid var(--ritual-mist);
+  border-radius: 20px;
+  background: rgba(255, 255, 255, 0.04);
+  backdrop-filter: blur(6px);
+}
+
+.wrap[data-space] .sel {
+  background: #141030;
+}
+
+.wrap[data-space] .lib h3,
+.wrap[data-space] .lib .sub {
+  text-align: center;
+}
+
+.wrap[data-space] .lib .sub {
+  margin-inline: auto;
+}
+
+.wrap[data-space] .card {
+  position: relative;
+  overflow: hidden;
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.045);
+  backdrop-filter: blur(6px);
+}
+
+.wrap[data-space] .card::before {
+  content: "";
+  position: absolute;
+  inset: -50%;
+  background: radial-gradient(circle at 20% 25%, color-mix(in srgb, var(--c) 35%, transparent) 0%, transparent 40%);
+  opacity: 0.5;
+  pointer-events: none;
+}
+
+.wrap[data-space] .card > * {
+  position: relative;
+}
+
+.wrap[data-space] .card .tag {
+  justify-self: start;
+}
+
+.wrap[data-space] .dot {
+  width: 14px;
+  height: 14px;
+  background: radial-gradient(circle at 40% 35%, #fff 0%, var(--c) 55%);
+  box-shadow: 0 0 14px 4px color-mix(in srgb, var(--c) 45%, transparent);
+  animation: dotBreath 6s ease-in-out infinite;
+}
+
+@keyframes dotBreath {
+  0%,
+  100% {
+    transform: scale(0.85);
+  }
+  50% {
+    transform: scale(1.15);
+  }
+}
+
+.wrap[data-space] .n {
+  font-size: 21px;
+  font-weight: 500;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .halo,
+  .wrap[data-space] .dot {
+    animation: none;
+  }
+}

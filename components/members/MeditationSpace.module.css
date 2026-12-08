@@ -4,7 +4,6 @@
  */
 .space {
   position: relative;
-  overflow: hidden;
   isolation: isolate;
   padding: 0 0 48px;
   color: #f4efe6;
@@ -202,13 +201,13 @@
 }
 
 /* Respirar: the current breathing catalogue on the same sky until Hellen's design arrives. */
+/* Hellen's "Espacio para respirar" (components/breathing, space mode) on the same sky. */
 .resp {
-  max-width: 1100px;
-  margin: 24px auto 0;
-  padding: 24px;
-  border-radius: 20px;
-  background: var(--bg);
-  color: var(--text);
+  /* Hellen's width (1080px), wider than the members container. */
+  --w: min(1080px, calc(100vw - 32px));
+  width: var(--w);
+  margin: 24px 0 0 calc((100% - var(--w)) / 2);
+  color: #f4efe6;
 }
 
 .home[hidden],
