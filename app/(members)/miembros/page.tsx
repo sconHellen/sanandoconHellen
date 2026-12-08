@@ -5,9 +5,10 @@ import { CustomMeditation, type CustomItemView, type PremiumView } from "@/compo
 import { CheckIcon, PlayIcon } from "@/components/icons";
 import { Catalog } from "@/components/landing/Catalog";
 import { Plans } from "@/components/landing/Plans";
+import { MeditationSpace, type SpaceGroup } from "@/components/members/MeditationSpace";
 import { SoundsPlayer } from "@/components/members/SoundsPlayer";
 import { PLAN_DISPLAY, PLANS, checkoutHref, formatUsd } from "@/config/plans";
-import { MEDITATION_GROUP_LIST, MEDITATIONS } from "@/content/meditations";
+import { GROUP_GLOW, MEDITATION_GROUP_LIST, MEDITATIONS } from "@/content/meditations";
 import { fmtDate } from "@/lib/admin/format";
 import { requireMember } from "@/lib/auth/session";
 import { memberCustomOrders, memberPremiumBriefs, premiumCustomState } from "@/lib/custom-meditation/service";
@@ -63,6 +64,25 @@ export default async function PersonalPage() {
           : null,
       }
     : null;
+  // "Espacio para meditar" (Hellen's design): every meditation inside its space.
+  const spaceGroups: SpaceGroup[] = MEDITATION_GROUP_LIST.map((g) => ({
+    title: g.title,
+    sub: g.sub,
+    color: g.color,
+    glow: GROUP_GLOW[g.title] ?? "rgba(190,160,255,.3)",
+    rows: g.items
+      .map((id) => MEDITATIONS[id])
+      .filter((x) => x !== undefined)
+      .map((x) => ({
+        id: x.id,
+        title: x.n,
+        meta: `${minutesLabel(x.end)} · ${x.p}`,
+        accent: x.a,
+        href: hasPlan ? `/miembros/meditaciones/${x.id}` : "#mi-plan",
+        locked: !hasPlan,
+        done: Boolean(progress.get(x.id)?.completed),
+      })),
+  }));
   const resumeMed = resume && Object.hasOwn(MEDITATIONS, resume.id) ? MEDITATIONS[resume.id] : undefined;
 
   return (
@@ -102,52 +122,16 @@ export default async function PersonalPage() {
       ) : null}
 
       <section id="meditaciones" className={m.section} aria-labelledby="meditaciones-titulo">
-        <h2 id="meditaciones-titulo">Meditaciones</h2>
-        {MEDITATION_GROUP_LIST.map((g) => (
-          <div key={g.title} className={m.group}>
-            <h3>{g.title}</h3>
-            <p className={m.meta}>{g.sub}</p>
-            <ul className={m.grid}>
-              {g.items
-                .map((id) => MEDITATIONS[id])
-                .filter((x) => x !== undefined)
-                .map((x) => {
-                  const p = progress.get(x.id);
-                  const pct = p && !p.completed ? percent(p.position, x.end) : 0;
-                  return (
-                    <li key={x.id}>
-                      <Link className={m.card} href={hasPlan ? `/miembros/meditaciones/${x.id}` : "#mi-plan"}>
-                        <div className={m.art} style={skyOf(x)} aria-hidden="true" />
-                        <div className={m.body}>
-                          <span className={m.meta}>{minutesLabel(x.end)}</span>
-                          <h4>{x.n}</h4>
-                          <p className={m.purpose}>{x.p}</p>
-                          {p?.completed ? (
-                            <span className={m.done}>
-                              <CheckIcon size={16} /> Escuchada
-                            </span>
-                          ) : pct > 0 ? (
-                            <div className={m.bar} role="img" aria-label={`Escuchada al ${pct} %`}>
-                              <span style={{ width: `${pct}%` }} />
-                            </div>
-                          ) : null}
-                          <span className={`${buttons.soft} ${buttons.small} ${m.cta}`}>
-                            <PlayIcon /> {hasPlan ? (pct > 0 ? "Continuar" : "Escuchar") : "Con tu plan"}
-                          </span>
-                        </div>
-                      </Link>
-                    </li>
-                  );
-                })}
-            </ul>
-          </div>
-        ))}
-      </section>
-
-      <section id="respiraciones" className={m.section} aria-labelledby="respiraciones-titulo">
-        <h2 id="respiraciones-titulo">Respiraciones</h2>
-        <p className="lead">Sigue el círculo: cuando crece, inhala; cuando se queda quieto, sostén; cuando se encoge, exhala despacio.</p>
-        <Catalog initialAccess={access} show="breathings" />
+        <MeditationSpace
+          groups={spaceGroups}
+          breathing={
+            <>
+              <h2 id="respiraciones-titulo">Respiraciones</h2>
+              <p className="lead">Sigue el círculo: cuando crece, inhala; cuando se queda quieto, sostén; cuando se encoge, exhala despacio.</p>
+              <Catalog initialAccess={access} show="breathings" />
+            </>
+          }
+        />
       </section>
 
       <section id="sonidos" className={m.section} aria-labelledby="sonidos-titulo">
