@@ -32,6 +32,8 @@ export interface HotmartRef {
   offerCode: string;
   /** Hotmart checkout link for this offer. */
   checkoutUrl: string;
+  /** Offers no longer sold whose subscribers still belong to this plan (renewals, cancellations…). */
+  legacyOfferCodes?: readonly string[];
 }
 
 const EMPTY: HotmartRef = { productId: "", planId: "", offerCode: "", checkoutUrl: "" };
@@ -52,7 +54,8 @@ export const PLANS: Record<PlanKey, Plan> = {
   basic_monthly: { tier: "basic", period: "monthly", priceUsd: 7.9, entitlements: BASIC, hotmart: { sandbox: { ...EMPTY }, production: { productId: "", planId: "", offerCode: "yc23g95u", checkoutUrl: "https://pay.hotmart.com/A108721332M?off=yc23g95u" } } },
   basic_yearly: { tier: "basic", period: "yearly", priceUsd: 49, entitlements: BASIC, hotmart: { sandbox: { ...EMPTY }, production: { productId: "", planId: "", offerCode: "a0a6ror5", checkoutUrl: "https://pay.hotmart.com/A108721332M?off=a0a6ror5" } } },
   premium_monthly: { tier: "premium", period: "monthly", priceUsd: 14.9, entitlements: PREMIUM, hotmart: { sandbox: { ...EMPTY }, production: { productId: "", planId: "", offerCode: "3kr9st7c", checkoutUrl: "https://pay.hotmart.com/A108721332M?off=3kr9st7c" } } },
-  premium_yearly: { tier: "premium", period: "yearly", priceUsd: 99, entitlements: PREMIUM, hotmart: { sandbox: { ...EMPTY }, production: { productId: "", planId: "", offerCode: "cdkqp2yu", checkoutUrl: "https://pay.hotmart.com/A108721332M?off=cdkqp2yu" } } },
+  // 149 USD since 2026-12-08 (offer "zsf0odvf"); the earlier 99 USD offer "cdkqp2yu" is no longer sold.
+  premium_yearly: { tier: "premium", period: "yearly", priceUsd: 149, entitlements: PREMIUM, hotmart: { sandbox: { ...EMPTY }, production: { productId: "", planId: "", offerCode: "zsf0odvf", checkoutUrl: "https://pay.hotmart.com/A108721332M?off=zsf0odvf", legacyOfferCodes: ["cdkqp2yu"] } } },
 };
 
 /** Public names and taglines of the plans (Hellen, 2026-12-08: Básico is now "Bienestar"). */
@@ -106,6 +109,7 @@ export function matchHotmart(
   const plans = Object.entries(PLANS) as [PlanKey, Plan][];
   const services = Object.entries(SERVICES) as [ServiceKey, Service][];
   for (const [key, p] of plans) if (same(p.hotmart[env].offerCode, ref.offerCode)) return { kind: "plan", key };
+  for (const [key, p] of plans) if (p.hotmart[env].legacyOfferCodes?.some((c) => same(c, ref.offerCode))) return { kind: "plan", key };
   for (const [key, s] of services) if (same(s.hotmart[env].offerCode, ref.offerCode)) return { kind: "service", key };
   for (const [key, p] of plans) if (same(p.hotmart[env].planId, ref.planId)) return { kind: "plan", key };
   for (const [key, s] of services) if (same(s.hotmart[env].productId, ref.productId)) return { kind: "service", key };

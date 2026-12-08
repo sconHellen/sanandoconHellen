@@ -6,12 +6,12 @@ test("prices match the landing design", () => {
   assert.equal(formatUsd(PLANS.basic_monthly.priceUsd), "7,90");
   assert.equal(formatUsd(PLANS.basic_yearly.priceUsd), "49");
   assert.equal(formatUsd(PLANS.premium_monthly.priceUsd), "14,90");
-  assert.equal(formatUsd(PLANS.premium_yearly.priceUsd), "99");
+  assert.equal(formatUsd(PLANS.premium_yearly.priceUsd), "149");
 });
 
 test("yearly plans show the monthly equivalent from the design", () => {
   assert.equal(formatUsd(monthlyEquivalent(PLANS.basic_yearly.priceUsd)), "4,08");
-  assert.equal(formatUsd(monthlyEquivalent(PLANS.premium_yearly.priceUsd)), "8,25");
+  assert.equal(formatUsd(monthlyEquivalent(PLANS.premium_yearly.priceUsd)), "12,42");
 });
 
 test("premium includes everything in basic", () => {
@@ -20,11 +20,17 @@ test("premium includes everything in basic", () => {
 
 test("production offers: each plan has its own offer code and checkout link", async () => {
   const { PLANS, matchHotmart, checkoutHref } = await import("../../config/plans.ts");
-  const expected: Record<string, string> = { basic_monthly: "yc23g95u", basic_yearly: "a0a6ror5", premium_monthly: "3kr9st7c", premium_yearly: "cdkqp2yu" };
+  const expected: Record<string, string> = { basic_monthly: "yc23g95u", basic_yearly: "a0a6ror5", premium_monthly: "3kr9st7c", premium_yearly: "zsf0odvf" };
   for (const [key, off] of Object.entries(expected)) {
     assert.deepEqual(matchHotmart({ offerCode: off }, "production"), { kind: "plan", key });
     assert.equal(matchHotmart({ offerCode: off }, "sandbox"), null);
     assert.equal(checkoutHref(PLANS[key as keyof typeof PLANS], "#planes", "production"), `https://pay.hotmart.com/A108721332M?off=${off}`);
     assert.equal(checkoutHref(PLANS[key as keyof typeof PLANS], "#planes", "sandbox"), "#planes");
   }
+});
+
+test("the earlier 99 USD Premium yearly offer still counts as Premium yearly (existing subscribers)", async () => {
+  const { matchHotmart } = await import("../../config/plans.ts");
+  assert.deepEqual(matchHotmart({ offerCode: "cdkqp2yu" }, "production"), { kind: "plan", key: "premium_yearly" });
+  assert.equal(matchHotmart({ offerCode: "cdkqp2yu" }, "sandbox"), null);
 });
