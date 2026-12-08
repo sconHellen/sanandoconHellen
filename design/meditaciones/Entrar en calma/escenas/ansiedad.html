@@ -1,4 +1,4 @@
-<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>html,body{margin:0!important;padding:0!important;overflow:hidden;background:#000}.wrap{max-width:none!important;gap:0!important;margin:0!important}.wrap>*:not(.stage){display:none!important}.stage{position:fixed!important;inset:0!important;width:100vw!important;height:100vh!important;aspect-ratio:auto!important;border-radius:0!important;border:0!important}.overlay,.cover,#cover{display:none!important}</style><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <meta charset="utf-8">
 <title>Liberarte de la ansiedad y volver al presente</title>
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -117,8 +117,8 @@ canvas#scene{position:absolute;inset:0;width:100%;height:100%;display:block}
   <p class="note">La música baja sola cuando habla la voz. Toca un capítulo para ir directamente a esa parte.</p>
 </div>
 
-<audio id="voice" src="voz.mp4" preload="auto"></audio>
-<audio id="music" src="musica.mp4" preload="auto"></audio>
+<audio id="voice" preload="auto"></audio>
+<audio id="music" preload="auto"></audio>
 
 <script>
 (function(){
@@ -141,7 +141,7 @@ const FREE=[191.3,241.3];
 const AFF=[902.5,910.93,919.8,928.67,938.39];
 const S={alarm1:330,win0:405,win1:452,flick:458,flick1:466,far:480.74,near:499.22,own:521.65,chest:683,one:754.44,press:868,loose:950.39,back:958.95};
 const END=1018.5;
-const audio=document.getElementById('voice');
+const audio={currentTime:0,paused:true,ended:false,volume:1,duration:0,play(){return Promise.resolve()},pause(){},load(){},addEventListener(){}};addEventListener('message',e=>{if(e.data&&typeof e.data.t==='number')audio.currentTime=e.data.t;});
 const $=id=>document.getElementById(id);
 const fmt=s=>{s=Math.max(0,Math.floor(s));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0');};
 

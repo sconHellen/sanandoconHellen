@@ -1,11 +1,12 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { PlayIcon } from "@/components/icons";
 import { SubscribeNotice } from "@/components/subscribe/SubscribeNotice";
 import { clock, emphasisParts, indexAt, musicGainAt, resumePoint } from "@/lib/meditation/timeline";
 import { usePlaybackLock } from "@/lib/use-playback-lock";
 import styles from "./MeditationPlayer.module.css";
+import space from "./SpacePlayer.module.css";
 
 export interface PlayerMeditation {
   id: string;
@@ -60,8 +61,11 @@ const SAVE_EVERY_MS = 15_000;
 /**
  * Meditation player: Hellen's voice, her music (own synced track, or a background sound the
  * person can change) that ducks while she speaks, her lines on screen, chapters, resume, one
- * playback per account and a discreet watermark. The scene is the shared one (C1); the
- * original animated scenes replace it in a later delivery.
+ * playback per account and a discreet watermark.
+ *
+ * `variant="space"` is Hellen's space design (2026-12-08): her animated scene for this
+ * meditation (an isolated iframe that follows the voice through postMessage), the caption and
+ * buttons on the stage, the progress bar, and the information beside the controls.
  */
 export function MeditationPlayer({
   meditation: m,
@@ -71,6 +75,9 @@ export function MeditationPlayer({
   trackProgress,
   endCta,
   lockedHref = "/#planes",
+  variant = "classic",
+  scene,
+  info,
 }: {
   meditation: PlayerMeditation;
   sounds: PlayerSound[];
@@ -81,6 +88,11 @@ export function MeditationPlayer({
   endCta?: { href: string; label: string };
   /** Where locked options lead. */
   lockedHref?: string;
+  variant?: "classic" | "space";
+  /** URL of Hellen's animated scene for this meditation (space variant). */
+  scene?: string;
+  /** Description, "Lo que te puede regalar"... shown beside the controls (space variant). */
+  info?: ReactNode;
 }) {
   const voice = useRef<HTMLAudioElement | null>(null);
   const music = useRef<HTMLAudioElement | null>(null);
@@ -95,7 +107,10 @@ export function MeditationPlayer({
   const [t, setT] = useState(resumeAt);
   const [voiceVol, setVoiceVol] = useState(1);
   const [musicVol, setMusicVol] = useState(0.7);
-  const [bg, setBg] = useState<string>(m.music ? "own" : m.sug ?? "off");
+  // Hellen's space design starts with the meditation's suggested song; the classic player with
+  // her own synced track when the meditation has one.
+  const [bg, setBg] = useState<string>(variant === "space" && m.sug ? m.sug : m.music ? "own" : (m.sug ?? "off"));
+  const sceneFrame = useRef<HTMLIFrameElement | null>(null);
   const [corner, setCorner] = useState(0);
   const [rights, setRights] = useState(false);
   const rightsShown = useRef(false);
@@ -295,6 +310,21 @@ export function MeditationPlayer({
     };
   }, [save]);
 
+  // Scene: send it the voice's time every frame so it paints the right moment.
+  const shownT = useRef(t);
+  shownT.current = t;
+  useEffect(() => {
+    if (!scene) return;
+    let frame = 0;
+    const loop = () => {
+      const time = voice.current && startedRef.current ? voice.current.currentTime : shownT.current;
+      sceneFrame.current?.contentWindow?.postMessage({ t: time }, "*"); // sandboxed: no origin to name
+      frame = requestAnimationFrame(loop);
+    };
+    frame = requestAnimationFrame(loop);
+    return () => cancelAnimationFrame(frame);
+  }, [scene]);
+
   // ---------- controls
   const play = useCallback(
     async (from?: number) => {
@@ -374,6 +404,198 @@ export function MeditationPlayer({
   };
 
   const running = phase === "playing" || phase === "loading";
+
+  if (variant === "space") {
+    const started = phase !== "intro";
+    const caption =
+      phase === "intro" ? "Lista para empezar" : phase === "ended" ? "Gracias por darte este momento" : phase === "error" ? "No se pudo cargar el audio" : line;
+    const pct = Math.min(100, (t / m.end) * 100);
+    const choose = (id: string) => {
+      const s = sounds.find((x) => x.id === id);
+      if (s?.locked) setLockedHint(true);
+      else setBg(id);
+    };
+    const suggested = sounds.find((s) => s.id === m.sug);
+    return (
+      <div className={space.player} onKeyDown={onKey}>
+        <div ref={stage} className={space.stage} data-drawn={scene ? "" : undefined} style={scene ? undefined : sky}>
+          {scene ? (
+            <iframe ref={sceneFrame} className={space.scene} src={scene} title="Escena" aria-hidden="true" tabIndex={-1} sandbox="allow-scripts" />
+          ) : (
+            <div className={styles.orb} aria-hidden="true" />
+          )}
+          <div className={space.shade} aria-hidden="true" />
+          <div className={space.meta}>
+            <span>{clock(m.end - t)}</span>
+            <span>{started && phase !== "ended" ? `Capítulo ${chapterIndex + 1} de ${m.ch.length}` : ""}</span>
+          </div>
+          {watermark ? (
+            <span className={`${styles.mark} ${space.mark}`} data-corner={corner} aria-hidden="true">
+              © Sanando con Hellen · {watermark}
+            </span>
+          ) : null}
+          {watermark && rights ? (
+            <p className={styles.rights} role="note">
+              © Sanando con Hellen · Solo para uso personal de {watermark}. No se permite grabar ni compartir este contenido.
+            </p>
+          ) : null}
+          <div className={space.cap} aria-live="polite">
+            <span className={space.chap}>{m.ch[started ? chapterIndex : 0]?.[1] ?? ""}</span>
+            <span key={caption} className={space.line}>
+              {emphasisParts(caption).map((p, i) => (p.em ? <em key={i}>{p.text}</em> : <span key={i}>{p.text}</span>))}
+            </span>
+          </div>
+          <div className={space.actions}>
+            {started && phase !== "ended" ? (
+              <button type="button" className={space.ghost} onClick={() => seek(t - 15)} aria-label="Retroceder 15 segundos">
+                −15 s
+              </button>
+            ) : null}
+            {phase === "error" ? (
+              <button type="button" className={space.go} onClick={() => ((retries.current = 0), void play(t))}>
+                Reintentar
+              </button>
+            ) : phase === "ended" ? (
+              <button type="button" className={space.go} onClick={() => void play(0)}>
+                Escucharla otra vez
+              </button>
+            ) : (
+              <button
+                type="button"
+                className={space.go}
+                onClick={() =>
+                  running ? pause() : started ? void play() : void play(resumeAt || (!intro && m.ch[1] ? m.ch[1][0] : undefined))
+                }
+              >
+                {running ? "Pausar" : started ? "Continuar" : resumeAt ? `Seguir desde ${clock(resumeAt)}` : "Empezar"}
+              </button>
+            )}
+            {!started && resumeAt ? (
+              <button type="button" className={space.ghost} onClick={() => void play(0)}>
+                Desde el inicio
+              </button>
+            ) : null}
+            {started && phase !== "ended" ? (
+              <button type="button" className={space.ghost} onClick={() => seek(t + 15)} aria-label="Adelantar 15 segundos">
+                +15 s
+              </button>
+            ) : null}
+            {running && chapterIndex === 0 && m.ch[1] ? (
+              <button type="button" className={space.ghost} onClick={() => seek(m.ch[1]![0])}>
+                Saltar intro
+              </button>
+            ) : null}
+            {endCta && phase === "ended" ? (
+              <a className={space.ghost} href={endCta.href}>
+                {endCta.label}
+              </a>
+            ) : null}
+          </div>
+          <button type="button" className={space.full} onClick={fullscreen} aria-label="Pantalla completa">
+            ⤢
+          </button>
+        </div>
+
+        <div
+          className={space.bar}
+          role="slider"
+          tabIndex={0}
+          aria-label="Avance"
+          aria-valuemin={0}
+          aria-valuemax={Math.floor(m.end)}
+          aria-valuenow={Math.floor(t)}
+          aria-valuetext={`${clock(t)} de ${clock(m.end)}`}
+          onPointerDown={(e) => {
+            const r = e.currentTarget.getBoundingClientRect();
+            const at = Math.min(1, Math.max(0, (e.clientX - r.left) / r.width)) * m.end;
+            if (started) seek(at);
+            else void play(at);
+          }}
+          onKeyDown={(e) => {
+            if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
+              e.preventDefault();
+              e.stopPropagation();
+              seek(t + (e.key === "ArrowRight" ? 15 : -15));
+            }
+          }}
+        >
+          <div className={space.track} />
+          <div className={space.fill} style={{ width: `${pct}%` }} />
+          {m.ch.slice(1).map(([at]) => (
+            <span key={at} className={space.tick} style={{ left: `${(at / m.end) * 100}%` }} aria-hidden="true" />
+          ))}
+        </div>
+        <div className={space.times}>
+          <span>{clock(t)}</span>
+          <span>{clock(m.end)}</span>
+        </div>
+
+        <div className={space.panel}>
+          <div className={space.info}>{info}</div>
+          <div className={space.controls}>
+            <div className={space.row} role="group" aria-label="Inicio">
+              <span className={space.lab}>Inicio</span>
+              <button type="button" className={space.chip} aria-pressed={intro} onClick={() => setIntro(true)} disabled={started}>
+                Con introducción
+              </button>
+              <button type="button" className={space.chip} aria-pressed={!intro} onClick={() => setIntro(false)} disabled={started || !m.ch[1]}>
+                Directo a la meditación
+              </button>
+            </div>
+            <div className={space.row} role="group" aria-label="Velocidad de la voz">
+              <span className={space.lab}>Velocidad</span>
+              {RATES.map((r) => (
+                <button key={r} type="button" className={space.chip} aria-pressed={rate === r} onClick={() => setRate(r)}>
+                  {r}×
+                </button>
+              ))}
+            </div>
+            <div className={space.row}>
+              <label className={space.lab} htmlFor={`bg-${m.id}`}>
+                Música
+              </label>
+              <select id={`bg-${m.id}`} className={space.sel} value={bg} onChange={(e) => choose(e.target.value)}>
+                {m.music ? <option value="own">Música original de la meditación</option> : null}
+                {sounds.map((s) => (
+                  <option key={s.id} value={s.id}>
+                    {s.name}
+                    {s.id === m.sug ? "  ★ sugerida" : ""}
+                    {s.locked ? " · con un plan" : ""}
+                  </option>
+                ))}
+                <option value="off">Sin música</option>
+              </select>
+            </div>
+            <p className={space.hint}>
+              {suggested ? `Sugerida para esta meditación: ${suggested.name}. ` : ""}Aquí solo aparecen canciones tranquilas, pensadas para relajarte y
+              soltar. La música baja sola cuando habla la voz.
+            </p>
+            <div className={space.row}>
+              <span className={space.lab}>Volumen</span>
+              <label className={space.vol}>
+                Voz
+                <input type="range" min={0} max={1} step={0.01} value={voiceVol} onChange={(e) => setVoiceVol(Number(e.target.value))} />
+              </label>
+              <label className={space.vol}>
+                Música
+                <input
+                  type="range"
+                  min={0}
+                  max={1}
+                  step={0.01}
+                  value={musicVol}
+                  onChange={(e) => setMusicVol(Number(e.target.value))}
+                  disabled={bg === "off"}
+                />
+              </label>
+            </div>
+            <p className={space.hint}>Usa audífonos si puedes y no la escuches mientras conduces.</p>
+            <SubscribeNotice open={lockedHint} onClose={() => setLockedHint(false)} what="Esa música" plansHref={lockedHref} />
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className={styles.player} onKeyDown={onKey}>
