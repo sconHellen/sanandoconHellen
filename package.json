@@ -18,6 +18,7 @@
     "media:prepare": "node --experimental-strip-types --no-warnings scripts/media/prepare.ts",
     "media:upload": "node --experimental-strip-types --no-warnings scripts/media/upload.ts",
     "design:espacios": "node --experimental-strip-types --no-warnings scripts/design/import-spaces.ts",
+    "media:revisar": "node --experimental-strip-types --no-warnings scripts/media/check.ts",
     "media:paquete": "node --experimental-strip-types --no-warnings scripts/media/package.ts",
     "test:integration": "node --test --experimental-strip-types --no-warnings --test-concurrency=1 \"tests/integration/**/*.test.ts\"",
     "hotmart:simulate": "node --experimental-strip-types --no-warnings scripts/hotmart/simulate.ts"

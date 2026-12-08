@@ -1,60 +1,67 @@
 /**
- * Prepares the breathing-player audio for upload.
+ * Prepares ALL the site's audio for upload, from Hellen's folder as it comes.
  *
- *   npm run media:prepare -- <folder-with-the-original-files>
+ *   npm run media:prepare -- <carpeta>
+ *   npm run media:prepare -- "F:\Audios Sanando con Hellen"
  *
- * Looks (recursively) for intros-v5.mp3, palabras-v3.mp3, the 13 background songs, the
- * meditation voices (meditations.json) and the .mp4 ambience backgrounds; cuts each breathing
- * intro and the closing words LOSSLESSLY (whole MP3 frames copied byte-for-byte), copies the
- * rest unchanged, writes everything to ./media-out and updates content/breathing-audio.json.
+ * Looks through the folder and its subfolders (file names may carry a prefix, there may be
+ * several versions, songs may be repeated in several folders; anything inside a folder called
+ * "descartadas" is skipped) and decides which file becomes each object in storage
+ * (lib/media/organize.ts; layout in lib/media/keys.ts). Voices are chosen by length against the
+ * design timings; anything uncertain is reported and left out, never guessed.
+ *
+ * Writes ./media-out (ready for `npm run media:upload`), ./media-informe.txt and
+ * content/breathing-audio.json. The breathing intros and closing words are cut LOSSLESSLY from
+ * intros-v5.mp3 (whole MP3 frames copied byte-for-byte); everything else is copied unchanged.
  */
 import { createHash } from "node:crypto";
 import { copyFileSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
-import { join, relative } from "node:path";
+import { join, relative, sep } from "node:path";
 import { BREATHINGS, CLOSE_SOURCE, INTRO_SOURCE, SONGS } from "../../content/breathing.ts";
+import { CLOSE_KEY, introKey, WORDS_KEY } from "../../lib/media/keys.ts";
 import { cutMp3, parseMp3 } from "../../lib/media/mp3.ts";
+import { mp4Duration } from "../../lib/media/mp4.ts";
+import { type LocalFile, planOrganize } from "../../lib/media/organize.ts";
 
-const SOURCE_INTROS = "intros-v5.mp3";
-const SOURCE_WORDS = "palabras-v3.mp3";
 const OUT = "media-out";
-
-function findAll(dir: string): Map<string, string> {
-  const found = new Map<string, string>();
-  const walk = (d: string) => {
-    for (const name of readdirSync(d)) {
-      const p = join(d, name);
-      if (statSync(p).isDirectory()) walk(p);
-      else if (!found.has(name)) found.set(name, p);
-    }
-  };
-  walk(dir);
-  return found;
-}
-
+const REPORT = "media-informe.txt";
 const src = process.argv[2];
 if (!src) {
-  console.error("Uso: npm run media:prepare -- <carpeta con los audios originales>");
-  process.exit(1);
-}
-const files = findAll(src);
-// Read the meditation data directly (Node cannot import JSON modules without attributes).
-const meditationData = JSON.parse(readFileSync("content/meditations.json", "utf8")) as {
-  meditations: Record<string, { file: string; music?: string }>;
-  sounds: { file: string }[];
-};
-// Meditations with their own music arrive as packages (voz.mp4 + musica.mp4) and are added
-// with `npm run media:paquete`; here they are copied only when present under their final name.
-const meditationList = Object.values(meditationData.meditations);
-const VOICES = meditationList.filter((m) => !m.music).map((m) => m.file);
-const PACKAGED = meditationList.flatMap((m) => (m.music ? [m.file, m.music] : []));
-const AMBIENCES = meditationData.sounds.map((s) => s.file).filter((f) => f.endsWith(".mp4"));
-const need = [SOURCE_INTROS, SOURCE_WORDS, ...SONGS.map((s) => s.file), ...VOICES, ...AMBIENCES];
-const missing = need.filter((n) => !files.has(n));
-if (missing.length) {
-  console.error("Faltan estos archivos en la carpeta indicada:\n  " + missing.join("\n  "));
+  console.error("Uso: npm run media:prepare -- <carpeta con todos los audios>");
   process.exit(1);
 }
 
+const data = JSON.parse(readFileSync("content/meditations.json", "utf8")) as {
+  meditations: Record<string, { id: string; n: string; group: string; file: string; end: number }>;
+  sounds: { file: string }[];
+};
+const soundFiles = [...new Set([...SONGS.map((s) => s.file), ...data.sounds.map((s) => s.file)])];
+
+// 1. Read every audio once: hash (to spot copies) and, for .mp4, its length.
+const files: LocalFile[] = [];
+const walk = (dir: string) => {
+  for (const name of readdirSync(dir)) {
+    const full = join(dir, name);
+    const st = statSync(full);
+    if (st.isDirectory()) walk(full);
+    else if (/\.(mp3|mp4|m4a)$/i.test(name) && !name.startsWith("._")) {
+      const buf = readFileSync(full);
+      files.push({
+        path: relative(src, full).split(sep).join("/"),
+        size: st.size,
+        hash: createHash("md5").update(buf).digest("hex"),
+        duration: /\.(mp4|m4a)$/i.test(name) ? mp4Duration(buf) : null,
+      });
+    }
+  }
+};
+console.log(`Leyendo ${src} …`);
+walk(src);
+
+// 2. Decide.
+const plan = planOrganize(files, { meditations: Object.values(data.meditations), sounds: soundFiles });
+
+// 3. Write media-out.
 rmSync(OUT, { recursive: true, force: true });
 const outputs: Record<string, string> = {};
 const write = (key: string, bytes: Uint8Array) => {
@@ -63,55 +70,73 @@ const write = (key: string, bytes: Uint8Array) => {
   writeFileSync(path, bytes);
   outputs[key] = createHash("sha256").update(bytes).digest("hex");
 };
-const copy = (from: string, key: string) => write(key, new Uint8Array(readFileSync(from)));
-
-// Masters: kept privately in storage, never served by the app.
-copy(files.get(SOURCE_INTROS)!, `originales/${SOURCE_INTROS}`);
-copy(files.get(SOURCE_WORDS)!, `originales/${SOURCE_WORDS}`);
-
-// Words: one file shared by every technique (clip offsets unchanged).
-copy(files.get(SOURCE_WORDS)!, "respiraciones/palabras.mp3");
-
-// Intros + closing: lossless cut.
-const introBytes = new Uint8Array(readFileSync(files.get(SOURCE_INTROS)!));
-const info = parseMp3(introBytes);
-const intros: Record<string, { clip: [number, number] }> = {};
-for (const b of BREATHINGS) {
-  const [start, end] = INTRO_SOURCE[b.intro]!;
-  const cut = cutMp3(info, introBytes, start, end);
-  write(`respiraciones/intros/${b.id}.mp3`, cut.bytes);
-  intros[b.id] = { clip: cut.clip };
-}
-const close = cutMp3(info, introBytes, CLOSE_SOURCE[0], CLOSE_SOURCE[1]);
-write("respiraciones/cierre.mp3", close.bytes);
-
-// Background songs: unchanged (shared by breathings and meditations).
-for (const s of SONGS) copy(files.get(s.file)!, `respiraciones/fondos/${s.file}`);
-
-// Meditations: voices and .mp4 ambience backgrounds (audio-only AAC), unchanged.
-for (const f of VOICES) copy(files.get(f)!, `meditaciones/voz/${f}`);
-const packagedMissing: string[] = [];
-for (const f of PACKAGED) {
-  const from = files.get(f);
-  if (!from) packagedMissing.push(f);
-  else copy(from, `meditaciones/${f.endsWith("-musica.mp4") ? "musica" : "voz"}/${f}`);
-}
-for (const f of AMBIENCES) copy(files.get(f)!, `meditaciones/fondos/${f}`);
-
-const manifest = {
-  generatedFrom: { intros: SOURCE_INTROS, words: SOURCE_WORDS },
-  intros,
-  close: { clip: close.clip },
-  files: Object.fromEntries(Object.entries(outputs).filter(([k]) => !k.startsWith("meditaciones/"))),
+const copy = (from: string, key: string) => {
+  const path = join(OUT, key);
+  mkdirSync(join(path, ".."), { recursive: true });
+  copyFileSync(join(src, from), path);
+  outputs[key] = createHash("sha256").update(readFileSync(path)).digest("hex");
 };
-writeFileSync("content/breathing-audio.json", JSON.stringify(manifest, null, 2) + "\n");
 
-const total = Object.keys(outputs).reduce((n, k) => n + statSync(join(OUT, k)).size, 0);
-console.log(`Listo: ${Object.keys(outputs).length} archivos en ./${OUT} (${(total / 1048576).toFixed(1)} MB).`);
-if (packagedMissing.length) {
-  console.log("\nAhora agrega las meditaciones con música propia (no estaban en la carpeta):");
-  const ids = [...new Set(packagedMissing.map((f) => f.replace(/(-musica)?\.mp4$/, "")))];
-  for (const id of ids) console.log(`  npm run media:paquete -- ${id} "<carpeta con voz.mp4 y musica.mp4>"`);
-  console.log("Y después: npm run media:upload\n");
+for (const c of plan.copies) copy(c.from, c.key);
+
+let introsManifest: Record<string, { clip: [number, number] }> | null = null;
+let closeClip: [number, number] | null = null;
+if (plan.words) {
+  copy(plan.words, "originales/palabras-v3.mp3");
+  copy(plan.words, WORDS_KEY);
 }
-console.log(`Manifiesto actualizado: ${relative(process.cwd(), "content/breathing-audio.json")}`);
+if (plan.intros) {
+  copy(plan.intros, "originales/intros-v5.mp3");
+  const bytes = new Uint8Array(readFileSync(join(src, plan.intros)));
+  const info = parseMp3(bytes);
+  introsManifest = {};
+  for (const b of BREATHINGS) {
+    const [start, end] = INTRO_SOURCE[b.intro]!;
+    const cut = cutMp3(info, bytes, start, end);
+    write(introKey(b.id), cut.bytes);
+    introsManifest[b.id] = { clip: cut.clip };
+  }
+  const close = cutMp3(info, bytes, CLOSE_SOURCE[0], CLOSE_SOURCE[1]);
+  write(CLOSE_KEY, close.bytes);
+  closeClip = close.clip;
+}
+if (introsManifest && closeClip && plan.words) {
+  const manifest = {
+    generatedFrom: { intros: "intros-v5.mp3", words: "palabras-v3.mp3" },
+    intros: introsManifest,
+    close: { clip: closeClip },
+    files: Object.fromEntries(Object.entries(outputs).filter(([k]) => k.startsWith("respiraciones/") || k.startsWith("originales/"))),
+  };
+  writeFileSync("content/breathing-audio.json", JSON.stringify(manifest, null, 2) + "\n");
+}
+
+// 4. Report.
+const lines: string[] = [];
+const say = (s = "") => lines.push(s);
+const total = Object.keys(outputs).reduce((n, k) => n + statSync(join(OUT, k)).size, 0);
+say(`Listo: ${Object.keys(outputs).length} archivos en ./${OUT} (${(total / 1048576).toFixed(1)} MB), de ${files.length} audios leídos.`);
+say();
+say("ELEGIDOS");
+for (const c of [...plan.copies].sort((a, b) => a.key.localeCompare(b.key))) say(`  ✓ ${c.key}  ←  ${c.from}${c.note ? `\n      ⚠ ${c.note}` : ""}`);
+if (plan.intros) say(`  ✓ respiraciones/intros/ (22) y cierre  ←  ${plan.intros}`);
+if (plan.words) say(`  ✓ ${WORDS_KEY}  ←  ${plan.words}`);
+if (plan.doubts.length) {
+  say();
+  say("DUDOSOS (no se prepararon; deja solo el bueno o mueve los demás a una carpeta «descartadas» y vuelve a correr)");
+  for (const d of plan.doubts) say(`  ? ${d}`);
+}
+if (plan.missing.length) {
+  say();
+  say("FALTAN");
+  for (const m of plan.missing) say(`  ✗ ${m}`);
+}
+if (plan.ignored.length) {
+  say();
+  say("NO SE USAN");
+  for (const i of plan.ignored) say(`  · ${i.path}  (${i.why})`);
+}
+say();
+say(plan.doubts.length || plan.missing.length ? "Puedes subir lo que está listo (npm run media:upload) y completar lo demás después." : "Todo listo. Ahora: npm run media:upload");
+writeFileSync(REPORT, lines.join("\n") + "\n");
+console.log(lines.join("\n"));
+console.log(`\nEl informe quedó también en ${REPORT}`);
