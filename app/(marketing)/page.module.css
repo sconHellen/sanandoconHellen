@@ -413,5 +413,11 @@
   color: var(--text-muted);
 }
 
-
-
+/* Local copy of the design's "respira" keyframes (same steps as app/styles/globals.css).
+   CSS Modules hash animation names, so the global @keyframes is not reachable from here. */
+@keyframes respira {
+  0% { transform: scale(0.62); }
+  40% { transform: scale(1); }
+  55% { transform: scale(1); }
+  100% { transform: scale(0.62); }
+}

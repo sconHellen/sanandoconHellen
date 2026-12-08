@@ -84,3 +84,10 @@
   object-fit: cover;
   object-position: 50% 28%;
 }
+
+/* Local copy of the design's "flota" keyframes (same steps as app/styles/globals.css).
+   CSS Modules hash animation names, so the global @keyframes is not reachable from here. */
+@keyframes flota {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-10px); }
+}
