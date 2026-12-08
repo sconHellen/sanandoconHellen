@@ -12,6 +12,8 @@ export interface CustomItemView {
   orderId: string | null;
   /** "Compra del 3 dic 2026" / "Incluida en Premium · pedida el 3 dic 2026". */
   meta: string;
+  /** Part of a pack of meditations. */
+  pack: boolean;
   brief: { id: string; callName: string; intention: string; dueLabel: string; delivered: boolean; crisis: boolean } | null;
 }
 
@@ -47,7 +49,7 @@ export function CrisisHelp() {
 }
 
 /** The way to Hellen's form (its own page: /miembros/personalizada/<order id | premium>). */
-function FormLink({ slot }: { slot: string }) {
+function FormLink({ slot, pack = false }: { slot: string; pack?: boolean }) {
   return (
     <>
       <p>Responde unas preguntas sobre ti, tu intención y tu momento. Con eso, Hellen crea tu meditación.</p>
@@ -56,7 +58,7 @@ function FormLink({ slot }: { slot: string }) {
       </Link>
       <p className={styles.small}>
         Tu meditación estará lista a más tardar {CUSTOM_MEDITATION.dueDays} días después de enviarlo.{" "}
-        {slot === "premium" ? "Incluida en tu Premium." : "Solo se puede enviar una vez."}
+        {slot === "premium" ? "Incluida en tu Premium." : pack ? "Un formulario por cada meditación del paquete." : "Solo se puede enviar una vez."}
       </p>
     </>
   );
@@ -108,9 +110,9 @@ export function CustomMeditation({ items, premium, defaultName }: { items: Custo
         <article key={o.key} className={styles.card}>
           {!o.brief ? (
             <>
-              <h3>Cuéntale a Hellen qué quieres trabajar</h3>
+              <h3>{o.pack ? "Pide tu próxima meditación del paquete" : "Cuéntale a Hellen qué quieres trabajar"}</h3>
               <p className={styles.meta}>{o.meta}</p>
-              {o.orderId ? <FormLink slot={o.orderId} /> : null}
+              {o.orderId ? <FormLink slot={o.orderId} pack={o.pack} /> : null}
             </>
           ) : o.brief.delivered ? (
             <>

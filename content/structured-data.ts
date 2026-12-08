@@ -1,4 +1,4 @@
-import { PLANS, type PlanKey } from "@/config/plans";
+import { PLANS, PLANS_ON_SALE, type PlanKey } from "@/config/plans";
 import { SOCIAL } from "@/config/contact";
 import { LANDING } from "@/config/landing";
 import { FAQ } from "@/content/faq";
@@ -27,7 +27,7 @@ export function landingStructuredData() {
     brand: { "@id": `${SITE_URL}/#org` },
     image: `${SITE_URL}/images/hellen-cuencos.jpg`,
     description: "Meditaciones guiadas en español para sanar heridas, encontrar tu propósito, bajar el estrés y dormir mejor.",
-    offers: (Object.keys(PLANS) as PlanKey[]).map((key) => ({
+    offers: PLANS_ON_SALE.map((key) => ({
       "@type": "Offer",
       name: PLAN_NAMES[key],
       price: PLANS[key].priceUsd.toFixed(2),

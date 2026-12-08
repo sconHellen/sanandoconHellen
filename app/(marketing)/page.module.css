@@ -328,3 +328,8 @@
 
 
 
+
+/* Plans: the night sky lives in the component (components/landing/Plans.module.css). */
+.plans {
+  scroll-margin-top: 5rem;
+}

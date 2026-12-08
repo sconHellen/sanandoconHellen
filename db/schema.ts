@@ -15,6 +15,7 @@ import {
   pgEnum,
   pgTable,
   primaryKey,
+  smallint,
   text,
   timestamp,
   uniqueIndex,
@@ -115,6 +116,8 @@ export const orders = pgTable("orders", {
 export const customMeditations = pgTable("custom_meditations", {
   id: id(),
   orderId: uuid("order_id").references(() => orders.id, { onDelete: "cascade" }),
+  /** Which meditation of the order this is: always 1, or 1–3 for a pack (null for Premium). */
+  orderSlot: smallint("order_slot"),
   subscriptionId: uuid("subscription_id").references(() => subscriptions.id, { onDelete: "cascade" }),
   /** Start of the Premium monthly cycle this request uses (null for shop orders). */
   cycleStart: timestamp("cycle_start", { withTimezone: true }),
@@ -134,7 +137,7 @@ export const customMeditations = pgTable("custom_meditations", {
   createdAt: createdAt(),
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
 }, (t) => [
-  uniqueIndex("custom_meditations_order_uq").on(t.orderId),
+  uniqueIndex("custom_meditations_order_slot_uq").on(t.orderId, t.orderSlot),
   uniqueIndex("custom_meditations_cycle_uq").on(t.subscriptionId, t.cycleStart),
   index("custom_meditations_user_idx").on(t.userId),
   check(
