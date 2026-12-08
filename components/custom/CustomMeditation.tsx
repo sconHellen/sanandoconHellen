@@ -1,7 +1,6 @@
 "use client";
 
-import { useActionState, useState } from "react";
-import { sendCustomBrief, type BriefState } from "@/app/(members)/miembros/actions";
+import Link from "next/link";
 import buttons from "@/components/Button.module.css";
 import { CRISIS_RESOURCES, CUSTOM_MEDITATION } from "@/config/custom-meditation";
 import { YEARLY_MIN_GAP_DAYS } from "@/lib/custom-meditation/allowance";
@@ -26,8 +25,6 @@ export interface PremiumView {
   yearly: { left: number; total: number; renewsLabel: string } | null;
 }
 
-const initial: BriefState = { status: "idle" };
-
 /** Warm message with help lines, shown at once when the text contains crisis language (brief §9). */
 export function CrisisHelp() {
   return (
@@ -49,55 +46,19 @@ export function CrisisHelp() {
   );
 }
 
-function BriefForm({ slot, defaultName }: { slot: string; defaultName: string }) {
-  const orderId = slot;
-  const [state, action, pending] = useActionState(sendCustomBrief, initial);
-  // Controlled fields: React resets uncontrolled forms after an action, and an error must never
-  // wipe what the person wrote.
-  const [callName, setCallName] = useState(defaultName);
-  const [intention, setIntention] = useState("");
-  if (state.status === "sent") {
-    return state.crisis ? <CrisisHelp /> : <p className={styles.note} role="status">¡Listo! Hellen ya recibió lo que le contaste.</p>;
-  }
+/** The way to Hellen's form (its own page: /miembros/personalizada/<order id | premium>). */
+function FormLink({ slot }: { slot: string }) {
   return (
-    <form action={action} className={styles.form} noValidate>
-      <input type="hidden" name="slot" value={slot} />
-      <div className={styles.field}>
-        <label htmlFor={`nombre-${orderId}`}>¿Cómo te gustaría que Hellen te llame en la meditación?</label>
-        <input id={`nombre-${orderId}`} name="callName" value={callName} onChange={(e) => setCallName(e.target.value)} maxLength={CUSTOM_MEDITATION.maxCallName} autoComplete="given-name" required />
-      </div>
-      <div className={styles.field}>
-        <label htmlFor={`texto-${orderId}`}>¿Qué te gustaría trabajar?</label>
-        <span id={`ayuda-${orderId}`} className={styles.help}>
-          Lo que estás viviendo, lo que quieres soltar o atraer, cómo te gustaría sentirte. Escribe con libertad: solo lo lee Hellen.
-        </span>
-        <textarea
-          id={`texto-${orderId}`}
-          name="intention"
-          rows={7}
-          maxLength={CUSTOM_MEDITATION.maxIntention}
-          required
-          value={intention}
-          onChange={(e) => setIntention(e.target.value)}
-          aria-describedby={`ayuda-${orderId}${state.error ? ` error-${orderId}` : ""}`}
-          aria-invalid={state.status === "error" || undefined}
-        />
-        <span className={styles.count} aria-live="polite">
-          {intention.length} / {CUSTOM_MEDITATION.maxIntention}
-        </span>
-      </div>
-      {state.error ? (
-        <p id={`error-${orderId}`} className={styles.error} role="alert">
-          {state.error}
-        </p>
-      ) : null}
-      <button className={buttons.primary} type="submit" disabled={pending}>
-        {pending ? "Enviando…" : "Enviar a Hellen"}
-      </button>
+    <>
+      <p>Responde unas preguntas sobre ti, tu intención y tu momento. Con eso, Hellen crea tu meditación.</p>
+      <Link className={buttons.primary} href={`/miembros/personalizada/${slot}`}>
+        Completar el formulario
+      </Link>
       <p className={styles.small}>
-        Tu meditación estará lista a más tardar {CUSTOM_MEDITATION.dueDays} días después de enviarlo. {slot === "premium" ? "Incluida en tu Premium." : "Solo se puede enviar una vez."}
+        Tu meditación estará lista a más tardar {CUSTOM_MEDITATION.dueDays} días después de enviarlo.{" "}
+        {slot === "premium" ? "Incluida en tu Premium." : "Solo se puede enviar una vez."}
       </p>
-    </form>
+    </>
   );
 }
 
@@ -114,7 +75,7 @@ function PremiumCard({ premium, defaultName }: { premium: PremiumView; defaultNa
           : "Una meditación creada para ti cada mes de tu suscripción."}
       </p>
       {premium.canRequest ? (
-        <BriefForm slot="premium" defaultName={defaultName} />
+        <FormLink slot="premium" />
       ) : premium.waitingPayment ? (
         <p>Tu último pago está pendiente. La meditación de este mes se abre cuando Hotmart lo confirme.</p>
       ) : y && y.left === 0 ? (
@@ -149,7 +110,7 @@ export function CustomMeditation({ items, premium, defaultName }: { items: Custo
             <>
               <h3>Cuéntale a Hellen qué quieres trabajar</h3>
               <p className={styles.meta}>{o.meta}</p>
-              {o.orderId ? <BriefForm slot={o.orderId} defaultName={defaultName} /> : null}
+              {o.orderId ? <FormLink slot={o.orderId} /> : null}
             </>
           ) : o.brief.delivered ? (
             <>

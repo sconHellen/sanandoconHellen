@@ -1,5 +1,5 @@
 /** Personalised meditation end to end: brief in Mi espacio → Hellen delivers → the buyer listens. */
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 import { eq } from "drizzle-orm";
 import * as schema from "../../db/schema.ts";
 import { adminContext, createMember, lastEmailTo, signInContext, TEST_DB, testDb } from "./db.ts";
@@ -15,6 +15,29 @@ async function buyer() {
   return { ...m, orderId: order!.id };
 }
 
+/** Hellen's form: answers every required question (the name and "what is happening" given). */
+async function fillForm(page: Page, name: string, life: string) {
+  await page.getByLabel("¿Cómo quieres que te llame?").fill(name);
+  const pick = (q: string, ...options: string[]) => Promise.all(options.map((o) => page.getByRole("group", { name: q }).getByText(o, { exact: true }).click()));
+  await pick("¿Cómo prefieres que te hable?", "En femenino");
+  await page.getByLabel("¿Desde qué país me escuchas?").fill("Costa Rica");
+  await pick("¿Para qué quieres esta meditación?", "Amor propio");
+  await page.getByLabel("¿Qué está pasando en tu vida ahora?").fill(life);
+  await pick("¿Cómo te sientes hoy?", "Miedo");
+  await pick("¿Cómo te sientes hoy?", "Cansancio");
+  await pick("¿Cómo te gustaría sentirte al terminar?", "Con fuerza");
+  await pick("Duración", "Unos 10 min");
+  await pick("¿Cuándo la vas a escuchar?", "Antes de dormir");
+  await pick("¿Has meditado antes?", "A veces");
+  await pick("¿Dónde te sientes en paz?", "Playa");
+  await pick("En lo espiritual, prefieres…", "Dios");
+  await pick("¿Tienes asma, embarazo o alguna condición del corazón?", "No");
+  await page.getByLabel(/no sustituye la atención/).check();
+  await page.getByLabel(/Acepto que mis respuestas/).check();
+}
+
+const send = (page: Page) => page.getByRole("button", { name: "Crear mi meditación ✦" }).click();
+
 test("the buyer tells Hellen, Hellen uploads the audio, the buyer listens", async ({ browser, baseURL }) => {
   const b = await buyer();
   const member = await browser.newContext();
@@ -25,20 +48,35 @@ test("the buyer tells Hellen, Hellen uploads the audio, the buyer listens", asyn
   const section = page.locator("#personalizada");
   await expect(section.getByRole("heading", { name: "Cuéntale a Hellen qué quieres trabajar" })).toBeVisible();
 
-  await section.getByLabel("¿Cómo te gustaría que Hellen te llame en la meditación?").fill("Anita");
-  await section.getByLabel("¿Qué te gustaría trabajar?").fill("Mira esto en www.spam.com por favor");
-  await section.getByRole("button", { name: "Enviar a Hellen" }).click();
-  await expect(section.getByRole("alert")).toHaveText(/quita los enlaces/);
+  await section.getByRole("link", { name: "Completar el formulario" }).click();
+  await expect(page).toHaveURL(new RegExp(`/miembros/personalizada/${b.orderId}$`));
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Una meditación creada solo para ti");
 
-  await section.getByLabel("¿Qué te gustaría trabajar?").fill("Quiero soltar el miedo a empezar de nuevo en otro país.");
-  await section.getByRole("button", { name: "Enviar a Hellen" }).click();
-  await expect(section.getByText("Hellen ya recibió lo que le contaste")).toBeVisible();
-  await page.reload();
+  // A missing answer: the message names it, and nothing written is lost.
+  await page.getByLabel("¿Cómo quieres que te llame?").fill("Anita");
+  await send(page);
+  await expect(page.locator("main").getByRole("alert")).toContainText("Elige cómo prefieres que te hable");
+  await expect(page.getByLabel("¿Cómo quieres que te llame?")).toHaveValue("Anita");
+
+  await fillForm(page, "Anita", "Mira esto en www.spam.com por favor");
+  await send(page);
+  await expect(page.locator("main").getByRole("alert")).toHaveText(/quita los enlaces/);
+
+  await page.getByLabel("¿Qué está pasando en tu vida ahora?").fill("Quiero soltar el miedo a empezar de nuevo en otro país.");
+  await send(page);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Tu meditación ya está en camino");
+  await expect(page.getByText(/en los próximos 8 días/)).toBeVisible();
+  await page.getByRole("link", { name: "Volver a mis espacios" }).click();
+  await expect(page).toHaveURL(/\/miembros$/);
+  // Already sent: the form's address goes back to Mi espacio.
+  await page.goto(`/miembros/personalizada/${b.orderId}`);
+  await expect(page).toHaveURL(/\/miembros#personalizada$/);
   await expect(section.getByRole("heading", { name: "Hellen está creando tu meditación" })).toBeVisible();
   expect((await lastEmailTo("admin-e2e@prueba.test", /Nuevo pedido de meditación personalizada/)).text).toMatch(/\/admin\/personalizadas\//);
 
   const [row] = await testDb().select().from(schema.customMeditations).where(eq(schema.customMeditations.orderId, b.orderId));
   expect(row?.callName).toBe("Anita");
+  expect(row?.answers).toMatchObject({ pais: "Costa Rica", hoy: ["Cansancio", "Miedo"], proposito: ["Amor propio"] });
 
   // Hellen delivers from the panel.
   const admin = await browser.newContext();
@@ -47,6 +85,7 @@ test("the buyer tells Hellen, Hellen uploads the audio, the buyer listens", asyn
   await panel.goto(`/admin/personalizadas/${row!.id}`);
   await expect(panel.getByRole("heading", { name: "Meditación para Anita" })).toBeVisible();
   await expect(panel.getByText("Quiero soltar el miedo a empezar de nuevo en otro país.")).toBeVisible();
+  await expect(panel.getByText("Cansancio, Miedo")).toBeVisible();
   await panel.getByLabel(/Archivo de audio/).setInputFiles("tests/fixtures/media/respiraciones/cierre.mp3");
   await panel.getByRole("button", { name: "Subir y entregar" }).click();
   await expect(panel.getByText("¡Entregada! Le enviamos un correo a la persona.")).toBeVisible();
@@ -71,12 +110,11 @@ test("crisis language: warm message with help lines at once, and a priority mark
   const context = await browser.newContext();
   await signInContext(context, baseURL!, b.id);
   const page = await context.newPage();
-  await page.goto("/miembros#personalizada");
-  const section = page.locator("#personalizada");
-  await section.getByLabel("¿Cómo te gustaría que Hellen te llame en la meditación?").fill("Luz");
-  await section.getByLabel("¿Qué te gustaría trabajar?").fill("Últimamente no quiero seguir viviendo así, todo pesa demasiado.");
-  await section.getByRole("button", { name: "Enviar a Hellen" }).click();
-  const help = section.getByRole("alert");
+  await page.goto(`/miembros/personalizada/${b.orderId}`);
+  await fillForm(page, "Luz", "Últimamente no quiero seguir viviendo así, todo pesa demasiado.");
+  await send(page);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Tu meditación ya está en camino");
+  const help = page.locator("main").getByRole("alert");
   await expect(help.getByRole("heading", { name: "Gracias por confiar esto a Hellen" })).toBeVisible();
   await expect(help).toContainText("024");
   expect((await lastEmailTo("admin-e2e@prueba.test", /PRIORIDAD/)).subject).toMatch(/crisis/);
@@ -97,16 +135,17 @@ test("Premium yearly: counter, 15 days between requests, private to the member",
   await expect(section.getByText(/Te quedan 12 de 12 este año · puedes pedir una cada 15 días\./)).toBeVisible();
   await expect(page.getByText("Tu plan incluye meditaciones personalizadas.")).toBeVisible();
 
-  await section.getByLabel("¿Cómo te gustaría que Hellen te llame en la meditación?").fill("Sol");
-  await section.getByLabel("¿Qué te gustaría trabajar?").fill("Quiero recuperar la calma antes de dormir.");
-  await section.getByRole("button", { name: "Enviar a Hellen" }).click();
-  await expect(section.getByText("Hellen ya recibió lo que le contaste")).toBeVisible();
-  await page.reload();
+  await section.getByRole("link", { name: "Completar el formulario" }).click();
+  await expect(page).toHaveURL(/\/miembros\/personalizada\/premium$/);
+  await fillForm(page, "Sol", "Quiero recuperar la calma antes de dormir.");
+  await send(page);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Tu meditación ya está en camino");
+  await page.goto("/miembros#personalizada");
   await expect(section.getByText(/Te quedan 11 de 12 este año/)).toBeVisible();
   await expect(section.getByText(/Podrás pedir la siguiente el/)).toBeVisible();
   await expect(section.getByRole("heading", { name: "Hellen está creando tu meditación" })).toBeVisible();
   await expect(section.getByText(/Incluida en Premium · pedida el/)).toBeVisible();
-  await expect(section.getByLabel("¿Qué te gustaría trabajar?")).toHaveCount(0);
+  await expect(section.getByRole("link", { name: "Completar el formulario" })).toHaveCount(0);
 
   const admin = await browser.newContext();
   await adminContext(admin, baseURL!);

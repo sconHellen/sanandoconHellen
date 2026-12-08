@@ -4,7 +4,8 @@ import { getDb } from "@/db/client";
 import { adminEmails } from "@/lib/admin/auth";
 import { requireMember } from "@/lib/auth/session";
 import { submitBrief, submitPremiumBrief } from "@/lib/custom-meditation/service";
-import { validateBrief, dueDate } from "@/lib/custom-meditation/validate";
+import { validateAnswers } from "@/lib/custom-meditation/form";
+import { dueDate } from "@/lib/custom-meditation/validate";
 import { sendEmail } from "@/lib/email/send";
 import { customBriefNoticeEmail } from "@/lib/email/templates";
 import { ruleModerator } from "@/lib/moderation";
@@ -16,6 +17,8 @@ import { SITE_URL } from "@/lib/site";
 export interface BriefState {
   status: "idle" | "error" | "sent";
   error?: string;
+  /** Question the error is about (the page moves the focus there). */
+  field?: string;
   /** Crisis language: show help resources at once (brief §9). */
   crisis?: boolean;
 }
@@ -25,20 +28,21 @@ export async function sendCustomBrief(_prev: BriefState, formData: FormData): Pr
   const limit = await rateLimit(`custom-brief:${member.userId}`, 5, 3600);
   if (!limit.allowed) return { status: "error", error: "Has intentado varias veces seguidas. Espera un momento y vuelve a enviarlo." };
 
-  const parsed = validateBrief({ callName: formData.get("callName"), intention: formData.get("intention") });
-  if (!parsed.ok) return { status: "error", error: parsed.error };
+  // Hellen's form (lib/custom-meditation/form.ts): every answer is checked again here.
+  const parsed = validateAnswers((k) => formData.get(k), (k) => formData.getAll(k));
+  if (!parsed.ok) return { status: "error", error: parsed.error, field: parsed.field };
 
-  const nameCheck = ruleModerator.check(parsed.value.callName, "name");
-  const textCheck = ruleModerator.check(parsed.value.intention, "free_text");
+  const nameCheck = ruleModerator.check(parsed.callName, "name");
+  const textCheck = ruleModerator.check(parsed.freeText, "free_text");
   // Only links are refused: markup is harmless here (every output is escaped).
   if (nameCheck.reasons.includes("contains_link") || textCheck.reasons.includes("contains_link")) {
-    return { status: "error", error: "Por seguridad, quita los enlaces o direcciones web del texto." };
+    return { status: "error", error: "Por seguridad, quita los enlaces o direcciones web de tus respuestas." };
   }
 
   const now = new Date();
   const db = getDb();
   const slot = String(formData.get("slot") ?? "");
-  const input = { userId: member.userId, ...parsed.value, moderation: textCheck };
+  const input = { userId: member.userId, callName: parsed.callName, intention: parsed.summary, answers: parsed.answers, moderation: textCheck };
   const result = slot === "premium" ? await submitPremiumBrief(db, input, now) : await submitBrief(db, { ...input, orderId: slot }, now);
   if (!result.ok) {
     const error =

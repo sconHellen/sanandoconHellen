@@ -1,19 +1,60 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { daysLeft, dueDate, uploadExtension, validateBrief } from "../../lib/custom-meditation/validate.ts";
+import { daysLeft, dueDate, uploadExtension } from "../../lib/custom-meditation/validate.ts";
+import { answerRows, validateAnswers } from "../../lib/custom-meditation/form.ts";
 import { matchHotmart } from "../../config/plans.ts";
 import { customBriefNoticeEmail, customOrderEmail, customReadyEmail } from "../../lib/email/templates.ts";
 
-test("brief validation: trims, limits and asks for enough text", () => {
-  assert.deepEqual(validateBrief({ callName: "  Ana  María ", intention: "  Quiero soltar el miedo al cambio.\r\n\n\n\nY dormir mejor. " }), {
-    ok: true,
-    value: { callName: "Ana María", intention: "Quiero soltar el miedo al cambio.\n\nY dormir mejor." },
-  });
-  assert.equal(validateBrief({ callName: "", intention: "x".repeat(30) }).ok, false);
-  assert.equal(validateBrief({ callName: "Ana", intention: "corto" }).ok, false);
-  assert.equal(validateBrief({ callName: "Ana", intention: "x".repeat(2001) }).ok, false);
-  assert.equal(validateBrief({ callName: "A".repeat(61), intention: "x".repeat(30) }).ok, false);
-  assert.equal(validateBrief({ callName: null, intention: undefined }).ok, false);
+/** A complete, valid answer set for Hellen's form (as FormData would give it). */
+export function fullAnswers(over: Record<string, string | string[] | null> = {}) {
+  const base: Record<string, string | string[]> = {
+    nombre: "  Ana  María ", trato: ["En femenino"], pais: "México", correo: "Ana@Correo.com",
+    proposito: ["Amor propio"], vida: "  Estoy empezando de nuevo.\r\n\n\n\nCon miedo y con ganas. ", hoy: ["Miedo", "Cansancio"],
+    despues: ["Con fuerza"], duracion: ["Unos 10 min"], momento: ["Antes de dormir"], exp: ["A veces"],
+    lugar: ["Playa", "Bosque"], espiritual: ["Dios"], salud: ["No"], aviso: "on", datos: "on", frase: "Merezco descansar",
+  };
+  const all = { ...base, ...over };
+  return {
+    get: (k: string) => { const v = all[k]; return v === null || v === undefined ? null : Array.isArray(v) ? v[0] : v; },
+    getAll: (k: string) => { const v = all[k]; return v === null || v === undefined ? [] : Array.isArray(v) ? v : [v]; },
+  };
+}
+
+test("form: a complete answer set is cleaned, summarised and keeps every answer", () => {
+  const f = fullAnswers();
+  const r = validateAnswers(f.get, f.getAll);
+  assert.ok(r.ok);
+  assert.equal(r.callName, "Ana María");
+  assert.equal(r.email, "ana@correo.com");
+  assert.equal(r.answers.vida, "Estoy empezando de nuevo.\n\nCon miedo y con ganas.");
+  assert.deepEqual(r.answers.hoy, ["Cansancio", "Miedo"]); // in the form's order
+  assert.match(r.summary, /^Para: Amor propio\nEstoy empezando/);
+  assert.match(r.freeText, /Merezco descansar/);
+  assert.doesNotMatch(r.freeText, /ana@correo/);
+  const rows = answerRows(r.answers);
+  assert.deepEqual(rows[0], { section: "Sobre ti", label: "¿Cómo quieres que te llame?", value: "Ana María" });
+  assert.ok(!rows.some((x) => x.label.startsWith("Entiendo")), "the consent boxes are not listed as answers");
+});
+
+test("form: required answers, valid options, one choice where only one is allowed, both boxes", () => {
+  const bad = (over: Record<string, string | string[] | null>, field: string) => {
+    const f = fullAnswers(over);
+    const r = validateAnswers(f.get, f.getAll);
+    assert.equal(r.ok, false, field);
+    if (!r.ok) assert.equal(r.field, field);
+  };
+  bad({ nombre: " " }, "nombre");
+  bad({ correo: "no-es-correo" }, "correo");
+  bad({ trato: ["En femenino", "En masculino"] }, "trato");
+  bad({ proposito: ["Algo inventado"] }, "proposito");
+  bad({ hoy: null }, "hoy");
+  bad({ vida: "corto" }, "vida");
+  bad({ frase: "x".repeat(201) }, "frase");
+  bad({ aviso: null }, "aviso");
+  bad({ datos: "off" }, "datos");
+  // Optional answers may be left empty.
+  const f = fullAnswers({ frase: null, pron: "", evitar: null });
+  assert.ok(validateAnswers(f.get, f.getAll).ok);
 });
 
 test("deadline: 8 days after the brief; days left rounds up", () => {

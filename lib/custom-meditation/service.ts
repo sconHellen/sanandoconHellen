@@ -8,6 +8,7 @@ import { and, desc, eq, isNotNull, isNull, ne, or, sql } from "drizzle-orm";
 import * as schema from "../../db/schema.ts";
 import type { Db } from "../../db/types.ts";
 import type { ModerationResult } from "../moderation/index.ts";
+import type { Answers } from "./form.ts";
 import { currentPlan } from "../members/plan.ts";
 import { premiumAllowance, type PremiumAllowance } from "./allowance.ts";
 import { dueDate } from "./validate.ts";
@@ -110,7 +111,7 @@ export type PremiumSubmitResult = { ok: true; id: string; crisis: boolean } | { 
 /** Saves the request of this month. The unique (subscription, cycle) index stops doubles. */
 export async function submitPremiumBrief(
   db: Db,
-  input: { userId: string; callName: string; intention: string; moderation: ModerationResult },
+  input: { userId: string; callName: string; intention: string; answers?: Answers; moderation: ModerationResult },
   now: Date,
 ): Promise<PremiumSubmitResult> {
   const state = await premiumCustomState(db, input.userId, now);
@@ -127,6 +128,7 @@ export async function submitPremiumBrief(
         userId: input.userId,
         callName: input.callName,
         intention: input.intention,
+        answers: input.answers ?? null,
         crisis,
         moderation: input.moderation,
         briefAt: now,
@@ -151,7 +153,7 @@ export type SubmitResult = { ok: true; id: string; crisis: boolean } | { ok: fal
 /** Saves what the buyer wants to work on. Only for their own approved order, only once. */
 export async function submitBrief(
   db: Db,
-  input: { userId: string; orderId: string; callName: string; intention: string; moderation: ModerationResult },
+  input: { userId: string; orderId: string; callName: string; intention: string; answers?: Answers; moderation: ModerationResult },
   now: Date,
 ): Promise<SubmitResult> {
   return db.transaction(async (tx) => {
@@ -169,6 +171,7 @@ export async function submitBrief(
         userId: input.userId,
         callName: input.callName,
         intention: input.intention,
+        answers: input.answers ?? null,
         crisis,
         moderation: input.moderation,
         briefAt: now,

@@ -76,10 +76,13 @@ export async function sendCustomOrderLinks(db: Db, send: Sender, base: string, o
 }
 
 /** "Tu meditación personalizada está lista". */
-export async function sendCustomReady(db: Db, send: Sender, base: string, userId: string): Promise<void> {
+/** "Your meditation is ready": to the account email and, if different, the one given in the form. */
+export async function sendCustomReady(db: Db, send: Sender, base: string, userId: string, formEmail?: string | null): Promise<void> {
   const user = await userById(db, userId);
   if (!user) return;
-  await send({ to: user.email, ...customReadyEmail({ name: user.name, url: `${base}/miembros#personalizada` }) });
+  const mail = customReadyEmail({ name: user.name, url: `${base}/miembros#personalizada` });
+  await send({ to: user.email, ...mail });
+  if (formEmail && formEmail.toLowerCase() !== user.email.toLowerCase()) await send({ to: formEmail, ...mail });
 }
 
 /**

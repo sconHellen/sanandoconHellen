@@ -95,7 +95,12 @@ export function SpaceView({
           <em>{title}</em>
         </h1>
         <p className={page.sub}>
-          {line} {hasPlan ? "Todas abiertas con tu plan." : "Empieza con la meditación gratuita, sin registro."}
+          {line}{" "}
+          {hasPlan
+            ? "Todas abiertas con tu plan."
+            : meditations.some((x) => x.free)
+              ? "Empieza con la meditación gratuita, sin registro."
+              : "Se abren con cualquiera de los planes."}
         </p>
       </header>
 

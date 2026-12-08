@@ -237,7 +237,7 @@ export async function exportPerson(db: Db, actor: string, userId: string) {
     db.select({ list: emailSignups.list, consentAt: emailSignups.consentAt, privacyVersion: emailSignups.privacyVersion }).from(emailSignups).where(sql`lower(${emailSignups.email}) = lower(${user.email})`),
   ]);
   const custom = await db
-    .select({ callName: customMeditations.callName, intention: customMeditations.intention, briefAt: customMeditations.briefAt, deliveredAt: customMeditations.deliveredAt })
+    .select({ callName: customMeditations.callName, intention: customMeditations.intention, answers: customMeditations.answers, briefAt: customMeditations.briefAt, deliveredAt: customMeditations.deliveredAt })
     .from(customMeditations)
     .where(eq(customMeditations.userId, userId));
   await audit(db, actor, "admin_gdpr_export", "user", userId);
@@ -263,7 +263,7 @@ export async function erasePerson(db: Db, actor: string, userId: string, now: Da
     await tx.delete(legalAcceptances).where(eq(legalAcceptances.userId, userId));
     // Personalised meditations: the text and the audio carry personal data (the audio files are
     // deleted from storage by the calling action, with the keys from customMediaKeys()).
-    await tx.update(customMeditations).set({ callName: "", intention: "", moderation: null, mediaKey: null, updatedAt: now }).where(eq(customMeditations.userId, userId));
+    await tx.update(customMeditations).set({ callName: "", intention: "", answers: null, moderation: null, mediaKey: null, updatedAt: now }).where(eq(customMeditations.userId, userId));
     await tx.update(subscriptions).set({ status: "revoked", updatedAt: now }).where(and(eq(subscriptions.userId, userId), inArray(subscriptions.status, ["active", "past_due", "canceled"])));
     // Stored Hotmart notices: drop the buyer's email and name, keep the billing facts.
     await tx

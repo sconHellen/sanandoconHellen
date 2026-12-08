@@ -25,9 +25,9 @@ const LOOK: Record<string, { glow: string; icon: string }> = {
 // Widths of the blurred placeholders, so locked titles do not all look the same.
 const WIDTHS = ["78%", "64%", "86%", "70%", "58%"];
 
-function rowsOf(group: string, free: string) {
+function rowsOf(group: string, free: string | undefined) {
   const ids = MEDITATION_GROUP_LIST.find((g) => g.title === group)?.items ?? [];
-  const ordered = [free, ...ids.filter((id) => id !== free)].filter((id) => MEDITATIONS[id]);
+  const ordered = (free ? [free, ...ids.filter((id) => id !== free)] : ids).filter((id) => MEDITATIONS[id]);
   return ordered.map((id) => ({ id, title: MEDITATIONS[id]!.n, minutes: minutesOf(MEDITATIONS[id]!), free: id === free }));
 }
 
@@ -89,7 +89,7 @@ export function NeedsSection() {
                   </span>
                   <span className={styles.foot}>
                     <span className={styles.count}>
-                      {rows.length === 1 ? "1 meditación · gratis" : `${rows.length} meditaciones · 1 gratis`}
+                      {`${rows.length} ${rows.length === 1 ? "meditación" : "meditaciones"} · ${s.free ? "1 gratis" : "con tu plan"}`}
                     </span>
                     <span className={styles.cta}>Entrar al espacio →</span>
                   </span>
