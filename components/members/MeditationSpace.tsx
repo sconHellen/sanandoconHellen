@@ -38,7 +38,7 @@ const Play = () => (
 /**
  * "Espacio para meditar" — Hellen's design (2026-12-08): night sky, moon, every meditation
  * grouped by its space, and a Meditar / Respirar switch. The Respirar view shows `breathing`
- * until Hellen's own breathing design arrives.
+ * (Hellen's "Espacio para respirar").
  */
 export function MeditationSpace({ groups, breathing }: { groups: SpaceGroup[]; breathing: ReactNode }) {
   const [view, setView] = useState<View>("med");

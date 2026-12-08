@@ -3,7 +3,7 @@ import Link from "next/link";
 import buttons from "@/components/Button.module.css";
 import { CustomMeditation, type CustomItemView, type PremiumView } from "@/components/custom/CustomMeditation";
 import { CheckIcon, PlayIcon } from "@/components/icons";
-import { Catalog } from "@/components/landing/Catalog";
+import { BreathingPlayer } from "@/components/breathing/BreathingPlayer";
 import { Plans } from "@/components/landing/Plans";
 import { MeditationSpace, type SpaceGroup } from "@/components/members/MeditationSpace";
 import { SoundsPlayer } from "@/components/members/SoundsPlayer";
@@ -124,13 +124,7 @@ export default async function PersonalPage() {
       <section id="meditaciones" className={m.section} aria-labelledby="meditaciones-titulo">
         <MeditationSpace
           groups={spaceGroups}
-          breathing={
-            <>
-              <h2 id="respiraciones-titulo">Respiraciones</h2>
-              <p className="lead">Sigue el círculo: cuando crece, inhala; cuando se queda quieto, sostén; cuando se encoge, exhala despacio.</p>
-              <Catalog initialAccess={access} show="breathings" />
-            </>
-          }
+          breathing={<BreathingPlayer space breathingId="cuadrada" initialAccess={access} plansHref="#mi-plan" />}
         />
       </section>
 
