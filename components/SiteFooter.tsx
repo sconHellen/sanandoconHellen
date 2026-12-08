@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { SOCIAL } from "@/config/contact";
 import styles from "./SiteFooter.module.css";
 
 const EXPLORE = [
@@ -36,12 +37,14 @@ export function SiteFooter({ variant }: { variant: "marketing" | "members" }) {
               ),
             )}
           </nav>
-          <div className={styles.column}>
+          <nav aria-label="Redes sociales" className={styles.column}>
             <span className={styles.heading}>Sígueme</span>
-            <span>[PENDIENTE: YouTube]</span>
-            <span>[PENDIENTE: Instagram]</span>
-            <span>[PENDIENTE: TikTok]</span>
-          </div>
+            {SOCIAL.map((s) => (
+              <a key={s.name} href={s.href} target="_blank" rel="noopener noreferrer me">
+                {s.name}
+              </a>
+            ))}
+          </nav>
         </div>
       </div>
       <div className={`container ${styles.bottom}`}>

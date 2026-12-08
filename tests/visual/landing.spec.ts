@@ -31,6 +31,24 @@ test.describe("landing", () => {
     await expect(page.locator("#planes").getByText("Comunidad de WhatsApp")).toHaveCount(LANDING.premiumExtras ? 1 : 0);
   });
 
+  test("testimonials carousel and social links", async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto("/#testimonios");
+    const carousel = page.getByRole("region", { name: "Experiencias reales" });
+    await expect(carousel.locator("blockquote")).toHaveCount(3);
+    await expect(carousel.getByText(/Susana/)).toHaveCount(1);
+    await expect(carousel.getByText(/Enoc/)).toHaveCount(1);
+    const prev = carousel.getByRole("button", { name: "Testimonio anterior" });
+    await expect(prev).toBeDisabled();
+    await carousel.getByRole("button", { name: "Testimonio siguiente" }).click();
+    await expect(carousel.getByRole("button", { name: "Ver testimonio 2" })).toHaveAttribute("aria-current", "true");
+    await expect(prev).toBeEnabled();
+    const social = page.getByRole("navigation", { name: "Redes sociales" });
+    await expect(social.getByRole("link", { name: "Instagram" })).toHaveAttribute("href", "https://www.instagram.com/sanandocon_hellen/");
+    await expect(social.getByRole("link", { name: "TikTok" })).toHaveAttribute("href", "https://www.tiktok.com/@sanandocon_hellen");
+    await expect(social.getByRole("link", { name: "YouTube" })).toHaveAttribute("href", /UCGCJEaTp1mQ5uAe9R4vn28A/);
+  });
+
   test("no console errors (CSP, hydration)", async ({ page }) => {
     const errors: string[] = [];
     page.on("console", (m) => m.type() === "error" && errors.push(m.text()));
