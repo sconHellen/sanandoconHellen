@@ -22,7 +22,7 @@ export async function findActiveUserByEmail(db: Db, email: string) {
   const rows = await db
     .select({ id: users.id, email: users.email, name: users.name })
     .from(users)
-    .where(and(sql`lower(${users.email}) = ${email.trim().toLowerCase()}`, isNull(users.deletedAt)))
+    .where(and(sql`lower(${users.email}) = ${email.trim().toLowerCase()}`, isNull(users.deletedAt), isNull(users.suspendedAt)))
     .limit(1);
   return rows[0] ?? null;
 }
@@ -159,7 +159,7 @@ export async function validateSession(db: Db, token: string | null | undefined, 
     .from(sessions)
     .innerJoin(devices, eq(devices.id, sessions.deviceId))
     .innerJoin(users, eq(users.id, sessions.userId))
-    .where(and(eq(sessions.tokenHash, hashToken(token)), isNull(sessions.revokedAt), gt(sessions.expiresAt, now), eq(devices.status, "active"), isNull(users.deletedAt)))
+    .where(and(eq(sessions.tokenHash, hashToken(token)), isNull(sessions.revokedAt), gt(sessions.expiresAt, now), eq(devices.status, "active"), isNull(users.deletedAt), isNull(users.suspendedAt)))
     .limit(1);
   const row = rows[0];
   if (!row) return null;

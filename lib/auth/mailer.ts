@@ -20,9 +20,9 @@ export const confirmUrl = (base: string, token: string) => `${base}/acceso/confi
 export const revokeUrl = (base: string, token: string) => `${base}/acceso/no-fui-yo?token=${encodeURIComponent(token)}`;
 
 async function userById(db: Db, userId: string) {
-  const rows = await db.select({ email: users.email, name: users.name, deletedAt: users.deletedAt }).from(users).where(eq(users.id, userId)).limit(1);
+  const rows = await db.select({ email: users.email, name: users.name, deletedAt: users.deletedAt, suspendedAt: users.suspendedAt }).from(users).where(eq(users.id, userId)).limit(1);
   const u = rows[0];
-  return u && !u.deletedAt ? u : null;
+  return u && !u.deletedAt && !u.suspendedAt ? u : null;
 }
 
 /** Creates a single-use link and emails it. */

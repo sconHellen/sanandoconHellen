@@ -54,6 +54,13 @@ const P: Record<string, React.ReactNode> = {
       <path d="M9 12l2.2 2.2L15.5 10" />
     </>
   ),
+  historico: (
+    <>
+      <path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3" />
+      <path d="M4 4.5v3.5h3.5" />
+      <path d="M12 8v4.5l3 1.8" />
+    </>
+  ),
   menu: <path d="M4 6.5h16M4 12h16M4 17.5h16" />,
   salir: (
     <>

@@ -16,6 +16,7 @@ const ITEMS = [
   { href: "/admin/pedidos", label: "Pedidos", icon: "pedidos" },
   { href: "/admin/hotmart", label: "Hotmart", icon: "hotmart" },
   { href: "/admin/regalo", label: "Regalo", icon: "regalo" },
+  { href: "/admin/historico", label: "Histórico", icon: "historico" },
   { href: "/admin/actividad", label: "Actividad", icon: "actividad" },
   { href: "/admin/seguridad", label: "Seguridad", icon: "seguridad" },
 ] as const;
@@ -25,11 +26,13 @@ const ITEMS = [
  * (remembered in a cookie, so the server paints it right); on phones it is a drawer.
  */
 export function AdminShell({
+  name,
   email,
   initialCollapsed,
   signOut,
   children,
 }: {
+  name: string | null;
   email: string;
   initialCollapsed: boolean;
   signOut: () => Promise<void>;
@@ -102,8 +105,9 @@ export function AdminShell({
         </nav>
 
         <div className={styles.foot}>
-          <span className={`${styles.label} ${styles.email}`} title={email}>
-            {email}
+          <span className={`${styles.label} ${styles.who}`} title={email}>
+            <strong>{name?.trim() || email}</strong>
+            {name?.trim() ? null : <>Pon tu nombre en Seguridad</>}
           </span>
           <div className={styles.footRow}>
             <ThemeToggle />

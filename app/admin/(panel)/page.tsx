@@ -38,7 +38,7 @@ export default async function Summary() {
         </div>
         <div className={styles.stat}>
           <strong>{formatMoney(s.monthlyRevenue)}</strong>
-          <span>ingreso recurrente mensual estimado</span>
+          <span>ingreso mensual estimado</span>
         </div>
         <div className={styles.stat}>
           <strong>{s.newThisMonth}</strong>
@@ -50,15 +50,15 @@ export default async function Summary() {
         </div>
         <div className={styles.stat}>
           <strong>{s.ordersThisMonth}</strong>
-          <span>pedidos de servicios este mes</span>
+          <span>pedidos este mes</span>
         </div>
         <div className={styles.stat}>
           <strong>{s.courtesyActive}</strong>
-          <span>accesos de cortesía activos (no cuentan como ventas)</span>
+          <span>cortesías activas (no son ventas)</span>
         </div>
         <div className={styles.stat}>
           <strong>{s.gifts.month}</strong>
-          <span>regalos pedidos este mes ({s.gifts.total} en total)</span>
+          <span>regalos este mes ({s.gifts.total} en total)</span>
         </div>
       </section>
 

@@ -37,6 +37,12 @@ const RATES = [0.75, 1, 1.25, 1.5, 2] as const;
 type Phase = "intro" | "loading" | "playing" | "paused" | "ended" | "error";
 
 const MEDIA = "/api/media/meditaciones";
+/**
+ * Her own synced tracks are mastered much quieter than the voice (reported 2026-12-08: "casi no
+ * se escucha la música"), so they get extra gain through Web Audio (which allows > 1).
+ */
+const OWN_MUSIC_BOOST = 1.8;
+const musicBoost = (bg: string) => (bg === "own" ? OWN_MUSIC_BOOST : 1);
 
 /**
  * Downloads a protected audio file with fetch (same path as the breathing player: connect-src,
@@ -111,6 +117,7 @@ export function MeditationPlayer({
   // Hellen's space design starts with the meditation's suggested song; the classic player with
   // her own synced track when the meditation has one.
   const [bg, setBg] = useState<string>(variant === "space" && m.sug ? m.sug : m.music ? "own" : (m.sug ?? "off"));
+  const bgRef = useRef(bg);
   const sceneFrame = useRef<HTMLIFrameElement | null>(null);
   const [corner, setCorner] = useState(0);
   const [rights, setRights] = useState(false);
@@ -196,7 +203,7 @@ export function MeditationPlayer({
       const src = ctx.createMediaElementSource(music.current);
       const duck = ctx.createGain();
       const level = ctx.createGain();
-      level.gain.value = musicVol;
+      level.gain.value = musicVol * musicBoost(bgRef.current);
       src.connect(duck).connect(level).connect(ctx.destination);
       graph.current = { ctx, duck, level };
     } catch {
@@ -251,8 +258,9 @@ export function MeditationPlayer({
     if (voice.current) voice.current.volume = voiceVol;
   }, [voiceVol]);
   useEffect(() => {
-    if (graph.current) graph.current.level.gain.value = musicVol;
-  }, [musicVol]);
+    bgRef.current = bg;
+    if (graph.current) graph.current.level.gain.value = musicVol * musicBoost(bg);
+  }, [musicVol, bg]);
 
   // Sync loop: time, own-music drift, ducking, periodic save.
   useEffect(() => {
@@ -273,7 +281,7 @@ export function MeditationPlayer({
         }
         const target = musicGainAt(m.env, now);
         if (graph.current) graph.current.duck.gain.setTargetAtTime(target, graph.current.ctx.currentTime, target < 1 ? 0.6 : 1.8);
-        else mu.volume = Math.min(1, musicVol * target);
+        else mu.volume = Math.min(1, musicVol * target * musicBoost(bg));
       }
       if (Date.now() - lastSave.current > SAVE_EVERY_MS) save();
     }, 250);

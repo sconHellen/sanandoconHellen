@@ -7,13 +7,14 @@ import { adminPasskeys, users } from "@/db/schema";
 import { adminEmails } from "@/lib/admin/auth";
 import { fmtDate } from "@/lib/admin/format";
 import { requireAdmin } from "@/lib/admin/session";
-import { removePasskey } from "../../actions";
+import { removePasskey, setOwnNameAction } from "../../actions";
 import styles from "../panel.module.css";
 
 export const metadata: Metadata = { title: "Seguridad" };
 
-export default async function Security() {
+export default async function Security({ searchParams }: { searchParams: Promise<{ nombre?: string }> }) {
   const me = await requireAdmin();
+  const { nombre } = await searchParams;
   const keys = await getDb()
     .select({ id: adminPasskeys.id, label: adminPasskeys.label, createdAt: adminPasskeys.createdAt, lastUsedAt: adminPasskeys.lastUsedAt, email: users.email, userId: adminPasskeys.userId })
     .from(adminPasskeys)
@@ -23,6 +24,17 @@ export default async function Security() {
   return (
     <>
       <h1>Seguridad</h1>
+      {nombre ? <p className={styles.alert} role="status">Nombre guardado.</p> : null}
+      <section className={styles.card}>
+        <h2>Tu nombre</h2>
+        <form action={setOwnNameAction} className={styles.toolbar}>
+          <label className={styles.field}>
+            Se muestra en el menú y en el histórico
+            <input name="name" defaultValue={me.name ?? ""} maxLength={80} autoComplete="name" required />
+          </label>
+          <button type="submit" className={`${buttons.primary} ${buttons.small}`}>Guardar</button>
+        </form>
+      </section>
       <section className={styles.card}>
         <h2>Quién puede administrar</h2>
         <p>
