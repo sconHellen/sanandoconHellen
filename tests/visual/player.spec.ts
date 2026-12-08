@@ -48,7 +48,7 @@ test.describe("members", () => {
     expect((await done).status()).toBe(200);
     await expect(page.getByText("Gracias por darte este espacio.")).toBeVisible();
     await page.goto("/miembros/meditaciones?grupo=mananas-cortas");
-    await expect(page.getByText("Escuchada", { exact: true })).toBeVisible();
+    await expect(page.getByRole("link", { name: /Gratitud antes de abrir los ojos.*Escuchada/ })).toBeVisible();
     await ctx.close();
   });
 

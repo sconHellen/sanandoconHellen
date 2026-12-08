@@ -19,10 +19,16 @@ test("everything unlocked on one page; progress saved on the server shows up", a
   await expect(page.getByRole("button", { name: "Salir" }).first()).toBeVisible();
 
   const meditations = page.locator("#meditaciones");
-  await expect(meditations.getByRole("link", { name: /Escuchar/ })).toHaveCount(19);
+  // Hellen's "Espacio para meditar": six spaces, every meditation in its own.
+  await expect(meditations.getByRole("heading", { name: "Espacio para meditar" })).toBeVisible();
+  await expect(meditations.locator("a[href^='/miembros/meditaciones/']")).toHaveCount(19);
+  await expect(meditations.getByText("Manifestar", { exact: true })).toBeVisible();
+  await expect(page.locator("#respiraciones")).toBeHidden();
+  await meditations.getByRole("button", { name: "Respirar" }).click();
   await expect(page.locator("#respiraciones li")).toHaveCount(22);
   await expect(page.locator("#respiraciones").getByText("Disponible").first()).toBeVisible();
   await expect(page.locator("#sonidos").getByRole("button", { name: /Río sereno/ })).toBeVisible();
+  await meditations.getByRole("button", { name: "Meditar" }).click();
 
   // Mi plan: Basic → invitation to Premium.
   const plan = page.locator("#mi-plan");
@@ -40,7 +46,7 @@ test("everything unlocked on one page; progress saved on the server shows up", a
   await expect(page.getByRole("link", { name: "Continuar" }).first()).toHaveAttribute("href", "/miembros/meditaciones/piedra");
   expect(await save(720)).toBe(200);
   await page.goto("/miembros");
-  await expect(meditations.getByText("Escuchada", { exact: true })).toBeVisible();
+  await expect(meditations.getByRole("link", { name: /Soltar un dolor muy grande.*Escuchada/ })).toBeVisible();
 
   const bad = await ctx.request.post("/api/progress", { headers: { Origin: "https://otro.example" }, data: { meditation: "piedra", position: 1 } });
   expect(bad.status()).toBe(403);
@@ -63,7 +69,7 @@ test("without a plan: locked, the player page closed, and the plans to choose fr
   await signInContext(ctx, baseURL!, (await createMember({ keys: [] })).id);
   const page = await ctx.newPage();
   await page.goto("/miembros");
-  await expect(page.locator("#meditaciones").getByText("Con tu plan")).toHaveCount(19);
+  await expect(page.locator("#meditaciones").getByText("· con tu plan")).toHaveCount(19);
   await expect(page.getByText("Los sonidos se abren con tu plan")).toBeVisible();
   await expect(page.locator("#mi-plan").getByRole("heading", { name: "Elige cómo quieres acompañarte" }).or(page.locator("#mi-plan").getByText("Pago anual"))).toBeVisible();
   await page.goto("/miembros/meditaciones/piedra");

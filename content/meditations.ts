@@ -76,3 +76,13 @@ export const minutesOf = (m: Meditation) => Math.round(m.end / 60);
 
 /** Description to show: Hellen's text, or the purpose line while it is pending. */
 export const descriptionOf = (m: Meditation) => m.d || `${m.p}.`;
+
+/** Halo of each group's orb in the "Espacio para meditar" design (Hellen, 2026-12-08). */
+export const GROUP_GLOW: Record<string, string> = {
+  "Entrar en calma": "rgba(120,210,190,.35)",
+  Sanar: "rgba(240,150,120,.32)",
+  Manifestar: "rgba(150,130,255,.35)",
+  "Espacio divino": "rgba(255,214,150,.38)",
+  "Mañanas cortas": "rgba(250,190,100,.32)",
+  Noches: "rgba(170,160,230,.35)",
+};
