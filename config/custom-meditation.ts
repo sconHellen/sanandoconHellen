@@ -8,6 +8,12 @@ export const CUSTOM_MEDITATION = {
   /** Pack of meditations (service "custom_pack"): how many, and for how long they can be asked for. */
   packSize: 3,
   packValidMonths: 12,
+  /**
+   * Reminder to whoever paid and has not sent the form yet: one email, this many days after the
+   * purchase, only for purchases younger than reminderMaxDays (so old orders never get it).
+   */
+  reminderDays: 3,
+  reminderMaxDays: 30,
   /** Length limits of the form fields. */
   maxCallName: 60,
   maxIntention: 2000,

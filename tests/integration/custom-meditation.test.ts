@@ -260,3 +260,31 @@ test("pack of 3: what is not asked for within the year expires", { skip: !url },
   assert.equal((await memberCustomOrders(db, user.id, later)).length, 0);
   assert.deepEqual(await submitBrief(db, { userId: user.id, orderId: order!.id, callName: "Sol", intention: "Tarde", moderation: allow }, later), { ok: false, reason: "expired" });
 });
+
+test("form reminder: once, after 3 days, only to buyers who have not sent anything", { skip: !url }, async () => {
+  const { sendCustomFormReminders } = await import("../../lib/auth/mailer.ts");
+  const mails: { to: string; subject: string; text: string }[] = [];
+  const send = async (m: { to: string; subject: string; text: string }) => void mails.push(m);
+  const now = new Date();
+  const ago = (days: number) => new Date(now.getTime() - days * 86_400_000);
+  const buy = async (email: string, serviceKey: string, createdAt: Date) => {
+    const [u] = await db.insert(schema.users).values({ email }).returning();
+    const [o] = await db.insert(schema.orders).values({ userId: u!.id, serviceKey, status: "approved", hotmartTransaction: `HP-REM-${email}`, createdAt }).returning();
+    return { userId: u!.id, orderId: o!.id };
+  };
+  await buy("recordar@prueba.test", "custom_meditation", ago(4));
+  await buy("recordar-paquete@prueba.test", "custom_pack", ago(5));
+  await buy("reciente@prueba.test", "custom_meditation", ago(1));
+  await buy("antigua@prueba.test", "custom_meditation", ago(45));
+  const sent = await buy("ya-envio@prueba.test", "custom_meditation", ago(4));
+  assert.ok((await submitBrief(db, { userId: sent.userId, orderId: sent.orderId, callName: "Ya", intention: "Listo", moderation: allow }, now)).ok);
+
+  const first = await sendCustomFormReminders(db, send, "https://ejemplo.test", now);
+  const to = mails.map((m) => m.to).sort();
+  assert.deepEqual(to, ["recordar-paquete@prueba.test", "recordar@prueba.test"]);
+  assert.deepEqual(first, { sent: 2, failed: 0 });
+  assert.match(mails.find((m) => m.to === "recordar-paquete@prueba.test")!.text, /las meditaciones de tu paquete/);
+  assert.match(mails[0]!.text, /https:\/\/ejemplo\.test\/acceso\/confirmar\?token=/);
+
+  assert.deepEqual(await sendCustomFormReminders(db, send, "https://ejemplo.test", new Date(now.getTime() + 86_400_000)), { sent: 0, failed: 0 }, "only once");
+});
