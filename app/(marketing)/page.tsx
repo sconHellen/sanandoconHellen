@@ -4,6 +4,7 @@ import Image from "next/image";
 import buttons from "@/components/Button.module.css";
 import { JsonLd } from "@/components/JsonLd";
 import { GiftSection } from "@/components/landing/GiftSection";
+import { NeedsSection } from "@/components/landing/NeedsSection";
 import { Plans } from "@/components/landing/Plans";
 import { FreeTrial } from "@/components/redesign/FreeTrial";
 import { ToneArt } from "@/components/redesign/ToneArt";
@@ -13,7 +14,7 @@ import { STORE } from "@/config/store";
 import { BREATHINGS } from "@/content/breathing";
 import { FAQ } from "@/content/faq";
 import { MEDITATIONS, MEDITATION_GROUP_LIST } from "@/content/meditations";
-import { BREATHING_SPACE, FREE_TRIAL_MEDITATION, SPACES } from "@/content/spaces";
+import { FREE_TRIAL_MEDITATION } from "@/content/spaces";
 import { landingStructuredData } from "@/content/structured-data";
 import { Testimonials } from "@/components/landing/Testimonials";
 import { TESTIMONIALS } from "@/content/testimonials";
@@ -60,7 +61,6 @@ export default async function HomePage() {
   const access = await getViewerAccess();
   const meditationCount = Object.keys(MEDITATIONS).length;
   const trial = MEDITATIONS[FREE_TRIAL_MEDITATION]!;
-  const countOf = (group: string) => MEDITATION_GROUP_LIST.find((g) => g.title === group)?.items.length ?? 0;
   const store = STORE.filter((i) => i.visible);
 
   return (
@@ -95,35 +95,8 @@ export default async function HomePage() {
         </div>
       </section>
 
-      {/* 02 · ¿Qué necesitas hoy? */}
-      <section id="que-necesitas" className={styles.bandSoft} aria-labelledby="necesitas-titulo">
-        <div className="container">
-          <SectionHead eyebrow="Explorar" id="necesitas-titulo" title="¿Qué necesitas hoy?" text="Elige un espacio. En cada uno hay una meditación gratuita para empezar." />
-          <ul className={styles.needs}>
-            {SPACES.map((s) => (
-              <li key={s.slug}>
-                <Link className={styles.need} href={`/espacios/${s.slug}`}>
-                  <ToneArt tone={s.tone} className={styles.needArt} />
-                  <h3>{s.need}</h3>
-                  <p>{s.line}</p>
-                  <span className={styles.needMeta}>
-                    {countOf(s.group) === 1 ? "1 meditación · gratis" : `${countOf(s.group)} meditaciones · 1 gratis`}
-                  </span>
-                </Link>
-              </li>
-            ))}
-          </ul>
-          <Link className={styles.breathCard} href={`/espacios/${BREATHING_SPACE.slug}`}>
-            <span className={styles.breathOrb} aria-hidden="true" />
-            <span>
-              <strong>Espacio para respirar</strong>
-              <span>
-                {BREATHINGS.length} respiraciones guiadas · la respiración cuadrada es gratis
-              </span>
-            </span>
-          </Link>
-        </div>
-      </section>
+      {/* 02 · ¿Qué necesitas hoy? (night sky, Hellen's proposal 2026-12-08) */}
+      <NeedsSection />
 
       {/* 03 · Experiencia gratuita */}
       <section id="gratis" className={`container ${styles.section} ${styles.narrow}`} aria-labelledby="gratis-titulo">
