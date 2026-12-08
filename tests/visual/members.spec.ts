@@ -25,8 +25,15 @@ test("everything unlocked on one page; progress saved on the server shows up", a
   await expect(meditations.getByText("Manifestar", { exact: true })).toBeVisible();
   await expect(page.locator("#respiraciones")).toBeHidden();
   await meditations.getByRole("button", { name: "Respirar" }).click();
-  await expect(page.locator("#respiraciones li")).toHaveCount(22);
-  await expect(page.locator("#respiraciones").getByText("Disponible").first()).toBeVisible();
+  // Hellen's "Espacio para respirar": the player and the 22 techniques, chosen in place.
+  const resp = page.locator("#respiraciones");
+  await expect(resp.getByRole("heading", { name: "Espacio para respirar" })).toBeVisible();
+  await expect(resp.locator("button[aria-current]")).toHaveCount(22);
+  await expect(resp.getByText("Con un plan", { exact: true })).toHaveCount(0);
+  await resp.getByRole("button", { name: /Respiración 4 · 7 · 8/ }).click();
+  await expect(resp.getByRole("heading", { level: 3, name: "Respiración 4 · 7 · 8" })).toBeVisible();
+  await expect(resp.getByRole("button", { name: /Respiración 4 · 7 · 8/ })).toHaveAttribute("aria-current", "true");
+  await expect(resp.getByRole("button", { name: "Empezar", exact: true })).toBeVisible();
   await expect(page.locator("#sonidos").getByRole("button", { name: /Río sereno/ })).toBeVisible();
   await meditations.getByRole("button", { name: "Meditar" }).click();
 
@@ -70,6 +77,8 @@ test("without a plan: locked, the player page closed, and the plans to choose fr
   const page = await ctx.newPage();
   await page.goto("/miembros");
   await expect(page.locator("#meditaciones").getByText("· con tu plan")).toHaveCount(19);
+  await page.locator("#meditaciones").getByRole("button", { name: "Respirar" }).click();
+  await expect(page.locator("#respiraciones").getByText("Con un plan", { exact: true })).toHaveCount(21); // the free one stays open
   await expect(page.getByText("Los sonidos se abren con tu plan")).toBeVisible();
   await expect(page.locator("#mi-plan").getByRole("heading", { name: "Elige cómo quieres acompañarte" }).or(page.locator("#mi-plan").getByText("Pago anual"))).toBeVisible();
   await page.goto("/miembros/meditaciones/piedra");
