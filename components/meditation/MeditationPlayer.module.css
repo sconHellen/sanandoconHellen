@@ -157,6 +157,33 @@
   user-select: none;
 }
 
+.rights {
+  position: absolute;
+  z-index: 3;
+  left: 50%;
+  bottom: 16px;
+  transform: translateX(-50%);
+  width: min(92%, 34rem);
+  margin: 0;
+  padding: var(--space-2) var(--space-4);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--surface) 82%, transparent);
+  color: var(--text);
+  font-size: 0.8125rem;
+  text-align: center;
+  pointer-events: none;
+  animation: rightsIn 0.6s ease both;
+}
+
+@keyframes rightsIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rights { animation: none; }
+}
+
 .mark[data-corner="0"] { top: 12px; left: 16px; }
 .mark[data-corner="1"] { top: 12px; right: 16px; }
 .mark[data-corner="2"] { bottom: 12px; right: 16px; }

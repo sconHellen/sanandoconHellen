@@ -3,7 +3,7 @@
 import { getDb } from "@/db/client";
 import { adminEmails } from "@/lib/admin/auth";
 import { requireMember } from "@/lib/auth/session";
-import { submitBrief } from "@/lib/custom-meditation/service";
+import { submitBrief, submitPremiumBrief } from "@/lib/custom-meditation/service";
 import { validateBrief, dueDate } from "@/lib/custom-meditation/validate";
 import { sendEmail } from "@/lib/email/send";
 import { customBriefNoticeEmail } from "@/lib/email/templates";
@@ -37,13 +37,21 @@ export async function sendCustomBrief(_prev: BriefState, formData: FormData): Pr
 
   const now = new Date();
   const db = getDb();
-  const result = await submitBrief(
-    db,
-    { userId: member.userId, orderId: String(formData.get("orderId") ?? ""), ...parsed.value, moderation: textCheck },
-    now,
-  );
+  const slot = String(formData.get("slot") ?? "");
+  const input = { userId: member.userId, ...parsed.value, moderation: textCheck };
+  const result = slot === "premium" ? await submitPremiumBrief(db, input, now) : await submitBrief(db, { ...input, orderId: slot }, now);
   if (!result.ok) {
-    return { status: "error", error: result.reason === "already_sent" ? "Ya le contaste a Hellen lo que quieres trabajar." : "No encontramos tu compra. Escríbenos y lo revisamos." };
+    const error =
+      result.reason === "already_sent"
+        ? slot === "premium"
+          ? "Ya pediste la meditación de este mes. La próxima se abre con tu siguiente mes de Premium."
+          : "Ya le contaste a Hellen lo que quieres trabajar."
+        : result.reason === "waiting_payment"
+          ? "Tu último pago de Premium está pendiente. La meditación del mes se abre cuando Hotmart lo confirme."
+          : result.reason === "not_premium"
+            ? "Tu plan actual no incluye meditaciones personalizadas."
+            : "No encontramos tu compra. Escríbenos y lo revisamos.";
+    return { status: "error", error };
   }
 
   // Tell Hellen (and Keyron) a brief arrived; never fail the person's submission because of it.

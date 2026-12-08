@@ -11,6 +11,9 @@ export interface CurrentPlan {
   /** Access lasts until this date (canceled, courtesy) — null while it renews. */
   until: Date | null;
   courtesy: boolean;
+  subscriptionId: string;
+  /** When the subscription started (Premium counts its monthly cycles from here). */
+  startedAt: Date;
 }
 
 /** Best plan with access now: Premium before Basic, then the one that lasts longest. */
@@ -23,7 +26,7 @@ export async function currentPlan(db: Db, userId: string, now: Date): Promise<Cu
       if (s.status === "active") until = null;
       else if (s.status === "past_due") until = s.graceUntil && s.graceUntil > now ? s.graceUntil : undefined;
       else if (s.status === "canceled") until = s.currentPeriodEnd && s.currentPeriodEnd > now ? s.currentPeriodEnd : undefined;
-      const plan: CurrentPlan | null = until === undefined ? null : { planKey: s.planKey, tier: s.tier, period: s.period, status: s.status as string, until, courtesy };
+      const plan: CurrentPlan | null = until === undefined ? null : { planKey: s.planKey, tier: s.tier, period: s.period, status: s.status as string, until, courtesy, subscriptionId: s.id, startedAt: s.createdAt };
       return plan;
     })
     .filter((s): s is CurrentPlan => s !== null);

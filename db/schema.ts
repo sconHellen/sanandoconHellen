@@ -8,6 +8,7 @@
 import { sql } from "drizzle-orm";
 import {
   boolean,
+  check,
   index,
   integer,
   jsonb,
@@ -105,11 +106,16 @@ export const orders = pgTable("orders", {
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
 }, (t) => [uniqueIndex("orders_hotmart_transaction_uq").on(t.hotmartTransaction), index("orders_user_idx").on(t.userId)]);
 
-// Personalised meditation (one per approved order): what the buyer wants to work on, Hellen's
-// delivery and the 8-day deadline, counted from the brief (decision of 2026-12-07).
+// Personalised meditation: what the person wants to work on, Hellen's delivery and the 8-day
+// deadline, counted from the brief (decision of 2026-12-07). Either bought alone in the shop
+// (order_id) or included in Premium (subscription_id + cycle_start: one per monthly cycle of the
+// subscription, decision of 2026-12-08).
 export const customMeditations = pgTable("custom_meditations", {
   id: id(),
-  orderId: uuid("order_id").notNull().references(() => orders.id, { onDelete: "cascade" }),
+  orderId: uuid("order_id").references(() => orders.id, { onDelete: "cascade" }),
+  subscriptionId: uuid("subscription_id").references(() => subscriptions.id, { onDelete: "cascade" }),
+  /** Start of the Premium monthly cycle this request uses (null for shop orders). */
+  cycleStart: timestamp("cycle_start", { withTimezone: true }),
   userId: uuid("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
   callName: text("call_name").notNull(),
   intention: text("intention").notNull(),
@@ -123,7 +129,15 @@ export const customMeditations = pgTable("custom_meditations", {
   deliveredAt: timestamp("delivered_at", { withTimezone: true }),
   createdAt: createdAt(),
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
-}, (t) => [uniqueIndex("custom_meditations_order_uq").on(t.orderId), index("custom_meditations_user_idx").on(t.userId)]);
+}, (t) => [
+  uniqueIndex("custom_meditations_order_uq").on(t.orderId),
+  uniqueIndex("custom_meditations_cycle_uq").on(t.subscriptionId, t.cycleStart),
+  index("custom_meditations_user_idx").on(t.userId),
+  check(
+    "custom_meditations_source_ck",
+    sql`(${t.orderId} is not null and ${t.subscriptionId} is null and ${t.cycleStart} is null) or (${t.orderId} is null and ${t.subscriptionId} is not null and ${t.cycleStart} is not null)`,
+  ),
+]);
 
 // ---------- Access ----------
 export const accessTokens = pgTable("access_tokens", {

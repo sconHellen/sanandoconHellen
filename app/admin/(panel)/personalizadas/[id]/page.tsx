@@ -3,7 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { CustomUpload } from "@/components/admin/CustomUpload";
 import { getDb } from "@/db/client";
-import { fmtDate, label, ORDER_STATUS_LABEL } from "@/lib/admin/format";
+import { fmtDate, label, ORDER_STATUS_LABEL, SUB_STATUS_LABEL } from "@/lib/admin/format";
 import { requireAdmin } from "@/lib/admin/session";
 import { customById } from "@/lib/custom-meditation/service";
 import { daysLeft } from "@/lib/custom-meditation/validate";
@@ -21,6 +21,7 @@ export default async function CustomDetail({ params }: { params: Promise<{ id: s
   if (!row) notFound();
   const b = row.brief;
   const left = daysLeft(b.dueAt, new Date());
+  const payLabel = row.source === "premium" ? label(SUB_STATUS_LABEL, row.payStatus) : label(ORDER_STATUS_LABEL, row.payStatus);
   return (
     <>
       <p>
@@ -48,8 +49,10 @@ export default async function CustomDetail({ params }: { params: Promise<{ id: s
           {fmtDate(b.dueAt, false)}
           {b.deliveredAt ? "" : left < 0 ? ` (atrasada ${-left} día(s))` : ` (faltan ${left} día(s))`}
         </dd>
-        <dt>Pago</dt>
-        <dd>{label(ORDER_STATUS_LABEL, row.orderStatus)}</dd>
+        <dt>Origen</dt>
+        <dd>{row.source === "premium" ? `Incluida en Premium (mes desde el ${b.cycleStart ? fmtDate(b.cycleStart, false) : "—"})` : "Compra en la tienda"}</dd>
+        <dt>{row.source === "premium" ? "Suscripción" : "Pago"}</dt>
+        <dd>{payLabel}</dd>
       </dl>
       <h2>Lo que quiere trabajar</h2>
       <p className={styles.pre}>{b.intention}</p>
@@ -60,10 +63,10 @@ export default async function CustomDetail({ params }: { params: Promise<{ id: s
           Tu navegador no puede reproducir este audio.
         </audio>
       ) : null}
-      {row.orderStatus === "approved" ? (
+      {row.payOk ? (
         <CustomUpload id={b.id} replacing={Boolean(b.deliveredAt)} />
       ) : (
-        <p className={styles.muted}>El pago ya no está aprobado ({label(ORDER_STATUS_LABEL, row.orderStatus)}); no se puede entregar.</p>
+        <p className={styles.muted}>El pago ya no está aprobado ({payLabel}); no se puede entregar.</p>
       )}
     </>
   );
