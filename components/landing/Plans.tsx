@@ -1,28 +1,28 @@
-import { PLANS, checkoutHref, formatUsd, monthlyEquivalent, type Plan } from "@/config/plans";
+import { PLAN_DISPLAY, PLANS, checkoutHref, formatUsd, monthlyEquivalent, type Plan } from "@/config/plans";
 import buttons from "@/components/Button.module.css";
+import { TELEGRAM_CIRCLE_URL } from "@/config/contact";
 import { LANDING } from "@/config/landing";
 import styles from "./Plans.module.css";
 
 const FEATURES = {
-  basic: [
-    "Todas las meditaciones y respiraciones disponibles",
-    "Meditaciones y respiraciones nuevas cada mes",
-    "Sonidos para dormir y relajarte",
-  ],
+  basic: ["Meditaciones ilimitadas", "Respiraciones guiadas", "Nuevas meditaciones y respiraciones cada mes"],
   premium: [
-    "Todo lo anterior",
-    "Una meditación diseñada especialmente para tu historia, tus necesidades y tus intenciones",
-    "Una cada mes, con tu nombre y la voz de Hellen",
-    // Extras pending Hellen's decision (config/landing.ts).
-    ...(LANDING.premiumExtras ? ["Comunidad de WhatsApp con tips de bienestar", "15% de descuento en las sesiones 1 a 1"] : []),
+    "12 meditaciones personalizadas con el plan anual",
+    "Personalización desde el primer mes, adaptada a tus necesidades e intenciones",
+    "Acceso a nuevos programas desarrollados durante el año",
+    // Wait for the Telegram group link (config/contact.ts).
+    ...(LANDING.premiumExtras || TELEGRAM_CIRCLE_URL ? ["Círculo de Bienestar exclusivo en Telegram", "Tips semanales de bienestar, reflexiones y novedades"] : []),
   ],
 };
 
 // Hotmart checkout for the current environment (config/plans.ts); "#planes" until it exists.
 const href = (plan: Plan) => checkoutHref(plan, "#planes");
 
-/** Yearly saving against twelve monthly payments, e.g. Básico: 12 × 7,90 − 49 = 45,80. */
+/** Yearly saving against twelve monthly payments, e.g. Bienestar: 12 × 7,90 − 49 = 45,80. */
 export const yearlySaving = (monthly: Plan, yearly: Plan) => Math.round((monthly.priceUsd * 12 - yearly.priceUsd) * 100) / 100;
+
+/** The same saving in percent, rounded down (Bienestar: 48 %). */
+export const yearlySavingPercent = (monthly: Plan, yearly: Plan) => Math.floor((yearlySaving(monthly, yearly) / (monthly.priceUsd * 12)) * 100);
 
 /** Transparent billing (PDF, page 6): what you pay, how often, the saving and the monthly price. */
 function Price({ plan, monthly, period }: { plan: Plan; monthly: Plan; period: "monthly" | "yearly" }) {
@@ -34,7 +34,7 @@ function Price({ plan, monthly, period }: { plan: Plan; monthly: Plan; period: "
           <span>USD al mes</span>
         </p>
         <p className={styles.note}>
-          {formatUsd(plan.priceUsd)} USD facturados al año · ahorras {formatUsd(yearlySaving(monthly, plan))} USD
+          {formatUsd(plan.priceUsd)} USD facturados al año · ahorras {yearlySavingPercent(monthly, plan)} %
         </p>
         <p className={styles.note}>
           <strong>Mensual: {formatUsd(monthly.priceUsd)} USD</strong>
@@ -70,7 +70,8 @@ export function Plans() {
 
       <div className={styles.grid}>
         <article className={styles.card}>
-          <h3 className={styles.name}>Básico</h3>
+          <h3 className={styles.name}>{PLAN_DISPLAY.basic.name}</h3>
+          <p className={styles.tagline}>{PLAN_DISPLAY.basic.tagline}</p>
           <Price plan={PLANS.basic_monthly} monthly={PLANS.basic_monthly} period="monthly" />
           <Price plan={PLANS.basic_yearly} monthly={PLANS.basic_monthly} period="yearly" />
           <ul className={styles.features}>
@@ -79,20 +80,22 @@ export function Plans() {
             ))}
           </ul>
           <a className={`${buttons.outline} ${styles.cta} ${styles.monthly}`} href={href(PLANS.basic_monthly)}>
-            Quiero el Básico
+            Quiero {PLAN_DISPLAY.basic.name}
           </a>
           <a className={`${buttons.outline} ${styles.cta} ${styles.yearly}`} href={href(PLANS.basic_yearly)}>
-            Quiero el Básico
+            Quiero {PLAN_DISPLAY.basic.name}
           </a>
         </article>
 
         <article className={`${styles.card} ${styles.featured}`}>
           <div className={styles.head}>
-            <h3 className={styles.name}>Premium</h3>
+            <h3 className={styles.name}>{PLAN_DISPLAY.premium.name}</h3>
             <span className={styles.badge}>Más completo</span>
           </div>
+          <p className={styles.tagline}>{PLAN_DISPLAY.premium.tagline}</p>
           <Price plan={PLANS.premium_monthly} monthly={PLANS.premium_monthly} period="monthly" />
           <Price plan={PLANS.premium_yearly} monthly={PLANS.premium_monthly} period="yearly" />
+          <p className={styles.includes}>Todo lo incluido en {PLAN_DISPLAY.basic.name}, más:</p>
           <ul className={styles.features}>
             {FEATURES.premium.map((f) => (
               <li key={f}>{f}</li>

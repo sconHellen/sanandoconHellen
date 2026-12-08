@@ -6,7 +6,7 @@ import { CheckIcon, PlayIcon } from "@/components/icons";
 import { Catalog } from "@/components/landing/Catalog";
 import { Plans } from "@/components/landing/Plans";
 import { SoundsPlayer } from "@/components/members/SoundsPlayer";
-import { PLANS, checkoutHref, formatUsd } from "@/config/plans";
+import { PLAN_DISPLAY, PLANS, checkoutHref, formatUsd } from "@/config/plans";
 import { MEDITATION_GROUP_LIST, MEDITATIONS } from "@/content/meditations";
 import { fmtDate } from "@/lib/admin/format";
 import { requireMember } from "@/lib/auth/session";
@@ -21,7 +21,6 @@ import m from "./members.module.css";
 
 export const metadata: Metadata = { title: "Mi espacio" };
 
-const PLAN_NAME = { basic: "Básico", premium: "Premium" } as const;
 
 /**
  * The personal page (decision of 2026-12-02): everything the plan opens, on one page —
@@ -55,6 +54,7 @@ export default async function PersonalPage() {
   ];
   const premium: PremiumView | null = premiumState
     ? {
+        period: premiumState.period,
         canRequest: premiumState.allowance.canRequest,
         waitingPayment: premiumState.waitingPayment,
         nextLabel: fmtDate(premiumState.allowance.nextCycle, false),
@@ -166,7 +166,7 @@ export default async function PersonalPage() {
           <div className={m.resume}>
             <div>
               <span className={m.meta}>{plan.courtesy ? "Acceso de cortesía" : plan.period === "yearly" ? "Pago anual" : "Pago mensual"}</span>
-              <h3>Plan {PLAN_NAME[plan.tier]}</h3>
+              <h3>Plan {PLAN_DISPLAY[plan.tier].name}</h3>
               <p className={m.meta}>
                 {plan.until ? `Tienes acceso hasta el ${fmtDate(plan.until, false)}.` : "Se renueva automáticamente. Puedes cancelarlo cuando quieras desde tu cuenta de Hotmart."}
               </p>
@@ -174,7 +174,7 @@ export default async function PersonalPage() {
             {plan.tier === "basic" ? (
               <div>
                 <p>
-                  <strong>Pasa a Premium</strong> y recibe además una meditación creada para ti cada mes, con tu nombre y tu historia.
+                  <strong>Pasa a Premium</strong> y recibe además meditaciones diseñadas para tu historia, tus necesidades y tus intenciones: una al mes, o 12 en el año con el plan anual.
                 </p>
                 <div className={m.row}>
                   <a className={`${buttons.primary} ${buttons.small}`} href={checkoutHref(PLANS.premium_monthly, "/#planes")}>
@@ -184,11 +184,11 @@ export default async function PersonalPage() {
                     Premium anual · {formatUsd(PLANS.premium_yearly.priceUsd)} USD
                   </a>
                 </div>
-                <p className={m.meta}>Si pasas a Premium, cancela el Básico desde tu cuenta de Hotmart para no pagar los dos.</p>
+                <p className={m.meta}>Si pasas a Premium, cancela {PLAN_DISPLAY.basic.name} desde tu cuenta de Hotmart para no pagar los dos.</p>
               </div>
             ) : (
               <p>
-                <CheckIcon size={16} /> Tu plan incluye una meditación creada para ti cada mes.{" "}
+                <CheckIcon size={16} /> Tu plan incluye meditaciones personalizadas.{" "}
                 <a href="#personalizada">Pídela aquí</a>.
               </p>
             )}

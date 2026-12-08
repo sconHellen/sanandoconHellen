@@ -10,6 +10,9 @@ export function whatsappHref(message?: string): string {
   return `https://wa.me/${WHATSAPP_NUMBER}${message ? `?text=${encodeURIComponent(message)}` : ""}`;
 }
 
+/** Premium "Círculo de Bienestar" on Telegram. [PENDIENTE: enlace del grupo] Empty = hidden. */
+export const TELEGRAM_CIRCLE_URL = "";
+
 /** Hellen's social profiles (received 2026-12-08). Footer and schema.org sameAs. */
 export const SOCIAL = [
   { name: "YouTube", href: "https://www.youtube.com/channel/UCGCJEaTp1mQ5uAe9R4vn28A" },

@@ -4,10 +4,14 @@
  * - Premium monthly: one per paid month. Months are counted from the day the subscription started
  *   (the day Hotmart charges). A month not used is not carried over, so nobody can save several
  *   and ask for them at once.
- * - Premium yearly: twelve per year, at most one per month (same monthly cycles), with a counter.
+ * - Premium yearly: twelve per subscription year, with at least 15 days between one request and
+ *   the next (Hellen, 2026-12-08: each one is made and checked by a person), with a counter.
  */
 
 export const PREMIUM_PER_YEAR = 12;
+/** Yearly plan: minimum days between two requests. */
+export const YEARLY_MIN_GAP_DAYS = 15;
+const DAY = 86_400_000;
 
 /** `date` plus `months` calendar months, keeping the day (31 Jan + 1 → 28/29 Feb). */
 export function addMonths(date: Date, months: number): Date {
@@ -30,32 +34,45 @@ export function cycleIndex(anchor: Date, now: Date): number {
 }
 
 export interface PremiumAllowance {
-  /** Start of the current monthly cycle: stored with the request, one request per cycle. */
+  /**
+   * Key of the request that can be made now (stored with it; unique per subscription, so two
+   * clicks at once cannot both count). Monthly: start of the monthly cycle. Yearly: the day the
+   * current 15-day window opened.
+   */
   cycleStart: Date;
   /** When the next one can be asked for. */
   nextCycle: Date;
-  /** The one of this cycle was already asked for. */
+  /** The current one was already asked for (or, yearly, the 15 days have not passed yet). */
   usedThisCycle: boolean;
   /** Yearly plan only: counter for the current subscription year. */
   yearly: { used: number; total: number; left: number; renewsAt: Date } | null;
   canRequest: boolean;
 }
 
-export function premiumAllowance(
-  sub: { period: "monthly" | "yearly"; startedAt: Date },
-  usedCycleStarts: Date[],
-  now: Date,
-): PremiumAllowance {
+export interface UsedRequest {
+  cycleStart: Date;
+  briefAt: Date;
+}
+
+export function premiumAllowance(sub: { period: "monthly" | "yearly"; startedAt: Date }, used: UsedRequest[], now: Date): PremiumAllowance {
   const k = cycleIndex(sub.startedAt, now);
-  const cycleStart = addMonths(sub.startedAt, k);
-  const nextCycle = addMonths(sub.startedAt, k + 1);
-  const usedThisCycle = usedCycleStarts.some((d) => d.getTime() === cycleStart.getTime());
-  let yearly: PremiumAllowance["yearly"] = null;
-  if (sub.period === "yearly") {
-    const yearStart = addMonths(sub.startedAt, Math.floor(k / 12) * 12);
-    const renewsAt = addMonths(yearStart, 12);
-    const used = usedCycleStarts.filter((d) => d >= yearStart && d < renewsAt).length;
-    yearly = { used, total: PREMIUM_PER_YEAR, left: Math.max(0, PREMIUM_PER_YEAR - used), renewsAt };
+  if (sub.period === "monthly") {
+    const cycleStart = addMonths(sub.startedAt, k);
+    const usedThisCycle = used.some((u) => u.cycleStart.getTime() === cycleStart.getTime());
+    return { cycleStart, nextCycle: addMonths(sub.startedAt, k + 1), usedThisCycle, yearly: null, canRequest: !usedThisCycle };
   }
-  return { cycleStart, nextCycle, usedThisCycle, yearly, canRequest: !usedThisCycle && (yearly ? yearly.left > 0 : true) };
+  const yearStart = addMonths(sub.startedAt, Math.floor(k / 12) * 12);
+  const renewsAt = addMonths(yearStart, 12);
+  const usedYear = used.filter((u) => u.cycleStart >= yearStart && u.cycleStart < renewsAt).length;
+  const left = Math.max(0, PREMIUM_PER_YEAR - usedYear);
+  const last = used.reduce<Date | null>((m, u) => (!m || u.briefAt > m ? u.briefAt : m), null);
+  const gapEnds = last ? new Date(last.getTime() + YEARLY_MIN_GAP_DAYS * DAY) : sub.startedAt;
+  const opens = gapEnds > yearStart ? gapEnds : yearStart;
+  const yearly = { used: usedYear, total: PREMIUM_PER_YEAR, left, renewsAt };
+  if (left === 0) {
+    const next = gapEnds > renewsAt ? gapEnds : renewsAt;
+    return { cycleStart: opens, nextCycle: next, usedThisCycle: true, yearly, canRequest: false };
+  }
+  const waiting = now < opens;
+  return { cycleStart: opens, nextCycle: opens, usedThisCycle: waiting, yearly, canRequest: !waiting };
 }

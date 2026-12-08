@@ -83,7 +83,7 @@ test("crisis language: warm message with help lines at once, and a priority mark
   await context.close();
 });
 
-test("Premium yearly: counter, one per month, private to the member", async ({ browser, baseURL }) => {
+test("Premium yearly: counter, 15 days between requests, private to the member", async ({ browser, baseURL }) => {
   const m = await createMember({ keys: ["catalog", "breathing", "sounds", "custom_meditation"] });
   await testDb()
     .insert(schema.subscriptions)
@@ -93,17 +93,17 @@ test("Premium yearly: counter, one per month, private to the member", async ({ b
   const page = await context.newPage();
   await page.goto("/miembros#personalizada");
   const section = page.locator("#personalizada");
-  await expect(section.getByRole("heading", { name: "Pide tu meditación de este mes" })).toBeVisible();
-  await expect(section.getByText("Te quedan 12 de 12 este año · una por mes.")).toBeVisible();
-  await expect(page.getByText("Tu plan incluye una meditación creada para ti cada mes.")).toBeVisible();
+  await expect(section.getByRole("heading", { name: "Pide tu próxima meditación" })).toBeVisible();
+  await expect(section.getByText(/Te quedan 12 de 12 este año · puedes pedir una cada 15 días\./)).toBeVisible();
+  await expect(page.getByText("Tu plan incluye meditaciones personalizadas.")).toBeVisible();
 
   await section.getByLabel("¿Cómo te gustaría que Hellen te llame en la meditación?").fill("Sol");
   await section.getByLabel("¿Qué te gustaría trabajar?").fill("Quiero recuperar la calma antes de dormir.");
   await section.getByRole("button", { name: "Enviar a Hellen" }).click();
   await expect(section.getByText("Hellen ya recibió lo que le contaste")).toBeVisible();
   await page.reload();
-  await expect(section.getByText("Te quedan 11 de 12 este año · una por mes.")).toBeVisible();
-  await expect(section.getByText(/Ya pediste la de este mes\. La próxima se abre el/)).toBeVisible();
+  await expect(section.getByText(/Te quedan 11 de 12 este año/)).toBeVisible();
+  await expect(section.getByText(/Podrás pedir la siguiente el/)).toBeVisible();
   await expect(section.getByRole("heading", { name: "Hellen está creando tu meditación" })).toBeVisible();
   await expect(section.getByText(/Incluida en Premium · pedida el/)).toBeVisible();
   await expect(section.getByLabel("¿Qué te gustaría trabajar?")).toHaveCount(0);

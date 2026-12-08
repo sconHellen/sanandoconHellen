@@ -26,7 +26,7 @@ test("everything unlocked on one page; progress saved on the server shows up", a
 
   // Mi plan: Basic → invitation to Premium.
   const plan = page.locator("#mi-plan");
-  await expect(plan.getByRole("heading", { name: "Plan Básico" })).toBeVisible();
+  await expect(plan.getByRole("heading", { name: "Plan Bienestar" })).toBeVisible();
   await expect(plan.getByText("Pasa a Premium")).toBeVisible();
 
   // Progress (the player calls this endpoint).

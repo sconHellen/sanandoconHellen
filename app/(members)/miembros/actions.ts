@@ -44,10 +44,10 @@ export async function sendCustomBrief(_prev: BriefState, formData: FormData): Pr
     const error =
       result.reason === "already_sent"
         ? slot === "premium"
-          ? "Ya pediste la meditación de este mes. La próxima se abre con tu siguiente mes de Premium."
+          ? "Ya pediste tu meditación. En Mi espacio ves desde qué fecha puedes pedir la siguiente."
           : "Ya le contaste a Hellen lo que quieres trabajar."
         : result.reason === "waiting_payment"
-          ? "Tu último pago de Premium está pendiente. La meditación del mes se abre cuando Hotmart lo confirme."
+          ? "Tu último pago de Premium está pendiente. Podrás pedir tu meditación cuando Hotmart lo confirme."
           : result.reason === "not_premium"
             ? "Tu plan actual no incluye meditaciones personalizadas."
             : "No encontramos tu compra. Escríbenos y lo revisamos.";

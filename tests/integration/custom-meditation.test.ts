@@ -166,13 +166,15 @@ test("Premium monthly: one per month, not carried over; Basic gets none", { skip
   assert.equal((await memberPremiumBriefs(db, p.userId)).length, 2);
 });
 
-test("Premium yearly: counter of 12, one per month; late payment waits", { skip: !url }, async () => {
+test("Premium yearly: counter of 12, 15 days between requests; late payment waits", { skip: !url }, async () => {
   const start = new Date("2026-01-15T08:00:00Z");
   const y = await subscriber("premium-anual@prueba.test", "premium", "yearly", start);
   assert.ok((await submitPremiumBrief(db, brief(y.userId), new Date("2026-01-20T00:00:00Z"))).ok);
-  assert.ok((await submitPremiumBrief(db, brief(y.userId), new Date("2026-02-16T00:00:00Z"))).ok);
+  assert.deepEqual(await submitPremiumBrief(db, brief(y.userId), new Date("2026-01-30T00:00:00Z")), { ok: false, reason: "already_sent" }, "only 10 days later");
+  assert.ok((await submitPremiumBrief(db, brief(y.userId), new Date("2026-02-04T00:00:00Z"))).ok, "15 days later");
+  assert.ok((await submitPremiumBrief(db, brief(y.userId), new Date("2026-02-19T00:00:00Z"))).ok);
   const state = await premiumCustomState(db, y.userId, new Date("2026-02-20T00:00:00Z"));
-  assert.equal(state?.allowance.yearly?.left, 10);
+  assert.equal(state?.allowance.yearly?.left, 9);
   assert.equal(state?.allowance.canRequest, false);
 
   await db.update(schema.subscriptions).set({ status: "past_due", graceUntil: new Date("2026-03-30T00:00:00Z") }).where(eq(schema.subscriptions.id, y.subscriptionId));

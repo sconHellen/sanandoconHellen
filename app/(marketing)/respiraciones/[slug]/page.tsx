@@ -76,7 +76,7 @@ export default async function BreathingPage({ params }: { params: Promise<{ slug
           ) : (
             <>
               <h2>Incluida en tu plan</h2>
-              <p>Con el plan Básico o Premium la practicas guiada, con voz, conteo y música, cuando quieras.</p>
+              <p>Con el plan Bienestar o Premium la practicas guiada, con voz, conteo y música, cuando quieras.</p>
               <Link className={buttons.primary} href="/#planes">Ver los planes</Link>
               <Link href="/acceso/entrar">Ya tengo mi plan: entrar</Link>
             </>

@@ -112,7 +112,7 @@ export default async function MeditationPage({ params }: { params: Promise<{ slu
           ) : (
             <>
               <h2>Incluida en tu plan</h2>
-              <p>Con el plan Básico o Premium la escuchas cuando quieras, con todas las demás meditaciones y respiraciones.</p>
+              <p>Con el plan Bienestar o Premium la escuchas cuando quieras, con todas las demás meditaciones y respiraciones.</p>
               <Link className={buttons.primary} href="/#planes">Ver los planes</Link>
               <Link href="/acceso/entrar">Ya tengo mi plan: entrar</Link>
             </>

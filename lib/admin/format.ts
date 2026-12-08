@@ -3,11 +3,11 @@ export const fmtDate = (d: Date | string | null | undefined, withTime = true) =>
   d ? new Date(d).toLocaleString("es-ES", { dateStyle: "medium", ...(withTime ? { timeStyle: "short" } : {}), timeZone: "Europe/Malta" }) : "—";
 
 export const PLAN_LABEL: Record<string, string> = {
-  basic_monthly: "Básico mensual",
-  basic_yearly: "Básico anual",
+  basic_monthly: "Bienestar mensual",
+  basic_yearly: "Bienestar anual",
   premium_monthly: "Premium mensual",
   premium_yearly: "Premium anual",
-  courtesy_basic: "Cortesía Básico",
+  courtesy_basic: "Cortesía Bienestar",
   courtesy_premium: "Cortesía Premium",
 };
 export const SERVICE_LABEL: Record<string, string> = {

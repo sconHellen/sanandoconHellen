@@ -5,8 +5,8 @@ import { FAQ } from "@/content/faq";
 import { SITE_NAME, SITE_URL } from "@/lib/site";
 
 const PLAN_NAMES: Record<PlanKey, string> = {
-  basic_monthly: "Plan Básico mensual",
-  basic_yearly: "Plan Básico anual",
+  basic_monthly: "Plan Bienestar mensual",
+  basic_yearly: "Plan Bienestar anual",
   premium_monthly: "Plan Premium mensual",
   premium_yearly: "Plan Premium anual",
 };
