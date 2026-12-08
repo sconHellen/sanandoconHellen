@@ -75,6 +75,12 @@ test("only audio formats can be uploaded", () => {
 
 test("the production product id is recognised as the personalised meditation", () => {
   assert.deepEqual(matchHotmart({ productId: 9180377, offerCode: "cualquiera", planId: null }, "production"), { kind: "service", key: "custom_meditation" });
+  assert.deepEqual(matchHotmart({ productId: 9180377, offerCode: "2e926qgs", planId: null }, "production"), { kind: "service", key: "custom_meditation" });
+});
+
+test("the pack of 3 is the offer bbvtuzdt of the same product", () => {
+  assert.deepEqual(matchHotmart({ productId: 9180377, offerCode: "bbvtuzdt", planId: null }, "production"), { kind: "service", key: "custom_pack" });
+  assert.equal(matchHotmart({ productId: 9180377, offerCode: "bbvtuzdt", planId: null }, "sandbox"), null);
 });
 
 test("emails escape what the person wrote and carry the links", () => {
