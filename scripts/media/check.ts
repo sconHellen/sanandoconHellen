@@ -47,7 +47,7 @@ if (folder && !existsSync(folder)) {
 }
 
 const json = JSON.parse(readFileSync("content/meditations.json", "utf8")) as {
-  meditations: Record<string, { id: string; n: string; file: string; music?: string }>;
+  meditations: Record<string, { id: string; n: string; group: string; file: string }>;
   sounds: { id: string; n: string; file: string }[];
 };
 const data: CatalogueData = {

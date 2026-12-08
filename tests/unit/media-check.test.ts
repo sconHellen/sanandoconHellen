@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { deflateRawSync } from "node:zlib";
 import { BREATHINGS, SONGS } from "../../content/breathing.ts";
+import { meditationKey } from "../../lib/media/keys.ts";
 import { type CatalogueData, expectedKeys, matchFile, normalizeName } from "../../lib/media/media-check.ts";
 import { listZip } from "../../lib/media/zip.ts";
 
@@ -18,11 +19,10 @@ const keys = expectedKeys(data).map((k) => k.key);
 test("expected keys cover every voice, own music, song, ambience and breathing intro, once", () => {
   assert.equal(new Set(keys).size, keys.length);
   for (const m of data.meditations) {
-    assert.ok(keys.includes(`meditaciones/voz/${m.file}`), m.id);
-    if (m.music) assert.ok(keys.includes(`meditaciones/musica/${m.music}`), m.id);
+    assert.ok(keys.includes(meditationKey(m, "voz")), m.id);
+    assert.ok(keys.includes(meditationKey(m, "musica")), m.id);
   }
-  for (const s of SONGS) assert.ok(keys.includes(`respiraciones/fondos/${s.file}`));
-  for (const s of data.sounds.filter((x) => x.file.endsWith(".mp4"))) assert.ok(keys.includes(`meditaciones/fondos/${s.file}`));
+  for (const s of [...SONGS, ...data.sounds]) assert.ok(keys.includes(`fondos/${s.file}`));
   assert.equal(keys.filter((k) => k.startsWith("respiraciones/intros/")).length, BREATHINGS.length);
   assert.ok(keys.includes("respiraciones/palabras.mp3") && keys.includes("respiraciones/cierre.mp3"));
 });
@@ -33,10 +33,10 @@ test("normalizeName drops accents, case, extension and punctuation", () => {
 });
 
 test("files are matched by storage name, by source name and by package folder", () => {
-  const withMusic = data.meditations.find((m) => m.music)!;
-  const voiceOnly = data.meditations.find((m) => !m.music)!;
+  const withMusic = data.meditations.find((m) => m.id === "divino")!;
+  const voiceOnly = data.meditations.find((m) => m.id === "piedra")!;
 
-  assert.deepEqual(matchFile("canciones/rio-sereno.mp3", data), { kind: "copy", keys: ["respiraciones/fondos/rio-sereno.mp3"], label: "Río sereno" });
+  assert.deepEqual(matchFile("canciones/rio-sereno.mp3", data), { kind: "copy", keys: ["fondos/rio-sereno.mp3"], label: "Río sereno" });
   assert.deepEqual(matchFile("palabras-v3.mp3", data).kind, "copy");
   const src = matchFile("x/intros-v5.mp3", data);
   assert.equal(src.kind, "source");
@@ -44,13 +44,14 @@ test("files are matched by storage name, by source name and by package folder", 
 
   // Package zip named after the title (accents and underscores as Windows leaves them).
   const zipName = withMusic.n.normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/ /g, "_") + ".zip";
-  assert.deepEqual(matchFile(`${zipName}/voz.mp4`, data), { kind: "copy", keys: [`meditaciones/voz/${withMusic.file}`], label: `${withMusic.n} · voz` });
+  assert.deepEqual(matchFile(`${zipName}/voz.mp4`, data), { kind: "copy", keys: [meditationKey(withMusic, "voz")], label: `${withMusic.n} · voz` });
   assert.deepEqual(matchFile(`${zipName}/${withMusic.n}/musica.mp4`, data).kind, "copy");
-  assert.equal(matchFile(`${voiceOnly.id}/musica.mp4`, data).kind, "unknown");
+  assert.deepEqual(matchFile(`${voiceOnly.id}/musica.mp4`, data).kind, "copy");
+  assert.deepEqual(matchFile("voz/mama-v2.mp4", data), { kind: "copy", keys: ["meditaciones/sanar/mama/voz.mp4"], label: "Sanando a mamá · voz" });
   assert.equal(matchFile(`Paquete raro/voz.mp4`, data).kind, "unknown");
 
   // A voice named after its title.
-  assert.deepEqual(matchFile(`${voiceOnly.n}.mp4`, data), { kind: "copy", keys: [`meditaciones/voz/${voiceOnly.file}`], label: `${voiceOnly.n} · voz` });
+  assert.deepEqual(matchFile(`${voiceOnly.n}.mp4`, data), { kind: "copy", keys: [meditationKey(voiceOnly, "voz")], label: `${voiceOnly.n} · voz` });
   assert.equal(matchFile("nota de voz 12.mp3", data).kind, "unknown");
 });
 

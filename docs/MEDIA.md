@@ -9,18 +9,20 @@ Navegador ──► /api/media/respiraciones/<audio> ──► ¿tiene acceso? �
 
 ## Qué hay en el bucket
 
+Desde el 2026-12-08, una carpeta por espacio y por meditación, y una sola carpeta de fondos compartida (las rutas se definen en un solo lugar: `lib/media/keys.ts`).
+
 | Ruta en R2 | Qué es | Quién la escucha |
 |---|---|---|
+| `meditaciones/<espacio>/<id>/voz.mp4` (19) | Voz de cada meditación (audio AAC en MP4), tal cual la entregó el equipo. `<espacio>`: `entrar-en-calma`, `sanar`, `manifestar`, `espacio-divino`, `mananas-cortas`, `noches` | La muestra gratis de cada espacio: todos. Las demás: planes |
+| `meditaciones/<espacio>/<id>/musica.mp4` (19) | Música original de cada meditación, sincronizada con la voz | Igual que la voz |
+| `fondos/<archivo>` (22) | Las 13 canciones `.mp3` y los 9 ambientes `.mp4` (sin imagen), compartidos por respiraciones y meditaciones | `rio-sereno` y los sugeridos de las muestras gratis: todos. Los demás: planes |
 | `respiraciones/palabras.mp3` | Palabras sueltas y números (un archivo, tramos por segundo) | Regalo y planes |
 | `respiraciones/cierre.mp3` | Palabras de cierre | Regalo y planes |
 | `respiraciones/intros/<id>.mp3` (22) | Explicación de cada respiración, **cortada sin pérdida** del original | `cuadrada`: regalo. Las demás: planes |
-| `respiraciones/fondos/<canción>.mp3` (13) | Canciones de fondo | `rio-sereno`: regalo. Las demás: planes |
 | `originales/intros-v5.mp3`, `originales/palabras-v3.mp3` | Copias maestras | **Nadie** (el sitio no tiene ruta hacia ellas) |
-| `meditaciones/voz/<archivo>.mp4` (12) | Voz de cada meditación (audio AAC en contenedor MP4), tal cual la entregó el equipo | `gratitud`: regalo. Las demás: planes |
-| `meditaciones/fondos/<sonido>.mp4` (9) | Sonidos ambientales de las meditaciones (audio AAC, sin imagen; comprobado) | El sugerido de Gratitud (`amanecer-con-pajaros`): regalo. Los demás: planes |
 
-Las canciones `.mp3` de `respiraciones/fondos/` las comparten respiraciones y meditaciones (se suben una sola vez).
-Ruta pública de las meditaciones: `/api/media/meditaciones/voz/<id>` y `/api/media/meditaciones/fondo/<id>` (mismas reglas, mismo enlace de 5 minutos).
+Rutas públicas (no cambian): `/api/media/meditaciones/voz/<id>`, `/musica/<id>`, `/fondo/<id>` y `/api/media/respiraciones/…` (mismas reglas, enlace de 5 minutos).
+Todas las meditaciones tienen música original: en *Mi espacio* aparece en el selector («Música original de la meditación»), pero cada una sigue empezando con su canción sugerida. En el landing no cambia nada.
 
 "Sin pérdida" significa que cada explicación es una copia exacta, byte por byte, de los bloques de audio del original: misma calidad, mismo formato (MP3 96 kbps, 44,1 kHz). El corte compensa además el retardo del codificador, así que la voz empieza en el mismo instante que en el original (comprobado: diferencia menor a 1 ms).
 
@@ -84,26 +86,29 @@ Después: **Redeploy** de Production (y de la Preview que quieras probar).
 
 ## Paso 5 · Subir los audios (desde tu computadora)
 
-**No los subas a mano por el panel de Cloudflare**: el script corta las 22 explicaciones y pone cada archivo en la ruta que el sitio espera.
+**No los subas a mano por el panel de Cloudflare**: el script elige la versión buena de cada audio, corta las 22 explicaciones y pone cada archivo en la ruta que el sitio espera.
 
-1. Usa la carpeta con los paquetes descomprimidos del equipo de diseño (por ejemplo `F:\Hellen\Espacios`, **fuera** del proyecto). Pueden estar en subcarpetas; el script busca cada archivo por nombre y toma una sola copia de los repetidos:
-   - respiraciones: `intros-v5.mp3`, `palabras-v3.mp3` y las 13 canciones `.mp3`
-   - meditaciones: las 12 voces de las carpetas `voz\` y los 9 sonidos `.mp4` de `fondos\`
-2. En VS Code, en la carpeta del proyecto (con `git pull` hecho para tener esta versión):
+1. Ten **una carpeta con todos los audios** fuera del proyecto (por ejemplo `F:\Audios`). No hace falta renombrar nada:
+   - una subcarpeta por espacio y dentro una por meditación, con el **título** de la meditación (`Sanar\Sanando a mamá\…voz.mp4`, `…musica.mp4`); los prefijos en el nombre (`meditaciones_sonidos_voz.mp4`) y las versiones (`voz-v2.mp4`) se entienden;
+   - `intros-v5.mp3` y `palabras-v3.mp3` (las otras versiones se ignoran);
+   - las 22 canciones y ambientes (`rio-sereno.mp3`, `mar-en-calma.mp4`…), en cualquier carpeta; si están repetidas se toma una sola;
+   - lo que esté dentro de una carpeta llamada **`descartadas`** se ignora.
+2. En VS Code, en la carpeta del proyecto (con `git pull` hecho):
 
    ```powershell
    npm install
    ```
 
    ```powershell
-   npm run media:prepare -- "C:\ruta\a\la\carpeta-de-audios"
+   npm run media:prepare -- "F:\Audios"
    ```
 
-   Debe decir **`Listo: … archivos en ./media-out`**. Si falta un archivo, te dice cuál.
-   La carpeta puede tener subcarpetas (por ejemplo `F:\Hellen\Espacios`): el script busca dentro de todas.
-   Las meditaciones con música propia (las de paquete) **no** se exigen aquí; al terminar, el script lista
-   los `npm run media:paquete …` que faltan. **Ojo:** `media:prepare` vacía `media-out`, así que va
-   **antes** de los paquetes, nunca después.
+   Lee todos los audios (tarda un poco) y muestra un informe, que también guarda en `media-informe.txt`:
+   - **ELEGIDOS**: qué archivo va a cada ruta de R2. De cada voz se elige la que **dura lo mismo que el diseño** (±3 s), porque es la que va a tiempo con las frases y la escena; si hay dos iguales, la que tiene el número de versión del diseño. Con ⚠ las que se usaron aunque difieren un poco (hasta 15 s): escúchalas.
+   - **DUDOSOS**: no se preparan. Deja solo el bueno (mueve los demás a `descartadas`) y vuelve a correr.
+   - **FALTAN** y **NO SE USAN** (versiones anteriores, archivos que no corresponden a nada).
+
+   `media:prepare` vacía `media-out` cada vez.
 3. Crea en la raíz del proyecto un archivo **`.env.local`** (git lo ignora; nunca se sube) con:
 
    ```
@@ -122,11 +127,21 @@ Después: **Redeploy** de Production (y de la Preview que quieras probar).
 
    Verás `✓` por cada archivo subido y `=` por los que ya estaban idénticos en R2 (no se vuelven a subir). Al final: **`Listos 60 de 60 archivos …`**.
    Si algo está mal configurado, el script se detiene en el primer error y explica qué revisar (por ejemplo `NoSuchBucket` = nombre o jurisdicción del bucket). Los cortes de red se reintentan solos.
-5. En Cloudflare → `sch-media` → **Objects** deben aparecer las carpetas `respiraciones/` y `originales/`.
+5. En Cloudflare → `sch-media` → **Objects** deben aparecer `meditaciones/`, `fondos/`, `respiraciones/` y `originales/`.
+6. Comprueba con `npm run media:revisar` que no falte nada.
+
+### Cambio de rutas del 2026-12-08 (una sola vez)
+
+Antes las voces estaban en `meditaciones/voz/`, la música en `meditaciones/musica/` y los fondos en `respiraciones/fondos/` y `meditaciones/fondos/`. Orden para no cortar el sitio:
+
+1. `media:prepare` + `media:upload` con la carpeta completa (lo viejo no se toca).
+2. `npm run media:revisar` → «Todo lo que usa el sitio está en R2».
+3. Se publica la versión del sitio que lee las rutas nuevas (PR a `stg`, probar en la Preview, luego producción).
+4. Con producción funcionando, borra en Cloudflare las carpetas viejas: `meditaciones/voz/`, `meditaciones/musica/`, `meditaciones/fondos/` y `respiraciones/fondos/`.
 
 ## Agregar una meditación nueva (paquete de Hellen)
 
-Cada meditación nueva llega como un `.zip` con `index.html` (la escena), `voz.mp4` y, a veces, `musica.mp4` (música propia que va sincronizada con la voz).
+Cada meditación nueva llega como un `.zip` con `index.html` (la escena), `voz.mp4` y `musica.mp4` (música propia sincronizada con la voz).
 
 1. El desarrollador agrega sus datos (capítulos, frases, duración, colores) a `content/meditations.json` y la escena a `design/meditaciones/<grupo>/escenas/`. Así se hizo con *Espacio divino* (2026-12-01).
 2. Tú, en tu computadora, descomprimes el `.zip` y ejecutas, con el **id** que te indique el desarrollador:
@@ -140,17 +155,7 @@ Cada meditación nueva llega como un `.zip` con `index.html` (la escena), `voz.m
    ```
    Solo se envían los archivos nuevos; los que ya están en R2 se saltan.
 
-| Id | Meditación |
-|---|---|
-| `divino` | Conectar con lo divino |
-| `angel` | Tu ángel de la guarda |
-| `arcangeles` | Arcángeles Miguel y Rafael |
-| `escalera` | Subir la escalera de las emociones |
-| `ansiedad` | Liberarte de la ansiedad y volver al presente |
-| `volver` | Volver a ti en 7 minutos |
-| `futuro` | Miedo al futuro |
-
-La música propia se guarda en `meditaciones/musica/<id>-musica.mp4` y solo la oye quien tiene un plan (como las voces).
+Los ids están en `content/meditations.json` (por ejemplo `divino`, `mama`, `dormir`). La voz y la música quedan en `meditaciones/<espacio>/<id>/`.
 
 ## Diseños de los espacios y escenas (HTML de Hellen)
 

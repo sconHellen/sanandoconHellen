@@ -13,6 +13,7 @@ next-env.d.ts
 .DS_Store
 preview/
 media-out/
+media-informe.txt
 media-local/
 
 # Raw media packages from the design team (hundreds of MB, never committed)

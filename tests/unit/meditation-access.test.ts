@@ -2,13 +2,14 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { canAccess } from "../../lib/media/breathing-assets.ts";
+import { folderName, meditationKey } from "../../lib/media/keys.ts";
 import { resolveMeditationAsset, soundKey, type MeditationMediaIndex } from "../../lib/media/meditation-assets.ts";
 
 const data = JSON.parse(readFileSync(new URL("../../content/meditations.json", import.meta.url), "utf8"));
 const index: MeditationMediaIndex = {
-  voices: Object.fromEntries(Object.values<{ id: string; file: string }>(data.meditations).map((m) => [m.id, m.file])),
+  voices: Object.fromEntries(Object.values<{ id: string; group: string }>(data.meditations).map((m) => [m.id, meditationKey(m, "voz")])),
   sounds: Object.fromEntries(data.sounds.map((s: { id: string; file: string }) => [s.id, s.file])),
-  music: Object.fromEntries(Object.values<{ id: string; music?: string }>(data.meditations).filter((m) => m.music).map((m) => [m.id, m.music!])),
+  music: Object.fromEntries(Object.values<{ id: string; group: string }>(data.meditations).map((m) => [m.id, meditationKey(m, "musica")])),
   giftMeditations: ["gratitud", "volver"],
   giftSounds: [data.meditations.gratitud.sug],
 };
@@ -27,27 +28,30 @@ test("data: 6 groups in the hub order, all 19 meditations with voice files, noth
   assert.equal(pending.length, 0);
 });
 
-test("keys: versioned voice names and shared music", () => {
-  assert.equal(resolveMeditationAsset(["voz", "mama"], index)?.key, "meditaciones/voz/mama-v2.mp4");
-  assert.equal(resolveMeditationAsset(["fondo", "rio"], index)?.key, "respiraciones/fondos/rio-sereno.mp3");
-  assert.equal(resolveMeditationAsset(["fondo", "amanecer"], index)?.key, "meditaciones/fondos/amanecer-con-pajaros.mp4");
-  assert.equal(soundKey("x.mp4"), "meditaciones/fondos/x.mp4");
+test("keys: one folder per space and meditation; one shared folder of backgrounds", () => {
+  assert.equal(folderName("Mañanas cortas"), "mananas-cortas");
+  assert.equal(resolveMeditationAsset(["voz", "mama"], index)?.key, "meditaciones/sanar/mama/voz.mp4");
+  assert.equal(resolveMeditationAsset(["musica", "gratitud"], index)?.key, "meditaciones/mananas-cortas/gratitud/musica.mp4");
+  assert.equal(resolveMeditationAsset(["fondo", "rio"], index)?.key, "fondos/rio-sereno.mp3");
+  assert.equal(resolveMeditationAsset(["fondo", "amanecer"], index)?.key, "fondos/amanecer-con-pajaros.mp4");
+  assert.equal(soundKey("x.mp4"), "fondos/x.mp4");
 });
 
 test("Espacio divino and Entrar en calma: own music track kept in sync with the voice; plan only except free samples", () => {
   for (const id of ["divino", "angel", "arcangeles", "escalera", "ansiedad", "volver", "futuro"]) {
     const m = data.meditations[id];
     assert.ok(["Espacio divino", "Entrar en calma"].includes(m.group));
-    assert.equal(resolveMeditationAsset(["voz", id], index)?.key, `meditaciones/voz/${id}.mp4`);
+    assert.equal(resolveMeditationAsset(["voz", id], index)?.key, `meditaciones/${folderName(m.group)}/${id}/voz.mp4`);
     const music = resolveMeditationAsset(["musica", id], index);
-    assert.equal(music?.key, `meditaciones/musica/${id}-musica.mp4`);
+    assert.equal(music?.key, `meditaciones/${folderName(m.group)}/${id}/musica.mp4`);
     // Free samples (one per space) are open to everyone; the rest need a plan.
     assert.ok(music && canAccess(music, gift) === index.giftMeditations.includes(id) && canAccess(music, plan));
     assert.match(m.env, /^[01]+$/);
     assert.ok(Math.abs(m.env.length / 2 - m.end) < 30, "envelope covers the voice");
     for (const [t] of m.ln) assert.ok(t >= 0 && t <= m.end);
   }
-  assert.equal(resolveMeditationAsset(["musica", "piedra"], index), null, "only meditations with their own track");
+  assert.equal(resolveMeditationAsset(["musica", "piedra"], index)?.requires, "plan", "every meditation has its own music");
+  assert.equal(resolveMeditationAsset(["musica", "no-existe"], index), null);
 });
 
 test("unknown or tricky paths never resolve", () => {
