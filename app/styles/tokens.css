@@ -154,7 +154,9 @@
 }
 
 /* ---------- Dark theme: explicit choice ---------- */
-:root[data-theme="dark"] {
+/* .theme-night: the members area, always night (decision of 2026-12-08). */
+:root[data-theme="dark"],
+.theme-night {
   color-scheme: dark;
   --bg: #1b1526;
   --surface: #251d33;

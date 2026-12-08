@@ -3,7 +3,6 @@
 import Link from "next/link";
 import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
 import { LockIcon } from "@/components/icons";
-import { NightSky } from "./NightSky";
 import styles from "./MeditationSpace.module.css";
 
 export interface SpaceRow {
@@ -70,7 +69,6 @@ export function MeditationSpace({ groups, breathing }: { groups: SpaceGroup[]; b
 
   return (
     <div className={styles.space}>
-      <NightSky className={styles.sky} />
       <nav className={styles.menu} aria-label="Meditar o respirar">
         <button type="button" aria-pressed={view === "med"} onClick={() => choose("med")}>
           Meditar
