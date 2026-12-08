@@ -3,12 +3,13 @@
  * "new device" notice. The sender is injected so the integration tests can capture messages
  * (routes pass lib/email/send.ts).
  */
-import { eq } from "drizzle-orm";
+import { and, eq, inArray, isNull, sql } from "drizzle-orm";
 import * as schema from "../../db/schema.ts";
 import type { Db } from "../../db/types.ts";
 import type { EmailMessage } from "../email/send.ts";
 import { CUSTOM_MEDITATION } from "../../config/custom-meditation.ts";
-import { accessLinkEmail, customOrderEmail, customReadyEmail, newDeviceEmail } from "../email/templates.ts";
+import { accessLinkEmail, customMonthOpenEmail, customOrderEmail, customReadyEmail, newDeviceEmail } from "../email/templates.ts";
+import { premiumCustomState } from "../custom-meditation/service.ts";
 import { createAccessLink, type LinkPurpose } from "./service.ts";
 
 export type Sender = (msg: EmailMessage) => Promise<void>;
@@ -79,4 +80,40 @@ export async function sendCustomReady(db: Db, send: Sender, base: string, userId
   const user = await userById(db, userId);
   if (!user) return;
   await send({ to: user.email, ...customReadyEmail({ name: user.name, url: `${base}/miembros#personalizada` }) });
+}
+
+/**
+ * Premium members whose monthly personalised meditation is open get ONE email per cycle
+ * (decision of 2026-12-08). Run daily by the cron; the audit log remembers who was emailed.
+ */
+export async function sendCustomMonthOpen(db: Db, send: Sender, base: string, now: Date): Promise<{ sent: number; failed: number }> {
+  const premium = await db
+    .selectDistinct({ userId: schema.subscriptions.userId })
+    .from(schema.subscriptions)
+    .innerJoin(users, eq(users.id, schema.subscriptions.userId))
+    .where(and(eq(schema.subscriptions.tier, "premium"), inArray(schema.subscriptions.status, ["active", "canceled"]), isNull(users.deletedAt)));
+  let sent = 0;
+  let failed = 0;
+  for (const { userId } of premium) {
+    const state = await premiumCustomState(db, userId, now);
+    if (!state?.allowance.canRequest) continue;
+    const cycle = state.allowance.cycleStart.toISOString();
+    const done = await db
+      .select({ id: auditLog.id })
+      .from(auditLog)
+      .where(and(eq(auditLog.action, "custom_month_open_mailed"), eq(auditLog.subjectId, state.subscriptionId), sql`${auditLog.metadata}->>'cycleStart' = ${cycle}`))
+      .limit(1);
+    if (done[0]) continue;
+    const user = await userById(db, userId);
+    if (!user) continue;
+    try {
+      await send({ to: user.email, ...customMonthOpenEmail({ name: user.name, url: `${base}/miembros#personalizada`, dueDays: CUSTOM_MEDITATION.dueDays, yearlyLeft: state.allowance.yearly?.left ?? null }) });
+      await db.insert(auditLog).values({ actorUserId: userId, action: "custom_month_open_mailed", subjectType: "subscription", subjectId: state.subscriptionId, metadata: { cycleStart: cycle } });
+      sent++;
+    } catch (e) {
+      failed++;
+      console.error(`[custom] month-open email failed: ${e instanceof Error ? e.message : e}`);
+    }
+  }
+  return { sent, failed };
 }

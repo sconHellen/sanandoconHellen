@@ -1,0 +1,6 @@
+ALTER TABLE "custom_meditations" ALTER COLUMN "order_id" DROP NOT NULL;--> statement-breakpoint
+ALTER TABLE "custom_meditations" ADD COLUMN "subscription_id" uuid;--> statement-breakpoint
+ALTER TABLE "custom_meditations" ADD COLUMN "cycle_start" timestamp with time zone;--> statement-breakpoint
+ALTER TABLE "custom_meditations" ADD CONSTRAINT "custom_meditations_subscription_id_subscriptions_id_fk" FOREIGN KEY ("subscription_id") REFERENCES "public"."subscriptions"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
+CREATE UNIQUE INDEX "custom_meditations_cycle_uq" ON "custom_meditations" USING btree ("subscription_id","cycle_start");--> statement-breakpoint
+ALTER TABLE "custom_meditations" ADD CONSTRAINT "custom_meditations_source_ck" CHECK (("custom_meditations"."order_id" is not null and "custom_meditations"."subscription_id" is null and "custom_meditations"."cycle_start" is null) or ("custom_meditations"."order_id" is null and "custom_meditations"."subscription_id" is not null and "custom_meditations"."cycle_start" is not null));

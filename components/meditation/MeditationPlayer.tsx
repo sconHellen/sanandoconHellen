@@ -97,6 +97,8 @@ export function MeditationPlayer({
   const [musicVol, setMusicVol] = useState(0.7);
   const [bg, setBg] = useState<string>(m.music ? "own" : m.sug ?? "off");
   const [corner, setCorner] = useState(0);
+  const [rights, setRights] = useState(false);
+  const rightsShown = useRef(false);
   const [intro, setIntro] = useState(true);
   const [rate, setRate] = useState<(typeof RATES)[number]>(1);
   const [lockedHint, setLockedHint] = useState(false);
@@ -262,6 +264,15 @@ export function MeditationPlayer({
     return () => clearInterval(id);
   }, [phase, bg, musicSrc, m.env, musicVol, save]);
 
+  // Rights notice: the first seconds of each playback, with the person's email (deterrent).
+  useEffect(() => {
+    if (!watermark || phase !== "playing" || rightsShown.current) return;
+    rightsShown.current = true;
+    setRights(true);
+    const id = setTimeout(() => setRights(false), 7_000);
+    return () => clearTimeout(id);
+  }, [watermark, phase]);
+
   // Watermark moves between corners now and then.
   useEffect(() => {
     if (!watermark) return;
@@ -370,8 +381,13 @@ export function MeditationPlayer({
         <div className={styles.orb} aria-hidden="true" />
         {watermark ? (
           <span className={styles.mark} data-corner={corner} aria-hidden="true">
-            {watermark}
+            © Sanando con Hellen · {watermark}
           </span>
+        ) : null}
+        {watermark && rights ? (
+          <p className={styles.rights} role="note">
+            © Sanando con Hellen · Solo para uso personal de {watermark}. No se permite grabar ni compartir este contenido.
+          </p>
         ) : null}
 
         {phase === "intro" ? (

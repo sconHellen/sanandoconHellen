@@ -52,8 +52,8 @@ export function SubscribeNotice({
         </span>
         <h2 id={`${uid}-titulo`}>{what} es parte de los planes</h2>
         <p id={`${uid}-texto`}>
-          Suscríbete a cualquiera de los planes para abrir todas las meditaciones, respiraciones y músicas. Cada semana se suma
-          una meditación nueva.
+          Suscríbete a cualquiera de los planes para abrir todas las meditaciones, respiraciones y músicas. Cada mes se suman
+          meditaciones y respiraciones nuevas.
         </p>
         <div className={styles.actions}>
           <a className={buttons.primary} href={plansHref} onClick={() => (onClose(), onPlans?.())}>

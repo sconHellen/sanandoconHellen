@@ -45,8 +45,8 @@ export function SiteFooter({ variant }: { variant: "marketing" | "members" }) {
         </div>
       </div>
       <div className={`container ${styles.bottom}`}>
-        © {new Date().getFullYear()} Sanando con Hellen · Este contenido no sustituye la atención médica o psicológica
-        profesional.
+        © {new Date().getFullYear()} Sanando con Hellen · Todos los derechos reservados · Contenido solo para uso personal: no
+        se permite grabarlo, copiarlo ni compartirlo. Este contenido no sustituye la atención médica o psicológica profesional.
         {variant === "marketing" ? " · Pagos seguros con Hotmart" : null}
       </div>
     </footer>

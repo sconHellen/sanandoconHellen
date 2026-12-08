@@ -135,7 +135,7 @@ export default async function HomePage() {
       {/* 05 · Planes */}
       <section id="planes" className={styles.bandSoft} aria-labelledby="planes-titulo">
         <div className={`container ${styles.narrow}`}>
-          <SectionHead eyebrow="Planes" id="planes-titulo" title="Elige cómo quieres acompañarte" text="Todas las meditaciones, respiraciones y sonidos, y una meditación nueva cada semana." />
+          <SectionHead eyebrow="Planes" id="planes-titulo" title="Elige cómo quieres acompañarte" text="Todas las meditaciones, respiraciones y sonidos, con nuevas cada mes." />
           <Plans />
         </div>
       </section>

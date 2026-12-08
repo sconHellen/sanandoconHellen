@@ -48,6 +48,9 @@ Registro de decisiones tomadas por la dueña del proyecto. Donde difieran del br
 | 2026-12-08 | Marco y secciones | En computadoras y tablets grandes (≥ 1024 px) **toda la página va en un marco del 80% del ancho**, con márgenes a los lados; en celulares, ancho completo. Se quitan **«Descubre la plataforma»**, las **preguntas frecuentes** (`LANDING.faq`) y la **llamada final** («Un lugar para volver a ti…», redundante). | `.site-frame` en `app/styles/globals.css`. |
 | 2026-12-07 | Meditación personalizada | Producto de **pago único** en Hotmart (`I108842216S`, ID 9180377), 22 USD, formato *Audio*; Hotmart entrega un PDF con los pasos. Plazo: **a más tardar 8 días después de que la persona cuente qué quiere trabajar** (no desde la compra). Contacto en el PDF: WhatsApp de Malta **+356 9962 4012**. Flujo: correo → formulario en *Mi espacio* → Hellen sube el audio en el panel → correo «está lista». | `config/plans.ts`, `config/custom-meditation.ts`, `docs/HOTMART.md`. |
 | 2026-12-07 | Aviso al tocar algo bloqueado | Una ventana amable: «… es parte de los planes», con **Ver los planes** y **Ahora no**. | `components/subscribe/SubscribeNotice.tsx`. |
+| 2026-12-08 | Personalizadas incluidas en Premium | **Mensual: una por cada mes pagado. Anual: 12 en el año, máximo una por mes**, con contador «Te quedan X de 12». Los meses se cuentan desde el día en que empezó la suscripción; **el mes que no se usa no se acumula**. Con el pago atrasado, la del mes espera a que Hotmart lo confirme. Cada meditación es **solo de quien la pidió**; la conserva si cancela, la pierde con reembolso o contracargo. Plazo: **8 días** (sin cambios). Se quita la regla «mensual desde el tercer mes». | `lib/custom-meditation/allowance.ts`, migración `0006`. |
+| 2026-12-08 | Derechos de autor | Aviso «© Sanando con Hellen · Solo para uso personal de [correo]» los primeros segundos de cada reproducción, marca de agua con © y el correo, pie «Todos los derechos reservados · Contenido solo para uso personal» y cláusula **[PENDIENTE]** en los términos. Sin marca inaudible ni marca en el audio personalizado (decisión de Keyron). | `components/meditation/MeditationPlayer.tsx`, `components/SiteFooter.tsx`. |
+| 2026-12-08 | Textos de los planes (Hellen) | **Básico:** todas las meditaciones y respiraciones disponibles · nuevas cada mes · sonidos. **Premium:** todo lo anterior y una meditación diseñada especialmente para tu historia, tus necesidades y tus intenciones, una cada mes. Se deja de mencionar el límite de dispositivos en textos públicos (la regla técnica de un dispositivo sigue). «Cada semana» pasa a «cada mes» en todo el sitio. Cada mes, a quien tiene Premium le llega un correo «Ya puedes pedir tu meditación» (tarea diaria `/api/cron/personalizadas`, una vez por mes de suscripción). | `components/landing/Plans.tsx`, `content/faq.ts`, `vercel.json`. |
 
 ## Abiertas
 
@@ -55,6 +58,7 @@ Registro de decisiones tomadas por la dueña del proyecto. Donde difieran del br
 - Líneas de ayuda en crisis que se muestran en el formulario de la meditación personalizada: revisarlas y ampliarlas (`CRISIS_RESOURCES` en `config/custom-meditation.ts`).
 - ¿El WhatsApp de contacto de la web pasa también al de Malta (+356 9962 4012)? Hoy `config/contact.ts` tiene el de Costa Rica.
 - Valor exclusivo adicional para Premium (revisión comercial del PDF).
+- Precios de Premium frente a la personalizada suelta (22 USD): con una al mes incluida, la compra suelta pierde sentido. Lo revisan Hellen y Keyron.
 - Testimonio de Enoc.
 
 

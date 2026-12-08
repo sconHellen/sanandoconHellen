@@ -237,6 +237,7 @@ export async function prepareCustomUpload(id: string, fileName: string, size: nu
   await requireAdmin();
   const row = await customById(getDb(), id);
   if (!row) return { ok: false, error: "No encontramos este pedido." };
+  if (!row.payOk) return { ok: false, error: "El pago ya no está aprobado; no se puede entregar." };
   const ext = uploadExtension(fileName);
   if (!ext) return { ok: false, error: "Sube el audio en MP3, M4A, MP4 o WAV." };
   if (!Number.isFinite(size) || size <= 0 || size > CUSTOM_MEDITATION.maxUploadBytes) {

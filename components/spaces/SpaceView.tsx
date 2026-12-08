@@ -104,7 +104,7 @@ export function SpaceView({
 
       <section className={styles.listWrap} aria-labelledby="lista-espacio">
         <h2 id="lista-espacio">{m.group}</h2>
-        <p className={styles.meta}>Todas con la voz de Hellen. Cada semana se suman nuevas.</p>
+        <p className={styles.meta}>Todas con la voz de Hellen. Cada mes se suman nuevas.</p>
         <ul className={styles.list}>
           {meditations.map((x) => {
             const can = hasPlan || x.free;
