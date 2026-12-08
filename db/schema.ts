@@ -51,6 +51,8 @@ export const users = pgTable("users", {
   isAdmin: boolean("is_admin").notNull().default(false),
   createdAt: createdAt(),
   deletedAt: timestamp("deleted_at", { withTimezone: true }),
+  /** Account deactivated from the panel: no sign-in and no content until it is activated again. */
+  suspendedAt: timestamp("suspended_at", { withTimezone: true }),
 }, (t) => [uniqueIndex("users_email_lower_uq").on(sql`lower(${t.email})`)]);
 
 export const subscriptions = pgTable("subscriptions", {

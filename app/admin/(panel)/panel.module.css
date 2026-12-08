@@ -1,7 +1,7 @@
 /* Admin panel: same identity as the app, denser layout for data. */
 .stats {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(168px, 1fr));
   gap: var(--space-3);
 }
 
@@ -9,7 +9,7 @@
   display: flex;
   flex-direction: column;
   gap: var(--space-1);
-  padding: var(--space-4);
+  padding: var(--space-3) var(--space-4);
   background: var(--surface);
   border: var(--border-width) solid var(--border);
   border-radius: var(--radius-card-sm);
@@ -17,14 +17,15 @@
 
 .stat strong {
   font-family: var(--font-serif);
-  font-size: 1.75rem;
+  font-size: 1.5rem;
   font-weight: 500;
   line-height: 1;
   color: var(--text-strong);
 }
 
 .stat span {
-  font-size: var(--fs-meta);
+  font-size: 0.75rem;
+  line-height: 1.3;
   color: var(--text-muted);
 }
 
@@ -238,4 +239,45 @@
   width: 20px;
   height: 20px;
   accent-color: var(--btn-primary-bg);
+}
+
+/* Person page: account actions side by side, each a small self-contained form. */
+.actions {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: var(--space-3);
+}
+
+.action {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  border: var(--border-width) solid var(--border);
+  border-radius: var(--radius-card-sm);
+  background: var(--surface-soft);
+}
+
+.action p {
+  margin: 0;
+  font-size: 0.8125rem;
+  line-height: 1.4;
+}
+
+.action .field {
+  align-self: stretch;
+}
+
+.check {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
+.check input {
+  width: 18px;
+  height: 18px;
 }

@@ -24,8 +24,8 @@ export function speakingAt(env: string | undefined, t: number): boolean {
   return env[Math.floor(t * 2)] === "1";
 }
 
-/** Music gain: lowered while the voice speaks (same levels as Hellen's players). */
-export const DUCKED = 0.45;
+/** Music gain: lowered while the voice speaks (softer than Hellen's 0.45: the music was hard to hear). */
+export const DUCKED = 0.6;
 export const musicGainAt = (env: string | undefined, t: number) => (speakingAt(env, t) ? DUCKED : 1);
 
 export function clock(seconds: number): string {

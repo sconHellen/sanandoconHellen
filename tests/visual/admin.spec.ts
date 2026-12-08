@@ -5,7 +5,7 @@
 import { expect, test, type BrowserContext, type Page } from "@playwright/test";
 import { eq } from "drizzle-orm";
 import * as schema from "../../db/schema.ts";
-import { adminContext, createMember, lastEmailTo, linkIn, TEST_DB, testDb } from "./db.ts";
+import { adminContext, createMember, lastEmailTo, linkIn, signInContext, TEST_DB, testDb } from "./db.ts";
 import { asNewVisitor } from "./helpers.ts";
 
 test.skip(!TEST_DB, "needs TEST_DATABASE_URL");
@@ -127,6 +127,63 @@ test("person page: search, resend link, export and erase with confirmation", asy
   await expect(page).toHaveURL(/\/admin\/personas\?borrado=1$/);
   const [u] = await testDb().select().from(schema.users).where(eq(schema.users.id, m.id));
   expect(u!.deletedAt).not.toBeNull();
+  await ctx.close();
+});
+
+test("person actions: deactivate, activate, cancel a plan; all kept in the history", async ({ browser, baseURL }) => {
+  const db = testDb();
+  const ctx = await browser.newContext();
+  await adminContext(ctx, baseURL!);
+  const m = await createMember({ keys: [] });
+  const code = `E2E-${m.id.slice(0, 8)}`;
+  const [sub] = await db
+    .insert(schema.subscriptions)
+    .values({ userId: m.id, planKey: "basic_monthly", tier: "basic", period: "monthly", status: "active", hotmartSubscriberCode: code, currentPeriodEnd: new Date(Date.now() + 20 * 86400_000) })
+    .returning({ id: schema.subscriptions.id });
+  await db.insert(schema.entitlements).values(["catalog", "breathing", "sounds"].map((key) => ({ userId: m.id, key, subscriptionId: sub!.id })));
+
+  // The member is signed in on their own device.
+  const memberCtx = await browser.newContext();
+  await asNewVisitor(memberCtx);
+  await signInContext(memberCtx, baseURL!, m.id);
+  const member = await memberCtx.newPage();
+  await member.goto("/miembros");
+  await expect(member).toHaveURL(/\/miembros/);
+
+  const page = await ctx.newPage();
+  await page.goto(`/admin/personas/${m.id}`);
+  const actions = page.getByRole("region", { name: "Acciones" });
+
+  await actions.getByLabel("Motivo (opcional)").first().fill("Pidió pausar su cuenta");
+  await actions.getByRole("button", { name: "Desactivar" }).click();
+  await expect(page.getByRole("status")).toContainText("Cuenta desactivada");
+  const [off] = await db.select().from(schema.users).where(eq(schema.users.id, m.id));
+  expect(off!.suspendedAt).not.toBeNull();
+  await member.goto("/miembros");
+  await expect(member).toHaveURL(/\/acceso\/entrar$/);
+
+  await page.getByRole("region", { name: "Acciones" }).getByRole("button", { name: "Activar" }).click();
+  await expect(page.getByRole("status")).toContainText("Cuenta activada");
+  const [on] = await db.select().from(schema.users).where(eq(schema.users.id, m.id));
+  expect(on!.suspendedAt).toBeNull();
+
+  await page.getByRole("region", { name: "Acciones" }).getByLabel("Sí, cancelar este plan").check();
+  await page.getByRole("region", { name: "Acciones" }).getByRole("button", { name: "Cancelar plan" }).click();
+  await expect(page.getByRole("status")).toContainText("Plan cancelado");
+  const [ended] = await db.select().from(schema.subscriptions).where(eq(schema.subscriptions.id, sub!.id));
+  expect(ended!.status).toBe("revoked");
+  expect(await db.select().from(schema.entitlements).where(eq(schema.entitlements.userId, m.id))).toHaveLength(0);
+
+  const history = page.getByRole("heading", { name: "Histórico" }).locator("..");
+  await expect(history).toContainText("cuenta desactivada");
+  await expect(history).toContainText("Pidió pausar su cuenta");
+  await expect(history).toContainText("cuenta activada");
+  await expect(history).toContainText("plan cancelado");
+
+  await page.getByRole("link", { name: "Histórico" }).click();
+  await expect(page).toHaveURL(/\/admin\/historico$/);
+  await expect(page.getByRole("link", { name: "Ana" }).first()).toBeVisible();
+  await memberCtx.close();
   await ctx.close();
 });
 

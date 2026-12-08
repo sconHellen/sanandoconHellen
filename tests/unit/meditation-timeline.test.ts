@@ -21,7 +21,7 @@ test("music ducks while the voice speaks", () => {
   assert.equal(speakingAt(env, 1.0), true);
   assert.equal(speakingAt(env, 99), false, "after the envelope ends");
   assert.equal(speakingAt(undefined, 1), false);
-  assert.equal(musicGainAt(env, 1.2), 0.45);
+  assert.equal(musicGainAt(env, 1.2), 0.6);
   assert.equal(musicGainAt(env, 0), 1);
 });
 

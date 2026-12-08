@@ -9,7 +9,7 @@ export default async function PanelLayout({ children }: { children: React.ReactN
   const admin = await requireAdmin();
   const collapsed = (await cookies()).get(ADMIN_NAV_COOKIE)?.value === "collapsed";
   return (
-    <AdminShell email={admin.email} initialCollapsed={collapsed} signOut={adminSignOut}>
+    <AdminShell name={admin.name} email={admin.email} initialCollapsed={collapsed} signOut={adminSignOut}>
       {children}
     </AdminShell>
   );

@@ -10,7 +10,7 @@ import { hotmartEnvironment } from "@/config/plans";
 import { getDb } from "@/db/client";
 import { auditLog } from "@/db/schema";
 import { adminEmails, beginLogin, beginRegistration, createEnrollLink, deletePasskey, enrollLinkUser, finishAddPasskey, finishEnrollment, finishLogin, revokeAdminSession } from "@/lib/admin/auth";
-import { approveDevice, customMediaKeys, erasePerson, grantCourtesy, rejectDevice, revokeCourtesy } from "@/lib/admin/ops";
+import { approveDevice, customMediaKeys, endSubscriptionNow, erasePerson, grantCourtesy, rejectDevice, revokeCourtesy, setAccountSuspended, setOwnName } from "@/lib/admin/ops";
 import { ADMIN_COOKIE, clearAdminCookie, relyingParty, requireAdmin, setAdminCookie, setChallengeCookie, takeChallengeCookie } from "@/lib/admin/session";
 import { deviceLabel } from "@/lib/auth/device-label";
 import { welcomeHook } from "@/lib/auth/mail-server";
@@ -175,6 +175,36 @@ export async function erasePersonAction(formData: FormData) {
     }
   }
   redirect(ok ? "/admin/personas?borrado=1" : `/admin/personas/${userId}?borrado=error`);
+}
+
+/** Desactivar / Activar: blocks or restores sign-in without touching plans or payments. */
+export async function setSuspendedAction(formData: FormData) {
+  const admin = await requireAdmin();
+  const userId = String(formData.get("id") ?? "");
+  const suspend = formData.get("suspend") === "1";
+  const ok = await setAccountSuspended(getDb(), admin.userId, userId, suspend, String(formData.get("nota") ?? ""), new Date());
+  revalidatePath("/admin", "layout");
+  redirect(`/admin/personas/${userId}?cuenta=${ok ? (suspend ? "desactivada" : "activada") : "error"}`);
+}
+
+/** Cancelar plan: ends access to a plan now (the charges are cancelled in Hotmart). */
+export async function endSubscriptionAction(formData: FormData) {
+  const admin = await requireAdmin();
+  const back = String(formData.get("persona") ?? "");
+  if (formData.get("confirmar") !== "on") redirect(`/admin/personas/${back}?plan=confirmacion`);
+  const userId = await endSubscriptionNow(getDb(), admin.userId, String(formData.get("id") ?? ""), String(formData.get("nota") ?? ""), new Date());
+  revalidatePath("/admin", "layout");
+  redirect(`/admin/personas/${userId ?? back}?plan=${userId ? "cancelado" : "error"}`);
+}
+
+/** The admin's own name, shown in the menu instead of the email. */
+export async function setOwnNameAction(formData: FormData) {
+  const admin = await requireAdmin();
+  const db = getDb();
+  await setOwnName(db, admin.userId, String(formData.get("name") ?? ""));
+  await db.insert(auditLog).values({ actorUserId: admin.userId, action: "admin_name_changed", subjectType: "user", subjectId: admin.userId });
+  revalidatePath("/admin", "layout");
+  redirect("/admin/seguridad?nombre=1");
 }
 
 // ------------------------------------------------------------ Hotmart
