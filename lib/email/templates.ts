@@ -79,6 +79,21 @@ export function customOrderEmail(input: { name?: string | null; url: string; log
   return { subject, html, text };
 }
 
+/** Premium: the meditation of this month can be asked for (one email per monthly cycle). */
+export function customMonthOpenEmail(input: { name?: string | null; url: string; dueDays: number; yearlyLeft: number | null }) {
+  const subject = "Ya puedes pedir tu meditación personalizada de este mes";
+  const hello = input.name ? `Hola, ${esc(input.name)}:` : "Hola:";
+  const left = input.yearlyLeft === null ? "" : ` Te quedan <strong>${input.yearlyLeft}</strong> este año.`;
+  const html = layout(
+    subject,
+    `<p>${hello}</p><p>Con tu plan Premium, este mes Hellen puede crear una meditación solo para ti, a partir de tu historia, tus necesidades y tus intenciones.${left}</p>
+<p>Entra a tu espacio y cuéntale qué te gustaría trabajar:</p>${button(input.url, "Pedir mi meditación")}
+<p>Estará lista <strong>a más tardar ${input.dueDays} días</strong> después de que se lo cuentes, y la escucharás en <strong>Mi espacio</strong>. Si este mes no la pides, no se acumula.</p>`,
+  );
+  const text = `${input.name ? `Hola, ${input.name}:` : "Hola:"}\n\nCon tu plan Premium, este mes Hellen puede crear una meditación solo para ti.${input.yearlyLeft === null ? "" : ` Te quedan ${input.yearlyLeft} este año.`}\n\nCuéntale qué te gustaría trabajar: ${input.url}\n\nEstará lista a más tardar ${input.dueDays} días después. Si este mes no la pides, no se acumula.`;
+  return { subject, html, text };
+}
+
 /** Hellen delivered the personalised meditation. */
 export function customReadyEmail(input: { name?: string | null; url: string }) {
   const subject = "Tu meditación personalizada está lista";

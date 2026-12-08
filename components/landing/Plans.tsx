@@ -5,17 +5,14 @@ import styles from "./Plans.module.css";
 
 const FEATURES = {
   basic: [
-    "Todas las meditaciones",
-    "22 respiraciones guiadas",
-    "Una meditación nueva cada semana",
+    "Todas las meditaciones y respiraciones disponibles",
+    "Meditaciones y respiraciones nuevas cada mes",
     "Sonidos para dormir y relajarte",
-    "A tu ritmo, en tu celular, computadora o TV (un dispositivo a la vez)",
   ],
   premium: [
-    "Todo lo del plan Básico",
-    "Una meditación creada para ti cada mes, con tu nombre",
-    "Adaptada a lo que estás viviendo",
-    "Anual: 12 en el año, una por mes",
+    "Todo lo anterior",
+    "Una meditación diseñada especialmente para tu historia, tus necesidades y tus intenciones",
+    "Una cada mes, con tu nombre y la voz de Hellen",
     // Extras pending Hellen's decision (config/landing.ts).
     ...(LANDING.premiumExtras ? ["Comunidad de WhatsApp con tips de bienestar", "15% de descuento en las sesiones 1 a 1"] : []),
   ],

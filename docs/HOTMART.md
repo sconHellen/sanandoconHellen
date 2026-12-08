@@ -11,6 +11,7 @@ Hotmart ──► POST /api/hotmart/webhook ─────────┘  (cad
               │ 3. responde 200 al instante   │ 4. aplica el efecto (usuario, suscripción, acceso)
               ▼
 Todos los días 04:23 UTC ──► /api/cron/hotmart: reintenta avisos fallidos y compara con la API de Hotmart
+Todos los días 08:17 UTC ──► /api/cron/personalizadas: correo «ya puedes pedir tu meditación» a Premium (una vez por mes)
 ```
 
 ---
