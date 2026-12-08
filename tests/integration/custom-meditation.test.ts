@@ -203,3 +203,25 @@ test("Premium meditations: in Hellen's list, private, kept after cancelling, gon
   assert.equal(await deliveredKeyFor(db, p.userId, r.id), null, "a refund takes it away");
   assert.equal((await customById(db, r.id))?.payOk, false);
 });
+
+test("monthly email: once per cycle, only when the month's meditation is open", { skip: !url }, async () => {
+  const { sendCustomMonthOpen } = await import("../../lib/auth/mailer.ts");
+  const mails: { to: string; subject: string }[] = [];
+  const send = async (m: { to: string; subject: string }) => void mails.push(m);
+  const p = await subscriber("premium-correo@prueba.test", "premium", "monthly", new Date("2026-08-03T09:00:00Z"));
+  const mine = () => mails.filter((m) => m.to === "premium-correo@prueba.test");
+
+  const day1 = new Date("2026-11-04T08:00:00Z");
+  await sendCustomMonthOpen(db, send, "https://ejemplo.test", day1);
+  assert.equal(mine().length, 1);
+  assert.match(mine()[0]!.subject, /Ya puedes pedir tu meditación personalizada/);
+  await sendCustomMonthOpen(db, send, "https://ejemplo.test", new Date("2026-11-05T08:00:00Z"));
+  assert.equal(mine().length, 1, "not again in the same month");
+
+  assert.ok((await submitPremiumBrief(db, brief(p.userId), new Date("2026-11-06T00:00:00Z"))).ok);
+  await sendCustomMonthOpen(db, send, "https://ejemplo.test", new Date("2026-11-20T08:00:00Z"));
+  assert.equal(mine().length, 1);
+
+  await sendCustomMonthOpen(db, send, "https://ejemplo.test", new Date("2026-12-03T10:00:00Z"));
+  assert.equal(mine().length, 2, "the next month opens a new one");
+});
