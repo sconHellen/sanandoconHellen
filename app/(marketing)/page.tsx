@@ -5,6 +5,7 @@ import buttons from "@/components/Button.module.css";
 import { JsonLd } from "@/components/JsonLd";
 import { GiftSection } from "@/components/landing/GiftSection";
 import { NeedsSection } from "@/components/landing/NeedsSection";
+import { HellenSection } from "@/components/landing/HellenSection";
 import { Plans } from "@/components/landing/Plans";
 import { FreeTrial } from "@/components/redesign/FreeTrial";
 import { ToneArt } from "@/components/redesign/ToneArt";
@@ -21,7 +22,6 @@ import { landingStructuredData } from "@/content/structured-data";
 import { Testimonials } from "@/components/landing/Testimonials";
 import { TESTIMONIALS } from "@/content/testimonials";
 import { getViewerAccess } from "@/lib/media/viewer";
-import bowls from "@/public/images/hellen-cuencos.jpg";
 import portrait from "@/public/images/hellen-retrato.jpg";
 import styles from "./page.module.css";
 
@@ -145,32 +145,8 @@ export default async function HomePage() {
         </section>
       ) : null}
 
-      {/* 07 · Conoce a Hellen */}
-      <section id="hellen" className={styles.bandWarm} aria-labelledby="hellen-titulo">
-        <div className={`container ${styles.about}`}>
-          <div className={styles.portrait}>
-            <Image src={bowls} alt="Hellen meditando junto a cuencos tibetanos" sizes="(min-width: 1024px) 380px, 90vw" placeholder="blur" />
-          </div>
-          <div className={styles.aboutText}>
-            <span className="eyebrow">La voz que te acompaña</span>
-            <h2 id="hellen-titulo">Conoce a Hellen</h2>
-            <p className={styles.role}>Profesora de yoga y sonoterapeuta</p>
-            <p>
-              Hubo una época en la que me enfermé muchísimo. Por más que lo intentaba, no lograba sentirme bien, ni en el cuerpo
-              ni en el alma.
-            </p>
-            <p>
-              En ese camino empecé a crear mis propias meditaciones: para liberar las emociones que llevaba guardadas, para
-              calmar mi sistema nervioso y para volver a vivir en coherencia, con lo que siento, lo que pienso y lo que hago
-              caminando en la misma dirección.
-            </p>
-            <p>
-              Lo que nació de una necesidad se convirtió en mi camino de crecimiento. Hoy las comparto contigo, para que tú
-              también tengas un lugar al que volver cada vez que lo necesites.
-            </p>
-          </div>
-        </div>
-      </section>
+      {/* 07 · Conoce a Hellen (night sky, Hellen's proposal 2026-12-08) */}
+      <HellenSection />
 
       {/* 08 · Testimonios */}
       <section id="testimonios" className={`container ${styles.section}`} aria-labelledby="testimonios-titulo">
