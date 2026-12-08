@@ -8,7 +8,7 @@ import { syncedDb } from "@/lib/members/server";
 import { sceneUrl } from "@/lib/media/scenes";
 import { MeditationPlayer } from "@/components/meditation/MeditationPlayer";
 import { CALM_SOUNDS } from "@/lib/members/sounds";
-import styles from "./space.module.css";
+import styles from "@/components/meditation/SpacePage.module.css";
 
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
   const m = Object.hasOwn(MEDITATIONS, (await params).id) ? MEDITATIONS[(await params).id] : undefined;

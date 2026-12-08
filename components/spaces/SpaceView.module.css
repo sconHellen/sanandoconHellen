@@ -1,31 +1,13 @@
-.space {
-  display: grid;
-  gap: var(--space-6);
-}
-
-@media (min-width: 1024px) {
-  .space {
-    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
-    align-items: start;
-  }
-  .listWrap {
-    grid-column: 1 / -1;
-  }
-}
-
-.main {
-  min-width: 0;
-}
-
+/* Public space: the parts Mi espacio does not have (locked stage, "Gratis", unlock). */
 .lockedStage {
   aspect-ratio: 16 / 9;
-  border-radius: var(--radius-card-lg);
+  border-radius: 24px;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: var(--space-4);
-  padding: var(--space-6);
+  gap: 16px;
+  padding: 24px;
   text-align: center;
 }
 
@@ -37,6 +19,7 @@
 
 .lockedStage p {
   max-width: 30rem;
+  margin: 0;
   color: #f6efe6;
 }
 
@@ -46,119 +29,27 @@
   line-height: 1.1;
 }
 
-.details {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-3);
-  padding: var(--space-6);
-  border-radius: var(--radius-card-lg);
-  background: var(--surface);
-  border: var(--border-width) solid var(--border);
-}
-
-.details h2 {
-  font-size: var(--fs-h2-sm);
-}
-
-.meta {
-  font-size: var(--fs-meta);
-  color: var(--text-muted);
-}
-
-.block {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  padding-top: var(--space-3);
-  border-top: var(--border-width) solid var(--border);
-  font-size: var(--fs-small);
-}
-
-.block ul {
-  margin: 0;
-  padding-left: 1.2rem;
-}
-
-.listWrap {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-3);
-}
-
-.listWrap h2 {
-  font-size: var(--fs-h2-sm);
-}
-
-.list {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-3);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
+/* The list items are buttons here (the meditation changes in place). */
 .item {
-  display: flex;
-  align-items: center;
-  gap: var(--space-4);
   width: 100%;
-  min-height: 76px;
-  padding: var(--space-4) var(--space-5);
-  border-radius: var(--radius-card);
-  border: var(--border-width) solid var(--border);
-  background: var(--surface);
-  color: var(--text);
   font: inherit;
   text-align: left;
   cursor: pointer;
 }
 
-.item[aria-current="true"] {
-  border: var(--border-strong-width) solid var(--lavender-400);
-  background: var(--lavender-50);
-}
-
-.itemText {
-  flex: 1;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-
-.itemText b {
-  font-family: var(--font-serif);
-  font-size: 1.35rem;
-  font-weight: 600;
-  color: var(--text-strong);
-}
-
-.itemText span {
-  font-size: var(--fs-meta);
-  color: var(--text-muted);
-}
-
 .badge {
-  padding: 2px 12px;
-  border-radius: var(--radius-pill);
-  background: var(--lavender-100);
-  color: var(--text-strong);
-  font-size: var(--fs-meta);
-  font-weight: 700;
-}
-
-.icon {
   flex: none;
-  display: grid;
-  place-items: center;
-  width: 40px;
-  height: 40px;
-  border-radius: 50%;
-  color: #2a1f3d;
+  padding: 3px 10px;
+  border-radius: 99px;
+  background: #ffd36e;
+  color: #1b1526;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
 }
 
 .unlock {
-  align-self: center;
-  margin-top: var(--space-4);
+  justify-self: center;
+  margin-top: 16px;
 }

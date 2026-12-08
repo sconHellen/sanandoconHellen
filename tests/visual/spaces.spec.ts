@@ -11,10 +11,10 @@ test("the six needs open their spaces; each has one free meditation and the rest
 
   await page.goto("/espacios/sanar-mis-emociones");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Sanar mis emociones");
-  const list = page.getByRole("list").filter({ has: page.getByRole("button", { name: /Sanando a mamá/ }) });
+  const list = page.getByRole("region", { name: "Sanar", exact: true });
   await expect(list.getByText("Gratis", { exact: true })).toHaveCount(1);
   await expect(list.getByRole("img", { name: "Con un plan" })).toHaveCount(4);
-  await expect(page.getByRole("button", { name: "Comenzar" })).toBeVisible(); // the free one is selected
+  await expect(page.getByRole("button", { name: "Empezar", exact: true })).toBeVisible(); // the free one is selected
 
   // A locked one reminds to subscribe and shows the way to the plans instead of the player.
   await list.getByRole("button", { name: /Sanando a mamá/ }).click();
@@ -24,12 +24,12 @@ test("the six needs open their spaces; each has one free meditation and the rest
   await notice.getByRole("button", { name: "Ahora no" }).click();
   await expect(notice).toBeHidden();
   await expect(page.getByText("Esta meditación se abre con cualquiera de los planes")).toBeVisible();
-  await expect(page.getByRole("button", { name: "Comenzar" })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Empezar", exact: true })).toHaveCount(0);
 });
 
 test("free sample: only its suggested music; the rest of the music asks for a plan", async ({ page }) => {
   await page.goto("/espacios/empezar-bien-mi-dia?m=gratitud");
-  const select = page.getByLabel("Fondo");
+  const select = page.getByRole("combobox", { name: "Música" });
   await expect(select).toHaveValue("amanecer");
   await expect(select.locator("option", { hasText: "con un plan" }).first()).toBeAttached();
   await select.selectOption("rio");
@@ -38,8 +38,8 @@ test("free sample: only its suggested music; the rest of the music asks for a pl
   await notice.getByRole("button", { name: "Ahora no" }).click();
   await expect(select).toHaveValue("amanecer");
   // Speed and "Directo a la meditación" from Hellen's player.
-  await page.getByRole("button", { name: "1,5x" }).click();
-  await expect(page.getByRole("button", { name: "1,5x" })).toHaveAttribute("aria-pressed", "true");
+  await page.getByRole("button", { name: "1.5×" }).click();
+  await expect(page.getByRole("button", { name: "1.5×" })).toHaveAttribute("aria-pressed", "true");
   await page.getByRole("button", { name: "Directo a la meditación" }).click();
   await expect(page.getByRole("button", { name: "Directo a la meditación" })).toHaveAttribute("aria-pressed", "true");
 });
@@ -58,7 +58,7 @@ test("landing free trial plays without sign-up and invites to the plans", async 
   const trial = page.locator("#gratis");
   await expect(trial.getByRole("heading", { name: "Volver a ti en 7 minutos" })).toBeVisible();
   await trial.getByRole("button", { name: "Escuchar gratis" }).click();
-  await expect(trial.getByRole("button", { name: "Comenzar" })).toBeVisible();
+  await expect(trial.getByRole("button", { name: "Empezar", exact: true })).toBeVisible();
   await expect(trial.getByRole("link", { name: "Desbloquea todas las meditaciones" }).first()).toHaveAttribute("href", "#planes");
 });
 
@@ -67,7 +67,7 @@ test("if the browser cannot stream the audio directly, the player downloads it a
   await page.route("**/api/media/meditaciones/**", (route) => (route.request().resourceType() === "media" ? route.abort() : route.continue()));
   const downloaded = page.waitForResponse((r) => r.url().includes("/api/media/meditaciones/voz/divino") && r.request().resourceType() === "fetch");
   await page.goto("/espacios/conexion-espiritual?m=divino");
-  await page.getByRole("button", { name: "Comenzar" }).click();
+  await page.getByRole("button", { name: "Empezar", exact: true }).click();
   expect((await downloaded).status()).toBe(200);
   await expect(page.getByRole("button", { name: "Pausar" })).toBeVisible({ timeout: 10_000 });
   await expect(page.getByText("No se pudo cargar el audio")).toHaveCount(0);

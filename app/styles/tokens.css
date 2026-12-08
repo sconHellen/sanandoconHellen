@@ -154,9 +154,11 @@
 }
 
 /* ---------- Dark theme: explicit choice ---------- */
-/* .theme-night: the members area, always night (decision of 2026-12-08). */
+/* .theme-night: the members area, always night (decision of 2026-12-08). .night-colors: the same
+   colours inside one block only (does not darken the page around it). */
 :root[data-theme="dark"],
-.theme-night {
+.theme-night,
+.night-colors {
   color-scheme: dark;
   --bg: #1b1526;
   --surface: #251d33;

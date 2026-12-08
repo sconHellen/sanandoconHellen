@@ -20,7 +20,7 @@ function block(selectorRegex: RegExp): Record<string, string> {
 
 const light = block(/^:root\s*\{([^}]*)\}/m);
 // The explicit dark block also serves the members area (.theme-night).
-const darkExplicit = block(/:root\[data-theme="dark"\],\s*\.theme-night\s*\{([^}]*)\}/);
+const darkExplicit = block(/:root\[data-theme="dark"\],\s*\.theme-night,\s*\.night-colors\s*\{([^}]*)\}/);
 const darkSystem = block(/:root:not\(\[data-theme="light"\]\)\s*\{([^}]*)\}/);
 const dark = { ...light, ...darkExplicit };
 

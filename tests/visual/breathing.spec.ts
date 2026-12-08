@@ -1,43 +1,39 @@
 /** Espacio para respirar (redesign 2026-12-06): the square breathing is free without sign-up; the rest needs a plan. */
 import { expect, test, type Page } from "@playwright/test";
 
-const catalog = (page: Page) => page.locator("main");
-const item = (page: Page, name: string) => catalog(page).getByRole("button", { name: new RegExp(`^${name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}`) });
-const dialog = (page: Page) => page.getByRole("dialog");
+const player = (page: Page) => page.getByRole("region", { name: "Reproductor de respiraciones" });
+const list = (page: Page) => page.getByRole("region", { name: "Las respiraciones" });
+const item = (page: Page, name: string) => list(page).getByRole("button", { name: new RegExp(`^${name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}`) });
 const open = (page: Page) => page.goto("/espacios/respirar");
 
+// Same "Espacio para respirar" as Mi espacio (2026-12-08): one player, the 22 techniques below.
 test.describe("breathing space", () => {
   test("22 techniques; only the square breathing is open without a plan", async ({ page }) => {
     await open(page);
-    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Tu respiración es tu ancla");
-    await expect(catalog(page).locator("li")).toHaveCount(22);
-    await expect(item(page, "Respiración cuadrada")).toContainText("Disponible");
-    await expect(catalog(page).getByText("Disponible")).toHaveCount(1);
-    for (const name of ["Respiración reducida", "Respiración de fuego", "Respiración triángulo", "Respiración del zumbido"]) {
-      await expect(catalog(page).getByText(name, { exact: true })).toBeVisible();
-    }
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Espacio para respirar");
+    await expect(list(page).getByRole("button")).toHaveCount(22);
+    await expect(list(page).getByText("Con un plan", { exact: true })).toHaveCount(21);
+    await expect(item(page, "Respiración cuadrada")).not.toContainText("Con un plan");
+    await expect(player(page).getByRole("button", { name: "Empezar", exact: true })).toBeVisible();
   });
 
-  test("a locked breathing reminds to subscribe; its details stay behind and the plan link closes everything", async ({ page }) => {
+  test("a locked breathing reminds to subscribe; its details stay and the plan link goes to the plans", async ({ page }) => {
     await open(page);
     await item(page, "Respiración 4 · 7 · 8").click();
     const notice = page.getByRole("dialog", { name: "Esta respiración es parte de los planes" });
     await expect(notice).toBeVisible();
     await notice.getByRole("button", { name: "Ahora no" }).click();
     await expect(notice).toBeHidden();
-    await expect(dialog(page).getByRole("heading", { name: "Respiración 4 · 7 · 8" })).toBeVisible();
-    await expect(dialog(page).getByText(/Andrew Weil/)).toBeVisible();
-    // The player's own button brings the reminder back; "Ver los planes" closes both and goes to the plans.
-    await dialog(page).getByRole("button", { name: "Ábrela con un plan" }).click();
+    await expect(player(page).getByRole("heading", { name: "Respiración 4 · 7 · 8" })).toBeVisible();
+    await expect(player(page).getByText(/Andrew Weil/)).toBeVisible();
+    await player(page).getByRole("button", { name: "Ábrela con un plan" }).click();
     await notice.getByRole("link", { name: "Ver los planes" }).click();
-    await expect(page.getByRole("dialog")).toHaveCount(0);
     await expect(page).toHaveURL(/\/#planes$/);
   });
 
   test("in the free breathing, a music that needs a plan reminds to subscribe and keeps the current one", async ({ page }) => {
     await open(page);
-    await item(page, "Respiración cuadrada").click();
-    const select = dialog(page).getByLabel("Fondo");
+    const select = player(page).getByLabel("Fondo");
     const before = await select.inputValue();
     const locked = await select.locator("option", { hasText: "con un plan" }).first().getAttribute("value");
     await select.selectOption(locked!);
@@ -47,34 +43,28 @@ test.describe("breathing space", () => {
     await expect(select).toHaveValue(before);
   });
 
-  test("the dialog closes with Escape and with the close button", async ({ page }) => {
+  test("the reminder closes with Escape", async ({ page }) => {
     await open(page);
     await item(page, "La vela").click();
-    await page.keyboard.press("Escape"); // closes the reminder first
-    await expect(dialog(page)).toBeVisible();
+    await expect(page.getByRole("dialog")).toBeVisible();
     await page.keyboard.press("Escape");
-    await expect(dialog(page)).toBeHidden();
-    await item(page, "La vela").click();
-    await page.getByRole("button", { name: "Ahora no" }).click();
-    await dialog(page).getByRole("button", { name: "Cerrar" }).click();
-    await expect(dialog(page)).toBeHidden();
+    await expect(page.getByRole("dialog")).toHaveCount(0);
   });
 
   test("the fire breathing shows its safety warning", async ({ page }) => {
     await open(page);
     await item(page, "Respiración de fuego").click();
     await page.getByRole("button", { name: "Ahora no" }).click();
-    await expect(dialog(page).getByText(/No se recomienda en el embarazo/)).toBeVisible();
+    await expect(player(page).getByText(/No se recomienda en el embarazo/)).toBeVisible();
   });
 
   test("player controls follow the reference rules", async ({ page }) => {
     await open(page);
-    await item(page, "Respiración cuadrada").click();
-    const d = dialog(page);
-    await d.getByRole("button", { name: "10 min" }).click();
-    await expect(d.getByRole("button", { name: "10 min" })).toHaveAttribute("aria-pressed", "true");
-    await expect(d.getByText("10:00")).toBeVisible();
-    await expect(d.locator("#bgsel option", { hasText: "Mañana que baila" })).toHaveCount(0); // calming: no energetic songs
+    const p = player(page);
+    await p.getByRole("button", { name: "10 min" }).click();
+    await expect(p.getByRole("button", { name: "10 min" })).toHaveAttribute("aria-pressed", "true");
+    await expect(p.getByText("10:00")).toBeVisible();
+    await expect(p.locator("#bgsel option", { hasText: "Mañana que baila" })).toHaveCount(0); // calming: no energetic songs
   });
 
   test("media access is enforced by the server: free sample open, the rest needs a plan", async ({ request }) => {
@@ -90,12 +80,11 @@ test.describe("breathing space", () => {
     expect((await request.get("/api/media/respiraciones/fondo/seda")).status()).toBe(403);
   });
 
-  test("the square breathing plays in the dialog without sign-up", async ({ page }) => {
+  test("the square breathing plays without sign-up", async ({ page }) => {
     const errors: string[] = [];
     page.on("pageerror", (e) => errors.push(e.message));
     await open(page);
-    await item(page, "Respiración cuadrada").click();
-    const d = dialog(page);
+    const d = player(page);
     await d.getByRole("button", { name: "Empezar" }).click();
     await expect(d.getByText("Escucha la explicación")).toBeVisible({ timeout: 10_000 });
     await d.getByRole("button", { name: "Saltar intro" }).click();
