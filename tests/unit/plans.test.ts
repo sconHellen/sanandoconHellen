@@ -27,7 +27,7 @@ test("premium includes everything in basic", () => {
 
 test("production offers: each plan has its own offer code and checkout link", async () => {
   const { PLANS, matchHotmart, checkoutHref } = await import("../../config/plans.ts");
-  const expected: Record<string, string> = { basic_monthly: "yc23g95u", basic_yearly: "a0a6ror5", premium_monthly: "3kr9st7c", premium_yearly: "zsf0odvf" };
+  const expected: Record<string, string> = { basic_monthly: "yc23g95u", basic_yearly: "a0a6ror5", premium_monthly: "3kr9st7c", premium_yearly: "cdkqp2yu" };
   for (const [key, off] of Object.entries(expected)) {
     assert.deepEqual(matchHotmart({ offerCode: off }, "production"), { kind: "plan", key });
     assert.equal(matchHotmart({ offerCode: off }, "sandbox"), null);
@@ -36,8 +36,8 @@ test("production offers: each plan has its own offer code and checkout link", as
   }
 });
 
-test("the earlier 99 USD Premium yearly offer still counts as Premium yearly (existing subscribers)", async () => {
+test("the 149 USD Premium yearly offer, no longer sold, still counts as Premium yearly", async () => {
   const { matchHotmart } = await import("../../config/plans.ts");
-  assert.deepEqual(matchHotmart({ offerCode: "cdkqp2yu" }, "production"), { kind: "plan", key: "premium_yearly" });
-  assert.equal(matchHotmart({ offerCode: "cdkqp2yu" }, "sandbox"), null);
+  assert.deepEqual(matchHotmart({ offerCode: "zsf0odvf" }, "production"), { kind: "plan", key: "premium_yearly" });
+  assert.equal(matchHotmart({ offerCode: "zsf0odvf" }, "sandbox"), null);
 });
