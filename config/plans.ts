@@ -82,12 +82,13 @@ export interface Service {
 
 // One-off services, as listed in the landing design (confirmed by the owner).
 export const SERVICES: Record<ServiceKey, Service> = {
-  // Production product "I108842216S" (2026-12-07): one-off payment, recognised by its product id.
-  // 25 USD in Hellen's plans of 2026-12-08. [PENDIENTE: confirmar que el producto de Hotmart cobra 25 USD]
-  custom_meditation: { priceUsd: 25, hotmart: { sandbox: { ...EMPTY }, production: { productId: "9180377", planId: "", offerCode: "", checkoutUrl: "https://pay.hotmart.com/I108842216S" } } },
+  // Production product "I108842216S" (ID 9180377), two offers: this one (base price, 25 USD) and the
+  // pack below. Recognised by its offer code; any other offer of the product counts as this one.
+  custom_meditation: { priceUsd: 25, hotmart: { sandbox: { ...EMPTY }, production: { productId: "9180377", planId: "", offerCode: "2e926qgs", checkoutUrl: "https://pay.hotmart.com/I108842216S?off=2e926qgs" } } },
   // Three personalised meditations to ask for within a year of the purchase (config/custom-meditation.ts).
-  // [PENDIENTE: producto y enlace de Hotmart]
-  custom_pack: { priceUsd: 65, hotmart: { sandbox: { ...EMPTY }, production: { ...EMPTY } } },
+  // Offer "bbvtuzdt" of the same product: recognised by the offer code only (no productId here, so a
+  // bare product id still means one meditation).
+  custom_pack: { priceUsd: 65, hotmart: { sandbox: { ...EMPTY }, production: { productId: "", planId: "", offerCode: "bbvtuzdt", checkoutUrl: "https://pay.hotmart.com/I108842216S?off=bbvtuzdt" } } },
   one_on_one: { priceUsd: 55, hotmart: { sandbox: { ...EMPTY }, production: { ...EMPTY } } }, // booked via Calendly after payment
   accompaniment: { priceUsd: null, hotmart: { sandbox: { ...EMPTY }, production: { ...EMPTY } } }, // contact via WhatsApp (config/contact.ts)
 };
