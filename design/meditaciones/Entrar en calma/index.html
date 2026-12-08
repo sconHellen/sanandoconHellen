@@ -1,0 +1,303 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}.chaps[hidden]{display:none!important}.about{border-top:1px solid rgba(255,255,255,.1);padding-top:12px;margin-top:4px}.about b{display:block;font-weight:500;font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--haze,#aab3c9);margin-bottom:6px}.about ul{margin:0;padding-left:18px;display:grid;gap:4px}.about p{margin:0}
+</style></head><body>
+<meta charset="utf-8">
+<title>Entrar en calma</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=Figtree:wght@400;500;600&display=swap">
+<style>
+/* Mismo lenguaje que el Espacio para respirar: escenario nocturno con luz, controles e información debajo, biblioteca al final. */
+:root{
+  --night:#0f1424; --dusk:#171e33; --mist:#2b3552; --linen:#f4efe6; --haze:#aab3c9;
+  --sage:#f2c46d;
+  --display:"Instrument Serif","Iowan Old Style",Georgia,serif;
+  --body:"Figtree","Segoe UI",system-ui,sans-serif;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{background:var(--night);color:var(--linen);font-family:var(--body);font-size:15px;line-height:1.55;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:24px 48px}
+.wrap{max-width:1080px;margin:0 auto;display:grid;gap:28px}
+header{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:8px 24px}
+h1{font-family:var(--display);font-weight:400;font-size:clamp(32px,4.6vw,46px);margin:0;line-height:1.05}
+h1 em{font-style:normal;color:var(--sage);transition:color 1.2s}
+.sub{color:var(--haze);margin:0;max-width:56ch}
+.player{display:grid;gap:14px}
+.stage{position:relative;border-radius:22px;overflow:hidden;aspect-ratio:16/9;max-width:100%;background:var(--dusk);box-shadow:0 30px 80px #0009}
+@media (max-width:640px){.stage{aspect-ratio:4/5}}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.stage iframe.scn{position:absolute;inset:0;width:100%;height:100%;border:0;pointer-events:none;background:var(--dusk)}
+.shade{position:absolute;left:0;right:0;bottom:0;height:55%;background:linear-gradient(to top,#0b0d18cc,transparent);pointer-events:none}
+.stage.drawn .cap{justify-items:start;text-align:left;padding:0 clamp(18px,4vw,40px)}
+.stage.drawn .line{max-width:20ch}
+.meta{position:absolute;top:14px;left:18px;right:18px;display:flex;justify-content:space-between;gap:12px;font-size:13px;color:var(--haze);font-variant-numeric:tabular-nums;letter-spacing:.04em}
+.cap{position:absolute;left:0;right:0;bottom:84px;padding:0 28px;display:grid;gap:6px;justify-items:center;text-align:center;pointer-events:none}
+.chap{font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:var(--sage);transition:color 1.2s}
+.line{font-family:var(--display);font-size:clamp(24px,3.6vw,40px);line-height:1.15;max-width:26ch;text-wrap:balance;text-shadow:0 2px 18px #000a;transition:opacity .7s}
+.line em{font-style:italic;color:var(--sage)}
+.line.out{opacity:0}
+.actions{position:absolute;left:0;right:0;bottom:18px;display:flex;justify-content:center;gap:10px;z-index:2;flex-wrap:wrap;padding:0 12px}
+.go{font:inherit;font-weight:600;font-size:16px;border:0;border-radius:999px;padding:12px 28px;background:var(--linen);color:var(--night);cursor:pointer;box-shadow:0 10px 30px #0007;min-height:44px}
+.ghost{font:inherit;font-size:14px;border:1px solid rgba(244,239,230,.35);background:rgba(15,20,36,.45);color:var(--linen);border-radius:999px;padding:10px 16px;cursor:pointer;backdrop-filter:blur(4px);min-height:44px}
+.bar{position:relative;height:28px;cursor:pointer;touch-action:none}
+.bar .track{position:absolute;left:0;right:0;top:12px;height:4px;border-radius:4px;background:var(--mist)}
+.bar .fill{position:absolute;left:0;top:12px;height:4px;border-radius:4px;background:var(--sage);width:0}
+.bar .tick{position:absolute;top:8px;width:2px;height:12px;background:rgba(244,239,230,.35);border-radius:2px}
+.times{display:flex;justify-content:space-between;font-size:13px;color:var(--haze);font-variant-numeric:tabular-nums}
+.panel{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;align-items:start}
+@media (max-width:760px){.panel{grid-template-columns:1fr}}
+.info{display:grid;gap:10px;min-width:0}
+.eyebrow{font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--sage);transition:color 1.2s}
+.info h2{font-family:var(--display);font-weight:400;font-size:clamp(28px,3.6vw,38px);margin:2px 0 0;line-height:1.05}
+.info p{margin:0;max-width:60ch}
+.dur{color:var(--haze);font-variant-numeric:tabular-nums}
+.chaps{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:2px;border-top:1px solid var(--mist);padding-top:10px}
+.chaps button{font:inherit;font-size:14px;width:100%;text-align:left;background:none;border:0;color:var(--haze);padding:6px 8px;border-radius:8px;cursor:pointer;display:flex;justify-content:space-between;gap:12px;min-height:36px;align-items:center}
+.chaps button:hover{background:rgba(244,239,230,.05);color:var(--linen)}
+.chaps button[aria-current="true"]{color:var(--linen);background:color-mix(in srgb,var(--sage) 14%,transparent)}
+.chaps .tm{font-variant-numeric:tabular-nums;font-size:13px}
+.controls{display:grid;gap:14px;min-width:0}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.row .lab{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--haze);width:72px}
+.chip{font:inherit;font-size:14px;border:1px solid var(--mist);background:transparent;color:var(--haze);border-radius:999px;padding:6px 14px;cursor:pointer;min-height:36px}
+.chip[aria-pressed="true"]{border-color:var(--sage);color:var(--linen);background:color-mix(in srgb,var(--sage) 18%,transparent)}
+.sel{font:inherit;font-size:14px;color:var(--linen);background:var(--dusk);border:1px solid var(--mist);border-radius:999px;padding:7px 14px;max-width:100%;min-width:0;flex:1 1 200px;min-height:36px}
+.hint{margin:0;font-size:13px;color:var(--haze)}
+.vol{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--haze)}
+.vol input{accent-color:var(--sage);width:120px}
+.chip:focus-visible,.go:focus-visible,.ghost:focus-visible,.card:focus-visible,.sel:focus-visible,.chaps button:focus-visible{outline:2px solid var(--sage);outline-offset:2px}
+.lib h3{font-family:var(--display);font-weight:400;font-size:clamp(26px,3vw,32px);margin:0 0 4px}
+.lib .sub{margin-bottom:16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
+.card{--c:#f2c46d;--t:#1a1a2e;text-align:left;font:inherit;color:var(--linen);background:linear-gradient(160deg,color-mix(in srgb,var(--t) 75%,var(--dusk)),var(--dusk) 75%);border:1px solid var(--mist);border-radius:16px;padding:14px 16px;cursor:pointer;display:grid;gap:4px;align-content:start;min-width:0;transition:border-color .4s,box-shadow .4s}
+.card:hover{border-color:color-mix(in srgb,var(--c) 50%,var(--mist))}
+.card .dot{width:9px;height:9px;border-radius:50%;background:var(--c);box-shadow:0 0 10px var(--c)}
+.card .top{display:flex;align-items:center;gap:8px}
+.card .n{font-family:var(--display);font-size:20px;line-height:1.1;flex:1}
+.card .r{font-size:13px;color:var(--haze);font-variant-numeric:tabular-nums}
+.card .p{font-size:14px;color:var(--linen);opacity:.85;margin-top:6px}
+.card[aria-current="true"]{border-color:var(--c);box-shadow:0 0 0 1px var(--c),0 0 26px color-mix(in srgb,var(--c) 30%,transparent)}
+.coll{font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--haze);margin:18px 0 8px}
+@media (prefers-reduced-motion:reduce){*{scroll-behavior:auto;transition:none!important}}
+</style>
+
+<style>
+:root{--display:"Cormorant Garamond","Iowan Old Style",Georgia,serif;--night:#07061a;--mist:rgba(255,255,255,.10)}
+body{background:#07061a}
+#sky{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
+.wrap,#home{position:relative;z-index:1}
+header{flex-direction:column;align-items:center;text-align:center}
+h1{font-weight:400}
+.stage{border:1px solid var(--mist);box-shadow:0 30px 90px #0009,0 0 60px color-mix(in srgb,var(--sage) 12%,transparent)}
+.info,.controls{background:rgba(255,255,255,.04);border:1px solid var(--mist);border-radius:20px;padding:18px;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.sel{background:#141030}
+.lib h3,.lib .sub{text-align:center}.lib .sub{margin-inline:auto}.coll{text-align:center}
+.card{position:relative;overflow:hidden;background:rgba(255,255,255,.045);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);border-radius:18px}
+.card::before{content:"";position:absolute;inset:-50%;background:radial-gradient(circle at 20% 25%,color-mix(in srgb,var(--c) 35%,transparent) 0%,transparent 40%);opacity:.5;pointer-events:none}
+.card>*{position:relative}
+.card .dot{width:14px;height:14px;background:radial-gradient(circle at 40% 35%,#fff 0%,var(--c) 55%);box-shadow:0 0 14px 4px color-mix(in srgb,var(--c) 45%,transparent);animation:pd 6s ease-in-out infinite}
+@keyframes pd{0%,100%{transform:scale(.85)}50%{transform:scale(1.15)}}
+.card .n{font-size:21px;font-weight:500}
+.backl{align-self:center;font:inherit;font-size:13px;color:var(--haze);background:none;border:1px solid var(--mist);border-radius:999px;padding:6px 14px;cursor:pointer;text-decoration:none;margin-bottom:6px}
+#home{max-width:460px;margin:0 auto;padding:30px 4px 20px}
+#home .moon{width:86px;height:86px;margin:0 auto 18px;border-radius:50%;background:radial-gradient(circle at 38% 36%,#fff8ea 0%,#f6dfb4 38%,rgba(246,223,180,.15) 64%,transparent 70%);box-shadow:0 0 60px 18px rgba(255,214,150,.22),0 0 140px 40px rgba(190,160,255,.12);animation:mb 10s ease-in-out infinite}
+@keyframes mb{0%,100%{transform:scale(.94);opacity:.85}50%{transform:scale(1.04);opacity:1}}
+#home h1{text-align:center;font-size:40px}#home h1 em{color:#f3d6a0}
+#home .hsub{text-align:center;color:#bdb4d2;font-size:14px;margin:8px 0 30px}
+.sp{position:relative;display:block;width:100%;text-align:left;font:inherit;color:inherit;margin:0 0 14px;padding:18px 20px 18px 70px;border-radius:20px;text-decoration:none;cursor:pointer;background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.09);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);overflow:hidden;transition:transform .5s cubic-bezier(.2,.8,.2,1),border-color .5s;animation:rise .9s both}
+.sp:hover{transform:translateY(-3px);border-color:var(--c)}
+.sp::before{content:"";position:absolute;inset:-40%;background:radial-gradient(circle at 20% 30%,var(--g) 0%,transparent 45%);opacity:.55;animation:drift 14s ease-in-out infinite alternate}
+.sp .orb{position:absolute;left:18px;top:50%;width:36px;height:36px;margin-top:-18px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#fff 0%,var(--c) 45%,transparent 72%);box-shadow:0 0 22px 6px var(--g);animation:pd 6s ease-in-out infinite}
+.sp h2{position:relative;font-family:var(--display);font-weight:500;font-size:25px;line-height:1.1;margin:0}
+.sp p{position:relative;color:#c9c0dc;font-size:13px;margin:4px 0 0}
+.sp .k{position:absolute;right:18px;top:50%;transform:translateY(-50%);font-size:12px;color:var(--c)}
+.sp:nth-child(2){animation-delay:.15s}.sp:nth-child(3){animation-delay:.3s}.sp:nth-child(4){animation-delay:.45s}.sp:nth-child(5){animation-delay:.6s}.sp:nth-child(6){animation-delay:.75s}
+#resp{position:fixed;inset:0;z-index:50;background:#07061a}#resp iframe{width:100%;height:100%;border:0;display:block}#resp .backl{position:absolute;top:calc(10px + env(safe-area-inset-top,0px));left:12px;z-index:2;background:rgba(7,6,26,.6);backdrop-filter:blur(6px)}
+@keyframes rise{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+@keyframes drift{from{transform:translate(0,0)}to{transform:translate(18%,10%)}}
+#home .foot{text-align:center;color:#8f86a6;margin-top:22px;font-style:italic;font-family:var(--display);font-size:17px}
+.grid{grid-template-columns:1fr!important;gap:10px}
+.card{display:flex!important;align-items:center;gap:14px;padding:16px 18px!important}
+.card .tx{flex:1;min-width:0;display:grid;gap:3px}
+.card .tx .n{font-family:var(--display);font-size:22px;line-height:1.15}
+.card .tx .m{font-size:14px;color:var(--haze)}
+.card .pl{flex:none;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:var(--c);color:#14102a;box-shadow:0 0 16px color-mix(in srgb,var(--c) 50%,transparent)}
+.card .pl svg{width:14px;height:14px;margin-left:2px}
+.card[aria-current="true"] .pl{background:#f4efe6}
+@media (prefers-reduced-motion:reduce){#home *,.card .dot{animation:none!important}}
+</style>
+<canvas id="sky" aria-hidden="true"></canvas>
+<div class="wrap">
+  <header><a class="backl" href="https://claude.ai/artifact/9LeTJASMe9mjgyE6vEkgTv" target="_blank" rel="noopener">← Espacio para meditar</a>
+    <h1><em>Entrar en calma</em></h1>
+    <p class="sub">Elige una meditación, decide si quieres escuchar la introducción, la velocidad de la voz y la música. Cada meditación trae su canción sugerida.</p>
+  </header>
+
+  <section class="player" aria-label="Reproductor">
+    <div class="stage">
+      <canvas id="cv" aria-hidden="true"></canvas>
+      <iframe id="scn" class="scn" title="Escena" aria-hidden="true" tabindex="-1" hidden></iframe><div class="shade" aria-hidden="true"></div>
+      <div class="meta"><span id="left">20:00</span><span id="chapNo"></span></div>
+      <div class="cap"><span class="chap" id="chap"></span><span class="line" id="line">Lista para empezar</span></div>
+      <div class="actions">
+        <button class="ghost" id="back" hidden aria-label="Retroceder 15 segundos">−15 s</button>
+        <button class="go" id="go">Empezar</button>
+        <button class="ghost" id="fwd" hidden aria-label="Adelantar 15 segundos">+15 s</button>
+        <button class="ghost" id="skip" hidden>Saltar intro</button>
+      </div>
+    </div>
+    <div class="bar" id="bar" role="slider" aria-label="Avance" tabindex="0" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="track"></div><div class="fill" id="fill"></div></div>
+    <div class="times"><span id="now">0:00</span><span id="tot">0:00</span></div>
+    <div class="panel">
+      <div class="info">
+        <div class="eyebrow" id="coll">Sanar</div>
+        <h2 id="name">Meditación</h2>
+        <div class="dur" id="dur"></div>
+        <p id="desc"></p>
+        <ul class="chaps" id="chaps" aria-label="Capítulos" hidden></ul>
+        <div class="about"><b>Lo que te puede regalar</b><ul id="benl"></ul></div>
+        <div class="about"><b>Un dato curioso</b><p id="dato"></p></div>
+      </div>
+      <div class="controls">
+        <div class="row" role="group" aria-label="Inicio"><span class="lab">Inicio</span>
+          <button class="chip" data-intro="on" aria-pressed="true">Con introducción</button>
+          <button class="chip" data-intro="off" aria-pressed="false">Directo a la meditación</button></div>
+        <div class="row" role="group" aria-label="Velocidad de la voz"><span class="lab">Velocidad</span>
+          <button class="chip" data-rate="0.75" aria-pressed="false">0.75×</button>
+          <button class="chip" data-rate="1" aria-pressed="true">1×</button>
+          <button class="chip" data-rate="1.25" aria-pressed="false">1.25×</button>
+          <button class="chip" data-rate="1.5" aria-pressed="false">1.5×</button>
+          <button class="chip" data-rate="2" aria-pressed="false">2×</button></div>
+        <div class="row"><label class="lab" for="bgsel">Música</label><select id="bgsel" class="sel"></select></div>
+        <p class="hint" id="sughint"></p>
+        <div class="row"><span class="lab">Volumen</span>
+          <label class="vol" for="vv">Voz<input id="vv" type="range" min="0" max="1" step="0.01" value="1"></label>
+          <label class="vol" for="bgv">Música<input id="bgv" type="range" min="0" max="1" step="0.01" value="0.45"></label></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="lib" aria-label="Meditaciones">
+    <h3>Entrar en calma</h3>
+    <p class="sub">Todas con la voz de Hellen. Poco a poco se irán sumando más.</p>
+    <div id="lib"></div>
+  </section>
+</div>
+<audio id="voz" preload="metadata"></audio>
+<script>
+const MEDS=[{"id": "escalera", "n": "Subir la escalera de las emociones", "c": "Entrar en calma", "p": "Soltar lo que pesa", "d": "Hay días en que cargamos emociones que ni sabemos nombrar. Te invito a subir conmigo una escalera de piedra clara, escalón a escalón, dejando atrás la culpa, la vergüenza, el miedo y el enojo, hasta llegar arriba, donde te espera la paz.", "sug": "luz", "top": [22, 20, 36], "bot": [200, 150, 110], "a": "#f3c98b", "voz": "clonada", "f": "voz/escalera.mp4", "sc": "escenas/escalera.html", "end": 1169, "ch": [[0, "La escalera de las emociones"], [86.1, "Silencio por dentro"], [224.26, "Al pie de la escalera"], [254.87, "La vergüenza"], [336.57, "La culpa"], [410.58, "La tristeza"], [481.34, "El miedo"], [555.59, "El enojo"], [655.54, "El coraje"], [723.87, "La neutralidad"], [803.73, "La aceptación"], [871.34, "El amor"], [938.65, "La alegría"], [976.88, "La paz"], [1045.23, "Tu gesto"], [1129.97, "Volver"]], "ln": [[0, "Soltar lo que pesa, <em>y subir poco a poco</em>."], [9.54, "Tus emociones, <em>como una escalera</em>."], [48.64, "Ninguna emoción <em>es mala</em>."], [71.45, "Hombros sueltos. <em>Baja los párpados</em>."], [86.1, "Silencio <em>por dentro</em>."], [95, "Cuatro, <em>seis</em>, <em>cuatro</em>."], [109.6, "Toma aire… <em>suelta… sin aire</em>."], [137.33, "Una vez más."], [165.53, "Tres veces más, <em>a tu paso</em>."], [214.76, "El aire entra y sale <em>tranquilo</em>."], [224.26, "Una escalera ancha <em>de piedra clara</em>."], [238, "Un escalón <em>a la vez</em>."], [254.87, "Primer escalón: <em>la vergüenza</em>."], [272.36, "Una burla, <em>algo que nunca contaste</em>."], [284, "¿Qué parte de mí <em>todavía escondo</em>?"], [304.34, "No eres <em>lo que te pasó</em>."], [316, "El pecho <em>se abre un poco</em>."], [336.57, "El escalón <em>de la culpa</em>."], [352, "Una culpa <em>que todavía cargas</em>."], [371.69, "¿Le hablarías así <em>a alguien que quieres</em>?"], [387.75, "Hiciste lo que pudiste <em>con lo que sabías</em>."], [397, "Desde el amor, <em>no desde el castigo</em>."], [410.58, "El escalón <em>de la tristeza</em>."], [429, "¿Qué extraño? <em>¿Qué todavía me duele?</em>"], [451.44, "La forma del corazón <em>de despedirse</em>."], [458, "Las lágrimas <em>también limpian</em>."], [481.34, "El escalón <em>del miedo</em>."], [489, "Se escucha como <em>un «¿y si…?»</em>"], [520.19, "¿De qué me quieres <em>proteger</em>?"], [534.18, "Seguir, <em>aunque tiemble un poco</em>."], [555.59, "El escalón <em>del enojo</em>."], [568, "Calor en la cara, <em>la mandíbula apretada</em>."], [593.08, "¿Qué me dolió <em>de verdad</em>?"], [615.29, "Mereces <em>un trato distinto</em>."], [628, "Fuerza para cuidarte, <em>no para herir</em>."], [650.58, "Con esa fuerza, <em>sube</em>."], [655.54, "Un escalón más ancho: <em>el coraje</em>."], [689.14, "Un paso pequeño: <em>un límite, pedir ayuda</em>."], [704, "Una fuerza tranquila <em>en las piernas</em>."], [723.87, "El escalón <em>de la neutralidad</em>."], [738, "«Pase lo que pase, <em>voy a estar bien</em>»."], [765.02, "Confías en que <em>puedes adaptarte</em>."], [780, "Sin ganar <em>cada batalla</em>."], [803.73, "Aceptar <em>no es abandonar</em>."], [841.14, "Abres las manos <em>despacio</em>."], [864.75, "La escalera <em>se vuelve más ligera</em>."], [871.34, "El escalón <em>del amor</em>."], [884, "Un amor <em>sin condiciones</em>."], [907.94, "Ese mismo amor, <em>hacia ti</em>."], [938.65, "Una alegría tranquila, <em>sin motivo</em>."], [952, "El sol en la cara <em>una mañana fría</em>."], [976.88, "En lo alto, <em>la paz</em>."], [988, "Nada que demostrar. <em>Solo estar</em>."], [1012.78, "Cada emoción es un escalón, <em>no un lugar donde quedarte</em>."], [1045.23, "Una mano <em>del vientre al pecho</em>."], [1079.89, "Di conmigo por dentro."], [1083.7, "Puedo sentirlo todo, <em>y puedo elegir subir</em>."], [1093.81, "Cada emoción tiene algo <em>que enseñarme</em>."], [1103.01, "Cada escalón <em>me acerca a la paz</em>."], [1111.88, "La paz <em>ya vive en mí</em>."], [1124.16, "Baja la mano <em>despacio</em>."], [1129.97, "Con la luz <em>de lo alto de la escalera</em>."], [1141.18, "Mueve los dedos, <em>toma aire profundo</em>."], [1156.28, "Cuando quieras, <em>abre los ojos</em>."]], "ben": ["Ponerle nombre a lo que sientes, sin juzgarte", "Soltar ese peso que llevas hace tiempo", "Llegar al final con el pecho más ligero"], "dato": "¿Sabías que con solo ponerle nombre a una emoción tu cerebro se calma un poquito? Un estudio de la Universidad de California lo mostró en 2007: nombrar lo que sientes baja la alarma interna."}, {"id": "ansiedad", "n": "Liberarte de la ansiedad y volver al presente", "c": "Entrar en calma", "p": "Volver a este instante", "d": "Si tu mente va a mil y el pecho se aprieta, este es tu lugar. Vamos a respirar juntos con calma, a apagar una a una las ventanas que tienes abiertas en la cabeza y a sostener una taza tibia entre las manos, hasta volver al aquí y al ahora.", "sug": "ola", "top": [10, 18, 32], "bot": [60, 110, 120], "a": "#a8dcd4", "voz": "clonada", "f": "voz/ansiedad.mp4", "sc": "escenas/ansiedad.html", "end": 1018.5, "ch": [[0, "Volver a este instante"], [103.74, "Respirar a cinco"], [263.15, "La alarma del cuerpo"], [338.45, "Apagar las ventanas"], [470.18, "Los sonidos"], [542.04, "Donde te apoyas"], [627.7, "Una taza tibia"], [709.39, "En este instante"], [789.74, "Una nube en el horizonte"], [860.87, "Tu gesto"], [958.95, "Volver"]], "ln": [[0, "Cuando la ansiedad <em>te lleva lejos</em>."], [14.58, "La ansiedad vive <em>en el mañana</em>."], [47.86, "Volver, poco a poco, <em>a este instante</em>."], [66.71, "Acompaña, <em>pero no sustituye a un profesional</em>."], [80.64, "Espalda apoyada, <em>pies en el suelo</em>."], [103.74, "Tomar aire en cinco, <em>soltarlo en cinco</em>."], [139.9, "Toma aire… <em>suelta</em>."], [160.06, "Una vez más."], [182.28, "Cinco veces más, <em>a tu paso</em>."], [241.29, "El aire entra y sale <em>solo</em>."], [263.15, "¿Dónde está la ansiedad <em>en tu cuerpo</em>?"], [309.2, "Una alarma <em>que quiere protegerte</em>."], [325, "Te escucho. <em>Baja el volumen</em>."], [338.45, "Una pantalla con <em>muchas ventanas abiertas</em>."], [373.64, "Ninguna está pasando <em>en este momento</em>."], [399.29, "Apaga una ventana <em>con el aire</em>."], [435.15, "Hasta que la pantalla <em>quede quieta</em>."], [454.91, "Si una se vuelve a abrir, <em>está bien</em>."], [470.18, "Volver por <em>los sentidos</em>."], [480.74, "El sonido <em>más lejano</em>."], [499.22, "Un sonido <em>más cercano</em>."], [521.65, "El sonido de <em>tu propio aire</em>."], [542.04, "Los puntos donde <em>tu cuerpo se apoya</em>."], [580.39, "Fresco al entrar, <em>tibio al salir</em>."], [598.1, "La lengua descansa, <em>la mandíbula suelta</em>."], [613, "No mañana. <em>Aquí</em>."], [627.7, "Una taza tibia <em>entre las manos</em>."], [650.38, "El presente es <em>como ese vapor</em>."], [683, "El calor llega <em>al centro del pecho</em>."], [709.39, "En este instante, ¿hay algo <em>que solucionar</em>?"], [730.58, "En este instante, <em>estás bien</em>."], [754.44, "El futuro llega <em>de uno en uno</em>."], [789.74, "Una preocupación, <em>como una nube lejana</em>."], [805.52, "¿Algo pequeño <em>que puedas hacer hoy</em>?"], [833.12, "Deja la nube <em>en el horizonte</em>."], [860.87, "Las palmas <em>sobre los muslos</em>."], [895.06, "Di conmigo por dentro."], [902.5, "Estoy <em>en este momento</em>."], [910.93, "Este instante <em>me alcanza</em>."], [919.8, "Lo que venga, <em>lo atiendo cuando llegue</em>."], [928.67, "Mi cuerpo sabe <em>volver a la calma</em>."], [938.39, "Aquí, en este momento, <em>estoy bien</em>."], [950.39, "Afloja las manos <em>despacio</em>."], [958.95, "Trayendo contigo <em>esta calma</em>."], [974.15, "Siente tus pies, <em>tus manos, tu espalda</em>."], [989.29, "Abre los ojos. <em>Nombra tres cosas</em>."], [1014.34, "Ya estás aquí. <em>Y aquí, estás bien</em>."]], "ben": ["Que la mente se aquiete poco a poco", "Sentir cómo el corazón baja el ritmo", "Volver a tu cuerpo y a este instante"], "dato": "Respirar unas seis veces por minuto, como en el ritmo 5·5, es el ritmo en que el corazón y la respiración van más en sintonía. Tu cuerpo lo agradece casi de inmediato."}, {"id": "volver", "n": "Volver a ti en 7 minutos", "c": "Entrar en calma", "p": "Para momentos de mucho estrés", "d": "Para esos momentos en que todo es demasiado y solo tienes unos minutos. Te acompaño a soltar el aire despacio, a aflojar la tensión del cuerpo y a darte un abrazo con toques suaves. Siete minutos para volver a ti.", "sug": "atardecer", "top": [30, 42, 44], "bot": [90, 74, 70], "a": "#b8dcc4", "voz": "clonada", "f": "voz/volver.mp4", "sc": "escenas/volver.html", "end": 435, "ch": [[0, "Siete minutos para ti"], [44.79, "Detenerte"], [71.31, "Soltar el aire despacio"], [207.58, "Apretar y soltar"], [272.83, "Un abrazo"], [355.32, "Lo único que necesito"], [405.33, "Volver"]], "ln": [[0, "Siete minutos <em>para volver a ti</em>."], [17.68, "En casa, en el trabajo <em>o donde estés</em>."], [32, "Ojos abiertos <em>o párpados abajo</em>."], [44.79, "Los pies <em>en el suelo</em>."], [58, "Nada que solucionar <em>en estos minutos</em>."], [71.31, "Tomar aire en cuatro, <em>soltar en ocho</em>."], [94.9, "Toma aire… <em>suelta despacio</em>."], [122.16, "Una vez más."], [148.35, "Cuatro veces más, <em>a tu paso</em>."], [199.2, "El aire entra y sale <em>solo</em>."], [207.58, "El estrés se guarda <em>en los músculos</em>."], [224, "Puños, hombros, cara. <em>Sostén</em>."], [234, "Y suelta <em>todo</em>."], [242.09, "Una vez más."], [258, "De la tensión <em>al alivio</em>."], [272.83, "Un abrazo <em>con toques suaves</em>."], [312.19, "Di conmigo por dentro."], [317.8, "Estoy aquí."], [323.82, "Estoy a salvo <em>en este momento</em>."], [331.37, "Puedo con esto, <em>paso a paso</em>."], [342.51, "El calor <em>de tus manos</em>."], [355.32, "¿Qué es lo único <em>que necesito</em>?"], [393.73, "Con un paso <em>basta</em>."], [405.33, "Toma aire <em>profundo</em>."], [418.33, "Ya volviste <em>a ti</em>."]], "ben": ["Bajar el estrés aunque tengas poco tiempo", "Soltar la tensión que se acumula en el cuerpo", "Recordarte que tú también mereces cuidado"], "dato": "Apretar y soltar los músculos es una técnica que creó el médico Edmund Jacobson hace casi cien años. Sigue usándose hoy porque funciona: el cuerpo aprende a soltar."}, {"id": "futuro", "n": "Miedo al futuro", "c": "Entrar en calma", "p": "Un tramo a la vez", "d": "Cuando la mente se adelanta y pregunta «¿y si sale mal?», te invito a subir a una barca con un farol y cruzar conmigo un lago en calma, de la noche al amanecer. Sin prisa, viendo solo el siguiente tramo.", "sug": "ola", "top": [7, 11, 28], "bot": [20, 32, 56], "a": "#ffcd82", "voz": "clonada", "f": "voz/futuro.mp4", "sc": "escenas/futuro.html", "ben": ["Calmar la mente cuando se adelanta", "Imaginar también que todo puede salir bien", "Recordar la fuerza con la que ya superaste otros momentos"], "dato": "Un estudio de la Universidad Estatal de Pensilvania pidió a personas con mucha preocupación que anotaran sus miedos y luego revisaran qué pasó: alrededor del 90 % de esas preocupaciones nunca se cumplió.", "end": 945.5, "ch": [[0, "Miedo al futuro"], [39.32, "La barca"], [252.66, "A salvo"], [317.26, "Lo que no se ve"], [421.63, "El farol"], [464.15, "¿Y si sale bien?"], [647.15, "Las luces de la orilla"], [775.84, "Tus palabras"], [847.06, "El amanecer"]], "ln": [[0, "Cuando el futuro <em>da miedo</em>."], [13.19, "Un lago en calma, <em>de la noche al amanecer</em>."], [39.32, "Una barca, <em>un farol encendido</em>."], [73.82, "El agua, <em>siempre pareja</em>."], [106.57, "Toma aire… sostén… suelta… <em>sin aire</em>."], [140.99, "Una vez más."], [176.78, "Cuatro veces más, <em>al compás del agua</em>."], [244.24, "El aire entra y sale <em>solo</em>."], [252.66, "La barca <em>te sostiene</em>."], [271.21, "Aquí <em>estás a salvo</em>."], [298.06, "El silencio <em>del lago</em>."], [317.26, "No se ve <em>la otra orilla</em>."], [328.55, "¿Y si <em>sale mal</em>?"], [353.42, "Tengo miedo de…"], [380.85, "Puedes venir, <em>pero yo voy al frente</em>."], [421.63, "El farol alumbra <em>un poco de agua</em>."], [444.46, "Solo el siguiente tramo. <em>El de hoy</em>."], [464.15, "La mente también <em>puede imaginar lo bueno</em>."], [490.21, "El agua, <em>como un espejo</em>."], [511.81, "Llega <em>la buena noticia</em>."], [537.89, "Siente <em>el alivio</em>."], [560.48, "¿A quién <em>se lo cuentas</em>?"], [578.12, "Algo <em>todavía mejor</em>."], [625.14, "Tú eliges <em>cuál ver más seguido</em>."], [647.15, "Las luces <em>de la orilla</em>."], [683.03, "Una luz, <em>un momento difícil</em>."], [700.05, "Y saliste."], [723.3, "Otra luz, <em>otro momento</em>."], [747.07, "Esa persona <em>eres tú</em>."], [775.84, "Di conmigo por dentro."], [788.69, "Ya he atravesado <em>momentos difíciles</em>."], [797.83, "Solo necesito <em>el siguiente tramo</em>."], [806.73, "También puedo imaginar <em>que todo sale bien</em>."], [816.1, "Confío <em>en mí y en la vida</em>."], [847.06, "El cielo <em>empieza a cambiar</em>."], [889.75, "La barca <em>toca la orilla</em>."], [919.43, "Toma aire <em>profundo</em>."], [933.29, "¿Y si <em>sale bien</em>?"]]}];
+const SCN=['escalera','ansiedad','volver','salto','divino','proposito','angel','piedra','trabajo','mama','papa','gratitud','alegria','arcangeles','amor','suenos','futuro'];
+// ---------- música ----------
+const SONGS=[{id:'rio',n:'Río sereno',f:'fondos/rio-sereno.mp3'},{id:'seda',n:'Sueño de seda',f:'fondos/sueno-de-seda.mp3'},{id:'silencio',n:'Silencio que abraza',f:'fondos/silencio-que-abraza.mp3'},{id:'tierra',n:'Pies en la tierra',f:'fondos/pies-en-la-tierra.mp3'},{id:'voces',n:'Voces que acompañan',f:'fondos/voces-que-acompanan.mp3'},{id:'raiz',n:'Raíz tibia',f:'fondos/raiz-tibia.mp3'},{id:'lago',n:'Lago dorado',f:'fondos/lago-dorado.mp3'},{id:'muelle',n:'Muelle al atardecer',f:'fondos/muelle-al-atardecer.mp3'},{id:'casa',n:'Casa que se apaga',f:'fondos/casa-que-se-apaga.mp3'},{id:'tormenta',n:'Después de la tormenta',f:'fondos/despues-de-la-tormenta.mp3'},{id:'oro',n:'Cicatriz de oro',f:'fondos/cicatriz-de-oro.mp3'},{id:'amanecer',n:'Amanecer con pájaros',f:'fondos/amanecer-con-pajaros.mp4'},{id:'mar',n:'Mar en calma',f:'fondos/mar-en-calma.mp4'},{id:'luz',n:'Luz tranquila',f:'fondos/luz-tranquila.mp4'},{id:'ola',n:'Ola serena',f:'fondos/ola-serena.mp4'},{id:'atardecer',n:'Atardecer sereno',f:'fondos/atardecer-sereno.mp4'},{id:'cosmos',n:'Cielo profundo',f:'fondos/cielo-profundo.mp4'},{id:'cuencos',n:'Cuencos y luz',f:'fondos/cuencos-y-luz.mp4'},{id:'campo',n:'Campo al amanecer',f:'fondos/campo-al-amanecer.mp4'},{id:'alas',n:'Alas de luz',f:'fondos/alas-de-luz.mp4'},{id:'despegue',n:'Luz de despegue',f:'fondos/luz-de-despegue.mp3',energia:1},{id:'manana',n:'Mañana que baila',f:'fondos/manana-que-baila.mp3',energia:1}];
+// ---------- estado ----------
+const $=id=>document.getElementById(id);
+const voz=$('voz');
+const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+let rate=+(store.get('medrate')||1)||1,cur=MEDS[0],introOn=true,bgChoice='rio',ctx=null,bgGain=null,bgBufs={},bgCur=null,bgTimer=0,playing=false,started=false,lineIdx=-1,chIdx=-1,P0=null,P1=null,palT=0;
+const fmt=s=>{s=Math.max(0,Math.round(s));const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=String(s%60).padStart(2,'0');return h?h+':'+String(m).padStart(2,'0')+':'+x:m+':'+x;};
+// ---------- biblioteca ----------
+const lib=$('lib');const COLLS=[...new Set(MEDS.map(m=>m.c))];
+COLLS.forEach(c=>{const h=document.createElement('div');h.className='coll';h.hidden=true;h.textContent=c;lib.appendChild(h);const gr=document.createElement('div');gr.className='grid';lib.appendChild(gr);
+  MEDS.filter(m=>m.c===c).forEach(m=>{const b=document.createElement('button');b.className='card';b.dataset.id=m.id;b.style.setProperty('--c',m.a);b.style.setProperty('--t','rgb('+m.bot.join(',')+')');
+    b.innerHTML=`<span class="tx"><span class="n">${m.n}</span><span class="m">${Math.round(m.end/60)} min · ${m.p}</span></span><span class="pl" aria-hidden="true"><svg viewBox="0 0 10 12"><path d="M0 0L10 6L0 12Z" fill="currentColor"/></svg></span>`;
+    b.onclick=()=>{select(m.id,true);document.querySelector('.player').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});};gr.appendChild(b);});});
+function select(id,user){stopAll();cur=MEDS.find(m=>m.id===id)||MEDS[0];store.set('med',cur.id);
+  document.documentElement.style.setProperty('--sage',cur.a);P0=P1||cur;P1=cur;palT=performance.now()/1000;
+  $('name').textContent=cur.n;$('coll').textContent=cur.c;$('desc').textContent=cur.d;$('dur').textContent=Math.round(cur.end/60)+' minutos';$('benl').innerHTML=(cur.ben||[]).map(x=>'<li>'+x+'</li>').join('');$('dato').textContent=cur.dato||'';
+  $('tot').textContent=fmt(cur.end);$('now').textContent='0:00';$('fill').style.width='0';$('left').textContent=fmt(cur.end);
+  voz.src=cur.f||('voz/'+cur.id+'.mp4');voz.load();setRate(rate);started=false;
+  {const fr=$('scn');if(SCN.includes(cur.id)){fr.src=cur.sc||('escenas/'+cur.id+'.html');fr.hidden=false;}else{fr.hidden=true;fr.removeAttribute('src');}fr.parentNode.classList.toggle('drawn',!fr.hidden);}
+  const ul=$('chaps');ul.innerHTML='';cur.ch.forEach((c,i)=>{const li=document.createElement('li');const b=document.createElement('button');b.innerHTML=`<span>${c[1]}</span><span class="tm">${fmt(c[0])}</span>`;b.onclick=()=>jump(c[0]);li.appendChild(b);ul.appendChild(li);});
+  const bar=$('bar');bar.querySelectorAll('.tick').forEach(t=>t.remove());cur.ch.slice(1).forEach(c=>{const t=document.createElement('span');t.className='tick';t.style.left=(c[0]/cur.end*100)+'%';bar.appendChild(t);});
+  document.querySelectorAll('.card').forEach(c=>c.setAttribute('aria-current',c.dataset.id===cur.id?'true':'false'));
+  bgChoice=cur.sug;fillBg();lineIdx=-1;chIdx=-1;$('chap').textContent=cur.ch[0][1];$('line').innerHTML='Lista para empezar';$('chapNo').textContent='';markChap(-1);}
+function markChap(i){document.querySelectorAll('#chaps button').forEach((b,k)=>b.setAttribute('aria-current',k===i?'true':'false'));}
+// ---------- fondo ----------
+function fillBg(){const sel=$('bgsel'),sg=cur.sug,act=!!cur.energia;sel.innerHTML='';
+  SONGS.filter(s=>act?true:!s.energia).forEach(s=>{const o=document.createElement('option');o.value=s.id;o.textContent=s.n+(s.id===sg?'  ★ sugerida':'');sel.appendChild(o);});
+  const o=document.createElement('option');o.value='off';o.textContent='Sin música';sel.appendChild(o);sel.value=bgChoice;
+  $('sughint').textContent='Sugerida para esta meditación: '+(SONGS.find(s=>s.id===sg)||SONGS[0]).n+'. '+(act?'Puedes elegir cualquier otra, tranquila o con más energía.':'Aquí solo aparecen canciones tranquilas, pensadas para relajarte y soltar.');}
+$('bgsel').onchange=()=>{bgChoice=$('bgsel').value;if(playing)playBg();};
+$('bgv').oninput=()=>setBgVol();$('vv').oninput=()=>{voz.volume=+$('vv').value;};
+async function ensureCtx(){if(ctx)return;const AC=window.AudioContext||window.webkitAudioContext;ctx=new AC();bgGain=ctx.createGain();bgGain.gain.value=0;bgGain.connect(ctx.destination);}
+async function load(url){const r=await fetch(url);return await ctx.decodeAudioData(await r.arrayBuffer());}
+function setBgVol(){if(!ctx)return;bgGain.gain.setTargetAtTime((bgChoice!=='off'&&playing)?(+$('bgv').value)*.8:0,ctx.currentTime,.5);}
+function stopBg(){clearInterval(bgTimer);if(bgCur&&ctx){const t=ctx.currentTime;bgCur.forEach(x=>{try{x.g.gain.cancelScheduledValues(t);x.g.gain.setTargetAtTime(0,t,.5);x.s.stop(t+3)}catch(e){}});}bgCur=null;}
+// cada canción se repite con un cruce suave de 6 segundos
+async function playBg(){if(!ctx)return;stopBg();setBgVol();const id=bgChoice;if(id==='off')return;const song=SONGS.find(s=>s.id===id);if(!song)return;
+  if(!bgBufs[id]){try{bgBufs[id]=await load(song.f)}catch(e){return}}if(bgChoice!==id||!playing)return;
+  const buf=bgBufs[id],XF=6,list=[];bgCur=list;
+  const one=when=>{const s=ctx.createBufferSource();s.buffer=buf;const g=ctx.createGain();s.connect(g);g.connect(bgGain);
+    if(song.loop){s.loop=true;s.start(when);list.push({s,g});return Infinity;}
+    g.gain.setValueAtTime(0,when);g.gain.linearRampToValueAtTime(1,when+XF);const end=when+buf.duration;g.gain.setValueAtTime(1,end-XF);g.gain.linearRampToValueAtTime(0,end);
+    s.start(when);s.stop(end+.1);list.push({s,g});return end-XF;};
+  let next=one(ctx.currentTime+.1);
+  if(next!==Infinity)bgTimer=setInterval(()=>{if(bgCur!==list)return;if(ctx.currentTime>next-3){next=one(next);if(list.length>3)list.shift();}},1000);}
+// ---------- reproducción ----------
+document.querySelectorAll('[data-intro]').forEach(b=>b.onclick=()=>{introOn=b.dataset.intro==='on';store.set('medintro',introOn?'on':'off');document.querySelectorAll('[data-intro]').forEach(x=>x.setAttribute('aria-pressed',x===b));});
+function setRate(r){rate=r;store.set('medrate',String(r));voz.defaultPlaybackRate=r;voz.playbackRate=r;try{voz.preservesPitch=true;voz.webkitPreservesPitch=true;}catch(e){}document.querySelectorAll('[data-rate]').forEach(x=>x.setAttribute('aria-pressed',+x.dataset.rate===r?'true':'false'));}
+document.querySelectorAll('[data-rate]').forEach(b=>b.onclick=()=>setRate(+b.dataset.rate));
+voz.addEventListener('loadedmetadata',()=>{voz.playbackRate=rate;});
+async function play(){await ensureCtx();if(ctx.state!=='running')await ctx.resume();
+  if(!started){started=true;if(!introOn&&cur.ch[1])voz.currentTime=cur.ch[1][0];}
+  try{await voz.play()}catch(e){$('line').textContent='No se pudo reproducir el audio';return;}
+  playing=true;playBg();$('go').textContent='Pausar';$('back').hidden=false;$('fwd').hidden=false;}
+function pause(){voz.pause();playing=false;stopBg();setBgVol();$('go').textContent='Continuar';}
+function stopAll(){if(!voz.paused)voz.pause();playing=false;stopBg();setBgVol();$('go').textContent='Empezar';$('back').hidden=true;$('fwd').hidden=true;$('skip').hidden=true;}
+function jump(t){voz.currentTime=Math.max(0,Math.min(cur.end-1,t));started=true;lineIdx=-1;if(!playing)play();}
+$('go').onclick=()=>{playing?pause():play();};
+$('back').onclick=()=>jump(voz.currentTime-15);$('fwd').onclick=()=>jump(voz.currentTime+15);
+$('skip').onclick=()=>{if(cur.ch[1])jump(cur.ch[1][0]);};
+voz.addEventListener('ended',()=>{playing=false;stopBg();setBgVol();$('go').textContent='Empezar';started=false;$('line').innerHTML='Gracias por darte este momento';$('back').hidden=true;$('fwd').hidden=true;});
+const bar=$('bar');function seekFrom(e){const r=bar.getBoundingClientRect();jump((Math.min(1,Math.max(0,(e.clientX-r.left)/r.width)))*cur.end);}
+bar.addEventListener('pointerdown',e=>{seekFrom(e);});
+bar.addEventListener('keydown',e=>{if(e.key==='ArrowRight')jump(voz.currentTime+15);if(e.key==='ArrowLeft')jump(voz.currentTime-15);});
+// ---------- dibujo ----------
+const cv=$('cv'),g=cv.getContext('2d');let CW=0,CH=0,U=0;
+function fit(){const r=cv.getBoundingClientRect(),d=Math.min(2,window.devicePixelRatio||1);cv.width=Math.round(r.width*d);cv.height=Math.round(r.height*d);CW=cv.width;CH=cv.height;U=Math.min(CW,CH);}
+addEventListener('resize',fit);
+const rnd=(a=>()=>(a=(a*16807)%2147483647)/2147483647)(11);
+const stars=Array.from({length:110},()=>({x:rnd(),y:rnd(),s:rnd()*1.6+.4,tw:rnd()*6}));
+const motes=Array.from({length:40},()=>({x:rnd(),y:rnd(),s:rnd()*2+.6,v:rnd()*.6+.3,ph:rnd()*6}));
+const mixn=(a,b,m)=>a+(b-a)*m;
+const hexA=(h,a)=>{const n=parseInt(h.slice(1),16);return `rgba(${n>>16},${n>>8&255},${n&255},${a})`;};
+function glow(x,y,r,h,a){if(r<=0||a<=0)return;const gr=g.createRadialGradient(x,y,0,x,y,r);gr.addColorStop(0,hexA(h,a));gr.addColorStop(1,hexA(h,0));g.fillStyle=gr;g.beginPath();g.arc(x,y,r,0,7);g.fill();}
+function draw(){if(!CW)fit();const T=performance.now()/1000;const m=Math.min(1,(T-palT)/1.5);
+  const lc=(a,b)=>'rgb('+[0,1,2].map(i=>Math.round(mixn(a[i],b[i],m))).join(',')+')';
+  const sk=g.createLinearGradient(0,0,0,CH);sk.addColorStop(0,lc(P0.top,P1.top));sk.addColorStop(1,lc(P0.bot,P1.bot));g.fillStyle=sk;g.fillRect(0,0,CW,CH);
+  stars.forEach(st=>{g.fillStyle=`rgba(241,233,222,${.5*(.3+.35*Math.sin(T*.8+st.tw))})`;g.fillRect(st.x*CW,st.y*CH*.75,st.s,st.s);});
+  g.fillStyle=hexA(P1.a,.3);motes.forEach(mo=>{const y=((mo.y-T*mo.v*.012)%1+1)%1;const x=mo.x*CW+Math.sin(T*.4+mo.ph)*8;g.beginPath();g.arc(x,y*CH,mo.s,0,7);g.fill();});
+  // una luz que respira despacio, más viva mientras suena la meditación
+  const br=.5+.5*Math.sin(T*2*Math.PI/(playing?10:14)),cx=CW/2,cy=CH*.38,R=U*(.09+.03*br);
+  glow(cx,cy,R*4,P1.a,.12+.12*br);glow(cx,cy,R*1.6,P1.a,.35);g.fillStyle=hexA(P1.a,.18);g.beginPath();g.arc(cx,cy,R,0,7);g.fill();
+  g.lineWidth=Math.max(1.5,U*.003);g.strokeStyle='rgba(250,245,236,.7)';g.beginPath();g.arc(cx,cy,R,0,7);g.stroke();
+  // anillo de avance de la meditación
+  const q=voz.currentTime/cur.end;g.strokeStyle=hexA(P1.a,.9);g.lineWidth=Math.max(2,U*.004);g.lineCap='round';g.beginPath();g.arc(cx,cy,R*1.9,-Math.PI/2,-Math.PI/2+q*Math.PI*2);g.stroke();
+  g.strokeStyle='rgba(244,239,230,.12)';g.lineWidth=Math.max(1,U*.002);g.beginPath();g.arc(cx,cy,R*1.9,0,7);g.stroke();}
+function tick(){const t=voz.currentTime||0;
+  let ci=0;for(let i=0;i<cur.ch.length;i++)if(t>=cur.ch[i][0])ci=i;
+  if(ci!==chIdx&&started){chIdx=ci;$('chap').textContent=cur.ch[ci][1];$('chapNo').textContent='Capítulo '+(ci+1)+' de '+cur.ch.length;markChap(ci);}
+  let li=-1;for(let i=0;i<cur.ln.length;i++)if(t>=cur.ln[i][0])li=i;
+  if(started&&li!==lineIdx){lineIdx=li;const el=$('line');el.classList.add('out');setTimeout(()=>{el.innerHTML=li>=0?cur.ln[li][1]:'';el.classList.remove('out');},450);}
+  $('skip').hidden=!(playing&&ci===0&&cur.ch[1]);
+  $('now').textContent=fmt(t);$('left').textContent=fmt(cur.end-t);$('fill').style.width=(t/cur.end*100)+'%';bar.setAttribute('aria-valuenow',Math.round(t/cur.end*100));
+  {const fr=$('scn');if(!fr.hidden&&fr.contentWindow){try{fr.contentWindow.postMessage({t},'*');}catch(e){}}else draw();}requestAnimationFrame(tick);}
+if(store.get('medintro')==='off'){introOn=false;document.querySelectorAll('[data-intro]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.intro==='off'));}
+{const h=decodeURIComponent((location.hash||'').slice(1));select(MEDS.some(x=>x.id===h)?h:(store.get('med')||MEDS[0].id));}P0=P1;fit();requestAnimationFrame(tick);
+</script>
+<script>
+(()=>{const c=document.getElementById('sky'),g=c.getContext('2d');let W,H,D=Math.min(2,devicePixelRatio||1);
+function size(){W=innerWidth;H=innerHeight;c.width=W*D;c.height=H*D;g.setTransform(D,0,0,D,0,0)}addEventListener('resize',size);size();
+const R=(a=>()=>(a=a*16807%2147483647)/2147483647)(7);
+const st=Array.from({length:200},()=>({x:R(),y:R(),s:R()*1.4+.2,t:R()*6,v:R()*.6+.2})),du=Array.from({length:36},()=>({x:R(),s:R()*2+1,v:R()*.4+.1,p:R()*6}));let sh=null;
+function f(ms){const T=ms/1000;const s=g.createLinearGradient(0,0,0,H);s.addColorStop(0,'#07061a');s.addColorStop(.55,'#1a1236');s.addColorStop(1,'#2e1f3e');g.fillStyle=s;g.fillRect(0,0,W,H);
+const n=g.createRadialGradient(W*.8,H*.2,0,W*.8,H*.2,W*.7);n.addColorStop(0,'rgba(150,120,230,.16)');n.addColorStop(1,'rgba(150,120,230,0)');g.fillStyle=n;g.fillRect(0,0,W,H);
+st.forEach(o=>{g.fillStyle=`rgba(255,250,240,${.25+.5*Math.abs(Math.sin(T*o.v+o.t))})`;g.fillRect(o.x*W,o.y*H,o.s,o.s)});
+du.forEach(d=>{const q=(T*d.v*.03+d.p)%1;g.fillStyle=`rgba(255,220,160,${.5*Math.sin(Math.PI*q)})`;g.beginPath();g.arc(d.x*W+Math.sin(T*.3+d.p)*20,H*(1-q),d.s,0,7);g.fill()});
+if(!sh&&Math.random()<.003)sh={x:Math.random()*W*.8,y:Math.random()*H*.35,t:0};
+if(sh){sh.t+=.02;const x=sh.x+sh.t*260,y=sh.y+sh.t*110,a=Math.sin(Math.PI*Math.min(1,sh.t));const l=g.createLinearGradient(x-90,y-38,x,y);l.addColorStop(0,'rgba(255,255,255,0)');l.addColorStop(1,`rgba(255,250,235,${a})`);g.strokeStyle=l;g.lineWidth=1.5;g.beginPath();g.moveTo(x-90,y-38);g.lineTo(x,y);g.stroke();if(sh.t>1)sh=null}
+requestAnimationFrame(f)}requestAnimationFrame(f)})();
+</script>
+
+</body></html>

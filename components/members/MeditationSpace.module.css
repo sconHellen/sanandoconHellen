@@ -1,27 +1,16 @@
 /*
- * Hellen's "Espacio para meditar" design (2026-12-08), kept as she drew it: always a night sky,
- * in both themes. Colours here are the design's own (the art of this space), not theme tokens.
+ * Hellen's "Espacio para meditar" design (2026-12-08), kept as she drew it. The night sky itself is
+ * drawn by the members layout behind the whole page. Colours here are the design's own.
  */
 .space {
   position: relative;
   overflow: hidden;
   isolation: isolate;
-  min-height: 640px;
-  padding: 24px 16px 48px;
-  border-radius: var(--radius-card-lg);
-  background: #07061a;
+  padding: 0 0 48px;
   color: #f4efe6;
   --haze: #aab3c9;
 }
 
-.sky {
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  width: 100%;
-  height: 100%;
-  pointer-events: none;
-}
 
 .menu {
   position: relative;

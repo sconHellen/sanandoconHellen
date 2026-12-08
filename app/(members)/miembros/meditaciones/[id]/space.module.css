@@ -1,0 +1,232 @@
+/*
+ * A meditation inside its space (Hellen's space design, 2026-12-08). Always night;
+ * --sage is the colour of the meditation shown.
+ */
+.space {
+  --linen: #f4efe6;
+  --haze: #aab3c9;
+  --glass: rgba(255, 255, 255, 0.1);
+  /* Hellen's width (1080px), wider than the members container. */
+  --w: min(1080px, calc(100vw - 32px));
+  width: var(--w);
+  margin: -32px 0 0 calc((100% - var(--w)) / 2);
+  display: grid;
+  gap: 28px;
+  color: var(--linen);
+}
+
+.head {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  text-align: center;
+}
+
+.back {
+  margin-bottom: 6px;
+  padding: 6px 14px;
+  border: 1px solid var(--glass);
+  border-radius: 999px;
+  color: var(--haze);
+  font-size: 13px;
+  text-decoration: none;
+}
+
+.back:hover {
+  color: var(--linen);
+}
+
+.head h1 {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-weight: 400;
+  font-size: clamp(32px, 4.6vw, 46px);
+  line-height: 1.05;
+}
+
+.head h1 em {
+  font-style: normal;
+  color: var(--sage);
+  transition: color 1.2s;
+}
+
+.sub {
+  max-width: 56ch;
+  margin: 0 auto;
+  color: var(--haze);
+}
+
+/* Information beside the controls. */
+.eyebrow {
+  font-size: 12px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--sage);
+}
+
+.name {
+  margin: 2px 0 0;
+  font-family: var(--font-serif);
+  font-weight: 400;
+  font-size: clamp(28px, 3.6vw, 38px);
+  line-height: 1.05;
+  color: var(--linen);
+}
+
+.dur {
+  color: var(--haze);
+  font-variant-numeric: tabular-nums;
+}
+
+.space .about {
+  display: grid;
+  gap: 6px;
+  padding-top: 10px;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.about h3 {
+  margin: 0;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--haze);
+}
+
+.about ul {
+  margin: 0;
+  padding-left: 18px;
+}
+
+.about p {
+  margin: 0;
+}
+
+/* The space's meditations. */
+.lib {
+  display: grid;
+  gap: 4px;
+  text-align: center;
+}
+
+.lib h2 {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-weight: 400;
+  font-size: clamp(26px, 3vw, 32px);
+  color: var(--linen);
+}
+
+.lib ul {
+  display: grid;
+  gap: 10px;
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+  text-align: left;
+}
+
+.card {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 44px;
+  padding: 16px 18px;
+  overflow: hidden;
+  border: 1px solid #2b3552;
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.045);
+  color: var(--linen);
+  text-decoration: none;
+  backdrop-filter: blur(6px);
+  transition:
+    border-color 0.4s,
+    box-shadow 0.4s;
+}
+
+.card::before {
+  content: "";
+  position: absolute;
+  inset: -50%;
+  background: radial-gradient(circle at 20% 25%, color-mix(in srgb, var(--c) 35%, transparent) 0%, transparent 40%);
+  opacity: 0.5;
+  pointer-events: none;
+}
+
+.card > * {
+  position: relative;
+}
+
+.card:hover {
+  border-color: color-mix(in srgb, var(--c) 50%, #2b3552);
+}
+
+.card[aria-current="true"] {
+  border-color: var(--c);
+  box-shadow:
+    0 0 0 1px var(--c),
+    0 0 26px color-mix(in srgb, var(--c) 30%, transparent);
+}
+
+.card:focus-visible {
+  outline: 2px solid var(--sage);
+  outline-offset: 2px;
+}
+
+.tx {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: 3px;
+}
+
+.n {
+  font-family: var(--font-serif);
+  font-size: 22px;
+  line-height: 1.15;
+}
+
+.m {
+  font-size: 14px;
+  color: var(--haze);
+}
+
+.pl {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: var(--c);
+  color: #14102a;
+  box-shadow: 0 0 16px color-mix(in srgb, var(--c) 50%, transparent);
+}
+
+.card[aria-current="true"] .pl {
+  background: #f4efe6;
+}
+
+.pl svg {
+  width: 14px;
+  height: 14px;
+  margin-left: 2px;
+}
+
+.note {
+  margin: 0;
+  text-align: center;
+  font-size: 13px;
+  color: var(--haze);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .head h1 em,
+  .card {
+    transition: none;
+  }
+}

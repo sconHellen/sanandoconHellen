@@ -36,7 +36,7 @@ export function MarketingHeader({ member }: { member?: { signOut: React.ReactNod
           <ul>{links}</ul>
         </nav>
         <div className={styles.actions}>
-          <ThemeToggle />
+          {member ? null : <ThemeToggle />}
           {member ? (
             <span className={styles.exitWide}>{member.signOut}</span>
           ) : (

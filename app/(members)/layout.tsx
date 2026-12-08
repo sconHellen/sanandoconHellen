@@ -6,6 +6,7 @@ import { signOut } from "@/app/acceso/actions";
 import { requireMember } from "@/lib/auth/session";
 import { getDb } from "@/db/client";
 import { hasCustomOrder } from "@/lib/custom-meditation/service";
+import { NightSky } from "@/components/members/NightSky";
 import styles from "./layout.module.css";
 
 // The members area must never be indexed (brief §11.1). Every page also calls requireMember()
@@ -19,8 +20,10 @@ export default async function MembersLayout({ children }: { children: React.Reac
   const member = await requireMember();
   const hasPlan = member.entitlements.size > 0;
   const buyer = !hasPlan && (await hasCustomOrder(getDb(), member.userId));
+  // One look for the whole members area: always night, the sky behind everything between
+  // header and footer (decision of 2026-12-08), whatever theme the landing uses.
   return (
-    <>
+    <div className={`theme-night ${styles.night}`}>
       <MarketingHeader
         member={{
           signOut: (
@@ -32,21 +35,24 @@ export default async function MembersLayout({ children }: { children: React.Reac
           ),
         }}
       />
-      <main id="contenido" className={`container ${styles.main}`}>
-        {hasPlan ? null : buyer ? (
-          <p className={styles.notice} role="status">
-            Aquí tienes tu meditación personalizada. Las demás meditaciones, respiraciones y sonidos se abren con un plan:{" "}
-            <a href="#mi-plan">ver los planes</a>.
-          </p>
-        ) : (
-          <p className={styles.notice} role="status">
-            Tu plan no está activo en este momento, así que el contenido aparece bloqueado. Puedes renovarlo en{" "}
-            <a href="#mi-plan">Mi plan</a>.
-          </p>
-        )}
-        {children}
-      </main>
+      <div className={styles.skyArea}>
+        <NightSky className={styles.sky} />
+        <main id="contenido" className={`container ${styles.main}`}>
+          {hasPlan ? null : buyer ? (
+            <p className={styles.notice} role="status">
+              Aquí tienes tu meditación personalizada. Las demás meditaciones, respiraciones y sonidos se abren con un plan:{" "}
+              <a href="#mi-plan">ver los planes</a>.
+            </p>
+          ) : (
+            <p className={styles.notice} role="status">
+              Tu plan no está activo en este momento, así que el contenido aparece bloqueado. Puedes renovarlo en{" "}
+              <a href="#mi-plan">Mi plan</a>.
+            </p>
+          )}
+          {children}
+        </main>
+      </div>
       <SiteFooter variant="members" />
-    </>
+    </div>
   );
 }

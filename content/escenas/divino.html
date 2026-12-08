@@ -1,0 +1,291 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>html,body{margin:0!important;padding:0!important;overflow:hidden;background:#000}.wrap{max-width:none!important;gap:0!important;margin:0!important}.wrap>*:not(.stage){display:none!important}.stage{position:fixed!important;inset:0!important;width:100vw!important;height:100vh!important;aspect-ratio:auto!important;border-radius:0!important;border:0!important}.overlay,.cover,#cover{display:none!important}</style><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<meta charset="utf-8">
+<title>Conectar con lo divino</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* Layout: una pantalla 16:9 que pinta escenas en canvas siguiendo la voz grabada; debajo, controles, mezcla de volumen y capítulos. El zumbido que calma la mente, una luz dorada que baja y la llama que vive en tu pecho. */
+:root{
+  --night:#0b1620;
+  --dusk:#12222e;
+  --mist:#2b4352;
+  --linen:#f6efe6;
+  --haze:#a9bcc4;
+  --ember:#f0a074;
+  --sage:#f0cf96;
+  --display:"Instrument Serif","Iowan Old Style",Georgia,serif;
+  --body:"Figtree","Segoe UI",system-ui,sans-serif;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{background:var(--night);color:var(--linen)}
+body{font-family:var(--body);font-size:16px;line-height:1.55;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:24px 40px}
+.wrap{max-width:1080px;margin:0 auto;display:flex;flex-direction:column;gap:16px}
+header{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+h1{font-family:var(--display);font-weight:400;font-size:clamp(28px,4vw,40px);margin:0;line-height:1.1}
+h1 em{color:var(--sage)}
+.eyebrow{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--haze)}
+
+.stage{position:relative;width:100%;aspect-ratio:16/9;border-radius:14px;overflow:hidden;background:var(--dusk);border:1px solid var(--mist)}
+@media (max-width:640px){.stage{aspect-ratio:4/5}}
+.stage:fullscreen{border-radius:0;border:0;aspect-ratio:auto}
+canvas#scene{position:absolute;inset:0;width:100%;height:100%;display:block}
+.overlay{position:absolute;left:0;right:0;bottom:0;padding:clamp(16px,4vw,44px);display:flex;flex-direction:column;gap:6px;pointer-events:none;background:linear-gradient(to top,#08121a99,transparent)}
+.chap-name{font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--haze);transition:opacity 1.2s}
+.line{font-family:var(--display);font-size:clamp(24px,3.6vw,44px);line-height:1.12;max-width:24ch;text-wrap:balance;transition:opacity 1.4s ease, transform 1.4s ease;text-shadow:0 2px 18px #0008}
+.line.out{opacity:0;transform:translateY(6px)}
+.line em{color:var(--sage)}
+
+.cover{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;text-align:center;padding:24px;background:radial-gradient(circle at 50% 45%,#3a2c50cc 0%,#08121ae6 70%)}
+.cover h2{font-family:var(--display);font-weight:400;font-size:clamp(34px,6vw,64px);margin:0;line-height:1}
+.cover h2 em{color:var(--sage)}
+.cover p{margin:0;color:var(--haze);max-width:46ch;font-size:15px}
+.bigplay{display:flex;align-items:center;gap:10px;background:var(--linen);color:var(--night);border:0;border-radius:999px;padding:13px 24px 13px 18px;font:inherit;font-weight:600;cursor:pointer;box-shadow:0 10px 30px #0007}
+.bigplay svg{width:20px;height:20px}
+.bigplay:focus-visible{outline:3px solid var(--sage);outline-offset:3px}
+.err{color:var(--ember);font-size:14px}
+[hidden]{display:none!important}
+
+.bar{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.ctl{width:42px;height:42px;border-radius:50%;border:1px solid var(--mist);background:var(--dusk);color:var(--linen);display:grid;place-items:center;cursor:pointer;flex:none}
+.ctl svg{width:18px;height:18px}
+.ctl:focus-visible{outline:2px solid var(--sage);outline-offset:2px}
+.track{position:relative;flex:1 1 260px;height:28px;cursor:pointer;min-width:0}
+.track .rail{position:absolute;left:0;right:0;top:12px;height:4px;border-radius:2px;background:var(--mist)}
+.track .fill{position:absolute;left:0;top:12px;height:4px;border-radius:2px;background:var(--linen);width:0}
+.track .tick{position:absolute;top:8px;width:2px;height:12px;background:var(--night);border-radius:1px}
+.track .knob{position:absolute;top:7px;width:14px;height:14px;margin-left:-7px;border-radius:50%;background:var(--linen);left:0}
+.track:focus-visible{outline:2px solid var(--sage);outline-offset:4px;border-radius:4px}
+.time{font-variant-numeric:tabular-nums;font-size:13px;color:var(--haze);min-width:96px;text-align:right}
+
+.mix{display:flex;gap:20px;flex-wrap:wrap;font-size:14px;color:var(--haze)}
+.mix label{display:flex;align-items:center;gap:10px}
+.mix input[type=range]{width:130px;accent-color:var(--sage)}
+
+.chapters{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0;padding:0;list-style:none}
+@media (max-width:760px){.chapters{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:420px){.chapters{grid-template-columns:1fr}}
+.chapters button{width:100%;text-align:left;display:flex;gap:12px;align-items:baseline;background:none;border:0;border-top:1px solid var(--mist);color:var(--haze);font:inherit;font-size:14px;padding:10px 2px;cursor:pointer}
+.chapters button b{font-weight:500;color:var(--linen)}
+.chapters button span{font-variant-numeric:tabular-nums;font-size:12px;min-width:38px}
+.chapters button[aria-current="true"]{border-top-color:var(--sage)}
+.chapters button[aria-current="true"] b{color:var(--sage)}
+.chapters button:focus-visible{outline:2px solid var(--sage);outline-offset:2px}
+.note{font-size:13px;color:var(--haze);border-top:1px solid var(--mist);padding-top:12px}
+@media (prefers-reduced-motion:reduce){*{transition-duration:.01ms!important}}
+</style>
+
+<div class="wrap">
+  <header>
+    <h1>Conectar <em>con lo divino</em></h1>
+    <span class="eyebrow">Meditación guiada · 14 min · cuencos y luz</span>
+  </header>
+
+  <div class="stage" id="stage">
+    <canvas id="scene"></canvas>
+    <div class="overlay" aria-live="polite">
+      <span class="chap-name" id="chapName">Lo divino, con tu nombre</span>
+      <div class="line" id="line">Conectar <em>con lo divino</em>.</div>
+    </div>
+    <div class="cover" id="cover">
+      <h2>Conectar <em>con lo divino</em></h2>
+      <p>Siéntate o acuéstate como te resulte más cómodo, usa audífonos si puedes y deja que la voz te guíe. No la escuches mientras conduces.</p>
+      <button class="bigplay" id="bigplay"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>Comenzar</button>
+      <span class="err" id="err" hidden>No se pudo cargar el audio. Recarga la página para intentarlo de nuevo.</span>
+    </div>
+  </div>
+
+  <div class="bar">
+    <button class="ctl" id="back" aria-label="Retroceder 15 segundos"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 5V1L7 6l5 5V7a6 6 0 1 1-6 6H4a8 8 0 1 0 8-8z"/></svg></button>
+    <button class="ctl" id="play" aria-label="Reproducir"><svg viewBox="0 0 24 24" fill="currentColor" id="playIcon"><path d="M8 5v14l11-7z"/></svg></button>
+    <div class="track" id="track" tabindex="0" role="slider" aria-label="Posición" aria-valuemin="0" aria-valuemax="837" aria-valuenow="0">
+      <div class="rail"></div><div class="fill" id="fill"></div><div id="ticks"></div><div class="knob" id="knob"></div>
+    </div>
+    <span class="time" id="time">0:00 / 13:56</span>
+    <button class="ctl" id="full" aria-label="Pantalla completa"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M4 4h6v2H6v4H4zm10 0h6v6h-2V6h-4zM4 14h2v4h4v2H4zm14 0h2v6h-6v-2h4z"/></svg></button>
+  </div>
+
+  <div class="mix">
+    <label for="vVoice">Voz <input type="range" id="vVoice" min="0" max="1" step="0.01" value="1"></label>
+    <label for="vMusic">Música <input type="range" id="vMusic" min="0" max="1" step="0.01" value="0.5"></label>
+  </div>
+
+  <ol class="chapters" id="chapters"></ol>
+
+  <p class="note">La música baja sola cuando habla la voz. Toca un capítulo para ir directamente a esa parte.</p>
+</div>
+
+<audio id="voice" preload="auto"></audio>
+<audio id="music" preload="auto"></audio>
+
+<script>
+(function(){
+// Cada capítulo: inicio (s), nombre y frases en pantalla con su segundo exacto.
+const SC=[
+ {t:0, n:"Lo divino, con tu nombre", l:[[0,"Conectar <em>con lo divino</em>."],[9,"Dios, el universo, la fuente, <em>la luz</em>."],[38.61,"Palmas hacia el cielo, <em>en apertura</em>."]]},
+ {t:65.51, n:"El zumbido", l:[[65.51,"Soltar el aire <em>con un zumbido suave</em>."],[103.4,"Toma aire… <em>y zumbido</em>."],[118.31,"Una vez más."],[133.09,"Cuatro veces más, <em>a tu paso</em>."],[186.6,"El silencio <em>que viene después</em>."]]},
+ {t:206.33, n:"Descansar el cuerpo", l:[[206.33,"Afloja la frente, <em>los ojos</em>."],[229.95,"Como quien <em>se deja cargar</em>."]]},
+ {t:259.6, n:"No cargar a solas", l:[[259.6,"Como si todo <em>dependiera de ti</em>."],[303.33,"Estar a solas <em>es una idea aprendida</em>."]]},
+ {t:328.65, n:"La luz dorada", l:[[328.65,"Una luz dorada <em>en lo alto de tu cabeza</em>."],[349.78,"Baja despacio <em>por todo el cuerpo</em>."],[406.01,"La misma luz <em>vive dentro de ti</em>."]]},
+ {t:422.71, n:"La llama del pecho", l:[[422.71,"Una pequeña llama <em>siempre encendida</em>."],[455.58,"Tu parte <em>divina</em>."]]},
+ {t:481.31, n:"Hablar con lo divino", l:[[481.31,"Empieza por <em>dar las gracias</em>."],[521.27,"Ponlo en <em>unas manos más grandes</em>."],[555.67,"Pide claridad, <em>fuerza o paz</em>."]]},
+ {t:578.2, n:"Escuchar", l:[[578.2,"Lo divino no siempre <em>habla con palabras</em>."],[627.93,"Lo que haya llegado, <em>guárdalo</em>."]]},
+ {t:649.36, n:"Todo es la misma luz", l:[[649.36,"Tu luz se une <em>con todo lo que existe</em>."],[680,"Eres parte <em>de este todo</em>."]]},
+ {t:701.01, n:"Tu gesto", l:[[701.01,"Palmas al cielo, <em>y al corazón</em>."],[738.88,"Di conmigo por dentro."],[742.57,"Soy parte <em>de algo más grande</em>."],[751.2,"Nunca camino <em>a solas</em>."],[759.36,"Confío en la vida <em>y me dejo guiar</em>."],[768.3,"Lo divino <em>vive en mí</em>."],[786.1,"Siente <em>su calor</em>."]]},
+ {t:797.27, n:"Volver", l:[[797.27,"Trayendo contigo <em>esta luz</em>."],[814.43,"Toma aire <em>profundo</em>."],[827.69,"La luz <em>siempre te acompaña</em>."]]}
+];
+// zumbido: [toma aire, zumbido, fin]
+const BR=[[103.4,109.9,118.31],[120.0,125.6,133.09]];
+const FREE=[141.6,186.6];
+const AFF=[742.57,751.2,759.36,768.3];
+const S={fill0:349.78,fill1:406,flame:422.71,give:521.27,give1:555.67,unite:649.36,palms:712,chest:730,back:797.27};
+const END=836.5;
+const audio={currentTime:0,paused:true,ended:false,volume:1,duration:0,play(){return Promise.resolve()},pause(){},load(){},addEventListener(){}};addEventListener('message',e=>{if(e.data&&typeof e.data.t==='number')audio.currentTime=e.data.t;});
+const $=id=>document.getElementById(id);
+const fmt=s=>{s=Math.max(0,Math.floor(s));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0');};
+
+// capítulos + marcas
+const list=$('chapters'),ticks=$('ticks');
+const chapBtns=SC.map((s,i)=>{const li=document.createElement('li');const b=document.createElement('button');b.innerHTML='<span>'+fmt(s.t)+'</span><b>'+s.n+'</b>';b.onclick=()=>seek(s.t+0.05,true);li.appendChild(b);list.appendChild(li);
+  if(i>0){const t=document.createElement('div');t.className='tick';t.style.left=(s.t/END*100)+'%';ticks.appendChild(t);}return b;});
+
+function sceneAt(t){let k=0;for(let i=0;i<SC.length;i++)if(t>=SC[i].t)k=i;return k;}
+function sceneEnd(k){return k<SC.length-1?SC[k+1].t:END;}
+
+// ---------- audio / música
+// La voz suena directa desde su elemento <audio>, sin procesamiento.
+// La música es un archivo aparte que se mantiene sincronizado con la voz y baja cuando hablas.
+const ENV="1111111011111101101111110110110111011111011111111011111111111011110111111100011111111011110011111110111110111110011111110000000000011111111111111100111101111111110111101110011111111111111011111101110110011110011111000111100000000000000001110011100011100000000000000011101111111111111100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000111101111110011111110000000000000000000011111011110111001110000000111101110011110000000111101110001110011000111111111101111000000000000000000000001111111111111111111111111111111111111111111111111111111111111111100000000000000000000000111111111111111111111111111111100000000000000000001111111111111111110111011111111000000000000111111111111101111100000000111110111111011111000000011101111111111111110111111111110000000000000000000000000000011111111111111000000000000000000001111111111111111111111111111111111111111110000000000000000000000011111111111111111111111111110000000000000000000000001111111111111111111111111111111101111011111011111100000000000000000000000000000011110111110011111111110111101111110111100000000000000000000000000000111111001110111011111100000000000000000000000011101100111111100111110111100111101111011110011101111101111100000000000000000000000000000000000000011101101111111011111101111110000000000000001111111111011110111111101110011101110111101110111111101111100111111100000000000000000000000000000000000111111111110111111111100111111111011110111011111111101111101110111111110000011110001111110000000000011111100000000000111111000000000000111111111111111100000000000000000001111101111100000000000011111101111100000001111110000000001111111111111111100000000011111110111111111110000000";
+const mus=document.getElementById('music');
+let ctx=null,musicOut=null,duck=null,lastDuck=1;
+function initAudio(){
+  if(ctx)return;
+  const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
+  try{ctx=new AC();const src=ctx.createMediaElementSource(mus);duck=ctx.createGain();musicOut=ctx.createGain();musicOut.gain.value=+$('vMusic').value*0.7;src.connect(duck);duck.connect(musicOut);musicOut.connect(ctx.destination);}
+  catch(e){ctx=null;mus.volume=+$('vMusic').value*0.7;}
+}
+function syncMusic(force){
+  if(!mus)return;const d=Math.abs(mus.currentTime-audio.currentTime);
+  if(force||d>0.35){try{mus.currentTime=audio.currentTime;}catch(e){}}
+}
+function updateDuck(){
+  const i=Math.floor((audio.currentTime||0)*2);const target=ENV[i]==='1'?0.45:1;
+  if(target!==lastDuck){lastDuck=target;if(duck&&ctx)duck.gain.setTargetAtTime(target,ctx.currentTime,target<1?0.6:1.8);}
+  if(!audio.paused)syncMusic(false);
+}
+$('vMusic').oninput=e=>{const v=+e.target.value*0.7;if(musicOut)musicOut.gain.setTargetAtTime(v,ctx.currentTime,0.1);else mus.volume=Math.min(1,v);};
+$('vVoice').oninput=e=>{audio.volume=+e.target.value;};
+
+// ---------- reproducción
+const playIcon=$('playIcon');
+function setIcon(){const p=!audio.paused;playIcon.innerHTML=p?'<path d="M7 5h4v14H7zm6 0h4v14h-4z"/>':'<path d="M8 5v14l11-7z"/>';$('play').setAttribute('aria-label',p?'Pausar':'Reproducir');}
+async function play(){
+  initAudio();
+  try{if(ctx&&ctx.state!=='running')await ctx.resume();}catch(e){}
+  try{await audio.play();}catch(e){$('err').hidden=false;return;}
+  $('cover').hidden=true;
+  if(musicOut&&ctx)musicOut.gain.setTargetAtTime(+$('vMusic').value*0.7,ctx.currentTime,0.3);
+  syncMusic(true);mus.play().catch(()=>{});
+}
+function pause(){audio.pause();}
+$('bigplay').onclick=play;
+$('play').onclick=()=>audio.paused?play():pause();
+$('back').onclick=()=>seek(audio.currentTime-15);
+audio.addEventListener('play',setIcon);audio.addEventListener('pause',()=>{setIcon();if(!audio.ended)mus.pause();});
+audio.addEventListener('seeked',()=>syncMusic(true));
+audio.addEventListener('error',()=>{$('err').hidden=false;});
+audio.addEventListener('ended',()=>{setIcon();if(ctx&&duck){duck.gain.setTargetAtTime(1,ctx.currentTime,1);musicOut.gain.setTargetAtTime(0,ctx.currentTime+6,2);}setTimeout(()=>mus.pause(),15000);});
+function seek(t,autoplay){audio.currentTime=Math.min(END-0.5,Math.max(0,t));if(autoplay&&audio.paused)play();}
+$('full').onclick=()=>{const s=$('stage');try{if(document.fullscreenElement)document.exitFullscreen();else s.requestFullscreen().catch(()=>{});}catch(e){}};
+
+// barra de progreso
+const track=$('track');let dragging=false;
+function posFrom(e){const r=track.getBoundingClientRect();return Math.min(1,Math.max(0,(e.clientX-r.left)/r.width))*END;}
+track.addEventListener('pointerdown',e=>{dragging=true;track.setPointerCapture(e.pointerId);seek(posFrom(e));});
+track.addEventListener('pointermove',e=>{if(dragging)seek(posFrom(e));});
+track.addEventListener('pointerup',()=>dragging=false);
+track.addEventListener('keydown',e=>{if(e.key==='ArrowRight'){seek(audio.currentTime+10);e.preventDefault();}if(e.key==='ArrowLeft'){seek(audio.currentTime-10);e.preventDefault();}});
+document.addEventListener('keydown',e=>{if(e.code==='Space'&&!e.target.closest('button,input,.track')){e.preventDefault();audio.paused?play():pause();}});
+
+// ---------- textos (cada frase aparece en su segundo)
+let curK=-1,curL=-1;const lineEl=$('line'),nameEl=$('chapName');
+function updateText(t){
+  const k=sceneAt(t),s=SC[k];let li=0;for(let i=0;i<s.l.length;i++)if(t>=s.l[i][0]-0.3)li=i;
+  if(k!==curK){curK=k;nameEl.textContent=s.n;chapBtns.forEach((b,i)=>b.setAttribute('aria-current',i===k));}
+  if(k*20+li!==curL){curL=k*20+li;lineEl.classList.add('out');setTimeout(()=>{lineEl.innerHTML=s.l[li][1];lineEl.classList.remove('out');},700);}
+}
+
+// ---------- escenas en canvas: un cielo sereno en violeta y oro, con una luz que baja y una llama en el pecho
+const cv=$('scene'),g=cv.getContext('2d');let W=0,H=0,U=0,DPR=1;
+function size(){DPR=Math.min(2,window.devicePixelRatio||1);const r=cv.getBoundingClientRect();W=Math.max(1,r.width);H=Math.max(1,r.height);U=Math.min(W,H);cv.width=W*DPR;cv.height=H*DPR;g.setTransform(DPR,0,0,DPR,0,0);}
+addEventListener('resize',size);size();
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const rnd=(a=>()=>(a=(a*16807)%2147483647)/2147483647)(91);
+const stars=Array.from({length:180},()=>({x:rnd(),y:rnd(),s:rnd()*1.4+.3,tw:rnd()*6}));
+const nodes=Array.from({length:40},()=>({a:rnd()*Math.PI*2,r:.25+rnd()*.7,s:rnd()*2+1}));
+const ease=x=>x<0?0:x>1?1:x*x*(3-2*x);
+const seg=(p,a,b)=>ease((p-a)/(b-a));
+const mix=(a,b,m)=>a+(b-a)*m;
+function rgb(a,b,m){return 'rgb('+[0,1,2].map(i=>Math.round(mix(a[i],b[i],m))).join(',')+')';}
+function glow(x,y,r,col,a){if(r<=0||a<=0)return;const gr=g.createRadialGradient(x,y,0,x,y,r);gr.addColorStop(0,col.replace('A',a));gr.addColorStop(1,col.replace('A',0));g.fillStyle=gr;g.beginPath();g.arc(x,y,r,0,7);g.fill();}
+function sky(top,bot){const s=g.createLinearGradient(0,0,0,H);s.addColorStop(0,top);s.addColorStop(1,bot);g.fillStyle=s;g.fillRect(0,0,W,H);}
+function ring(x,y,r,col,a,w){if(a<=0||r<=0)return;g.strokeStyle=col.replace('A',a);g.lineWidth=w||1.5;g.beginPath();g.arc(x,y,r,0,7);g.stroke();}
+const GOLD='rgba(255,214,150,A)',VIO='rgba(190,160,240,A)',PALE='rgba(250,244,236,A)',FLAME='rgba(255,170,100,A)';
+function night(){sky('#0c0a1e','#2a1f3c');}
+function starfield(a,T){if(a<=0)return;stars.forEach(st=>{g.fillStyle=`rgba(250,244,236,${a*(.25+.4*Math.sin(T*.7+st.tw))})`;g.fillRect(st.x*W,st.y*H,st.s,st.s);});}
+function bodyPath(x,y,s){g.beginPath();g.arc(x,y-s*.95,s*.22,0,7);g.moveTo(x-s*.36,y+s*.7);g.quadraticCurveTo(x-s*.42,y-s*.6,x,y-s*.68);g.quadraticCurveTo(x+s*.42,y-s*.6,x+s*.36,y+s*.7);g.closePath();}
+function being(x,y,s,a,fill){g.fillStyle=`rgba(230,220,250,${.12*a})`;bodyPath(x,y,s);g.fill();g.strokeStyle=`rgba(230,220,250,${.35*a})`;g.lineWidth=1.5;bodyPath(x,y,s);g.stroke();
+  if(fill>0){g.save();bodyPath(x,y,s);g.clip();const top=y-s*1.2,lv=mix(top,y+s*.7,fill);const gr=g.createLinearGradient(0,top,0,lv);gr.addColorStop(0,'rgba(255,220,160,.75)');gr.addColorStop(1,'rgba(255,200,140,.35)');g.fillStyle=gr;g.fillRect(x-s,top,s*2,lv-top);g.restore();}}
+function breath(t){
+  for(const q of BR){if(t>=q[0]-.2&&t<q[2]){if(t<q[1])return{v:ease((t-q[0]+.2)/(q[1]-q[0])),ph:0};return{v:1-ease((t-q[1])/(q[2]-q[1])),ph:1,f:(t-q[1])/(q[2]-q[1])};}}
+  if(t>=FREE[0]&&t<FREE[1]){const c=(t-FREE[0])%11.25;if(c<3)return{v:ease(c/3),ph:0};return{v:1-ease((c-3)/8.25),ph:1,f:(c-3)/8.25};}
+  return null;}
+function scene(k,p,T,lt){
+  const cx=W/2,cy=H*.44,br=.5+.5*Math.sin(T*2*Math.PI/10),bx=cx,by=H*.56,bs=U*.26;
+  switch(k){
+  case 0:{night();starfield(.7,T);glow(cx,H*.12,U*(.4+.04*br),GOLD,.35);glow(cx,H*.12,U*.05,PALE,.7);break;}
+  case 1:{// el zumbido: ondas de sonido que vibran desde el centro
+    sky('#120e24','#2e2244');starfield(.4,T);const b=breath(lt),on=!!b,v=on?b.v:.15+.05*br,R=U*(.07+.16*v);
+    glow(cx,cy,R*2.4,VIO,.15+.2*v);g.fillStyle=`rgba(250,240,230,${.15+.2*v})`;g.beginPath();g.arc(cx,cy,R,0,7);g.fill();ring(cx,cy,R,PALE,.4,2);
+    if(on&&b.ph===1){for(let i=0;i<6;i++){const f=((T*.8+i/6)%1);g.strokeStyle=GOLD.replace('A',.45*(1-f));g.lineWidth=1.5;g.beginPath();for(let a=0;a<=64;a++){const an=a/64*Math.PI*2,rr=R+U*.3*f+Math.sin(an*12+T*20)*U*.004;const x=cx+Math.cos(an)*rr,y=cy+Math.sin(an)*rr;a?g.lineTo(x,y):g.moveTo(x,y);}g.stroke();}}
+    g.font=`${Math.round(U*.028)}px Figtree,system-ui,sans-serif`;g.textAlign='center';['toma aire','mmm…'].forEach((s,i)=>{g.fillStyle=on&&b.ph===i?'rgba(255,230,190,.95)':'rgba(250,244,236,.22)';g.fillText(s,cx+(i?1:-1)*U*.16,H*.08);});break;}
+  case 2:{night();starfield(.4,T);being(bx,by,bs,.8+.2*br,0);break;}
+  case 3:{// soltar el peso de cargar a solas
+    night();starfield(.3+.4*p,T);being(bx,by,bs,.8,0);const w=1-seg(p,.55,1);g.fillStyle=`rgba(30,26,46,${.85*w})`;g.beginPath();g.ellipse(bx,by-bs*1.45,bs*.9,bs*.32,0,0,7);g.fill();glow(bx,by-bs*1.45,bs,VIO,.15*w);break;}
+  case 4:{// la luz dorada baja desde lo alto de la cabeza
+    night();starfield(.5,T);const f=seg(lt,S.fill0,S.fill1);glow(bx,by-bs*1.3,U*(.12+.03*br),GOLD,.6);for(let i=0;i<20;i++){const q=((T*.08+i/20)%1);g.fillStyle=GOLD.replace('A',.5*(1-q));g.beginPath();g.arc(bx+Math.sin(i*7.3)*bs*.25,mix(by-bs*1.3,by-bs*1.3+bs*2*f,q),1.6,0,7);g.fill();}
+    being(bx,by,bs,1,f);glow(bx,by,bs*1.6,GOLD,.25*seg(lt,S.fill1-5,S.fill1+10));break;}
+  case 5:{// la llama del pecho
+    night();starfield(.4,T);being(bx,by,bs,1,.3);const gr=seg(lt,S.flame,S.flame+40),fx=bx,fy=by-bs*.35,fl=1+.08*Math.sin(T*7)+.05*Math.sin(T*11);
+    glow(fx,fy,bs*(.3+.5*gr),FLAME,.5);g.fillStyle='rgba(255,226,170,.95)';g.beginPath();g.moveTo(fx,fy-bs*.16*fl*(1+gr));g.quadraticCurveTo(fx+bs*.07,fy,fx,fy+bs*.05);g.quadraticCurveTo(fx-bs*.07,fy,fx,fy-bs*.16*fl*(1+gr));g.fill();break;}
+  case 6:{// agradecer, entregar y pedir guía
+    night();starfield(.5,T);glow(cx,H*.12,U*.35,GOLD,.25+.1*br);const up=seg(lt,S.give,S.give+12);
+    [-1,1].forEach(s=>{g.fillStyle='rgba(250,232,214,.4)';g.beginPath();g.ellipse(cx+s*U*.07,H*.7,U*.07,U*.025,s*.2,0,7);g.fill();});
+    const oy=mix(H*.66,H*.2,up);glow(cx,oy,U*.06,PALE,.7*(1-seg(lt,S.give+10,S.give+16)));g.fillStyle=`rgba(255,244,230,${.8*(1-seg(lt,S.give+10,S.give+16))})`;g.beginPath();g.arc(cx,oy,U*.018,0,7);g.fill();
+    const ask=seg(lt,S.give1,S.give1+8);for(let i=0;i<14;i++){const q=((T*.06+i/14)%1);g.fillStyle=GOLD.replace('A',.5*ask*(1-q));g.beginPath();g.arc(cx+Math.sin(i*5.1)*U*.2,mix(H*.15,H*.7,q),1.6,0,7);g.fill();}break;}
+  case 7:{sky('#07061a','#151028');starfield(.3,T);for(let i=0;i<3;i++){const f=(T*.05+i/3)%1;ring(cx,cy,U*.4*f,VIO,.25*(1-f));}glow(cx,cy,U*.05,PALE,.4+.2*br);break;}
+  case 8:{// la misma luz en todo
+    night();starfield(.6,T);const e=seg(lt,S.unite,S.unite+25);glow(cx,cy,U*(.1+.4*e),GOLD,.35);
+    nodes.forEach(n=>{const x=cx+Math.cos(n.a+T*.01)*n.r*W*.5*e,y=cy+Math.sin(n.a+T*.01)*n.r*H*.45*e;g.strokeStyle=GOLD.replace('A',.12*e);g.lineWidth=1;g.beginPath();g.moveTo(cx,cy);g.lineTo(x,y);g.stroke();glow(x,y,U*.02,GOLD,.6*e);});break;}
+  case 9:{// palmas al cielo y al corazón
+    night();starfield(.5,T);const ch=seg(lt,S.chest,S.chest+6);being(bx,by,bs,1,.25);
+    [-1,1].forEach(s=>{const x=mix(bx+s*bs*.75,bx+s*bs*.05,ch),y=mix(by+bs*.2,by-bs*.35,ch);glow(x,y,U*.06,GOLD,.4);g.fillStyle='rgba(255,236,214,.6)';g.beginPath();g.ellipse(x,y,U*.03,U*.045,s*.4,0,7);g.fill();});
+    AFF.forEach((a,i)=>{const r=seg(lt,a,a+3);ring(bx,by-bs*.35,U*(.15+i*.05)*r,GOLD,.35*r);});break;}
+  case 10:{const d=seg(lt,S.back,END);sky(rgb([20,16,40],[170,160,210],d),rgb([60,40,70],[255,220,180],d));starfield(.6*(1-d),T);glow(cx,H*.85,U*(.3+.3*d),GOLD,.4+.4*d);break;}
+  }
+}
+function frame(now){
+  const T=reduce?0:now/1000;const t=audio.currentTime||0;const k=sceneAt(t);const s0=SC[k].t;const p=(t-s0)/(sceneEnd(k)-s0);
+  g.globalAlpha=1;scene(k,p,T,t);
+  const into=t-s0;if(k>0&&into<4){g.globalAlpha=1-ease(into/4);scene(k-1,1,T,s0-0.01);g.globalAlpha=1;}
+  const f=t/END*100;$('fill').style.width=f+'%';$('knob').style.left=f+'%';track.setAttribute('aria-valuenow',Math.round(t));
+  $('time').textContent=fmt(t)+' / '+fmt(END);
+  updateText(t);updateDuck();
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+})();
+</script>
+
+
+
+</body></html>

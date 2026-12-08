@@ -19,7 +19,8 @@ function block(selectorRegex: RegExp): Record<string, string> {
 }
 
 const light = block(/^:root\s*\{([^}]*)\}/m);
-const darkExplicit = block(/:root\[data-theme="dark"\]\s*\{([^}]*)\}/);
+// The explicit dark block also serves the members area (.theme-night).
+const darkExplicit = block(/:root\[data-theme="dark"\],\s*\.theme-night\s*\{([^}]*)\}/);
 const darkSystem = block(/:root:not\(\[data-theme="light"\]\)\s*\{([^}]*)\}/);
 const dark = { ...light, ...darkExplicit };
 
