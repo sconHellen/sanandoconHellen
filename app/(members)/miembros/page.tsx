@@ -37,7 +37,7 @@ export default async function PersonalPage() {
     hasPlan ? resumeCandidate(db, member.userId) : Promise.resolve(null),
     currentPlan(db, member.userId, now),
     getViewerAccess(),
-    memberCustomOrders(db, member.userId),
+    memberCustomOrders(db, member.userId, now),
     memberPremiumBriefs(db, member.userId),
     premiumCustomState(db, member.userId, now),
   ]);
@@ -50,8 +50,18 @@ export default async function PersonalPage() {
     crisis: b.crisis,
   });
   const custom: CustomItemView[] = [
-    ...premiumBriefs.map((b) => ({ key: b.id, orderId: null, meta: `Incluida en Premium · pedida el ${fmtDate(b.briefAt, false)}`, brief: briefView(b) })),
-    ...customOrders.map((o) => ({ key: o.orderId, orderId: o.orderId, meta: `Compra del ${fmtDate(o.boughtAt, false)}`, brief: o.brief ? briefView(o.brief) : null })),
+    ...premiumBriefs.map((b) => ({ key: b.id, orderId: null, pack: false, meta: `Incluida en Premium · pedida el ${fmtDate(b.briefAt, false)}`, brief: briefView(b) })),
+    ...customOrders.map((o) => ({
+      key: o.key,
+      orderId: o.brief ? null : o.orderId,
+      meta: o.pack
+        ? o.brief
+          ? `Paquete de ${o.pack.size} · pedida el ${fmtDate(o.brief.briefAt, false)}`
+          : `Paquete de ${o.pack.size} · te ${o.pack.left === 1 ? "queda 1" : `quedan ${o.pack.left}`} · puedes pedirlas hasta el ${fmtDate(o.pack.expiresAt, false)}`
+        : `Compra del ${fmtDate(o.boughtAt, false)}`,
+      pack: Boolean(o.pack),
+      brief: o.brief ? briefView(o.brief) : null,
+    })),
   ];
   const premium: PremiumView | null = premiumState
     ? {
@@ -152,13 +162,10 @@ export default async function PersonalPage() {
             {plan.tier === "basic" ? (
               <div>
                 <p>
-                  <strong>Pasa a Premium</strong> y recibe además meditaciones diseñadas para tu historia, tus necesidades y tus intenciones: una al mes, o 12 en el año con el plan anual.
+                  <strong>Pasa a Premium</strong> y recibe además 3 meditaciones al año diseñadas para tu historia, tus necesidades y tus intenciones, con el sonido real de los cuencos de Hellen.
                 </p>
                 <div className={m.row}>
-                  <a className={`${buttons.primary} ${buttons.small}`} href={checkoutHref(PLANS.premium_monthly, "/#planes")}>
-                    Premium mensual · {formatUsd(PLANS.premium_monthly.priceUsd)} USD
-                  </a>
-                  <a className={`${buttons.outline} ${buttons.small}`} href={checkoutHref(PLANS.premium_yearly, "/#planes")}>
+                  <a className={`${buttons.primary} ${buttons.small}`} href={checkoutHref(PLANS.premium_yearly, "/#planes")}>
                     Premium anual · {formatUsd(PLANS.premium_yearly.priceUsd)} USD
                   </a>
                 </div>

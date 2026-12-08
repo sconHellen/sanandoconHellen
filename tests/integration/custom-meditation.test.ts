@@ -24,17 +24,18 @@ let client: ReturnType<typeof postgres>;
 let db: Db;
 
 SERVICES.custom_meditation.hotmart.sandbox = { productId: "7770001", planId: "", offerCode: "", checkoutUrl: "" };
+SERVICES.custom_pack.hotmart.sandbox = { productId: "7770002", planId: "", offerCode: "", checkoutUrl: "" };
 
 const approvedOrders: string[] = [];
 const hook = async (_users: string[], orders: string[] = []) => {
   approvedOrders.push(...orders);
 };
 
-const purchase = (event: string, id: string, email = "compradora@prueba.test", transaction = "HP-CUSTOM-1") => {
+const purchase = (event: string, id: string, email = "compradora@prueba.test", transaction = "HP-CUSTOM-1", productId = 7770001) => {
   const raw = structuredClone(fixture);
   raw.event = event;
   raw.id = id;
-  raw.data.product.id = 7770001;
+  raw.data.product.id = productId;
   raw.data.purchase.offer.code = "sin-codigo";
   raw.data.purchase.transaction = transaction;
   raw.data.buyer.email = email;
@@ -166,15 +167,14 @@ test("Premium monthly: one per month, not carried over; Basic gets none", { skip
   assert.equal((await memberPremiumBriefs(db, p.userId)).length, 2);
 });
 
-test("Premium yearly: counter of 12, 15 days between requests; late payment waits", { skip: !url }, async () => {
+test("Premium yearly: counter of 3, 15 days between requests; late payment waits", { skip: !url }, async () => {
   const start = new Date("2026-01-15T08:00:00Z");
   const y = await subscriber("premium-anual@prueba.test", "premium", "yearly", start);
   assert.ok((await submitPremiumBrief(db, brief(y.userId), new Date("2026-01-20T00:00:00Z"))).ok);
   assert.deepEqual(await submitPremiumBrief(db, brief(y.userId), new Date("2026-01-30T00:00:00Z")), { ok: false, reason: "already_sent" }, "only 10 days later");
   assert.ok((await submitPremiumBrief(db, brief(y.userId), new Date("2026-02-04T00:00:00Z"))).ok, "15 days later");
-  assert.ok((await submitPremiumBrief(db, brief(y.userId), new Date("2026-02-19T00:00:00Z"))).ok);
-  const state = await premiumCustomState(db, y.userId, new Date("2026-02-20T00:00:00Z"));
-  assert.equal(state?.allowance.yearly?.left, 9);
+  const state = await premiumCustomState(db, y.userId, new Date("2026-02-10T00:00:00Z"));
+  assert.equal(state?.allowance.yearly?.left, 1);
   assert.equal(state?.allowance.canRequest, false);
 
   await db.update(schema.subscriptions).set({ status: "past_due", graceUntil: new Date("2026-03-30T00:00:00Z") }).where(eq(schema.subscriptions.id, y.subscriptionId));
@@ -226,4 +226,37 @@ test("monthly email: once per cycle, only when the month's meditation is open", 
 
   await sendCustomMonthOpen(db, send, "https://ejemplo.test", new Date("2026-12-03T10:00:00Z"));
   assert.equal(mine().length, 2, "the next month opens a new one");
+});
+
+test("pack of 3: three briefs within a year of the purchase, then closed", { skip: !url }, async () => {
+  approvedOrders.length = 0;
+  assert.equal(await send(purchase("PURCHASE_APPROVED", "pk-1", "paquete@prueba.test", "HP-PACK-1", 7770002)), "processed");
+  const user = await userOf("paquete@prueba.test");
+  const [order] = await db.select().from(schema.orders).where(eq(schema.orders.userId, user.id));
+  assert.equal(order?.serviceKey, "custom_pack");
+  assert.deepEqual(approvedOrders, [order!.id], "the buyer gets the sign-in email");
+  assert.equal(await hasCustomOrder(db, user.id), true);
+
+  const bought = order!.createdAt;
+  const at = (days: number) => new Date(bought.getTime() + days * 86_400_000);
+  const open = async (now: Date) => (await memberCustomOrders(db, user.id, now)).filter((o) => !o.brief);
+  assert.equal((await open(at(1)))[0]?.pack?.left, 3);
+
+  for (const d of [1, 2, 3]) assert.ok((await submitBrief(db, { userId: user.id, orderId: order!.id, callName: "Sol", intention: `Pedido ${d}`, moderation: allow }, at(d))).ok);
+  assert.deepEqual(await submitBrief(db, { userId: user.id, orderId: order!.id, callName: "Sol", intention: "Cuarta", moderation: allow }, at(4)), { ok: false, reason: "already_sent" });
+  const mine = await memberCustomOrders(db, user.id, at(5));
+  assert.equal(mine.filter((o) => o.brief).length, 3);
+  assert.equal(mine.filter((o) => !o.brief).length, 0, "nothing left to ask for");
+  const slots = await db.select({ slot: schema.customMeditations.orderSlot }).from(schema.customMeditations).where(eq(schema.customMeditations.orderId, order!.id));
+  assert.deepEqual(slots.map((r) => r.slot).sort(), [1, 2, 3]);
+  assert.equal((await adminCustomList(db)).filter((r) => r.userId === user.id).length, 3, "Hellen sees each one");
+});
+
+test("pack of 3: what is not asked for within the year expires", { skip: !url }, async () => {
+  await send(purchase("PURCHASE_APPROVED", "pk-2", "paquete2@prueba.test", "HP-PACK-2", 7770002));
+  const user = await userOf("paquete2@prueba.test");
+  const [order] = await db.select().from(schema.orders).where(eq(schema.orders.userId, user.id));
+  const later = new Date(order!.createdAt.getTime() + 370 * 86_400_000);
+  assert.equal((await memberCustomOrders(db, user.id, later)).length, 0);
+  assert.deepEqual(await submitBrief(db, { userId: user.id, orderId: order!.id, callName: "Sol", intention: "Tarde", moderation: allow }, later), { ok: false, reason: "expired" });
 });

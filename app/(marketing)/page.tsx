@@ -112,11 +112,8 @@ export default async function HomePage() {
       </section>
 
       {/* 05 · Planes */}
-      <section id="planes" className={styles.bandSoft} aria-labelledby="planes-titulo">
-        <div className={`container ${styles.narrow}`}>
-          <SectionHead eyebrow="Planes" id="planes-titulo" title="Elige cómo quieres acompañarte" text="Todas las meditaciones, respiraciones y sonidos, con nuevas cada mes." />
-          <Plans />
-        </div>
+      <section id="planes" className={styles.plans} aria-labelledby="planes-titulo">
+        <Plans intro />
       </section>
 
       {/* 06 · Tienda de experiencias (only when something is for sale, config/store.ts) */}

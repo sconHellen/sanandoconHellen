@@ -1,42 +1,76 @@
 /**
  * Personalised meditation (brief §7.1, decision of 2026-12-07): the buyer tells Hellen what to
  * work on, Hellen uploads the audio from the admin panel and it appears in "Mi espacio".
- * One row in custom_meditations per approved shop order, or per monthly cycle of a Premium
+ * One row in custom_meditations per meditation of an approved shop order (one, or three for a
+ * pack), or per monthly cycle of a Premium
  * subscription (see allowance.ts), created when the brief is sent.
  */
-import { and, desc, eq, isNotNull, isNull, ne, or, sql } from "drizzle-orm";
+import { and, desc, eq, inArray, isNotNull, isNull, ne, or, sql } from "drizzle-orm";
 import * as schema from "../../db/schema.ts";
 import type { Db } from "../../db/types.ts";
 import type { ModerationResult } from "../moderation/index.ts";
 import type { Answers } from "./form.ts";
 import { currentPlan } from "../members/plan.ts";
-import { premiumAllowance, type PremiumAllowance } from "./allowance.ts";
+import { CUSTOM_MEDITATION } from "../../config/custom-meditation.ts";
+import { addMonths, premiumAllowance, type PremiumAllowance } from "./allowance.ts";
 import { dueDate } from "./validate.ts";
 
 const { auditLog, customMeditations, orders, subscriptions, users } = schema;
-const SERVICE = "custom_meditation";
+/** Shop services that give personalised meditations: one alone, or a pack (config/custom-meditation.ts). */
+const SERVICES = ["custom_meditation", "custom_pack"] as const;
+const isCustomService = inArray(orders.serviceKey, [...SERVICES]);
+
+/** How many meditations an order gives, and until when they can be asked for (null: no limit). */
+export function orderAllowance(serviceKey: string, boughtAt: Date): { size: number; expiresAt: Date | null } {
+  if (serviceKey !== "custom_pack") return { size: 1, expiresAt: null };
+  return { size: CUSTOM_MEDITATION.packSize, expiresAt: addMonths(boughtAt, CUSTOM_MEDITATION.packValidMonths) };
+}
 
 export interface MemberCustomOrder {
+  /** Stable key for the list (one per meditation, plus one per order with meditations left). */
+  key: string;
   orderId: string;
   boughtAt: Date;
+  /** Pack only: what is left and until when. */
+  pack: { size: number; left: number; expiresAt: Date } | null;
+  /** null: a meditation of this order still to ask for (the form's slot is the order id). */
   brief: { id: string; callName: string; intention: string; briefAt: Date; dueAt: Date; deliveredAt: Date | null; crisis: boolean } | null;
 }
 
-/** Approved personalised-meditation orders of a member, newest first. */
-export async function memberCustomOrders(db: Db, userId: string): Promise<MemberCustomOrder[]> {
+/**
+ * Approved personalised-meditation orders of a member, newest first: every meditation already
+ * asked for, and an open entry while the order has some left (a pack, until it expires).
+ */
+export async function memberCustomOrders(db: Db, userId: string, now: Date = new Date()): Promise<MemberCustomOrder[]> {
   const rows = await db
     .select({ order: orders, brief: customMeditations })
     .from(orders)
     .leftJoin(customMeditations, eq(customMeditations.orderId, orders.id))
-    .where(and(eq(orders.userId, userId), eq(orders.serviceKey, SERVICE), eq(orders.status, "approved")))
-    .orderBy(desc(orders.createdAt));
-  return rows.map(({ order, brief }) => ({
-    orderId: order.id,
-    boughtAt: order.createdAt,
-    brief: brief
-      ? { id: brief.id, callName: brief.callName, intention: brief.intention, briefAt: brief.briefAt, dueAt: brief.dueAt, deliveredAt: brief.deliveredAt, crisis: brief.crisis }
-      : null,
-  }));
+    .where(and(eq(orders.userId, userId), isCustomService, eq(orders.status, "approved")))
+    .orderBy(desc(orders.createdAt), desc(customMeditations.briefAt));
+  const byOrder = new Map<string, { order: typeof orders.$inferSelect; briefs: (typeof customMeditations.$inferSelect)[] }>();
+  for (const { order, brief } of rows) {
+    const entry = byOrder.get(order.id) ?? { order, briefs: [] };
+    if (brief) entry.briefs.push(brief);
+    byOrder.set(order.id, entry);
+  }
+  const out: MemberCustomOrder[] = [];
+  for (const { order, briefs } of byOrder.values()) {
+    const { size, expiresAt } = orderAllowance(order.serviceKey, order.createdAt);
+    const left = Math.max(0, size - briefs.length);
+    const pack = expiresAt ? { size, left, expiresAt } : null;
+    if (left > 0 && (!expiresAt || now < expiresAt)) out.push({ key: `${order.id}:open`, orderId: order.id, boughtAt: order.createdAt, pack, brief: null });
+    for (const b of briefs) {
+      out.push({
+        key: b.id,
+        orderId: order.id,
+        boughtAt: order.createdAt,
+        pack,
+        brief: { id: b.id, callName: b.callName, intention: b.intention, briefAt: b.briefAt, dueAt: b.dueAt, deliveredAt: b.deliveredAt, crisis: b.crisis },
+      });
+    }
+  }
+  return out;
 }
 
 /**
@@ -47,7 +81,7 @@ export async function hasCustomOrder(db: Db, userId: string): Promise<boolean> {
   const rows = await db
     .select({ id: orders.id })
     .from(orders)
-    .where(and(eq(orders.userId, userId), eq(orders.serviceKey, SERVICE), eq(orders.status, "approved")))
+    .where(and(eq(orders.userId, userId), isCustomService, eq(orders.status, "approved")))
     .limit(1);
   if (rows.length) return true;
   const premium = await db
@@ -148,9 +182,12 @@ export async function submitPremiumBrief(
   });
 }
 
-export type SubmitResult = { ok: true; id: string; crisis: boolean } | { ok: false; reason: "not_found" | "already_sent" };
+export type SubmitResult = { ok: true; id: string; crisis: boolean } | { ok: false; reason: "not_found" | "already_sent" | "expired" };
 
-/** Saves what the buyer wants to work on. Only for their own approved order, only once. */
+/**
+ * Saves what the buyer wants to work on. Only for their own approved order, once per meditation
+ * it gives (one, or three for a pack within its year). The unique (order, slot) index stops doubles.
+ */
 export async function submitBrief(
   db: Db,
   input: { userId: string; orderId: string; callName: string; intention: string; answers?: Answers; moderation: ModerationResult },
@@ -158,16 +195,21 @@ export async function submitBrief(
 ): Promise<SubmitResult> {
   return db.transaction(async (tx) => {
     const order = await tx
-      .select({ id: orders.id })
+      .select({ id: orders.id, serviceKey: orders.serviceKey, createdAt: orders.createdAt })
       .from(orders)
-      .where(and(eq(orders.id, input.orderId), eq(orders.userId, input.userId), eq(orders.serviceKey, SERVICE), eq(orders.status, "approved")))
+      .where(and(eq(orders.id, input.orderId), eq(orders.userId, input.userId), isCustomService, eq(orders.status, "approved")))
       .limit(1);
     if (!order[0]) return { ok: false, reason: "not_found" } as const;
+    const { size, expiresAt } = orderAllowance(order[0].serviceKey, order[0].createdAt);
+    const used = (await tx.select({ n: sql<number>`count(*)::int` }).from(customMeditations).where(eq(customMeditations.orderId, input.orderId)))[0]?.n ?? 0;
+    if (used >= size) return { ok: false, reason: "already_sent" } as const;
+    if (expiresAt && now >= expiresAt) return { ok: false, reason: "expired" } as const;
     const crisis = input.moderation.verdict === "flag_crisis";
     const inserted = await tx
       .insert(customMeditations)
       .values({
         orderId: input.orderId,
+        orderSlot: used + 1,
         userId: input.userId,
         callName: input.callName,
         intention: input.intention,
@@ -177,7 +219,7 @@ export async function submitBrief(
         briefAt: now,
         dueAt: dueDate(now),
       })
-      .onConflictDoNothing({ target: customMeditations.orderId })
+      .onConflictDoNothing({ target: [customMeditations.orderId, customMeditations.orderSlot] })
       .returning({ id: customMeditations.id });
     if (!inserted[0]) return { ok: false, reason: "already_sent" } as const;
     await tx.insert(auditLog).values({
@@ -220,7 +262,7 @@ export async function adminCustomList(db: Db): Promise<AdminCustomRow[]> {
       .from(orders)
       .innerJoin(users, eq(users.id, orders.userId))
       .leftJoin(customMeditations, eq(customMeditations.orderId, orders.id))
-      .where(eq(orders.serviceKey, SERVICE))
+      .where(isCustomService)
       .orderBy(desc(orders.createdAt))
       .limit(200),
     db
@@ -232,7 +274,7 @@ export async function adminCustomList(db: Db): Promise<AdminCustomRow[]> {
       .limit(200),
   ]);
   const rows: AdminCustomRow[] = [
-    ...shop.map((r) => ({ key: `o:${r.order.id}`, source: "order" as const, payOk: r.order.status === "approved", payStatus: r.order.status, boughtAt: r.order.createdAt, email: r.email, name: r.name, userId: r.order.userId, brief: r.brief })),
+    ...shop.map((r) => ({ key: `o:${r.order.id}:${r.brief?.id ?? ""}`, source: "order" as const, payOk: r.order.status === "approved", payStatus: r.order.status, boughtAt: r.order.createdAt, email: r.email, name: r.name, userId: r.order.userId, brief: r.brief })),
     ...premium.map((r) => ({ key: `p:${r.brief.id}`, source: "premium" as const, payOk: r.subStatus !== "revoked", payStatus: r.subStatus, boughtAt: r.brief.briefAt, email: r.email, name: r.name, userId: r.brief.userId, brief: r.brief })),
   ];
   return rows.sort((x, y) => rank(x) - rank(y) || (x.brief?.dueAt.getTime() ?? Infinity) - (y.brief?.dueAt.getTime() ?? Infinity) || y.boughtAt.getTime() - x.boughtAt.getTime());

@@ -29,11 +29,12 @@ test.describe("landing", () => {
     // Removed at Hellen's request (2026-12-08).
     await expect(page.locator("#plataforma")).toHaveCount(0);
     // Premium = Basic + personalised meditation (extras wait for Hellen).
-    // Plans as Hellen proposed (2026-12-08); Telegram extras wait for the group link.
-    await expect(page.locator("#planes article").first().getByRole("heading", { name: "Bienestar" })).toBeVisible();
-    await expect(page.locator("#planes").getByText("Todo lo incluido en Bienestar, más:")).toBeVisible();
-    await expect(page.locator("#planes").getByText("12 meditaciones personalizadas con el plan anual")).toBeVisible();
-    await expect(page.locator("#planes").getByText("Círculo de Bienestar exclusivo en Telegram")).toHaveCount(LANDING.premiumExtras || TELEGRAM_CIRCLE_URL ? 1 : 0);
+    // Plans as Hellen proposed (second proposal, 2026-12-08); Telegram perks wait for the group link.
+    const planNames = page.locator("#planes article h3");
+    await expect(planNames).toHaveText(["Mensual", "Anual Bienestar", "Anual Premium"]);
+    await expect(page.locator("#planes").getByText("Todo lo del plan Bienestar")).toBeVisible();
+    await expect(page.locator("#planes").getByText("3 meditaciones personalizadas al año")).toBeVisible();
+    await expect(page.locator("#planes").getByText("Grupo privado de Telegram con novedades")).toHaveCount(LANDING.premiumExtras || TELEGRAM_CIRCLE_URL ? 2 : 0);
   });
 
   test("testimonials carousel and social links", async ({ page }) => {
@@ -94,25 +95,32 @@ test.describe("landing", () => {
     await context.close();
   });
 
-  test("plans switch between yearly and monthly prices", async ({ page }) => {
+  test("plans: three plans, the personalised meditation and the pack of 3", async ({ page }) => {
     await page.goto("/#planes");
-    const basic = page.locator("#planes article").first();
-    const premium = page.locator("#planes article").nth(1);
-    const visible = (card: typeof basic, text: string) => card.getByText(text, { exact: true });
+    const plans = page.locator("#planes");
+    const card = (name: string) => plans.locator("article").filter({ has: page.getByRole("heading", { name, exact: true }) });
+    await expect(card("Mensual").getByText("7,90", { exact: true })).toBeVisible();
+    await expect(card("Anual Bienestar").getByText("Equivale a 4,08 USD al mes")).toBeVisible();
+    await expect(card("Anual Premium").getByText("99", { exact: true })).toBeVisible();
+    await expect(card("Anual Premium").getByText("Equivale a 8,25 USD al mes")).toBeVisible();
+    await expect(card("Anual Premium").getByText("El más completo")).toBeVisible();
 
-    await expect(visible(basic, "4,08")).toBeVisible();
-    await expect(basic.getByText("49 USD facturados al año · ahorras 48 %")).toBeVisible();
-    await expect(premium.getByText("149 USD facturados al año · ahorras 16 %")).toBeVisible();
-
-    await page.getByText("Pago mensual").click();
-    await expect(visible(basic, "7,90")).toBeVisible();
-    await expect(visible(premium, "14,90")).toBeVisible();
-    await expect(visible(basic, "4,08")).toBeHidden();
-
-    // Keyboard: arrow keys move between the native radios.
-    await page.getByLabel("Pago mensual").focus();
-    await page.keyboard.press("ArrowRight");
-    await expect(visible(premium, "12,42")).toBeVisible();
+    await expect(plans.getByRole("heading", { name: "Una meditación creada para ti, con cuencos de verdad" })).toBeVisible();
+    await expect(card("1 meditación personalizada").getByText("25", { exact: true })).toBeVisible();
+    const pack = card("Paquete de 3 meditaciones");
+    await expect(pack.getByText("65", { exact: true })).toBeVisible();
+    await expect(pack.getByText("Ahorras 10 USD")).toBeVisible();
+    // Each button goes to its Hotmart checkout (config/plans.ts); until it exists a plan links to
+    // #planes and a one-off product says "Muy pronto".
+    for (const [name, label] of [["Mensual", "Empezar mensual"], ["Anual Bienestar", "Quiero Bienestar"], ["Anual Premium", "Quiero el Premium"]] as const) {
+      await expect(card(name).getByRole("link", { name: label })).toHaveAttribute("href", /^(https:\/\/pay\.hotmart\.com\/|#planes$)/);
+    }
+    for (const [name, label] of [["1 meditación personalizada", "Quiero mi meditación"], ["Paquete de 3 meditaciones", "Quiero el paquete"]] as const) {
+      const link = card(name).getByRole("link", { name: label });
+      if (await link.count()) await expect(link).toHaveAttribute("href", /^https:\/\/pay\.hotmart\.com\//);
+      else await expect(card(name).getByText("Muy pronto")).toBeVisible();
+    }
+    await expect(plans.locator("ol li")).toHaveCount(4);
   });
 
   test("structured data is valid JSON with the required types", async ({ page }) => {
@@ -122,7 +130,7 @@ test.describe("landing", () => {
     const types = data["@graph"].map((n: { "@type": string }) => n["@type"]);
     expect(types).toEqual(["Organization", "Person", "Product", ...(LANDING.faq ? ["FAQPage"] : [])]);
     const offers = data["@graph"][2].offers.map((o: { price: string }) => o.price);
-    expect(offers).toEqual(["7.90", "49.00", "14.90", "149.00"]);
+    expect(offers).toEqual(["7.90", "49.00", "99.00"]);
   });
 
   test("SEO basics: meta, canonical, OG, sitemap, robots", async ({ page, request }) => {

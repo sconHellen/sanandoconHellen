@@ -45,20 +45,20 @@ test("Premium yearly: open from day one, then 15 days after each request", () =>
   const b = premiumAllowance({ period: "yearly", startedAt }, [{ cycleStart: a.cycleStart, briefAt: asked }], d("2026-03-20T00:00:00Z"));
   assert.equal(b.canRequest, false);
   assert.equal(iso(b.nextCycle), iso(days(asked, 15)));
-  assert.equal(b.yearly?.left, 11);
+  assert.equal(b.yearly?.left, 2);
   const c = premiumAllowance({ period: "yearly", startedAt }, [{ cycleStart: a.cycleStart, briefAt: asked }], days(asked, 15));
   assert.equal(c.canRequest, true);
   assert.equal(iso(c.cycleStart), iso(days(asked, 15)), "two clicks at once share this key");
 });
 
-test("Premium yearly: 12 per year, then it waits for the renewal", () => {
-  const used = Array.from({ length: 12 }, (_, k) => at(days(startedAt, k * 15)));
+test("Premium yearly: 3 per year, then it waits for the renewal", () => {
+  const used = Array.from({ length: 3 }, (_, k) => at(days(startedAt, k * 15)));
   const full = premiumAllowance({ period: "yearly", startedAt }, used, d("2026-12-01T00:00:00Z"));
   assert.equal(full.yearly?.left, 0);
   assert.equal(full.canRequest, false);
   assert.equal(iso(full.nextCycle), "2027-03-10T09:00:00.000Z");
   const renewed = premiumAllowance({ period: "yearly", startedAt }, used, d("2027-03-11T00:00:00Z"));
   assert.equal(renewed.yearly?.used, 0);
-  assert.equal(renewed.yearly?.left, 12);
+  assert.equal(renewed.yearly?.left, 3);
   assert.equal(renewed.canRequest, true);
 });

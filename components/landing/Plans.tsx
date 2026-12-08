@@ -1,118 +1,193 @@
-import { PLAN_DISPLAY, PLANS, checkoutHref, formatUsd, monthlyEquivalent, type Plan } from "@/config/plans";
-import buttons from "@/components/Button.module.css";
+import { PLANS, SERVICES, checkoutHref, formatUsd, monthlyEquivalent, type Plan } from "@/config/plans";
+import { CUSTOM_MEDITATION } from "@/config/custom-meditation";
 import { TELEGRAM_CIRCLE_URL } from "@/config/contact";
 import { LANDING } from "@/config/landing";
+import { PREMIUM_PER_YEAR } from "@/lib/custom-meditation/allowance";
 import styles from "./Plans.module.css";
 
-const FEATURES = {
-  basic: ["Meditaciones ilimitadas", "Respiraciones guiadas", "Nuevas meditaciones y respiraciones cada mes"],
-  premium: [
-    "12 meditaciones personalizadas con el plan anual",
-    "Personalización desde el primer mes, adaptada a tus necesidades e intenciones",
-    "Acceso a nuevos programas desarrollados durante el año",
-    // Wait for the Telegram group link (config/contact.ts).
-    ...(LANDING.premiumExtras || TELEGRAM_CIRCLE_URL ? ["Círculo de Bienestar exclusivo en Telegram", "Tips semanales de bienestar, reflexiones y novedades"] : []),
-  ],
-};
+/**
+ * Plans and personalised meditations on a night sky (Hellen's second proposal, 2026-12-08).
+ * Prices and Hotmart links come from config/plans.ts. A plan without its checkout yet (sandbox)
+ * links back to #planes, as before; a one-off product without one shows "Muy pronto".
+ */
 
-// Hotmart checkout for the current environment (config/plans.ts); "#planes" until it exists.
-const href = (plan: Plan) => checkoutHref(plan, "#planes");
+// The Telegram group perks wait for its link (config/contact.ts, config/landing.ts).
+const telegram = LANDING.premiumExtras || Boolean(TELEGRAM_CIRCLE_URL);
+const BASE = ["Todas las meditaciones y respiraciones", "Las nuevas que se sumen cada mes", "Escúchalas cuando quieras, 24/7"];
+const YEARLY = [...(telegram ? ["Grupo privado de Telegram con novedades", "Tips de bienestar cada quince días"] : []), "Contenido exclusivo para miembros"];
 
-/** Yearly saving against twelve monthly payments, e.g. Bienestar: 12 × 7,90 − 49 = 45,80. */
-export const yearlySaving = (monthly: Plan, yearly: Plan) => Math.round((monthly.priceUsd * 12 - yearly.priceUsd) * 100) / 100;
+interface Card {
+  plan: Plan;
+  name: string;
+  tag: string;
+  per: string;
+  note: string;
+  /** Items in gold are what makes the plan special. */
+  items: { t: string; gold?: boolean }[];
+  cta: string;
+  best?: boolean;
+}
 
-/** The same saving in percent, rounded down (Bienestar: 48 %). */
-export const yearlySavingPercent = (monthly: Plan, yearly: Plan) => Math.floor((yearlySaving(monthly, yearly) / (monthly.priceUsd * 12)) * 100);
+const CARDS: Card[] = [
+  { plan: PLANS.basic_monthly, name: "Mensual", tag: "Para empezar y probar", per: "USD / mes", note: "Cancela cuando quieras", items: BASE.map((t) => ({ t })), cta: "Empezar mensual" },
+  {
+    plan: PLANS.basic_yearly,
+    name: "Anual Bienestar",
+    tag: "Tu práctica, todo el año",
+    per: "USD / año",
+    note: `Equivale a ${formatUsd(monthlyEquivalent(PLANS.basic_yearly.priceUsd))} USD al mes`,
+    items: [...BASE, ...YEARLY].map((t) => ({ t })),
+    cta: "Quiero Bienestar",
+  },
+  {
+    plan: PLANS.premium_yearly,
+    name: "Anual Premium",
+    tag: "Una experiencia hecha para ti",
+    per: "USD / año",
+    note: `Equivale a ${formatUsd(monthlyEquivalent(PLANS.premium_yearly.priceUsd))} USD al mes`,
+    items: [
+      { t: "Todo lo del plan Bienestar" },
+      { t: `${PREMIUM_PER_YEAR} meditaciones personalizadas al año`, gold: true },
+      { t: "Con sonido real de cuencos tibetanos traídos de Nepal", gold: true },
+      ...YEARLY.map((t) => ({ t })),
+    ],
+    cta: "Quiero el Premium",
+    best: true,
+  },
+];
 
-/** Transparent billing (PDF, page 6): what you pay, how often, the saving and the monthly price. */
-function Price({ plan, monthly, period }: { plan: Plan; monthly: Plan; period: "monthly" | "yearly" }) {
-  if (period === "yearly") {
-    return (
-      <div className={styles.yearly}>
-        <p className={styles.price}>
-          <span className={styles.amount}>{formatUsd(monthlyEquivalent(plan.priceUsd))}</span>
-          <span>USD al mes</span>
-        </p>
-        <p className={styles.note}>
-          {formatUsd(plan.priceUsd)} USD facturados al año · ahorras {yearlySavingPercent(monthly, plan)} %
-        </p>
-        <p className={styles.note}>
-          <strong>Mensual: {formatUsd(monthly.priceUsd)} USD</strong>
-        </p>
-      </div>
-    );
-  }
+const STEPS = [
+  "Hellen lee lo que compartiste en tu formulario",
+  "Escribe y revisa tu meditación",
+  "Graba los cuencos y prepara el audio",
+  `Te la envía en audio MP3 a tu correo, en un máximo de ${CUSTOM_MEDITATION.dueDays} días`,
+];
+
+function Check() {
   return (
-    <div className={styles.monthly}>
-      <p className={styles.price}>
-        <span className={styles.amount}>{formatUsd(plan.priceUsd)}</span>
-        <span>USD al mes</span>
-      </p>
-      <p className={styles.note}>Se cobra cada mes · cancela cuando quieras</p>
-    </div>
+    <svg className={styles.check} width="18" height="18" viewBox="0 0 24 24" fill="none" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M5 12l5 5L20 7" />
+    </svg>
   );
 }
 
-/**
- * Monthly / yearly switch built with native radio buttons and CSS :has() — no JavaScript,
- * keyboard accessible, and the server renders both price sets.
- */
-export function Plans() {
+/** Link to Hotmart, or a disabled "Muy pronto" while the checkout does not exist yet. */
+function Buy({ href, label, solid }: { href: string; label: string; solid?: boolean }) {
+  const cls = `${styles.btn} ${solid ? styles.btnSolid : ""}`;
+  return href ? (
+    <a className={cls} href={href}>
+      {label}
+    </a>
+  ) : (
+    <span className={`${cls} ${styles.soon}`} aria-disabled="true">
+      Muy pronto
+    </span>
+  );
+}
+
+/** `intro`: the section's own title (landing). Mi espacio shows the plans under its "Mi plan" heading. */
+export function Plans({ intro = false }: { intro?: boolean }) {
+  const one = SERVICES.custom_meditation.priceUsd ?? 0;
+  const pack = SERVICES.custom_pack.priceUsd ?? 0;
+  const saving = one * CUSTOM_MEDITATION.packSize - pack;
   return (
-    <div className={styles.plans}>
-      <fieldset className={styles.switch}>
-        <legend className="visually-hidden">Forma de pago</legend>
-        <input type="radio" name="periodo" id="periodo-mensual" value="monthly" />
-        <label htmlFor="periodo-mensual">Pago mensual</label>
-        <input type="radio" name="periodo" id="periodo-anual" value="yearly" defaultChecked />
-        <label htmlFor="periodo-anual">Pago anual</label>
-      </fieldset>
-
-      <div className={styles.grid}>
-        <article className={styles.card}>
-          <h3 className={styles.name}>{PLAN_DISPLAY.basic.name}</h3>
-          <p className={styles.tagline}>{PLAN_DISPLAY.basic.tagline}</p>
-          <Price plan={PLANS.basic_monthly} monthly={PLANS.basic_monthly} period="monthly" />
-          <Price plan={PLANS.basic_yearly} monthly={PLANS.basic_monthly} period="yearly" />
-          <ul className={styles.features}>
-            {FEATURES.basic.map((f) => (
-              <li key={f}>{f}</li>
-            ))}
-          </ul>
-          <a className={`${buttons.outline} ${styles.cta} ${styles.monthly}`} href={href(PLANS.basic_monthly)}>
-            Quiero {PLAN_DISPLAY.basic.name}
-          </a>
-          <a className={`${buttons.outline} ${styles.cta} ${styles.yearly}`} href={href(PLANS.basic_yearly)}>
-            Quiero {PLAN_DISPLAY.basic.name}
-          </a>
-        </article>
-
-        <article className={`${styles.card} ${styles.featured}`}>
+    <div className={styles.sky}>
+      <div className={styles.inner}>
+        {intro ? (
           <div className={styles.head}>
-            <h3 className={styles.name}>{PLAN_DISPLAY.premium.name}</h3>
-            <span className={styles.badge}>Más completo</span>
+            <span className={styles.eyebrow}>Planes</span>
+            <h2 id="planes-titulo">Elige cómo quieres acompañarte</h2>
+            <p>Todas las meditaciones y respiraciones, en tu bolsillo, cuando las necesites.</p>
           </div>
-          <p className={styles.tagline}>{PLAN_DISPLAY.premium.tagline}</p>
-          <Price plan={PLANS.premium_monthly} monthly={PLANS.premium_monthly} period="monthly" />
-          <Price plan={PLANS.premium_yearly} monthly={PLANS.premium_monthly} period="yearly" />
-          <p className={styles.includes}>Todo lo incluido en {PLAN_DISPLAY.basic.name}, más:</p>
-          <ul className={styles.features}>
-            {FEATURES.premium.map((f) => (
-              <li key={f}>{f}</li>
-            ))}
-          </ul>
-          <a className={`${buttons.primary} ${styles.cta} ${styles.ctaFeatured} ${styles.monthly}`} href={href(PLANS.premium_monthly)}>
-            Quiero el Premium
-          </a>
-          <a className={`${buttons.primary} ${styles.cta} ${styles.ctaFeatured} ${styles.yearly}`} href={href(PLANS.premium_yearly)}>
-            Quiero el Premium
-          </a>
-        </article>
+        ) : null}
+
+        <div className={styles.grid}>
+          {CARDS.map((c) => (
+            <article key={c.name} className={`${styles.card} ${c.best ? styles.best : ""}`}>
+              {c.best ? <span className={styles.ribbon}>El más completo</span> : null}
+              <div className={styles.names}>
+                <h3 className={styles.name}>{c.name}</h3>
+                <span>{c.tag}</span>
+              </div>
+              <p className={styles.price}>
+                <span className={styles.amount}>{formatUsd(c.plan.priceUsd)}</span>
+                <span>{c.per}</span>
+              </p>
+              <span className={styles.note}>{c.note}</span>
+              <ul className={styles.items}>
+                {c.items.map((it) => (
+                  <li key={it.t} className={it.gold ? styles.gold : undefined}>
+                    <Check />
+                    <span>{it.t}</span>
+                  </li>
+                ))}
+              </ul>
+              <Buy href={checkoutHref(c.plan, "#planes")} label={c.cta} solid={c.best} />
+            </article>
+          ))}
+        </div>
+
+        <section className={styles.custom} aria-labelledby="solo-tu-meditacion">
+          <div className={styles.customHead}>
+            <span className={styles.orb} aria-hidden="true">
+              <svg width="40" height="40" viewBox="0 0 24 24" fill="none" strokeWidth="1.7" strokeLinecap="round">
+                <path d="M4 11h16a8 7 0 0 1-16 0zM9 20h6M12 18v2" />
+              </svg>
+            </span>
+            <div className={styles.customText}>
+              <span className={styles.eyebrow}>¿Solo quieres tu meditación?</span>
+              <h3 id="solo-tu-meditacion" className={styles.customTitle}>
+                Una meditación creada para ti, con cuencos de verdad
+              </h3>
+              <p>
+                No son sonidos genéricos de internet. Hellen, sonoterapeuta, toca y graba para ti sus cuencos tibetanos traídos de Nepal:
+                vibraciones que acompañan a tu cuerpo a soltar, descansar y volver a ti.
+              </p>
+            </div>
+          </div>
+
+          <div className={styles.offers}>
+            <article className={styles.offer}>
+              <h4 className={styles.offerName}>1 meditación personalizada</h4>
+              <p className={styles.price}>
+                <span className={`${styles.amount} ${styles.amountSm}`}>{formatUsd(one)}</span>
+                <span>USD · pago único</span>
+              </p>
+              <span className={styles.offerLine}>Para un momento especial de tu vida.</span>
+              <Buy href={checkoutHref(SERVICES.custom_meditation, "")} label="Quiero mi meditación" />
+            </article>
+            <article className={`${styles.offer} ${styles.offerBest}`}>
+              <div className={styles.offerTop}>
+                <h4 className={styles.offerName}>Paquete de {CUSTOM_MEDITATION.packSize} meditaciones</h4>
+                {saving > 0 ? <span className={styles.saving}>Ahorras {formatUsd(saving)} USD</span> : null}
+              </div>
+              <p className={styles.price}>
+                <span className={`${styles.amount} ${styles.amountSm}`}>{formatUsd(pack)}</span>
+                <span>USD · pago único</span>
+              </p>
+              <span className={styles.offerLine}>Para acompañar un proceso: pídelas cuando las necesites durante un año.</span>
+              <Buy href={checkoutHref(SERVICES.custom_pack, "")} label="Quiero el paquete" solid />
+            </article>
+          </div>
+
+          <div className={styles.how}>
+            <h4 className={styles.howTitle}>Cómo se crea tu meditación</h4>
+            <ol className={styles.steps}>
+              {STEPS.map((t, i) => (
+                <li key={t}>
+                  <span className={styles.stepN}>{i + 1}</span>
+                  <span>{t}</span>
+                </li>
+              ))}
+            </ol>
+          </div>
+        </section>
+
+        <p className={styles.footnote}>
+          Precios en dólares (USD); Hotmart te cobra en la moneda de tu país. Los planes se renuevan automáticamente y puedes cancelarlos
+          cuando quieras. 7 días de garantía.
+        </p>
       </div>
-      <p className={styles.footnote}>
-        Precios en dólares; Hotmart te cobra en la moneda de tu país. El plan se renueva solo al final de cada periodo y puedes
-        cancelarlo cuando quieras desde Hotmart: sigues con acceso hasta el final de lo que ya pagaste. 7 días de garantía.
-      </p>
     </div>
   );
 }

@@ -140,7 +140,7 @@ export async function applyEffects(tx: Tx, effects: Effect[], now: Date, eventRo
           .onConflictDoUpdate({ target: orders.hotmartTransaction, set: { status: fx.status, updatedAt: now } })
           .returning({ id: orders.id });
         // PURCHASE_APPROVED and PURCHASE_COMPLETE both arrive: email only on the first approval.
-        if (fx.serviceKey === "custom_meditation" && fx.status === "approved" && before[0]?.status !== "approved") ordersApproved.push(saved!.id);
+        if ((fx.serviceKey === "custom_meditation" || fx.serviceKey === "custom_pack") && fx.status === "approved" && before[0]?.status !== "approved") ordersApproved.push(saved!.id);
         break;
       }
       case "sessions.revoke": {

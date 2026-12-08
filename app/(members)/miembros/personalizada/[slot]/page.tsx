@@ -22,7 +22,7 @@ export default async function CustomFormPage({ params }: { params: Promise<{ slo
     const state = await premiumCustomState(db, member.userId, new Date());
     open = Boolean(state && !state.waitingPayment && state.allowance.canRequest);
   } else if (UUID.test(slot)) {
-    open = (await memberCustomOrders(db, member.userId)).some((o) => o.orderId === slot && !o.brief);
+    open = (await memberCustomOrders(db, member.userId, new Date())).some((o) => o.orderId === slot && !o.brief);
   }
   if (!open) redirect("/miembros#personalizada");
   return <CustomForm slot={slot} defaultName={member.name ?? ""} defaultEmail={member.email} />;
