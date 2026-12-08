@@ -121,6 +121,8 @@ export const customMeditations = pgTable("custom_meditations", {
   userId: uuid("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
   callName: text("call_name").notNull(),
   intention: text("intention").notNull(),
+  /** Every answer of the form (lib/custom-meditation/form.ts); null for requests made before it. */
+  answers: jsonb("answers"),
   /** Crisis language detected by lib/moderation: Hellen sees it first, marked as a priority. */
   crisis: boolean("crisis").notNull().default(false),
   moderation: jsonb("moderation"),

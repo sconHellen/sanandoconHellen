@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { SpaceView, type SpaceMeditation } from "@/components/spaces/SpaceView";
 import { MEDITATION_GROUP_LIST, MEDITATIONS, descriptionOf } from "@/content/meditations";
@@ -9,7 +8,8 @@ import { getViewerAccess } from "@/lib/media/viewer";
 import { progressFor } from "@/lib/members/catalog";
 import { syncedDb } from "@/lib/members/server";
 import { CALM_SOUNDS } from "@/lib/members/sounds";
-import styles from "../espacios.module.css";
+import { NightArea } from "@/components/members/NightArea";
+import { sceneUrl } from "@/lib/media/scenes";
 
 export function generateStaticParams() {
   return SPACES.map((s) => ({ slug: s.slug }));
@@ -57,21 +57,15 @@ export default async function SpacePage({ params, searchParams }: { params: Prom
   const [access, member] = await Promise.all([getViewerAccess(), getMember().catch(() => null)]);
   const hasPlan = access.breathing;
   const progress = member && hasPlan ? Object.fromEntries([...(await progressFor(await syncedDb(), member.userId))].filter(([, p]) => !p.completed).map(([k, p]) => [k, p.position])) : {};
-  const initialId = meditations.some((x) => x.id === wanted) ? wanted! : space.free;
+  // Scenes only for what this visitor may open (the scene route checks it again).
+  for (const x of meditations) if (hasPlan || x.free) x.scene = sceneUrl(x.id);
+  const initialId = meditations.some((x) => x.id === wanted) ? wanted! : (space.free ?? meditations[0]!.id);
 
   return (
-    <div className={`container ${styles.page}`}>
-      <nav aria-label="Ruta" className={styles.crumbs}>
-        <Link href="/#que-necesitas">¿Qué necesitas hoy?</Link> · {space.need}
-      </nav>
-      <header className={styles.intro}>
-        <span className="eyebrow">Espacio para meditar</span>
-        <h1>{space.need}</h1>
-        <p className="lead">
-          {space.line} {hasPlan ? "Todas abiertas con tu plan." : "Empieza con la meditación gratuita, sin registro."}
-        </p>
-      </header>
+    <NightArea>
       <SpaceView
+        title={space.need}
+        line={space.line}
         meditations={meditations}
         initialId={initialId}
         hasPlan={hasPlan}
@@ -80,7 +74,6 @@ export default async function SpacePage({ params, searchParams }: { params: Prom
         watermark={member ? member.name?.trim() || member.email : undefined}
         trackProgress={Boolean(member && hasPlan)}
       />
-      <p className={styles.note}>Las meditaciones acompañan tu bienestar, pero no sustituyen la atención médica o psicológica.</p>
-    </div>
+    </NightArea>
   );
 }

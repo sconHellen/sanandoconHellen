@@ -1,31 +1,62 @@
+/* Free trial on the landing: night colours, like the space it opens into. */
 .card {
   display: flex;
   flex-direction: column;
   gap: var(--space-5);
-  padding: clamp(24px, 4vw, 44px);
+  padding: clamp(16px, 3vw, 28px);
   border-radius: var(--radius-card-lg);
-  background: var(--tone-lavender);
+  background: #110d22;
+  color: #f4efe6;
 }
 
-.head {
+/* Mi espacio's layout pulls itself up and spans the members' width; here it fits the card. */
+.card > div {
+  width: 100%;
+  margin: 0;
+}
+
+.cover {
   display: flex;
   flex-direction: column;
-  gap: var(--space-2);
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-3);
+  min-height: clamp(260px, 40vw, 380px);
+  padding: var(--space-6);
+  border-radius: 20px;
+  text-align: center;
 }
 
-.head h3 {
-  font-size: var(--fs-h2-sm);
+.eyebrow {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: #ffd36e;
+}
+
+.cover h3 {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: clamp(30px, 4vw, 44px);
+  font-weight: 400;
+  line-height: 1.05;
+  color: #f4efe6;
 }
 
 .meta {
-  color: var(--text-muted);
+  margin: 0;
+  color: #d9d2e6;
 }
 
-.listen,
+.listen {
+  margin-top: var(--space-3);
+}
+
 .unlock {
-  align-self: flex-start;
+  align-self: center;
 }
 
 .loading {
-  color: var(--text-muted);
+  color: #d9d2e6;
 }

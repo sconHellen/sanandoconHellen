@@ -13,7 +13,9 @@ import { PLANS, SERVICES, checkoutHref, formatUsd } from "@/config/plans";
 import { STORE } from "@/config/store";
 import { BREATHINGS } from "@/content/breathing";
 import { FAQ } from "@/content/faq";
-import { MEDITATIONS, MEDITATION_GROUP_LIST } from "@/content/meditations";
+import { MEDITATIONS, MEDITATION_GROUP_LIST, descriptionOf } from "@/content/meditations";
+import { sceneUrl } from "@/lib/media/scenes";
+import { CALM_SOUNDS } from "@/lib/members/sounds";
 import { FREE_TRIAL_MEDITATION } from "@/content/spaces";
 import { landingStructuredData } from "@/content/structured-data";
 import { Testimonials } from "@/components/landing/Testimonials";
@@ -103,6 +105,9 @@ export default async function HomePage() {
         <SectionHead eyebrow="Prueba antes de comprar" id="gratis-titulo" title="Escucha la voz de Hellen" text="Sin tarjeta ni registro. Si te hace bien, con un plan se abre todo." />
         <FreeTrial
           meditation={{ id: trial.id, n: trial.n, group: trial.group, end: trial.end, a: trial.a, top: trial.top, bot: trial.bot, ch: trial.ch, ln: trial.ln, env: trial.env, sug: trial.sug, music: trial.music }}
+          scene={sceneUrl(trial.id)}
+          description={descriptionOf(trial)}
+          sounds={CALM_SOUNDS.map(({ id, name }) => ({ id, name, locked: id !== trial.sug }))}
         />
       </section>
 

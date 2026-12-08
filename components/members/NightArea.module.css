@@ -1,0 +1,21 @@
+/* The sky stays fixed while the page scrolls; clip-path keeps it inside this area. */
+.area {
+  position: relative;
+  isolation: isolate;
+  clip-path: inset(0);
+  background: #07061a;
+  color: var(--text);
+}
+
+.sky {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  width: 100vw;
+  height: 100vh;
+  pointer-events: none;
+}
+
+.main {
+  padding-block: 64px 96px;
+}

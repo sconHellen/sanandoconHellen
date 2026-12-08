@@ -429,7 +429,7 @@
   }
 }
 
-.spaceHead h2 {
+.spaceHead :is(h1, h2) {
   margin: 0;
   font-family: var(--font-serif);
   font-weight: 400;
@@ -438,7 +438,7 @@
   color: var(--ritual-linen);
 }
 
-.spaceHead h2 em {
+.spaceHead :is(h1, h2) em {
   font-style: normal;
   color: var(--sage);
   transition: color 1.2s;

@@ -260,6 +260,12 @@ export async function revokeCourtesyAction(formData: FormData) {
 
 // ------------------------------------------------------------ personalised meditation
 
+/** Email the person gave in Hellen's form (older requests have none). */
+const formEmailOf = (answers: unknown) => {
+  const v = answers && typeof answers === "object" ? (answers as Record<string, unknown>).correo : null;
+  return typeof v === "string" && EMAIL.test(v) ? v : null;
+};
+
 export type UploadTicket = { ok: true; url: string; key: string; contentType: string } | { ok: false; error: string };
 
 /** Step 1 of a delivery: checks the file and returns where the browser uploads it. */
@@ -290,7 +296,7 @@ export async function confirmCustomDelivery(id: string, key: string): Promise<{ 
   if (!(await deliver(db, id, key, admin.userId, now))) return { ok: false, error: "No se pudo guardar la entrega." };
   // A replacement of an already delivered file does not email again.
   if (!row.brief.deliveredAt) {
-    await sendCustomReady(db, sendEmail, SITE_URL, row.brief.userId).catch((e) => console.error(`[custom] ready email failed: ${e instanceof Error ? e.message : e}`));
+    await sendCustomReady(db, sendEmail, SITE_URL, row.brief.userId, formEmailOf(row.brief.answers)).catch((e) => console.error(`[custom] ready email failed: ${e instanceof Error ? e.message : e}`));
   }
   revalidatePath("/admin/personalizadas", "layout");
   return { ok: true };
