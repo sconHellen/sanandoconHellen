@@ -79,6 +79,22 @@ export function customOrderEmail(input: { name?: string | null; url: string; log
   return { subject, html, text };
 }
 
+/** Paid, but the form was not sent yet (one reminder, a few days after the purchase). */
+export function customFormReminderEmail(input: { name?: string | null; url: string; loginUrl: string; dueDays: number; pack: boolean }) {
+  const subject = "Hellen está esperando tu historia para crear tu meditación";
+  const hello = input.name ? `Hola, ${esc(input.name)}:` : "Hola:";
+  const what = input.pack ? "las meditaciones de tu paquete" : "tu meditación personalizada";
+  const html = layout(
+    subject,
+    `<p>${hello}</p><p>Hace unos días compraste ${what}, y Hellen todavía no ha recibido tu formulario. Sin él no puede empezar: necesita saber cómo llegas, qué quieres trabajar y cómo te gustaría sentirte.</p>
+<p>Te toma unos minutos:</p>${button(input.url, "Completar mi formulario")}
+<p>Tu meditación estará lista <strong>a más tardar ${input.dueDays} días</strong> después de que lo envíes.${input.pack ? " Puedes pedir cada meditación del paquete cuando la necesites, durante un año." : ""}</p>
+<p style="font-size:14px">El enlace sirve <strong>una sola vez</strong> y vence en <strong>${ACCESS.linkMinutes} minutos</strong>. Si venció, pide otro en <a href="${esc(input.loginUrl)}" style="color:#5B4880">${esc(input.loginUrl)}</a> con este mismo correo.</p>`,
+  );
+  const text = `${input.name ? `Hola, ${input.name}:` : "Hola:"}\n\nHace unos días compraste ${what}, y Hellen todavía no ha recibido tu formulario. Te toma unos minutos: ${input.url}\n\nTu meditación estará lista a más tardar ${input.dueDays} días después de que lo envíes.\n\nEl enlace sirve una sola vez y vence en ${ACCESS.linkMinutes} minutos. Si venció, pide otro en ${input.loginUrl}`;
+  return { subject, html, text };
+}
+
 /** Premium: the meditation of this month can be asked for (one email per monthly cycle). */
 export function customMonthOpenEmail(input: { name?: string | null; url: string; dueDays: number; yearlyLeft: number | null }) {
   const subject = input.yearlyLeft === null ? "Ya puedes pedir tu meditación personalizada de este mes" : "Ya puedes pedir tu próxima meditación personalizada";

@@ -3,12 +3,12 @@
  * "new device" notice. The sender is injected so the integration tests can capture messages
  * (routes pass lib/email/send.ts).
  */
-import { and, eq, inArray, isNull, sql } from "drizzle-orm";
+import { and, eq, gte, inArray, isNull, lte, sql } from "drizzle-orm";
 import * as schema from "../../db/schema.ts";
 import type { Db } from "../../db/types.ts";
 import type { EmailMessage } from "../email/send.ts";
 import { CUSTOM_MEDITATION } from "../../config/custom-meditation.ts";
-import { accessLinkEmail, customMonthOpenEmail, customOrderEmail, customReadyEmail, newDeviceEmail } from "../email/templates.ts";
+import { accessLinkEmail, customFormReminderEmail, customMonthOpenEmail, customOrderEmail, customReadyEmail, newDeviceEmail } from "../email/templates.ts";
 import { premiumCustomState } from "../custom-meditation/service.ts";
 import { createAccessLink, type LinkPurpose } from "./service.ts";
 
@@ -116,6 +116,49 @@ export async function sendCustomMonthOpen(db: Db, send: Sender, base: string, no
     } catch (e) {
       failed++;
       console.error(`[custom] month-open email failed: ${e instanceof Error ? e.message : e}`);
+    }
+  }
+  return { sent, failed };
+}
+
+const DAY = 86_400_000;
+
+/**
+ * One reminder to whoever bought a personalised meditation (or a pack) and has not sent any form
+ * after CUSTOM_MEDITATION.reminderDays, with a fresh sign-in link. Run daily by the cron; the
+ * audit log remembers which orders were reminded. Orders older than reminderMaxDays are skipped.
+ */
+export async function sendCustomFormReminders(db: Db, send: Sender, base: string, now: Date): Promise<{ sent: number; failed: number }> {
+  const { reminderDays, reminderMaxDays, dueDays } = CUSTOM_MEDITATION;
+  const due = await db
+    .select({ orderId: orders.id, userId: orders.userId, serviceKey: orders.serviceKey })
+    .from(orders)
+    .where(
+      and(
+        inArray(orders.serviceKey, ["custom_meditation", "custom_pack"]),
+        eq(orders.status, "approved"),
+        lte(orders.createdAt, new Date(now.getTime() - reminderDays * DAY)),
+        gte(orders.createdAt, new Date(now.getTime() - reminderMaxDays * DAY)),
+        sql`not exists (select 1 from ${schema.customMeditations} where ${schema.customMeditations.orderId} = ${orders.id})`,
+        sql`not exists (select 1 from ${auditLog} where ${auditLog.action} = 'custom_form_reminder_mailed' and ${auditLog.subjectId} = ${orders.id}::text)`,
+      ),
+    );
+  let sent = 0;
+  let failed = 0;
+  for (const o of due) {
+    const user = await userById(db, o.userId);
+    if (!user) continue;
+    try {
+      const token = await createAccessLink(db, o.userId, "welcome", now);
+      await send({
+        to: user.email,
+        ...customFormReminderEmail({ name: user.name, url: confirmUrl(base, token), loginUrl: `${base}/acceso/entrar`, dueDays, pack: o.serviceKey === "custom_pack" }),
+      });
+      await db.insert(auditLog).values({ actorUserId: o.userId, action: "custom_form_reminder_mailed", subjectType: "order", subjectId: o.orderId });
+      sent++;
+    } catch (e) {
+      failed++;
+      console.error(`[custom] form reminder failed for order ${o.orderId}: ${e instanceof Error ? e.message : e}`);
     }
   }
   return { sent, failed };
