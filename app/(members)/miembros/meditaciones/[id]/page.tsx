@@ -53,7 +53,7 @@ export default async function MeditationPage({ params }: { params: Promise<{ id:
         meditation={{ id: m.id, n: m.n, group: m.group, end: m.end, a: m.a, top: m.top, bot: m.bot, ch: m.ch, ln: m.ln, env: m.env, sug: m.sug, music: m.music }}
         sounds={CALM_SOUNDS.map(({ id, name }) => ({ id, name }))}
         startAt={p && !p.completed ? p.position : undefined}
-        watermark={member.email}
+        watermark={member.name?.trim() || member.email}
         trackProgress
         info={
           <>

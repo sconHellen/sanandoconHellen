@@ -82,6 +82,7 @@ export function MeditationPlayer({
   meditation: PlayerMeditation;
   sounds: PlayerSound[];
   startAt?: number;
+  /** The person's name (or email when no name is known), shown as a discreet watermark. */
   watermark?: string;
   trackProgress: boolean;
   /** Shown when the meditation ends (free samples: the way to the plans). */
@@ -279,12 +280,12 @@ export function MeditationPlayer({
     return () => clearInterval(id);
   }, [phase, bg, musicSrc, m.env, musicVol, save]);
 
-  // Rights notice: the first seconds of each playback, with the person's email (deterrent).
+  // Rights notice: one brief flash when playback starts, with the person's name (deterrent).
   useEffect(() => {
     if (!watermark || phase !== "playing" || rightsShown.current) return;
     rightsShown.current = true;
     setRights(true);
-    const id = setTimeout(() => setRights(false), 7_000);
+    const id = setTimeout(() => setRights(false), 1_000);
     return () => clearTimeout(id);
   }, [watermark, phase]);
 

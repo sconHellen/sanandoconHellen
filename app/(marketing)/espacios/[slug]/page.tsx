@@ -77,7 +77,7 @@ export default async function SpacePage({ params, searchParams }: { params: Prom
         hasPlan={hasPlan}
         sounds={CALM_SOUNDS.map(({ id, name }) => ({ id, name }))}
         progress={progress}
-        watermark={member?.email}
+        watermark={member ? member.name?.trim() || member.email : undefined}
         trackProgress={Boolean(member && hasPlan)}
       />
       <p className={styles.note}>Las meditaciones acompañan tu bienestar, pero no sustituyen la atención médica o psicológica.</p>
