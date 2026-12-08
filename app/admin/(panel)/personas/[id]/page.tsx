@@ -3,24 +3,30 @@ import { notFound } from "next/navigation";
 import buttons from "@/components/Button.module.css";
 import { getDb } from "@/db/client";
 import { ACTION_LABEL, DEVICE_STATUS_LABEL, fmtDate, label, ORDER_STATUS_LABEL, PLAN_LABEL, SERVICE_LABEL, SUB_STATUS_LABEL } from "@/lib/admin/format";
-import { isCourtesy, personDetail } from "@/lib/admin/ops";
+import { isCourtesy, listAdminHistory, personDetail } from "@/lib/admin/ops";
+import { HistoryTable } from "@/components/admin/HistoryTable";
 import { CourtesyForm } from "@/components/admin/CourtesyForm";
 import { requireAdmin } from "@/lib/admin/session";
-import { approveDeviceAction, erasePersonAction, rejectDeviceAction, resendAccessLinkAction, revokeCourtesyAction } from "../../../actions";
+import { approveDeviceAction, endSubscriptionAction, erasePersonAction, rejectDeviceAction, resendAccessLinkAction, revokeCourtesyAction, setSuspendedAction } from "../../../actions";
 import styles from "../../panel.module.css";
 
 export const metadata: Metadata = { title: "Persona" };
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-export default async function Person({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ enlace?: string; borrado?: string }> }) {
+export default async function Person({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ enlace?: string; borrado?: string; cuenta?: string; plan?: string }> }) {
   await requireAdmin();
   const { id } = await params;
   if (!UUID.test(id)) notFound();
-  const { enlace, borrado } = await searchParams;
-  const p = await personDetail(getDb(), id, new Date());
+  const { enlace, borrado, cuenta, plan } = await searchParams;
+  const db = getDb();
+  const p = await personDetail(db, id, new Date());
   if (!p) notFound();
   const { user } = p;
+  const history = await listAdminHistory(db, 0, user.id);
+  const live = !user.deletedAt;
+  // Plans bought in Hotmart that still give (or may give) access: these can be cancelled here.
+  const cancellable = p.subscriptions.filter((s) => !isCourtesy(s.hotmartSubscriberCode) && ["active", "past_due", "canceled"].includes(s.status));
 
   return (
     <>
@@ -29,6 +35,12 @@ export default async function Person({ params, searchParams }: { params: Promise
       {enlace === "error" ? <p className={styles.alert} role="alert">No se pudo enviar el enlace (¿la cuenta está borrada?).</p> : null}
       {borrado === "confirmacion" ? <p className={styles.alert} role="alert">Para borrar, escribe el correo exacto de la persona.</p> : null}
       {borrado === "error" ? <p className={styles.alert} role="alert">No se pudo borrar (las cuentas de administración no se borran desde aquí).</p> : null}
+      {cuenta === "desactivada" ? <p className={styles.alert} role="status">Cuenta desactivada: ya no puede entrar y sus sesiones se cerraron.</p> : null}
+      {cuenta === "activada" ? <p className={styles.alert} role="status">Cuenta activada: puede volver a entrar.</p> : null}
+      {cuenta === "error" ? <p className={styles.alert} role="alert">No se pudo cambiar (las cuentas borradas o de administración no se cambian aquí).</p> : null}
+      {plan === "cancelado" ? <p className={styles.alert} role="status">Plan cancelado. Recuerda cancelar también el cobro en Hotmart.</p> : null}
+      {plan === "confirmacion" ? <p className={styles.alert} role="alert">Marca la casilla de confirmación para cancelar el plan.</p> : null}
+      {plan === "error" ? <p className={styles.alert} role="alert">Ese plan ya no estaba activo.</p> : null}
 
       <div className={styles.grid2}>
         <section className={styles.card}>
@@ -40,6 +52,8 @@ export default async function Person({ params, searchParams }: { params: Promise
             <dd>{user.name ?? "—"}</dd>
             <dt>Alta</dt>
             <dd>{fmtDate(user.createdAt)}</dd>
+            <dt>Cuenta</dt>
+            <dd>{user.deletedAt ? "Borrada" : user.suspendedAt ? `Desactivada (${fmtDate(user.suspendedAt, false)})` : "Activa"}</dd>
             <dt>Permisos</dt>
             <dd>{p.entitlements.length ? p.entitlements.map((e) => e.key).join(", ") : "ninguno"}</dd>
             <dt>Documentos</dt>
@@ -109,6 +123,57 @@ export default async function Person({ params, searchParams }: { params: Promise
           </div>
         </section>
       </div>
+
+      {live && !user.isAdmin ? (
+        <section className={styles.card} aria-labelledby="acciones">
+          <h2 id="acciones">Acciones</h2>
+          <div className={styles.actions}>
+            <form action={setSuspendedAction} className={styles.action}>
+              <input type="hidden" name="id" value={user.id} />
+              <input type="hidden" name="suspend" value={user.suspendedAt ? "0" : "1"} />
+              <strong>{user.suspendedAt ? "Activar la cuenta" : "Desactivar la cuenta"}</strong>
+              <p className={styles.muted}>
+                {user.suspendedAt
+                  ? "Podrá volver a entrar con un enlace de acceso. Sus planes siguen como estaban."
+                  : "No podrá entrar ni recibir enlaces; se cierran sus sesiones. No toca planes ni cobros."}
+              </p>
+              <label className={styles.field}>
+                Motivo (opcional)
+                <input name="nota" maxLength={500} autoComplete="off" />
+              </label>
+              <button type="submit" className={`${user.suspendedAt ? buttons.primary : buttons.outline} ${buttons.small}`}>
+                {user.suspendedAt ? "Activar" : "Desactivar"}
+              </button>
+            </form>
+
+            {cancellable.map((s) => (
+              <form key={s.id} action={endSubscriptionAction} className={styles.action}>
+                <input type="hidden" name="id" value={s.id} />
+                <input type="hidden" name="persona" value={user.id} />
+                <strong>Cancelar plan · {label(PLAN_LABEL, s.planKey)}</strong>
+                <p className={styles.muted}>
+                  Quita al momento lo que desbloquea este plan. <strong>El cobro se cancela en Hotmart</strong>
+                  {s.hotmartSubscriberCode ? ` (código ${s.hotmartSubscriberCode})` : ""}.
+                </p>
+                <label className={styles.field}>
+                  Motivo (opcional)
+                  <input name="nota" maxLength={500} autoComplete="off" />
+                </label>
+                <label className={styles.check}>
+                  <input type="checkbox" name="confirmar" required /> Sí, cancelar este plan
+                </label>
+                <button type="submit" className={`${buttons.outline} ${buttons.small}`}>Cancelar plan</button>
+              </form>
+            ))}
+
+            <div className={styles.action}>
+              <strong>Eliminar la cuenta</strong>
+              <p className={styles.muted}>Borrado definitivo (RGPD), al final de esta página.</p>
+              <a className={`${buttons.outline} ${buttons.small}`} href="#borrar">Ir a eliminar</a>
+            </div>
+          </div>
+        </section>
+      ) : null}
 
       <section className={styles.card}>
         <h2>Suscripciones</h2>
@@ -192,6 +257,11 @@ export default async function Person({ params, searchParams }: { params: Promise
       )}
 
       <section className={styles.card}>
+        <h2>Histórico</h2>
+        <HistoryTable rows={history.rows} showPerson={false} />
+      </section>
+
+      <section className={styles.card}>
         <h2>Actividad reciente</h2>
         <div className={styles.tableWrap}>
           <table className={styles.table}>
@@ -208,8 +278,8 @@ export default async function Person({ params, searchParams }: { params: Promise
       </section>
 
       {user.deletedAt || user.isAdmin ? null : (
-        <section className={`${styles.card} ${styles.danger}`}>
-          <h2>Borrar la cuenta (RGPD)</h2>
+        <section id="borrar" className={`${styles.card} ${styles.danger}`}>
+          <h2>Eliminar la cuenta (RGPD)</h2>
           <p>
             Borra su correo, nombre, dispositivos, progreso y aceptaciones, y le quita el acceso al momento. Los registros de
             pago quedan sin datos personales. <strong>Antes, cancela su suscripción en Hotmart</strong>: si no, el próximo

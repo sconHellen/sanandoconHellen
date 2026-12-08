@@ -68,6 +68,10 @@ export const ACTION_LABEL: Record<string, string> = {
   admin_gift_export: "Panel: lista del regalo descargada",
   admin_courtesy_granted: "Panel: acceso de cortesía",
   admin_courtesy_revoked: "Panel: cortesía quitada",
+  admin_account_suspended: "Panel: cuenta desactivada",
+  admin_account_activated: "Panel: cuenta activada",
+  admin_plan_ended: "Panel: plan cancelado",
+  admin_name_changed: "Panel: nombre cambiado",
   custom_brief_sent: "Contó qué quiere trabajar (personalizada)",
   admin_custom_delivered: "Panel: meditación personalizada entregada",
 };

@@ -3,6 +3,7 @@
  * the acting admin. Pure functions over the Drizzle instance (shared with tests).
  */
 import { and, count, desc, eq, gte, ilike, inArray, isNull, or, sql } from "drizzle-orm";
+import { alias } from "drizzle-orm/pg-core";
 import { PLANS, monthlyEquivalent, type PlanKey } from "../../config/plans.ts";
 import { recomputeEntitlements } from "../hotmart/repo.ts";
 import * as schema from "../../db/schema.ts";
@@ -318,4 +319,78 @@ export async function revokeCourtesy(db: Db, actor: string, subscriptionId: stri
 export async function customMediaKeys(db: Db, userId: string): Promise<string[]> {
   const rows = await db.select({ key: customMeditations.mediaKey }).from(customMeditations).where(eq(customMeditations.userId, userId));
   return rows.map((r) => r.key).filter((k): k is string => Boolean(k));
+}
+
+
+// ------------------------------------------------------------ account actions (Personas)
+
+/** Optional reason typed by the admin, kept in the history. */
+const cleanNote = (note: string | null | undefined) => (note ?? "").trim().slice(0, 500) || null;
+
+/**
+ * Deactivates (or activates again) an account: while deactivated the person cannot sign in,
+ * receives no access links and their open sessions are closed. Plans and payments are untouched.
+ */
+export async function setAccountSuspended(db: Db, actor: string, userId: string, suspend: boolean, note: string | null, now: Date): Promise<boolean> {
+  return db.transaction(async (tx) => {
+    const [user] = await tx.select({ deletedAt: users.deletedAt, isAdmin: users.isAdmin, suspendedAt: users.suspendedAt }).from(users).where(eq(users.id, userId)).limit(1);
+    if (!user || user.deletedAt || user.isAdmin) return false;
+    if (Boolean(user.suspendedAt) === suspend) return true;
+    await tx.update(users).set({ suspendedAt: suspend ? now : null }).where(eq(users.id, userId));
+    if (suspend) {
+      await tx.update(sessions).set({ revokedAt: now }).where(and(eq(sessions.userId, userId), isNull(sessions.revokedAt)));
+      await tx.delete(playbackLocks).where(eq(playbackLocks.userId, userId));
+    }
+    await tx.insert(auditLog).values({ actorUserId: actor, action: suspend ? "admin_account_suspended" : "admin_account_activated", subjectType: "user", subjectId: userId, metadata: { note: cleanNote(note) } });
+    return true;
+  });
+}
+
+/**
+ * Ends a plan now, from the panel: access to what it unlocked stops at once. It does NOT stop
+ * the charges, which live in Hotmart (cancel there too). A plan ended here is never revived by
+ * the daily reconciliation (same rule as refunds).
+ */
+export async function endSubscriptionNow(db: Db, actor: string, subscriptionId: string, note: string | null, now: Date): Promise<string | null> {
+  return db.transaction(async (tx) => {
+    const [sub] = await tx
+      .update(subscriptions)
+      .set({ status: "revoked", updatedAt: now })
+      .where(and(eq(subscriptions.id, subscriptionId), inArray(subscriptions.status, ["active", "past_due", "canceled"])))
+      .returning({ userId: subscriptions.userId, planKey: subscriptions.planKey, code: subscriptions.hotmartSubscriberCode });
+    if (!sub) return null;
+    await recomputeEntitlements(tx, sub.userId, now);
+    await tx.insert(auditLog).values({ actorUserId: actor, action: "admin_plan_ended", subjectType: "user", subjectId: sub.userId, metadata: { note: cleanNote(note), subscription: subscriptionId, plan: sub.planKey, hotmart: sub.code } });
+    return sub.userId;
+  });
+}
+
+/** What the admins did ("Histórico"), newest first; optionally about one person. */
+export async function listAdminHistory(db: Db, page: number, userId?: string) {
+  const subject = alias(users, "subject");
+  const rows = await db
+    .select({
+      id: auditLog.id,
+      action: auditLog.action,
+      metadata: auditLog.metadata,
+      createdAt: auditLog.createdAt,
+      subjectId: auditLog.subjectId,
+      actorName: users.name,
+      actorEmail: users.email,
+      subjectName: subject.name,
+      subjectEmail: subject.email,
+    })
+    .from(auditLog)
+    .leftJoin(users, eq(users.id, auditLog.actorUserId))
+    .leftJoin(subject, and(eq(auditLog.subjectType, "user"), sql`${subject.id}::text = ${auditLog.subjectId}`))
+    .where(and(ilike(auditLog.action, "admin\\_%"), sql`${auditLog.action} not in ('admin_login', 'admin_login_refused')`, userId ? eq(auditLog.subjectId, userId) : undefined))
+    .orderBy(desc(auditLog.createdAt))
+    .limit(PAGE_SIZE + 1)
+    .offset(page * PAGE_SIZE);
+  return { rows: rows.slice(0, PAGE_SIZE), hasMore: rows.length > PAGE_SIZE };
+}
+
+/** The admin's own display name in the panel. */
+export async function setOwnName(db: Db, userId: string, name: string): Promise<void> {
+  await db.update(users).set({ name: name.trim().slice(0, 80) || null }).where(eq(users.id, userId));
 }

@@ -16,15 +16,16 @@ Para usar otro dispositivo (por ejemplo, el ordenador además del móvil): entra
 | Sección | Para qué |
 |---|---|
 | **Resumen** | Personas con plan activo (por plan), ingreso recurrente mensual estimado, altas y bajas del mes, pedidos, regalos. **Cambios de dispositivo en revisión** con Aprobar / Rechazar. Aviso si algún pago de Hotmart falló. |
-| **Personas** | Buscar por correo o nombre. Ficha con plan, estado, dispositivos, documentos aceptados, pedidos y actividad. **Reenviar enlace de acceso**, **Exportar sus datos (RGPD)** y **Borrar la cuenta (RGPD)**. |
+| **Personas** | Buscar por correo o nombre. Ficha con plan, estado, dispositivos, documentos aceptados, pedidos y actividad. **Reenviar enlace de acceso**, **Exportar sus datos (RGPD)** y **Eliminar la cuenta (RGPD)**. En *Acciones*: **Desactivar / Activar** la cuenta (mientras está desactivada no puede entrar ni recibir enlaces y se cierran sus sesiones; sus planes y cobros siguen igual) y **Cancelar plan** (le quita al momento lo que desbloquea ese plan; **el cobro se cancela aparte en Hotmart**). Cada acción admite un motivo opcional y queda en su *Histórico*. |
 | **Personas → Dar acceso de cortesía** | Básico o Premium por 7 días, 30 días, 3 meses o 1 año **sin pasar por Hotmart** (pruebas, colaboraciones, regalos). Crea la cuenta si no existe y, si marcas la casilla, le envía su enlace de acceso. Termina sola; desde la ficha se puede **Quitar cortesía** antes. No cuenta como venta en el Resumen. |
 | **Suscripciones** | Todas, con filtro por estado: activa, pago atrasado, cancelada, revocada, vencida. |
 | **Personalizadas** | Meditaciones personalizadas: compradas en la tienda (origen *Tienda*) e incluidas en Premium (origen *Premium*, una por mes de suscripción; cada mes, cuando se abre la del mes, la persona recibe el correo *"Ya puedes pedir tu meditación personalizada de este mes"*). Si la suscripción se reembolsa, la pendiente queda marcada y no se puede entregar. Primero las que tienen **señales de crisis** (marca *Prioridad*), luego las que hay que crear (la fecha límite más cercana arriba), las que esperan que la persona cuente qué quiere trabajar y al final las entregadas. En cada una: lo que la persona escribió, el nombre con el que quiere que la llames y los días que quedan (plazo: **8 días** desde que lo contó). **Subir y entregar**: eliges el audio (MP3, M4A, MP4 o WAV, hasta 300 MB) y al terminar la subida la persona recibe el correo *"Tu meditación personalizada está lista"* y la escucha en *Mi espacio*. Se puede reemplazar el audio después (no se reenvía el correo). Cuando alguien cuenta lo que quiere trabajar, a quienes están en `ADMIN_EMAILS` les llega un correo (con *PRIORIDAD* si hay señales de crisis). |
 | **Pedidos** | Servicios sueltos comprados en Hotmart. |
 | **Hotmart** | Cada aviso recibido, con su estado. **Reintentar** los que fallaron. Lista *Para revisar* (reclamos y casos especiales). |
 | **Regalo** | Correos que pidieron el regalo, con su consentimiento. **Descargar CSV**. |
+| **Histórico** | Todo lo que se hizo desde el panel (activar, desactivar, cancelar planes, cortesías, borrados, dispositivos…), con fecha, persona, quién lo hizo y el motivo. |
 | **Actividad** | Registro de auditoría: accesos, cambios de dispositivo, pagos y todo lo hecho en el panel (con quién lo hizo). |
-| **Seguridad** | Quién puede administrar y las passkeys de cada persona. |
+| **Seguridad** | **Tu nombre** (el que se ve en el menú y en el histórico), quién puede administrar y las passkeys de cada persona. |
 
 ## 3. Seguridad
 
@@ -40,7 +41,7 @@ Para usar otro dispositivo (por ejemplo, el ordenador además del móvil): entra
 ## 4. Borrar una cuenta (RGPD)
 
 1. **Primero**, cancela su suscripción en Hotmart. Si no, el próximo cobro vuelve a crear la cuenta.
-2. En su ficha → *Borrar la cuenta* → escribe su correo para confirmar.
+2. En su ficha → *Eliminar la cuenta* → escribe su correo para confirmar.
 3. Se borran correo, nombre, dispositivos, sesiones, progreso, aceptaciones y su correo de la lista del regalo, y se quitan sus datos de los avisos de Hotmart guardados. Quedan los registros de pago **sin datos personales** (contabilidad).
 4. Las cuentas de administración no se borran desde el panel.
 

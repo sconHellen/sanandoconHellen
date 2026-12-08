@@ -9,8 +9,8 @@ const NAV = [
   { href: "/#planes", label: "Planes" },
 ];
 
+// Members stay inside their space: no link back to the public landing (decision 2026-12-08).
 const MEMBER_NAV = [
-  { href: "/#que-necesitas", label: "Explorar" },
   { href: "/miembros", label: "Mi espacio" },
   { href: "/miembros#mi-plan", label: "Mi plan" },
 ];
