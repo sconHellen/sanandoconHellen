@@ -1,4 +1,5 @@
 import { PLANS, type PlanKey } from "@/config/plans";
+import { SOCIAL } from "@/config/contact";
 import { LANDING } from "@/config/landing";
 import { FAQ } from "@/content/faq";
 import { SITE_NAME, SITE_URL } from "@/lib/site";
@@ -11,7 +12,7 @@ const PLAN_NAMES: Record<PlanKey, string> = {
 };
 
 export function landingStructuredData() {
-  const org = { "@type": "Organization", "@id": `${SITE_URL}/#org`, name: SITE_NAME, url: SITE_URL, logo: `${SITE_URL}/icon.svg` };
+  const org = { "@type": "Organization", "@id": `${SITE_URL}/#org`, name: SITE_NAME, url: SITE_URL, logo: `${SITE_URL}/icon.svg`, sameAs: SOCIAL.map((s) => s.href) };
   const person = {
     "@type": "Person",
     "@id": `${SITE_URL}/#hellen`,

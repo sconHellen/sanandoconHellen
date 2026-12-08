@@ -15,6 +15,7 @@ import { FAQ } from "@/content/faq";
 import { MEDITATIONS, MEDITATION_GROUP_LIST } from "@/content/meditations";
 import { BREATHING_SPACE, FREE_TRIAL_MEDITATION, SPACES } from "@/content/spaces";
 import { landingStructuredData } from "@/content/structured-data";
+import { Testimonials } from "@/components/landing/Testimonials";
 import { TESTIMONIALS } from "@/content/testimonials";
 import { getViewerAccess } from "@/lib/media/viewer";
 import bowls from "@/public/images/hellen-cuencos.jpg";
@@ -195,18 +196,10 @@ export default async function HomePage() {
       </section>
 
       {/* 08 · Testimonios */}
-      <section id="testimonios" className={`container ${styles.section} ${styles.narrow}`} aria-labelledby="testimonios-titulo">
+      <section id="testimonios" className={`container ${styles.section}`} aria-labelledby="testimonios-titulo">
         <SectionHead eyebrow="Experiencias reales" id="testimonios-titulo" title="Lo que dicen quienes ya lo vivieron" />
-        <ul className={styles.quotes}>
-          {TESTIMONIALS.filter((t) => t.visible).map((t) => (
-            <li key={t.who}>
-              <blockquote>
-                <p>«{t.text}»</p>
-                <footer>{t.who}</footer>
-              </blockquote>
-            </li>
-          ))}
-        </ul>
+        <Testimonials items={TESTIMONIALS.filter((t) => t.visible)} />
+        <p className={styles.quotesNote}>Experiencias personales en sesiones con Hellen. Cada proceso es distinto: no sustituye la atención médica o psicológica.</p>
       </section>
 
       {/* Free gift with email: hidden (config/landing.ts) */}

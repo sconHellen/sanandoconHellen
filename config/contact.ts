@@ -9,3 +9,10 @@ export const WHATSAPP_DISPLAY = "+506 6312 0838";
 export function whatsappHref(message?: string): string {
   return `https://wa.me/${WHATSAPP_NUMBER}${message ? `?text=${encodeURIComponent(message)}` : ""}`;
 }
+
+/** Hellen's social profiles (received 2026-12-08). Footer and schema.org sameAs. */
+export const SOCIAL = [
+  { name: "YouTube", href: "https://www.youtube.com/channel/UCGCJEaTp1mQ5uAe9R4vn28A" },
+  { name: "Instagram", href: "https://www.instagram.com/sanandocon_hellen/" },
+  { name: "TikTok", href: "https://www.tiktok.com/@sanandocon_hellen" },
+] as const;

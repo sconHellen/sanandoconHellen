@@ -51,6 +51,7 @@ Registro de decisiones tomadas por la dueña del proyecto. Donde difieran del br
 | 2026-12-08 | Personalizadas incluidas en Premium | **Mensual: una por cada mes pagado. Anual: 12 en el año, máximo una por mes**, con contador «Te quedan X de 12». Los meses se cuentan desde el día en que empezó la suscripción; **el mes que no se usa no se acumula**. Con el pago atrasado, la del mes espera a que Hotmart lo confirme. Cada meditación es **solo de quien la pidió**; la conserva si cancela, la pierde con reembolso o contracargo. Plazo: **8 días** (sin cambios). Se quita la regla «mensual desde el tercer mes». | `lib/custom-meditation/allowance.ts`, migración `0006`. |
 | 2026-12-08 | Derechos de autor | Aviso «© Sanando con Hellen · Solo para uso personal de [correo]» los primeros segundos de cada reproducción, marca de agua con © y el correo, pie «Todos los derechos reservados · Contenido solo para uso personal» y cláusula **[PENDIENTE]** en los términos. Sin marca inaudible ni marca en el audio personalizado (decisión de Keyron). | `components/meditation/MeditationPlayer.tsx`, `components/SiteFooter.tsx`. |
 | 2026-12-08 | Textos de los planes (Hellen) | **Básico:** todas las meditaciones y respiraciones disponibles · nuevas cada mes · sonidos. **Premium:** todo lo anterior y una meditación diseñada especialmente para tu historia, tus necesidades y tus intenciones, una cada mes. Se deja de mencionar el límite de dispositivos en textos públicos (la regla técnica de un dispositivo sigue). «Cada semana» pasa a «cada mes» en todo el sitio. Cada mes, a quien tiene Premium le llega un correo «Ya puedes pedir tu meditación» (tarea diaria `/api/cron/personalizadas`, una vez por mes de suscripción). | `components/landing/Plans.tsx`, `content/faq.ts`, `vercel.json`. |
+| 2026-12-08 | Testimonios y redes | «Experiencias reales» pasa a **carrusel** (sin avance automático) con Andrea, **Enoc** (publicado a pedido de Hellen) y **Susana**, y una nota: «Experiencias personales… no sustituye la atención médica o psicológica». Enlaces reales de **YouTube, Instagram y TikTok** en el pie y en `sameAs` de schema.org. | `content/testimonials.ts`, `components/landing/Testimonials.tsx`, `config/contact.ts`. |
 
 ## Abiertas
 
@@ -59,7 +60,6 @@ Registro de decisiones tomadas por la dueña del proyecto. Donde difieran del br
 - ¿El WhatsApp de contacto de la web pasa también al de Malta (+356 9962 4012)? Hoy `config/contact.ts` tiene el de Costa Rica.
 - Valor exclusivo adicional para Premium (revisión comercial del PDF).
 - Precios de Premium frente a la personalizada suelta (22 USD): con una al mes incluida, la compra suelta pierde sentido. Lo revisan Hellen y Keyron.
-- Testimonio de Enoc.
 
 
 - Espacio divino y Entrar en calma: descripción, "lo que te puede regalar" y dato curioso de sus 7 meditaciones.

@@ -405,34 +405,11 @@
   aspect-ratio: 5 / 2;
 }
 
-.quotes {
-  display: grid;
-  gap: var(--space-5);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.quotes blockquote {
-  margin: 0;
-  padding: var(--space-6);
-  border-radius: var(--radius-card-lg);
-  background: var(--surface);
-  border: var(--border-width) solid var(--border);
-}
-
-.quotes blockquote p {
-  font-family: var(--font-serif);
-  font-size: var(--fs-quote);
-  font-style: italic;
-  line-height: 1.45;
-  color: var(--text-strong);
-}
-
-.quotes footer {
-  margin-top: var(--space-3);
+.quotesNote {
+  margin: var(--space-4) auto 0;
+  max-width: 40rem;
+  text-align: center;
   font-size: var(--fs-meta);
-  font-weight: 700;
   color: var(--text-muted);
 }
 

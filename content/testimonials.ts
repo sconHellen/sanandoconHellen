@@ -16,7 +16,12 @@ export const TESTIMONIALS: Testimonial[] = [
   {
     text: "Amé la sonoterapia. De verdad me restauró los dolores musculares del hombro: siempre vengo en el bus con mucho dolor y ayer venía como si no tuviera nada. En los años de mi lesión he ido a muchas terapias y ninguna como esta, y eso que aún no sé meditar bien.",
     who: "Enoc · Sesión de sonoterapia",
-    visible: false,
-    note: "Habla de aliviar un dolor físico: puede leerse como promesa de salud (brief §9). Pendiente de que Hellen decida.",
+    visible: true,
+    note: "Habla de aliviar un dolor físico; Hellen pidió publicarlo (2026-12-08). Va junto al aviso de que no sustituye la atención médica.",
+  },
+  {
+    text: "Hellen, quería agradecerte por tu acompañamiento en el proceso de sanar mi sistema nervioso y mi sueño. La terapia con cuencos me ayudó muchísimo, la meditación guiada fue muy relajante y sobre todo sus consejos y el seguimiento que me brindaste más allá de la terapia.",
+    who: "Susana · Terapia con cuencos y meditación guiada",
+    visible: true,
   },
 ];
