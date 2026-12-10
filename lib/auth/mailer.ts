@@ -9,6 +9,7 @@ import type { Db } from "../../db/types.ts";
 import type { EmailMessage } from "../email/send.ts";
 import { CUSTOM_MEDITATION } from "../../config/custom-meditation.ts";
 import { accessLinkEmail, customFormReminderEmail, customMonthOpenEmail, customOrderEmail, customReadyEmail, newDeviceEmail } from "../email/templates.ts";
+import { isOff, preferenceToken, unsubscribeLinks } from "../email/preferences.ts";
 import { premiumCustomState } from "../custom-meditation/service.ts";
 import { createAccessLink, type LinkPurpose } from "./service.ts";
 
@@ -108,9 +109,14 @@ export async function sendCustomMonthOpen(db: Db, send: Sender, base: string, no
       .limit(1);
     if (done[0]) continue;
     const user = await userById(db, userId);
-    if (!user) continue;
+    if (!user || (await isOff(db, user.email, "custom_month"))) continue;
     try {
-      await send({ to: user.email, ...customMonthOpenEmail({ name: user.name, url: `${base}/miembros#personalizada`, dueDays: CUSTOM_MEDITATION.dueDays, yearlyLeft: state.allowance.yearly?.left ?? null }) });
+      const links = unsubscribeLinks(base, await preferenceToken(db, user.email), "custom_month");
+      await send({
+        to: user.email,
+        unsubscribe: links.oneClick,
+        ...customMonthOpenEmail({ name: user.name, url: `${base}/miembros#personalizada`, dueDays: CUSTOM_MEDITATION.dueDays, yearlyLeft: state.allowance.yearly?.left ?? null, unsubscribeUrl: links.page }),
+      });
       await db.insert(auditLog).values({ actorUserId: userId, action: "custom_month_open_mailed", subjectType: "subscription", subjectId: state.subscriptionId, metadata: { cycleStart: cycle } });
       sent++;
     } catch (e) {

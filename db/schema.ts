@@ -311,6 +311,21 @@ export const emailSignups = pgTable("email_signups", {
   unsubscribedAt: timestamp("unsubscribed_at", { withTimezone: true }),
 }, (t) => [uniqueIndex("email_signups_list_email_uq").on(t.list, t.email)]);
 
+/**
+ * Who asked not to receive which optional emails (2026-12-10). One row per address, created the
+ * first time an optional email is sent to it. `token` only turns these emails off or on again
+ * from the link in each email, so it is stored as is.
+ */
+export const emailPreferences = pgTable("email_preferences", {
+  id: id(),
+  email: text("email").notNull().unique(),
+  token: text("token").notNull().unique(),
+  newsOffAt: timestamp("news_off_at", { withTimezone: true }),
+  customMonthOffAt: timestamp("custom_month_off_at", { withTimezone: true }),
+  createdAt: createdAt(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
 // ---------- Audit ----------
 export const auditLog = pgTable("audit_log", {
   id: id(),

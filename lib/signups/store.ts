@@ -1,6 +1,7 @@
 import "server-only";
 import { getDb } from "@/db/client";
-import { emailSignups } from "@/db/schema";
+import { eq } from "drizzle-orm";
+import { emailPreferences, emailSignups } from "@/db/schema";
 import { LEGAL_VERSIONS } from "@/lib/legal/versions";
 
 export type SignupList = "gift" | "app_launch";
@@ -38,6 +39,8 @@ export async function saveSignup(list: SignupList, email: string, name: string |
       target: [emailSignups.list, emailSignups.email], // email is always stored lowercase
       set: { name, consentAt: now, privacyVersion: LEGAL_VERSIONS.privacy, unsubscribedAt: null },
     });
+  // Signing up again is a new, explicit consent: news emails are on again.
+  if (list === "gift") await getDb().update(emailPreferences).set({ newsOffAt: null, updatedAt: now }).where(eq(emailPreferences.email, email));
   console.info(
     `[signup] saved list=${list} db=${dbEndpointId(process.env.DATABASE_URL)} env=${process.env.VERCEL_ENV ?? "local"} branch=${process.env.VERCEL_GIT_COMMIT_REF ?? "-"}`,
   );
