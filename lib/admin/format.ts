@@ -58,6 +58,7 @@ export const ACTION_LABEL: Record<string, string> = {
   admin_login: "Panel: entró",
   admin_login_refused: "Panel: entrada rechazada",
   admin_enroll_link_sent: "Panel: enlace para crear passkey",
+  admin_login_link_sent: "Panel: enlace para entrar sin passkey",
   admin_passkey_added: "Panel: passkey añadida",
   admin_passkey_deleted: "Panel: passkey eliminada",
   admin_device_approved: "Panel: dispositivo aprobado",

@@ -7,6 +7,9 @@
  *   sent while the person has NO passkey, so a stolen mailbox cannot add a device later.
  * - More devices: added from inside the panel. Lost device: the other admin deletes that
  *   person's passkeys, which re-enables the email enrolment.
+ * - TEMPORARY exception (owner's request, 2026-12-10): emails listed in ADMIN_LINK_LOGIN_EMAILS
+ *   (and in ADMIN_EMAILS) may also sign in with an emailed single-use link (15 min), without a
+ *   passkey. Weaker: whoever controls that mailbox can enter. Empty the variable to turn it off.
  * - Sessions: 12 hours, separate from the members' session.
  * Verification of WebAuthn responses is done by @simplewebauthn/server (see DEPENDENCIES.md).
  */
@@ -43,6 +46,12 @@ export function relyingPartyFrom(siteUrl: string): RelyingParty {
 
 export function adminEmails(env: Record<string, string | undefined> = process.env): Set<string> {
   return new Set((env.ADMIN_EMAILS ?? "").split(/[,\s]+/).map((e) => e.trim().toLowerCase()).filter(Boolean));
+}
+
+/** Admins allowed to sign in with an emailed link instead of a passkey (temporary; see above). */
+export function linkLoginEmails(env: Record<string, string | undefined> = process.env): Set<string> {
+  const admins = adminEmails(env);
+  return new Set([...adminEmails({ ADMIN_EMAILS: env.ADMIN_LINK_LOGIN_EMAILS })].filter((e) => admins.has(e)));
 }
 
 const b64u = {
@@ -94,6 +103,41 @@ export async function enrollLinkUser(db: Db, token: string, now: Date) {
     .where(and(eq(accessTokens.tokenHash, hashToken(token)), eq(accessTokens.purpose, "admin_enroll"), isNull(accessTokens.usedAt), gt(accessTokens.expiresAt, now)))
     .limit(1);
   return rows[0] ?? null;
+}
+
+// ------------------------------------------------------------ email link sign-in (temporary)
+
+/** Sign-in link for an email allowed to skip the passkey, else null (the caller answers the same). */
+export async function createAdminLoginLink(db: Db, email: string, now: Date, allow = linkLoginEmails()): Promise<string | null> {
+  const normalized = email.trim().toLowerCase();
+  if (!allow.has(normalized)) return null;
+  const userId = await ensureAdminUser(db, normalized);
+  const token = await createAccessLink(db, userId, "admin_login", now);
+  await audit(db, userId, "admin_login_link_sent", userId);
+  return token;
+}
+
+/** Peeks a sign-in link (no consumption): still usable and its email still allowed. */
+export async function adminLoginLinkUser(db: Db, token: string, now: Date, allow = linkLoginEmails()) {
+  if (!token || token.length > 200) return null;
+  const [row] = await db
+    .select({ userId: accessTokens.userId, email: users.email })
+    .from(accessTokens)
+    .innerJoin(users, eq(users.id, accessTokens.userId))
+    .where(and(eq(accessTokens.tokenHash, hashToken(token)), eq(accessTokens.purpose, "admin_login"), isNull(accessTokens.usedAt), gt(accessTokens.expiresAt, now), isNull(users.deletedAt)))
+    .limit(1);
+  return row && allow.has(row.email.toLowerCase()) ? row : null;
+}
+
+/** Spends the link (once) and opens a 12-hour admin session. */
+export async function finishLinkLogin(db: Db, token: string, now: Date, allow = linkLoginEmails()): Promise<{ ok: true; sessionToken: string; userId: string } | { ok: false }> {
+  const user = await adminLoginLinkUser(db, token, now, allow);
+  if (!user) return { ok: false };
+  const consumed = await consumeAccessLink(db, token, now, ["admin_login"]);
+  if (!consumed.ok) return { ok: false };
+  const sessionToken = await createAdminSession(db, user.userId, now);
+  await audit(db, user.userId, "admin_login", undefined, { via: "email_link" });
+  return { ok: true, sessionToken, userId: user.userId };
 }
 
 // ------------------------------------------------------------ challenges

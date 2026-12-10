@@ -1,0 +1,1 @@
+ALTER TYPE "public"."access_token_purpose" ADD VALUE 'admin_login';

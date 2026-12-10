@@ -57,7 +57,7 @@ export async function lastEmailTo(to: string, subject?: RegExp, timeoutMs = 5000
   while (Date.now() < until) {
     const files = (() => {
       try {
-        return readdirSync(OUTBOX).sort();
+        return readdirSync(OUTBOX).filter((f) => f.endsWith(".json")).sort();
       } catch {
         return [];
       }

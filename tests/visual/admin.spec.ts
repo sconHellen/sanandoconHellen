@@ -66,6 +66,35 @@ test("passkey: enrol by email link, sign out, sign back in with the passkey only
   await context.close();
 });
 
+test("temporary: a listed admin enters with an emailed link, once; others get no link", async ({ browser }) => {
+  const context = await browser.newContext();
+  await asNewVisitor(context);
+  const page = await context.newPage();
+  await page.goto("/admin/entrar");
+  await page.getByText("Entrar con un enlace a mi correo").click();
+  await page.getByLabel("Correo autorizado").fill("admin-e2e@prueba.test");
+  await page.getByRole("button", { name: "Enviarme el enlace para entrar" }).click();
+  await expect(page.getByRole("status")).toContainText("Si ese correo puede entrar así");
+  await expect(lastEmailTo("admin-e2e@prueba.test", /enlace para entrar al panel/, 1500)).rejects.toThrow();
+
+  await page.goto("/admin/entrar");
+  await page.getByText("Entrar con un enlace a mi correo").click();
+  await page.getByLabel("Correo autorizado").fill("admin-enlace@prueba.test");
+  await page.getByRole("button", { name: "Enviarme el enlace para entrar" }).click();
+  await expect(page.getByRole("status")).toBeVisible();
+  const link = linkIn((await lastEmailTo("admin-enlace@prueba.test", /enlace para entrar al panel/)).text, "/admin/entrar/enlace?token=");
+
+  // Opening the link spends nothing (mail scanners); the button does.
+  await page.goto(link);
+  await page.goto(link);
+  await page.getByRole("button", { name: "Entrar al panel" }).click();
+  await expect(page).toHaveURL(/\/admin$/);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Resumen");
+  await page.goto(link);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Este enlace ya no sirve");
+  await context.close();
+});
+
 test("strangers get the same answer and no email", async ({ page, context }) => {
   await asNewVisitor(context);
   await page.goto("/admin/entrar");

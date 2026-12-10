@@ -13,6 +13,8 @@ export interface EmailMessage {
    * List-Unsubscribe-Post (RFC 8058) so mail clients show their own "unsubscribe" button.
    */
   unsubscribe?: string;
+  /** Files attached to the email (e.g. the form PDF for the team). */
+  attachments?: { filename: string; content: Buffer }[];
 }
 
 /**
@@ -30,7 +32,16 @@ export async function sendEmail(msg: EmailMessage): Promise<void> {
     const dir = resolve(/* turbopackIgnore: true */ process.cwd(), process.env.EMAIL_OUTBOX_DIR ?? ".outbox");
     await mkdir(dir, { recursive: true });
     const file = join(dir, `${Date.now()}-${Math.random().toString(36).slice(2, 8)}.json`);
-    await writeFile(file, JSON.stringify({ from, replyTo, ...msg, headers: unsubscribeHeaders(msg.unsubscribe) }, null, 2));
+    const { attachments, ...rest } = msg;
+    // Attachments are saved next to the message so tests (and developers) can open them.
+    const saved = await Promise.all(
+      (attachments ?? []).map(async (a, i) => {
+        const path = `${file.slice(0, -5)}-${i}-${a.filename.replace(/[^\w.-]/g, "_")}`;
+        await writeFile(path, a.content);
+        return { filename: a.filename, path, bytes: a.content.length };
+      }),
+    );
+    await writeFile(file, JSON.stringify({ from, replyTo, ...rest, headers: unsubscribeHeaders(msg.unsubscribe), attachments: saved }, null, 2));
     console.info(`[email] (outbox) ${msg.subject} → ${msg.to}`);
     return;
   }
@@ -46,6 +57,7 @@ export async function sendEmail(msg: EmailMessage): Promise<void> {
       text: msg.text,
       ...(replyTo ? { reply_to: replyTo } : {}),
       ...(msg.unsubscribe ? { headers: unsubscribeHeaders(msg.unsubscribe) } : {}),
+      ...(msg.attachments?.length ? { attachments: msg.attachments.map((a) => ({ filename: a.filename, content: a.content.toString("base64") })) } : {}),
     }),
   });
   if (!res.ok) {
