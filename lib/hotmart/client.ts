@@ -45,6 +45,18 @@ export interface HotmartSubscriptionItem {
   transaction?: string;
 }
 
+export interface CancelResult {
+  cancelled: { code: string; nextCharge: Date | null }[];
+  failed: { code: string; error: string }[];
+}
+
+/** "2020-08-24 12:00:00" as returned by the cancel endpoint (no zone given: read as UTC). */
+export function parseHotmartDate(v: string | undefined): Date | null {
+  if (!v) return null;
+  const d = new Date(`${v.replace(" ", "T")}Z`);
+  return Number.isNaN(d.getTime()) ? null : d;
+}
+
 export function createHotmartClient(opts: {
   env: HotmartEnvironment;
   credentials: HotmartCredentials;
@@ -115,7 +127,38 @@ export function createHotmartClient(opts: {
     return items;
   }
 
-  return { token, get, listSubscriptions };
+  /**
+   * Cancels subscriptions (verified 2026-12-10, v1/subscription/cancel-subscriptions):
+   * POST /payments/api/v1/subscriptions/cancel {subscriber_code: [...], send_mail}. Hotmart stops
+   * the charges and sends SUBSCRIPTION_CANCELLATION to the webhook. Answers which codes were
+   * cancelled and which were not (e.g. SUBSCRIPTION_ALREADY_CANCELED_OR_OVERDUE).
+   */
+  async function cancelSubscriptions(codes: string[], sendMail = true): Promise<CancelResult> {
+    const path = "/payments/api/v1/subscriptions/cancel";
+    for (let attempt = 0; attempt < 2; attempt++) {
+      const res = await doFetch(`${API_BASE[opts.env]}${path}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${await token()}` },
+        body: JSON.stringify({ subscriber_code: codes, send_mail: sendMail }),
+      });
+      if (res.status === 401 && attempt === 0) {
+        cached = null;
+        continue;
+      }
+      if (!res.ok) throw new HotmartApiError(`POST ${path} failed (${res.status})`, res.status);
+      const body = (await res.json()) as {
+        success_subscriptions?: { subscriber_code?: string; date_next_charge?: string }[];
+        fail_subscriptions?: { subscriber_code?: string; error?: string }[];
+      };
+      return {
+        cancelled: (body.success_subscriptions ?? []).map((s) => ({ code: s.subscriber_code ?? "", nextCharge: parseHotmartDate(s.date_next_charge) })),
+        failed: (body.fail_subscriptions ?? []).map((s) => ({ code: s.subscriber_code ?? "", error: s.error ?? "UNKNOWN" })),
+      };
+    }
+    throw new HotmartApiError(`POST ${path} failed after retries`, 0);
+  }
+
+  return { token, get, listSubscriptions, cancelSubscriptions };
 }
 
 export type HotmartClient = ReturnType<typeof createHotmartClient>;

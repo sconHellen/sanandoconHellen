@@ -6,7 +6,7 @@ import { ACCESS } from "../../config/access.ts";
 
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
 
-function layout(title: string, bodyHtml: string): string {
+function layout(title: string, bodyHtml: string, unsubscribe?: { url: string; what: string }): string {
   return `<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(title)}</title></head>
 <body style="margin:0;padding:0;background:#F8F3EA;font-family:'Nunito Sans',Segoe UI,Helvetica,Arial,sans-serif;color:#3A2C55">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#F8F3EA;padding:32px 12px"><tr><td align="center">
@@ -14,7 +14,7 @@ function layout(title: string, bodyHtml: string): string {
 <tr><td style="padding:32px 32px 8px;font-family:Georgia,'Cormorant Garamond',serif;font-size:24px;color:#3A2C55">Sanando con Hellen</td></tr>
 <tr><td style="padding:8px 32px 32px;font-size:16px;line-height:1.6;color:#54466E">${bodyHtml}</td></tr>
 </table>
-<p style="max-width:520px;margin:16px auto 0;font-size:12px;line-height:1.5;color:#6E5C8C">Las meditaciones acompañan tu bienestar, pero no sustituyen la atención médica o psicológica.<br>Si tienes dudas, responde a este correo.</p>
+<p style="max-width:520px;margin:16px auto 0;font-size:12px;line-height:1.5;color:#6E5C8C">Las meditaciones acompañan tu bienestar, pero no sustituyen la atención médica o psicológica.<br>Si tienes dudas, responde a este correo.${unsubscribe ? `<br>¿Prefieres no recibir ${esc(unsubscribe.what)}? <a href="${esc(unsubscribe.url)}" style="color:#6E5C8C">Darte de baja</a>.` : ""}</p>
 </td></tr></table></body></html>`;
 }
 
@@ -96,7 +96,7 @@ export function customFormReminderEmail(input: { name?: string | null; url: stri
 }
 
 /** Premium: the meditation of this month can be asked for (one email per monthly cycle). */
-export function customMonthOpenEmail(input: { name?: string | null; url: string; dueDays: number; yearlyLeft: number | null }) {
+export function customMonthOpenEmail(input: { name?: string | null; url: string; dueDays: number; yearlyLeft: number | null; unsubscribeUrl: string }) {
   const subject = input.yearlyLeft === null ? "Ya puedes pedir tu meditación personalizada de este mes" : "Ya puedes pedir tu próxima meditación personalizada";
   const hello = input.name ? `Hola, ${esc(input.name)}:` : "Hola:";
   const left = input.yearlyLeft === null ? "" : ` Te quedan <strong>${input.yearlyLeft}</strong> este año.`;
@@ -105,8 +105,9 @@ export function customMonthOpenEmail(input: { name?: string | null; url: string;
     `<p>${hello}</p><p>Con tu plan Premium, Hellen puede crear ${input.yearlyLeft === null ? "este mes " : ""}una meditación solo para ti, a partir de tu historia, tus necesidades y tus intenciones.${left}</p>
 <p>Entra a tu espacio y cuéntale qué te gustaría trabajar:</p>${button(input.url, "Pedir mi meditación")}
 <p>Estará lista <strong>a más tardar ${input.dueDays} días</strong> después de que se lo cuentes, y la escucharás en <strong>Mi espacio</strong>.${input.yearlyLeft === null ? " Si este mes no la pides, no se acumula." : ""}</p>`,
+    { url: input.unsubscribeUrl, what: "este aviso" },
   );
-  const text = `${input.name ? `Hola, ${input.name}:` : "Hola:"}\n\nCon tu plan Premium, Hellen puede crear ${input.yearlyLeft === null ? "este mes " : ""}una meditación solo para ti.${input.yearlyLeft === null ? "" : ` Te quedan ${input.yearlyLeft} este año.`}\n\nCuéntale qué te gustaría trabajar: ${input.url}\n\nEstará lista a más tardar ${input.dueDays} días después.${input.yearlyLeft === null ? " Si este mes no la pides, no se acumula." : ""}`;
+  const text = `${input.name ? `Hola, ${input.name}:` : "Hola:"}\n\nCon tu plan Premium, Hellen puede crear ${input.yearlyLeft === null ? "este mes " : ""}una meditación solo para ti.${input.yearlyLeft === null ? "" : ` Te quedan ${input.yearlyLeft} este año.`}\n\nCuéntale qué te gustaría trabajar: ${input.url}\n\nEstará lista a más tardar ${input.dueDays} días después.${input.yearlyLeft === null ? " Si este mes no la pides, no se acumula." : ""}\n\n¿Prefieres no recibir este aviso? Date de baja: ${input.unsubscribeUrl}`;
   return { subject, html, text };
 }
 

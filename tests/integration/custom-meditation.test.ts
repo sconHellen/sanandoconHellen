@@ -208,8 +208,8 @@ test("Premium meditations: in Hellen's list, private, kept after cancelling, gon
 
 test("monthly email: once per cycle, only when the month's meditation is open", { skip: !url }, async () => {
   const { sendCustomMonthOpen } = await import("../../lib/auth/mailer.ts");
-  const mails: { to: string; subject: string }[] = [];
-  const send = async (m: { to: string; subject: string }) => void mails.push(m);
+  const mails: { to: string; subject: string; text: string; unsubscribe?: string }[] = [];
+  const send = async (m: { to: string; subject: string; text: string; unsubscribe?: string }) => void mails.push(m);
   const p = await subscriber("premium-correo@prueba.test", "premium", "monthly", new Date("2026-08-03T09:00:00Z"));
   const mine = () => mails.filter((m) => m.to === "premium-correo@prueba.test");
 
@@ -226,6 +226,20 @@ test("monthly email: once per cycle, only when the month's meditation is open", 
 
   await sendCustomMonthOpen(db, send, "https://ejemplo.test", new Date("2026-12-03T10:00:00Z"));
   assert.equal(mine().length, 2, "the next month opens a new one");
+
+  // Optional email: a link to stop it in the body, and the one-click header for mail clients.
+  const last = mine()[1]!;
+  const page = last.text.match(/https:\/\/ejemplo\.test\/baja\/([\w-]{43})\?tipo=custom_month/);
+  assert.ok(page, "unsubscribe link in the text");
+  assert.equal(last.unsubscribe, `https://ejemplo.test/api/baja/${page[1]}?tipo=custom_month`);
+  const { setOptional } = await import("../../lib/email/preferences.ts");
+  assert.equal(await setOptional(db, page[1]!, "custom_month", true, new Date()), "premium-correo@prueba.test");
+  await sendCustomMonthOpen(db, send, "https://ejemplo.test", new Date("2027-01-04T10:00:00Z"));
+  assert.equal(mine().length, 2, "no more monthly notices after unsubscribing");
+  await setOptional(db, page[1]!, "custom_month", false, new Date());
+  await sendCustomMonthOpen(db, send, "https://ejemplo.test", new Date("2027-01-05T10:00:00Z"));
+  assert.equal(mine().length, 3, "back on");
+  assert.equal(await setOptional(db, "x".repeat(43), "custom_month", true, new Date()), null, "unknown token");
 });
 
 test("pack of 3: three briefs within a year of the purchase, then closed", { skip: !url }, async () => {

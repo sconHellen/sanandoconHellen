@@ -8,6 +8,11 @@ export interface EmailMessage {
   subject: string;
   html: string;
   text: string;
+  /**
+   * Optional emails only: one-click unsubscribe URL. Sent as List-Unsubscribe and
+   * List-Unsubscribe-Post (RFC 8058) so mail clients show their own "unsubscribe" button.
+   */
+  unsubscribe?: string;
 }
 
 /**
@@ -25,7 +30,7 @@ export async function sendEmail(msg: EmailMessage): Promise<void> {
     const dir = resolve(/* turbopackIgnore: true */ process.cwd(), process.env.EMAIL_OUTBOX_DIR ?? ".outbox");
     await mkdir(dir, { recursive: true });
     const file = join(dir, `${Date.now()}-${Math.random().toString(36).slice(2, 8)}.json`);
-    await writeFile(file, JSON.stringify({ from, replyTo, ...msg }, null, 2));
+    await writeFile(file, JSON.stringify({ from, replyTo, ...msg, headers: unsubscribeHeaders(msg.unsubscribe) }, null, 2));
     console.info(`[email] (outbox) ${msg.subject} → ${msg.to}`);
     return;
   }
@@ -33,10 +38,22 @@ export async function sendEmail(msg: EmailMessage): Promise<void> {
   const res = await fetch("https://api.resend.com/emails", {
     method: "POST",
     headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
-    body: JSON.stringify({ from, to: [msg.to], subject: msg.subject, html: msg.html, text: msg.text, ...(replyTo ? { reply_to: replyTo } : {}) }),
+    body: JSON.stringify({
+      from,
+      to: [msg.to],
+      subject: msg.subject,
+      html: msg.html,
+      text: msg.text,
+      ...(replyTo ? { reply_to: replyTo } : {}),
+      ...(msg.unsubscribe ? { headers: unsubscribeHeaders(msg.unsubscribe) } : {}),
+    }),
   });
   if (!res.ok) {
     const detail = (await res.text()).slice(0, 300);
     throw new Error(`Resend ${res.status}: ${detail}`);
   }
+}
+
+function unsubscribeHeaders(url: string | undefined): Record<string, string> | undefined {
+  return url ? { "List-Unsubscribe": `<${url}>`, "List-Unsubscribe-Post": "List-Unsubscribe=One-Click" } : undefined;
 }

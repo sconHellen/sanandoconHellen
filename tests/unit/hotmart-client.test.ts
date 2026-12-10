@@ -108,3 +108,27 @@ test("reconciliation creates missing active subscriptions and fixes stale ones",
   const updated = plan.effects.find((e) => e.type === "subscription.update");
   assert.ok(updated && updated.type === "subscription.update" && updated.subscriberCode === "STALE" && updated.status === "canceled");
 });
+
+test("cancelSubscriptions: POST to the documented path; cancelled and failed codes are told apart", async () => {
+  const f = fakeFetch([
+    ok({ access_token: "tok", expires_in: 172800 }),
+    ok({
+      success_subscriptions: [{ status: "INACTIVE", subscriber_code: "9W2LNSG2", date_next_charge: "2026-12-24 12:00:00" }],
+      fail_subscriptions: [{ status: "INACTIVE", error: "SUBSCRIPTION_ALREADY_CANCELED_OR_OVERDUE", subscriber_code: "RGT90XMB" }],
+    }),
+  ]);
+  const c = createHotmartClient({ env: "sandbox", credentials: creds, fetchImpl: f.impl });
+  const r = await c.cancelSubscriptions(["9W2LNSG2", "RGT90XMB"]);
+  const call = f.calls[1]!;
+  assert.equal(call.url, `${API_BASE.sandbox}/payments/api/v1/subscriptions/cancel`);
+  assert.equal(call.init?.method, "POST");
+  assert.deepEqual(JSON.parse(String(call.init?.body)), { subscriber_code: ["9W2LNSG2", "RGT90XMB"], send_mail: true });
+  assert.deepEqual(r.cancelled, [{ code: "9W2LNSG2", nextCharge: new Date("2026-12-24T12:00:00Z") }]);
+  assert.deepEqual(r.failed, [{ code: "RGT90XMB", error: "SUBSCRIPTION_ALREADY_CANCELED_OR_OVERDUE" }]);
+});
+
+test("cancelSubscriptions: an HTTP error is reported, not swallowed", async () => {
+  const f = fakeFetch([ok({ access_token: "tok", expires_in: 172800 }), status(500)]);
+  const c = createHotmartClient({ env: "sandbox", credentials: creds, fetchImpl: f.impl });
+  await assert.rejects(c.cancelSubscriptions(["X"]), /failed \(500\)/);
+});
