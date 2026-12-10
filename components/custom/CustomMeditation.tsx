@@ -4,6 +4,8 @@ import Link from "next/link";
 import buttons from "@/components/Button.module.css";
 import { CRISIS_RESOURCES, CUSTOM_MEDITATION } from "@/config/custom-meditation";
 import { YEARLY_MIN_GAP_DAYS } from "@/lib/custom-meditation/allowance";
+import type { Answers } from "@/lib/custom-meditation/form";
+import { FormView } from "./FormView";
 import styles from "./CustomMeditation.module.css";
 
 export interface CustomItemView {
@@ -18,34 +20,22 @@ export interface CustomItemView {
     id: string;
     callName: string;
     intention: string;
-    /** The form as sent, by section; null once erased (6 months after delivery). */
-    form: { title: string; rows: { label: string; value: string }[] }[] | null;
+    /** The form as sent; null once erased (6 months after delivery). */
+    answers: Answers | null;
     dueLabel: string;
     delivered: boolean;
     crisis: boolean;
   } | null;
 }
 
-/** "Tu formulario": what the person told Hellen, read-only. */
+/** "Ver tu formulario": the sent form, in its own design, locked. */
 function SentForm({ brief }: { brief: NonNullable<CustomItemView["brief"]> }) {
   return (
     <details className={styles.details}>
-      <summary>{brief.form ? "Ver tu formulario" : "Lo que le contaste"}</summary>
-      {brief.form ? (
+      <summary>{brief.answers ? "Ver tu formulario" : "Lo que le contaste"}</summary>
+      {brief.answers ? (
         <div className={styles.sent}>
-          {brief.form.map((s) => (
-            <section key={s.title}>
-              <h4>{s.title}</h4>
-              <dl>
-                {s.rows.map((r) => (
-                  <div key={r.label}>
-                    <dt>{r.label}</dt>
-                    <dd>{r.value}</dd>
-                  </div>
-                ))}
-              </dl>
-            </section>
-          ))}
+          <FormView answers={brief.answers} />
           <p className={styles.small}>Solo lo ven tú y el equipo de Hellen. Se borra 6 meses después de la entrega.</p>
         </div>
       ) : (

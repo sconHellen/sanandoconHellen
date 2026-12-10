@@ -94,6 +94,18 @@ test("emails escape what the person wrote and carry the links", () => {
   assert.match(notice.subject, /PRIORIDAD/);
   assert.ok(notice.html.includes("&lt;Ana&gt;") && !notice.html.includes("<Ana>"));
   assert.ok(notice.text.includes("https://x.test/admin") && notice.text.includes("adjunto en PDF"));
+  assert.ok(!notice.html.includes("solo lectura"));
+});
+
+test("the team notice draws the sent form: sections, lit chips, faded chips, escaped answers", () => {
+  const answers = { nombre: "Ana", pais: "", hoy: ["Cansancio", "Miedo"], trato: ["En femenino"], vida: "<script>x</script>" };
+  const { html } = customBriefNoticeEmail({ crisis: false, url: "u", adminUrl: "a", dueAt: new Date(), callName: "Ana", attached: true, answers });
+  assert.ok(html.includes("Formulario enviado · solo lectura"));
+  assert.ok(html.includes("Sobre ti") && html.includes("Tu intención") && html.includes("Tu paisaje interior"));
+  assert.ok(html.includes("✓ Cansancio") && html.includes("✓ Miedo") && html.includes("✓ En femenino"));
+  assert.ok(html.includes(">Ansiedad</span>") && !html.includes("✓ Ansiedad"));
+  assert.ok(html.includes("Sin respuesta"));
+  assert.ok(html.includes("&lt;script&gt;x&lt;/script&gt;") && !html.includes("<script>"));
 });
 
 test("the team notice goes to the admins plus BRIEF_NOTICE_EMAILS, once each", () => {

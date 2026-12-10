@@ -14,7 +14,7 @@ import { PLAN_DISPLAY, PLANS, formatUsd } from "@/config/plans";
 import { GROUP_GLOW, MEDITATION_GROUP_LIST, MEDITATIONS } from "@/content/meditations";
 import { fmtDate } from "@/lib/admin/format";
 import { requireMember } from "@/lib/auth/session";
-import { answerRows, FORM_SECTIONS, type Answers } from "@/lib/custom-meditation/form";
+import type { Answers } from "@/lib/custom-meditation/form";
 import { memberCustomOrders, memberPremiumBriefs, premiumCustomState } from "@/lib/custom-meditation/service";
 import { getViewerAccess } from "@/lib/media/viewer";
 import { progressFor, resumeCandidate } from "@/lib/members/catalog";
@@ -25,13 +25,6 @@ import { minutesLabel, percent, skyOf } from "@/lib/members/view";
 import m from "./members.module.css";
 
 export const metadata: Metadata = { title: "Mi espacio" };
-
-/** The form as the person sent it, by section (only sections with answers). */
-function formSections(a: Answers) {
-  const rows = answerRows(a);
-  return FORM_SECTIONS.map((s) => ({ title: `${s.n}. ${s.title}`, rows: rows.filter((r) => r.section === s.title).map(({ label, value }) => ({ label, value })) })).filter((s) => s.rows.length);
-}
-
 
 /**
  * The personal page (decision of 2026-12-02): everything the plan opens, on one page —
@@ -55,7 +48,7 @@ export default async function PersonalPage() {
     id: b.id,
     callName: b.callName,
     intention: b.intention,
-    form: b.answers ? formSections(b.answers) : null,
+    answers: b.answers,
     dueLabel: fmtDate(b.dueAt, false),
     delivered: Boolean(b.deliveredAt),
     crisis: b.crisis,
