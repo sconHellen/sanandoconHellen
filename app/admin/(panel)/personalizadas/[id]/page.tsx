@@ -7,8 +7,8 @@ import { fmtDate, label, ORDER_STATUS_LABEL, SUB_STATUS_LABEL } from "@/lib/admi
 import { requireAdmin } from "@/lib/admin/session";
 import { customById } from "@/lib/custom-meditation/service";
 import { daysLeft } from "@/lib/custom-meditation/validate";
-import { answerRows, FORM_SECTIONS, type Answers } from "@/lib/custom-meditation/form";
-import { Fragment } from "react";
+import type { Answers } from "@/lib/custom-meditation/form";
+import { FormView } from "@/components/custom/FormView";
 import styles from "../../panel.module.css";
 
 export const metadata: Metadata = { title: "Meditación personalizada" };
@@ -58,25 +58,8 @@ export default async function CustomDetail({ params }: { params: Promise<{ id: s
       </dl>
       {b.answers ? (
         <>
-          <h2>Sus respuestas</h2>
-          {FORM_SECTIONS.map((s) => {
-            const rows = answerRows(b.answers as Answers).filter((r) => r.section === s.title);
-            return rows.length ? (
-              <section key={s.n} className={styles.card}>
-                <h3>
-                  {s.n}. {s.title}
-                </h3>
-                <dl className={styles.dl}>
-                  {rows.map((r) => (
-                    <Fragment key={r.label}>
-                      <dt>{r.label}</dt>
-                      <dd className={styles.pre}>{r.value}</dd>
-                    </Fragment>
-                  ))}
-                </dl>
-              </section>
-            ) : null;
-          })}
+          <h2>Su formulario</h2>
+          <FormView night answers={b.answers as Answers} note={`Enviado el ${fmtDate(b.briefAt)} · solo lectura`} />
         </>
       ) : (
         <>

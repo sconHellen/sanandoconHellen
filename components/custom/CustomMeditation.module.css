@@ -95,38 +95,8 @@
 
 .sent {
   display: grid;
-  gap: var(--space-4);
-  margin-top: var(--space-3);
-}
-
-.sent h4 {
-  font-family: var(--font-serif);
-  font-size: var(--fs-h3);
-  font-weight: 600;
-  color: var(--text-strong);
-  margin-bottom: var(--space-2);
-}
-
-.sent dl {
-  display: grid;
   gap: var(--space-3);
-  margin: 0;
-  padding: var(--space-3) var(--space-4);
-  border-left: 3px solid var(--lavender-300);
-  background: var(--surface-soft);
-  border-radius: 0 14px 14px 0;
-}
-
-.sent dt {
-  font-size: var(--fs-small);
-  font-weight: 700;
-  color: var(--text-strong);
-}
-
-.sent dd {
-  margin: 2px 0 0;
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
+  margin-top: var(--space-4);
 }
 
 .quote {

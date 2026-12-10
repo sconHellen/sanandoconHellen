@@ -39,8 +39,8 @@ test("thank-you page after paying points to the email and to signing in with it"
   await page.goto("/acceso/gracias");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("¡Gracias por darte este espacio!");
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", /noindex/);
-  await page.getByRole("link", { name: "Entrar con mi correo" }).click();
-  await expect(page).toHaveURL(/\/acceso\/entrar$/);
+  // This browser already has a session, so /acceso/entrar would send it on to its space: check the link.
+  await expect(page.getByRole("link", { name: "Entrar con mi correo" })).toHaveAttribute("href", "/acceso/entrar");
 });
 
 test("an email without a purchase gets no code", async ({ page, context }) => {
