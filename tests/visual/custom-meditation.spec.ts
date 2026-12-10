@@ -180,12 +180,21 @@ test("Premium yearly: counter, 15 days between requests, private to the member",
   await expect(section.getByRole("heading", { name: "Hellen está creando tu meditación" })).toBeVisible();
   await expect(section.getByText(/Incluida en Premium · pedida el/)).toBeVisible();
   await expect(section.getByRole("link", { name: "Completar el formulario" })).toHaveCount(0);
+  // The same locked form as any other purchase: in Mi espacio, in the email and in the panel.
+  await section.getByText("Ver tu formulario").click();
+  await expect(section.getByText("Formulario enviado · solo lectura")).toBeVisible();
+  await expect(section.getByText("Quiero recuperar la calma antes de dormir.")).toBeVisible();
+  expect((await lastEmailTo("admin-e2e@prueba.test", /personalizada: Sol$/)).html).toContain("Quiero recuperar la calma antes de dormir.");
 
   const admin = await browser.newContext();
   await adminContext(admin, baseURL!);
   const panel = await admin.newPage();
   await panel.goto("/admin/personalizadas");
   await expect(panel.getByRole("row", { name: new RegExp(m.email) })).toContainText("Premium");
+  const [brief] = await testDb().select().from(schema.customMeditations).where(eq(schema.customMeditations.userId, m.id));
+  await panel.goto(`/admin/personalizadas/${brief!.id}`);
+  await expect(panel.getByText("solo lectura")).toBeVisible();
+  await expect(panel.getByText("Quiero recuperar la calma antes de dormir.")).toBeVisible();
   await Promise.all([context.close(), admin.close()]);
 });
 
@@ -207,5 +216,44 @@ test("pack of 3: one form per meditation, with what is left", async ({ browser, 
   await page.goto("/miembros");
   await expect(section.getByText(/Paquete de 3 · te quedan 2/)).toBeVisible();
   await expect(section.getByRole("heading", { name: "Hellen está creando tu meditación" })).toHaveCount(1);
-  await member.close();
+
+  // The second one of the pack: its own form, its own answers, shown apart from the first.
+  await section.getByRole("link", { name: "Completar el formulario" }).click();
+  await fillForm(page, "Luna", "Quiero soltar el enojo con mi hermana.");
+  await send(page);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Tu meditación ya está en camino");
+  await page.goto("/miembros");
+  await expect(section.getByText(/Paquete de 3 · te queda 1 ·/)).toBeVisible();
+  const cards = section.locator("article").filter({ has: page.getByText("Ver tu formulario") });
+  await expect(cards).toHaveCount(2);
+  const lives = { Sol: "Quiero acompañar mi proceso de cambio de trabajo con calma.", Luna: "Quiero soltar el enojo con mi hermana." };
+  for (const i of [0, 1]) {
+    const card = cards.nth(i);
+    await card.getByText("Ver tu formulario").click();
+    await expect(card.getByText("Formulario enviado · solo lectura")).toBeVisible();
+  }
+  for (const [name, life] of Object.entries(lives)) {
+    // Each life text sits in exactly one card, and each email to the team carries its own form.
+    await expect(cards.filter({ hasText: life })).toHaveCount(1);
+    const html = (await lastEmailTo("admin-e2e@prueba.test", new RegExp(`personalizada: ${name}$`))).html;
+    expect(html).toContain(life);
+    expect(html).not.toContain(Object.values(lives).find((l) => l !== life)!);
+  }
+  await expect(section.getByText("Quiero acompañar mi proceso de cambio de trabajo con calma.")).toHaveCount(1);
+  await expect(section.getByText("Quiero soltar el enojo con mi hermana.")).toHaveCount(1);
+
+  // And each order page in the panel shows only its own form.
+  const rows = await testDb().select().from(schema.customMeditations).where(eq(schema.customMeditations.userId, b.id));
+  expect(rows).toHaveLength(2);
+  const admin = await browser.newContext();
+  await adminContext(admin, baseURL!);
+  const panel = await admin.newPage();
+  for (const r of rows) {
+    await panel.goto(`/admin/personalizadas/${r.id}`);
+    await expect(panel.getByText("solo lectura")).toBeVisible();
+    await expect(panel.getByText((r.answers as Record<string, string>).vida!)).toBeVisible();
+    const other = rows.find((x) => x.id !== r.id)!.answers as Record<string, string>;
+    await expect(panel.getByText(other.vida!)).toHaveCount(0);
+  }
+  await Promise.all([member.close(), admin.close()]);
 });
