@@ -14,7 +14,45 @@ export interface CustomItemView {
   meta: string;
   /** Part of a pack of meditations. */
   pack: boolean;
-  brief: { id: string; callName: string; intention: string; dueLabel: string; delivered: boolean; crisis: boolean } | null;
+  brief: {
+    id: string;
+    callName: string;
+    intention: string;
+    /** The form as sent, by section; null once erased (6 months after delivery). */
+    form: { title: string; rows: { label: string; value: string }[] }[] | null;
+    dueLabel: string;
+    delivered: boolean;
+    crisis: boolean;
+  } | null;
+}
+
+/** "Tu formulario": what the person told Hellen, read-only. */
+function SentForm({ brief }: { brief: NonNullable<CustomItemView["brief"]> }) {
+  return (
+    <details className={styles.details}>
+      <summary>{brief.form ? "Ver tu formulario" : "Lo que le contaste"}</summary>
+      {brief.form ? (
+        <div className={styles.sent}>
+          {brief.form.map((s) => (
+            <section key={s.title}>
+              <h4>{s.title}</h4>
+              <dl>
+                {s.rows.map((r) => (
+                  <div key={r.label}>
+                    <dt>{r.label}</dt>
+                    <dd>{r.value}</dd>
+                  </div>
+                ))}
+              </dl>
+            </section>
+          ))}
+          <p className={styles.small}>Solo lo ven tú y el equipo de Hellen. Se borra 6 meses después de la entrega.</p>
+        </div>
+      ) : (
+        <p className={styles.quote}>{brief.intention}</p>
+      )}
+    </details>
+  );
 }
 
 /** What Premium lets the person ask for this month (decision of 2026-12-08). */
@@ -123,6 +161,7 @@ export function CustomMeditation({ items, premium, defaultName }: { items: Custo
               <audio className={styles.audio} controls controlsList="nodownload" preload="none" src={`/api/media/personalizada/${o.brief.id}`}>
                 Tu navegador no puede reproducir este audio.
               </audio>
+              <SentForm brief={o.brief} />
             </>
           ) : (
             <>
@@ -132,10 +171,7 @@ export function CustomMeditation({ items, premium, defaultName }: { items: Custo
                 Estará lista <b>a más tardar el {o.brief.dueLabel}</b>. Te avisaremos por correo.
               </p>
               {o.brief.crisis ? <CrisisHelp /> : null}
-              <details className={styles.details}>
-                <summary>Lo que le contaste</summary>
-                <p className={styles.quote}>{o.brief.intention}</p>
-              </details>
+              <SentForm brief={o.brief} />
             </>
           )}
         </article>

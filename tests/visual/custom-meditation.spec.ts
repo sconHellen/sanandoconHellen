@@ -81,6 +81,11 @@ test("the buyer tells Hellen, Hellen uploads the audio, the buyer listens", asyn
   await page.goto(`/miembros/personalizada/${b.orderId}`);
   await expect(page).toHaveURL(/\/miembros#personalizada$/);
   await expect(section.getByRole("heading", { name: "Hellen está creando tu meditación" })).toBeVisible();
+  // The form as sent, read-only, in Mi espacio.
+  await section.getByText("Ver tu formulario").click();
+  await expect(section.getByRole("heading", { name: "1. Sobre ti" })).toBeVisible();
+  await expect(section.getByText("Quiero soltar el miedo a empezar de nuevo en otro país.")).toBeVisible();
+  await expect(section.getByText("Cansancio, Miedo")).toBeVisible();
   expect((await lastEmailTo("admin-e2e@prueba.test", /Nuevo pedido de meditación personalizada: Anita/)).text).toMatch(/\/admin\/personalizadas\//);
   // The sales inbox gets it too, with the form as a PDF.
   const sales = (await lastEmailTo("ventas-e2e@prueba.test", /Nuevo pedido de meditación personalizada: Anita/)) as unknown as { text: string; attachments: { filename: string; path: string }[] };
@@ -113,6 +118,8 @@ test("the buyer tells Hellen, Hellen uploads the audio, the buyer listens", asyn
   // The buyer listens; nobody else can.
   await page.reload();
   await expect(section.getByRole("heading", { name: "Tu meditación, Anita" })).toBeVisible();
+  await section.getByText("Ver tu formulario").click();
+  await expect(section.getByText("Costa Rica")).toBeVisible();
   const src = await section.locator("audio").getAttribute("src");
   expect((await page.request.get(src!)).status()).toBe(200);
   const stranger = await browser.newContext();
