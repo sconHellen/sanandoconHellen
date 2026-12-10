@@ -41,6 +41,10 @@ test("everything unlocked on one page; progress saved on the server shows up", a
   const plan = page.locator("#mi-plan");
   await expect(plan.getByRole("heading", { name: "Plan Bienestar" })).toBeVisible();
   await expect(plan.getByText("Pasa a Premium")).toBeVisible();
+  // …or just a personalised meditation, through the same consent screen.
+  await expect(plan.getByText("¿O prefieres solo una meditación personalizada?")).toBeVisible();
+  await expect(plan.getByRole("link", { name: "1 meditación · 25 USD" })).toHaveAttribute("href", "/antes-de-pagar/custom_meditation");
+  await expect(plan.getByRole("link", { name: "Paquete de 3 · 65 USD" })).toHaveAttribute("href", "/antes-de-pagar/custom_pack");
 
   // Progress (the player calls this endpoint).
   await meditations.getByRole("link", { name: /Soltar un dolor muy grande/ }).click();

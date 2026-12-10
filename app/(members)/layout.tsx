@@ -38,12 +38,7 @@ export default async function MembersLayout({ children }: { children: React.Reac
       <div className={styles.skyArea}>
         <NightSky className={styles.sky} />
         <main id="contenido" className={`container ${styles.main}`}>
-          {hasPlan ? null : buyer ? (
-            <p className={styles.notice} role="status">
-              Aquí tienes tu meditación personalizada. Las demás meditaciones, respiraciones y sonidos se abren con un plan:{" "}
-              <a href="#mi-plan">ver los planes</a>.
-            </p>
-          ) : (
+          {hasPlan || buyer ? null : (
             <p className={styles.notice} role="status">
               Tu plan no está activo en este momento, así que el contenido aparece bloqueado. Puedes renovarlo en{" "}
               <a href="#mi-plan">Mi plan</a>.
