@@ -1,20 +1,32 @@
 /**
- * Brief §8 end to end in a real browser: link by email → confirmation button → terms →
- * members area; device change; "No fui yo"; sign out; one playback at a time.
+ * Access end to end in a real browser (owners' decision of 2026-12-10): purchase email → a
+ * 6-digit code by email → in, from any device; the emailed link enters at once; terms → members area;
+ * "No fui yo"; sign out; one playback at a time.
  * Needs TEST_DATABASE_URL; emails are read from the server's outbox folder.
  */
 import { expect, test, type Page } from "@playwright/test";
 import { asNewVisitor } from "./helpers.ts";
-import { createMember, lastEmailTo, linkIn, signInContext, TEST_DB } from "./db.ts";
+import { eq } from "drizzle-orm";
+import * as schema from "../../db/schema.ts";
+import { createAccessLink } from "../../lib/auth/service.ts";
+import { createMember, lastEmailTo, linkIn, signInContext, TEST_DB, testDb } from "./db.ts";
 
 test.skip(!TEST_DB, "needs TEST_DATABASE_URL");
 
-async function requestLink(page: Page, email: string) {
+async function askCode(page: Page, email: string) {
   await page.goto("/acceso/entrar");
   await page.getByLabel("Tu correo de compra").fill(email);
-  await page.getByRole("button", { name: "Enviarme el enlace" }).click();
-  await expect(page.getByRole("status")).toContainText("te enviamos un enlace");
-  return linkIn((await lastEmailTo(email, /enlace|acceso/i)).text, "/acceso/confirmar?token=");
+  await page.getByRole("button", { name: "Enviarme el código" }).click();
+}
+
+const codeIn = (text: string) => text.match(/\b(\d{6})\b/)![1]!;
+
+async function signInWithEmail(page: Page, email: string) {
+  await askCode(page, email);
+  await expect(page.getByRole("status")).toContainText("Te enviamos un código de 6 dígitos");
+  const code = codeIn((await lastEmailTo(email.toLowerCase(), /Tu código para entrar/)).text);
+  await page.getByLabel("Código").fill(code);
+  await page.getByRole("button", { name: "Entrar", exact: true }).click();
 }
 
 test("members area redirects visitors to sign in", async ({ page }) => {
@@ -23,32 +35,40 @@ test("members area redirects visitors to sign in", async ({ page }) => {
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Entrar");
 });
 
-test("thank-you page after paying points to the email and to a new link", async ({ page }) => {
+test("thank-you page after paying points to the email and to signing in with it", async ({ page }) => {
   await page.goto("/acceso/gracias");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("¡Gracias por darte este espacio!");
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", /noindex/);
-  await page.getByRole("link", { name: "¿No te llegó? Pídelo aquí" }).click();
+  await page.getByRole("link", { name: "Entrar con mi correo" }).click();
   await expect(page).toHaveURL(/\/acceso\/entrar$/);
 });
 
-test("unknown emails get the same answer and no email", async ({ page, context }) => {
+test("an email without a purchase gets no code", async ({ page, context }) => {
   await asNewVisitor(context);
-  await page.goto("/acceso/entrar");
-  await page.getByLabel("Tu correo de compra").fill("nadie@prueba.test");
-  await page.getByRole("button", { name: "Enviarme el enlace" }).click();
-  await expect(page.getByRole("status")).toContainText("Si ese correo tiene una suscripción activa");
+  await askCode(page, "nadie@prueba.test");
+  await expect(page.locator("main form").getByRole("alert")).toContainText("No encontramos una compra con ese correo");
+  await expect(page).toHaveURL(/\/acceso\/entrar$/);
   await expect(lastEmailTo("nadie@prueba.test", undefined, 1500)).rejects.toThrow();
 });
 
-test("link → confirm button → terms (unticked) → members; the link works once", async ({ page, context }) => {
+test("a wrong code does not enter; the right one does", async ({ page, context }) => {
   await asNewVisitor(context);
   const m = await createMember();
-  const link = await requestLink(page, m.email);
+  await askCode(page, m.email);
+  const code = codeIn((await lastEmailTo(m.email, /Tu código para entrar/)).text);
+  await page.getByLabel("Código").fill(code === "000000" ? "111111" : "000000");
+  await page.getByRole("button", { name: "Entrar", exact: true }).click();
+  await expect(page.locator("main form").getByRole("alert")).toContainText("El código no es correcto");
+  await expect(page).toHaveURL(/\/acceso\/entrar$/);
+  await page.getByLabel("Código").fill(code);
+  await page.getByRole("button", { name: "Entrar", exact: true }).click();
+  await expect(page).toHaveURL(/\/acceso\/terminos$/);
+});
 
-  // Opening the link does not use it (mail scanners); only the button does.
-  await page.goto(link);
-  await page.goto(link);
-  await page.getByRole("button", { name: "Entrar desde este dispositivo" }).click();
+test("purchase email → code → terms (unticked) → members", async ({ page, context }) => {
+  await asNewVisitor(context);
+  const m = await createMember();
+  await signInWithEmail(page, m.email.toUpperCase());
 
   await expect(page).toHaveURL(/\/acceso\/terminos$/);
   const boxes = page.getByRole("checkbox");
@@ -58,10 +78,20 @@ test("link → confirm button → terms (unticked) → members; the link works o
   await page.getByRole("button", { name: "Aceptar y continuar" }).click();
   await expect(page).toHaveURL(/\/miembros$/);
   await expect(page.getByRole("button", { name: "Salir" })).toBeVisible();
+});
 
-  // Second use of the same link.
+test("the emailed link enters at once, and only once", async ({ page, context }) => {
+  await asNewVisitor(context);
+  const m = await createMember();
+  const [user] = await testDb().select().from(schema.users).where(eq(schema.users.id, m.id));
+  const token = await createAccessLink(testDb(), user!.id, "login", new Date());
+  const link = `/acceso/confirmar?token=${token}`;
+  await page.goto(link);
+  await expect(page).toHaveURL(/\/acceso\/terminos$/);
   await page.goto(link);
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Este enlace ya no sirve");
+  await page.getByRole("link", { name: "Entrar con mi correo" }).click();
+  await expect(page).toHaveURL(/\/acceso\/entrar$/);
 });
 
 test("cookies are httpOnly, Secure and SameSite=Lax", async ({ page, context, baseURL }) => {
@@ -85,8 +115,7 @@ test("another device: both stay signed in, the owner is warned and can revoke th
   const newDevice = await browser.newContext();
   await asNewVisitor(newDevice);
   const newPage = await newDevice.newPage();
-  await newPage.goto(await requestLink(newPage, m.email));
-  await newPage.getByRole("button", { name: "Entrar desde este dispositivo" }).click();
+  await signInWithEmail(newPage, m.email);
   await expect(newPage).toHaveURL(/\/miembros$/); // terms already accepted for this account
 
   // Any device, any time (2026-12-10): the previous device keeps working.

@@ -9,7 +9,7 @@ export default async function NotMePage({ searchParams }: { searchParams: Promis
     <>
       <span className="eyebrow">Seguridad de tu cuenta</span>
       <h1>¿No fuiste tú?</h1>
-      <p>Desconecta el dispositivo que entró a tu cuenta. Después podrás volver a entrar desde el tuyo con un enlace nuevo.</p>
+      <p>Desconecta el dispositivo que entró a tu cuenta. Tus otros dispositivos siguen conectados.</p>
       <RevokeForm token={token} />
     </>
   );

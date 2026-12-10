@@ -36,7 +36,7 @@ export const subscriptionStatusEnum = pgEnum("subscription_status", [
   "expired",
 ]);
 export const hotmartEventStatusEnum = pgEnum("hotmart_event_status", ["pending", "processed", "failed", "ignored"]);
-export const accessTokenPurposeEnum = pgEnum("access_token_purpose", ["welcome", "login", "device_change", "revoke_device", "admin_enroll", "admin_login"]);
+export const accessTokenPurposeEnum = pgEnum("access_token_purpose", ["welcome", "login", "device_change", "revoke_device", "admin_enroll", "admin_login", "login_code"]);
 export const deviceStatusEnum = pgEnum("device_status", ["active", "revoked", "pending_review"]);
 export const legalKindEnum = pgEnum("legal_kind", ["terms", "privacy", "cookies"]);
 export const availabilityEnum = pgEnum("availability", ["free", "locked", "soon"]);
@@ -156,6 +156,8 @@ export const accessTokens = pgTable("access_tokens", {
   deviceId: uuid("device_id"),
   expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
   usedAt: timestamp("used_at", { withTimezone: true }),
+  // "login_code" only: wrong codes typed while it was valid (too many → it stops working).
+  attempts: integer("attempts").notNull().default(0),
   createdAt: createdAt(),
 }, (t) => [uniqueIndex("access_tokens_hash_uq").on(t.tokenHash)]);
 

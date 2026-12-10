@@ -174,3 +174,29 @@ test("entitlements: only unexpired keys count", { skip: !url }, async () => {
   assert.deepEqual([...(await auth.userEntitlements(db, userId, at(90)))].sort(), ["breathing", "catalog"]);
   assert.deepEqual([...(await auth.userEntitlements(db, userId, at(101)))].sort(), ["catalog"]);
 });
+
+test("sign-in codes (2026-12-10): 6 digits, 2 days, once, blocked after 5 wrong tries", { skip: !url }, async () => {
+  const { createLoginCode, redeemLoginCode } = await import("../../lib/auth/code.ts");
+  const [u] = await db.insert(schema.users).values({ email: "codigo@correo.com" }).returning();
+  const code = await createLoginCode(db, u!.id, at(0));
+  assert.match(code, /^\d{6}$/);
+  const [row] = await db.select().from(schema.accessTokens).where(eq(schema.accessTokens.userId, u!.id));
+  assert.notEqual(row!.tokenHash, code, "only a hash is stored");
+  assert.deepEqual(await redeemLoginCode(db, u!.id, `${code.slice(0, 3)} ${code.slice(3)}`, at(60 * 47)), { ok: true }, "spaces ignored, valid 47 h later");
+  assert.deepEqual(await redeemLoginCode(db, u!.id, code, at(60 * 47)), { ok: false, reason: "blocked" }, "once");
+
+  const late = await createLoginCode(db, u!.id, at(0));
+  assert.deepEqual(await redeemLoginCode(db, u!.id, late, at(60 * 48 + 1)), { ok: false, reason: "blocked" }, "2 days");
+
+  const fresh = await createLoginCode(db, u!.id, at(100));
+  const wrong = fresh === "000000" ? "111111" : "000000";
+  for (let i = 0; i < 4; i++) assert.deepEqual(await redeemLoginCode(db, u!.id, wrong, at(101)), { ok: false, reason: "wrong" });
+  assert.deepEqual(await redeemLoginCode(db, u!.id, wrong, at(101)), { ok: false, reason: "blocked" }, "5th wrong try");
+  assert.deepEqual(await redeemLoginCode(db, u!.id, fresh, at(102)), { ok: false, reason: "blocked" }, "even the right code stops working");
+
+  // Another person's code does not open this account.
+  const [v] = await db.insert(schema.users).values({ email: "otra-codigo@correo.com" }).returning();
+  const theirs = await createLoginCode(db, v!.id, at(200));
+  await createLoginCode(db, u!.id, at(200));
+  assert.equal((await redeemLoginCode(db, u!.id, theirs, at(201))).ok, false);
+});
