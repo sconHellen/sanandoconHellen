@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { SOCIAL } from "@/config/contact";
+import { SOCIAL, whatsappHref } from "@/config/contact";
 import { STORE } from "@/config/store";
 import styles from "./SiteFooter.module.css";
 
@@ -16,6 +16,14 @@ const LANDING = [
   { href: "/#planes", label: "Planes" },
   ...(STORE.some((i) => i.visible) ? [{ href: "/#tienda", label: "Tienda de experiencias" }] : []),
   { href: "/miembros", label: "Mi espacio" },
+];
+
+/** Legal links, always at hand (Hellen's "Antes de pagar y avisos", 2026-12-10). */
+const LEGAL = [
+  { href: "/legal/terminos", label: "Términos y condiciones" },
+  { href: "/legal/salud", label: "Aviso de salud" },
+  { href: "/legal/privacidad", label: "Política de privacidad" },
+  { href: "/legal/garantia", label: "Garantía y cancelación" },
 ];
 
 export function SiteFooter({ variant }: { variant: "marketing" | "members" }) {
@@ -49,9 +57,21 @@ export function SiteFooter({ variant }: { variant: "marketing" | "members" }) {
         </div>
       </div>
       <div className={`container ${styles.bottom}`}>
-        © {new Date().getFullYear()} Sanando con Hellen · Todos los derechos reservados · Contenido solo para uso personal: no
-        se permite grabarlo, copiarlo ni compartirlo. Este contenido no sustituye la atención médica o psicológica profesional.
-        {variant === "marketing" ? " · Pagos seguros con Hotmart" : null}
+        <nav aria-label="Legal" className={styles.legal}>
+          {LEGAL.map((l) => (
+            <Link key={l.href} href={l.href}>{l.label}</Link>
+          ))}
+          <a href={whatsappHref("Hola Hellen, tengo una consulta")} target="_blank" rel="noopener noreferrer">Contacto</a>
+        </nav>
+        <p className={styles.care}>
+          Sanando con Hellen ofrece prácticas de bienestar y acompañamiento. No sustituye la atención médica ni psicológica
+          profesional. Si estás en crisis, contacta a los servicios de emergencia de tu país.
+        </p>
+        <p>
+          {variant === "marketing" ? "Precios en dólares (USD); Hotmart te cobra en la moneda de tu país. Pagos seguros con Hotmart. " : null}
+          Contenido solo para uso personal: no se permite grabarlo, copiarlo ni compartirlo. © {new Date().getFullYear()} Sanando
+          con Hellen.
+        </p>
       </div>
     </footer>
   );

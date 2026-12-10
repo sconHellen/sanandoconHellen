@@ -1,0 +1,141 @@
+/* Care notice before a practice (Hellen's design of 2026-12-10): night colours in both themes. */
+.dialog {
+  width: min(400px, calc(100% - 24px));
+  max-height: calc(100dvh - 24px);
+  margin: auto;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  overflow: auto;
+}
+
+.dialog::backdrop {
+  background: rgba(14, 10, 24, 0.78);
+  backdrop-filter: blur(2px);
+}
+
+.phone {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 28px 22px;
+  border-radius: 36px;
+  background: #221a33;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  color: #efe8ff;
+  font-family: var(--font-sans);
+}
+
+.eyebrow {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  color: #ffd36e;
+}
+
+.title {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: 30px;
+  font-weight: 600;
+  line-height: 1.1;
+  color: #fff;
+}
+
+.card {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  padding: 18px 20px;
+  border-radius: 20px;
+  background: rgba(255, 211, 110, 0.09);
+  border: 1px solid rgba(255, 211, 110, 0.35);
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+.cardText {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.cardText a {
+  font-size: 14px;
+  color: #ffd36e;
+}
+
+.ck {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  font-size: 14px;
+  color: #cfc4ea;
+  cursor: pointer;
+}
+
+.ck input {
+  appearance: none;
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  margin: 0;
+  border-radius: 7px;
+  border: 1.5px solid #ffd36e;
+  cursor: pointer;
+}
+
+.ck input:checked {
+  background: #ffd36e;
+}
+
+.ck input:checked::after {
+  content: "";
+  width: 6px;
+  height: 11px;
+  border: solid #1b1526;
+  border-width: 0 2.5px 2.5px 0;
+  transform: rotate(45deg) translate(-1px, -1px);
+}
+
+.ck input:focus-visible,
+.back:focus-visible {
+  outline: 3px solid #ffd36e;
+  outline-offset: 2px;
+}
+
+.go {
+  min-height: var(--tap-min);
+  padding: 15px 20px;
+  border: 0;
+  border-radius: 99px;
+  background: #ffd36e;
+  color: #1b1526;
+  font: inherit;
+  font-size: 16px;
+  font-weight: 700;
+  box-shadow: 0 0 30px #ffd36e55;
+  cursor: pointer;
+}
+
+.go:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 3px;
+}
+
+.back {
+  align-self: center;
+  min-height: var(--tap-min);
+  padding: 0 8px;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: 14px;
+  color: #cfc4ea;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}

@@ -32,8 +32,8 @@ async function fillForm(page: Page, name: string, life: string) {
   await pick("¿Dónde te sientes en paz?", "Playa");
   await pick("En lo espiritual, prefieres…", "Dios");
   await pick("¿Tienes asma, embarazo o alguna condición del corazón?", "No");
-  await page.getByLabel(/no sustituye la atención/).check();
-  await page.getByLabel(/Acepto que mis respuestas/).check();
+  await page.getByLabel(/no sustituye un tratamiento/).check();
+  await page.getByLabel(/Doy mi permiso/).check();
 }
 
 const send = (page: Page) => page.getByRole("button", { name: "Crear mi meditación ✦" }).click();

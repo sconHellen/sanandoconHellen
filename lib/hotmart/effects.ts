@@ -3,6 +3,7 @@
  * docs/HOTMART.md mirrors this function; keep both in sync.
  */
 import { GRACE_DAYS, PLANS, matchHotmart, type Entitlement, type HotmartEnvironment, type PlanKey, type ServiceKey } from "../../config/plans.ts";
+import { consentIdFromSck } from "../checkout/consent.ts";
 import { extractFacts, isKnownEvent, type HotmartEvent } from "./events.ts";
 
 export type SubscriptionStatus = "active" | "past_due" | "canceled" | "revoked" | "expired";
@@ -36,7 +37,9 @@ export type Effect =
   /** Log out every session of the subscriber (refund/chargeback). Sessions arrive in Phase 4. */
   | { type: "sessions.revoke"; subscriberCode: string }
   /** Flag for a human to review in the admin panel. */
-  | { type: "review"; reason: string };
+  | { type: "review"; reason: string }
+  /** Tie the consent given before paying (its id came back as "sck") to the buyer. */
+  | { type: "consent.link"; consentId: string; email: string; transaction?: string };
 
 export interface EffectPlan {
   effects: Effect[];
@@ -90,6 +93,8 @@ export function planEffects(e: HotmartEvent, env: HotmartEnvironment, now: Date,
                   : null;
     if (!status) return { effects: [], ignored: `${e.event} does not apply to one-off services` };
     const effects: Effect[] = [{ type: "order.upsert", transaction: f.transaction, email: f.email, name: f.name, serviceKey: match.key, status }];
+    const consentId = consentIdFromSck(f.sck);
+    if (status === "approved" && consentId) effects.push({ type: "consent.link", consentId, email: f.email, transaction: f.transaction });
     if (status === "disputed") effects.push({ type: "review", reason: `Reclamo abierto en ${match.key} (${f.transaction})` });
     return { effects };
   }
@@ -102,9 +107,11 @@ export function planEffects(e: HotmartEvent, env: HotmartEnvironment, now: Date,
     case "PURCHASE_APPROVED":
     case "PURCHASE_COMPLETE": {
       if (!f.email) return { effects: [], ignored: "approved purchase without buyer email" };
+      const consentId = consentIdFromSck(f.sck);
       return {
         effects: [
           { type: "subscription.upsert", subscriberCode: code, email: f.email, name: f.name, planKey, status: "active", periodEnd: f.dateNextCharge, graceUntil: null, transaction: f.transaction },
+          ...(consentId ? [{ type: "consent.link" as const, consentId, email: f.email, transaction: f.transaction }] : []),
         ],
       };
     }

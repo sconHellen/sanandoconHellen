@@ -14,6 +14,11 @@ export const CUSTOM_MEDITATION = {
    */
   reminderDays: 3,
   reminderMaxDays: 30,
+  /**
+   * What the person shared about how they feel (the form answers) is erased this many months
+   * after delivery, as promised in the form's permission box (Hellen, 2026-12-10). The audio stays.
+   */
+  answersRetentionMonths: 6,
   /** Length limits of the form fields. */
   maxCallName: 60,
   maxIntention: 2000,

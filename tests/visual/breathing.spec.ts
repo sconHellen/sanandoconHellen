@@ -86,6 +86,11 @@ test.describe("breathing space", () => {
     await open(page);
     const d = player(page);
     await d.getByRole("button", { name: "Empezar" }).click();
+    // Hellen's gentle care notice (2026-12-10), which can be hidden for this practice.
+    const care = page.getByRole("dialog", { name: "Respiración cuadrada" });
+    await expect(care).toContainText("Escucha a tu cuerpo");
+    await care.getByLabel("No volver a mostrar en esta práctica").check();
+    await care.getByRole("button", { name: "▶ Empezar" }).click();
     await expect(d.getByText("Escucha la explicación")).toBeVisible({ timeout: 10_000 });
     await d.getByRole("button", { name: "Saltar intro" }).click();
     await expect(d.getByText("Inhala", { exact: true })).toBeVisible({ timeout: 10_000 });
@@ -93,6 +98,10 @@ test.describe("breathing space", () => {
     await expect(d.getByRole("button", { name: "Continuar" })).toBeVisible();
     await d.getByRole("button", { name: "Terminar" }).click();
     await expect(d.getByText("Gracias por darte este momento")).toBeVisible();
+    await page.reload();
+    await player(page).getByRole("button", { name: "Empezar" }).click();
+    await expect(player(page).getByText("Escucha la explicación")).toBeVisible({ timeout: 10_000 });
+    await expect(page.getByRole("dialog", { name: "Respiración cuadrada" })).toBeHidden();
     expect(errors).toEqual([]);
   });
 });

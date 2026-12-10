@@ -384,3 +384,7 @@
   color: var(--sky-dim);
 }
 
+
+.footnote a {
+  color: var(--sky-gold);
+}

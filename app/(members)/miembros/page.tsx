@@ -7,7 +7,8 @@ import { BreathingPlayer } from "@/components/breathing/BreathingPlayer";
 import { Plans } from "@/components/landing/Plans";
 import { MeditationSpace, type SpaceGroup } from "@/components/members/MeditationSpace";
 import { SoundsPlayer } from "@/components/members/SoundsPlayer";
-import { PLAN_DISPLAY, PLANS, checkoutHref, formatUsd } from "@/config/plans";
+import { CheckoutButton } from "@/components/checkout/CheckoutButton";
+import { PLAN_DISPLAY, PLANS, formatUsd } from "@/config/plans";
 import { GROUP_GLOW, MEDITATION_GROUP_LIST, MEDITATIONS } from "@/content/meditations";
 import { fmtDate } from "@/lib/admin/format";
 import { requireMember } from "@/lib/auth/session";
@@ -156,7 +157,7 @@ export default async function PersonalPage() {
               <span className={m.meta}>{plan.courtesy ? "Acceso de cortesía" : plan.period === "yearly" ? "Pago anual" : "Pago mensual"}</span>
               <h3>Plan {PLAN_DISPLAY[plan.tier].name}</h3>
               <p className={m.meta}>
-                {plan.until ? `Tienes acceso hasta el ${fmtDate(plan.until, false)}.` : "Se renueva automáticamente. Puedes cancelarlo cuando quieras desde tu cuenta de Hotmart."}
+                {plan.until ? `Tienes acceso hasta el ${fmtDate(plan.until, false)}.` : "Se renueva automáticamente. Puedes cancelarlo cuando quieras desde tu cuenta de Hotmart, en Mis compras."}
               </p>
             </div>
             {plan.tier === "basic" ? (
@@ -165,11 +166,9 @@ export default async function PersonalPage() {
                   <strong>Pasa a Premium</strong> y recibe además 3 meditaciones al año diseñadas para tu historia, tus necesidades y tus intenciones, con el sonido real de los cuencos de Hellen.
                 </p>
                 <div className={m.row}>
-                  <a className={`${buttons.primary} ${buttons.small}`} href={checkoutHref(PLANS.premium_yearly, "/#planes")}>
-                    Premium anual · {formatUsd(PLANS.premium_yearly.priceUsd)} USD
-                  </a>
+                  <CheckoutButton item="premium_yearly" className={`${buttons.primary} ${buttons.small}`} label={`Premium anual · ${formatUsd(PLANS.premium_yearly.priceUsd)} USD`} />
                 </div>
-                <p className={m.meta}>Si pasas a Premium, cancela {PLAN_DISPLAY.basic.name} desde tu cuenta de Hotmart para no pagar los dos.</p>
+                <p className={m.meta}>Si pasas a Premium, cancela {PLAN_DISPLAY.basic.name} desde tu cuenta de Hotmart, en Mis compras, para no pagar los dos.</p>
               </div>
             ) : (
               <p>
