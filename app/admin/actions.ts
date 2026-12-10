@@ -9,7 +9,7 @@ import { CUSTOM_MEDITATION } from "@/config/custom-meditation";
 import { hotmartEnvironment } from "@/config/plans";
 import { getDb } from "@/db/client";
 import { auditLog } from "@/db/schema";
-import { adminEmails, beginLogin, beginRegistration, createEnrollLink, deletePasskey, enrollLinkUser, finishAddPasskey, finishEnrollment, finishLogin, revokeAdminSession } from "@/lib/admin/auth";
+import { adminEmails, beginLogin, createAdminLoginLink, finishLinkLogin, beginRegistration, createEnrollLink, deletePasskey, enrollLinkUser, finishAddPasskey, finishEnrollment, finishLogin, revokeAdminSession } from "@/lib/admin/auth";
 import { approveDevice, customMediaKeys, endSubscriptionNow, erasePerson, grantCourtesy, rejectDevice, revokeCourtesy, setAccountSuspended, setOwnName } from "@/lib/admin/ops";
 import { ADMIN_COOKIE, clearAdminCookie, relyingParty, requireAdmin, setAdminCookie, setChallengeCookie, takeChallengeCookie } from "@/lib/admin/session";
 import { deviceLabel } from "@/lib/auth/device-label";
@@ -19,7 +19,7 @@ import { customById, deliver, uploadKey } from "@/lib/custom-meditation/service"
 import { uploadExtension } from "@/lib/custom-meditation/validate";
 import { deleteMedia, mediaExists, uploadTarget } from "@/lib/media/storage";
 import { sendEmail } from "@/lib/email/send";
-import { adminEnrollEmail } from "@/lib/email/templates";
+import { adminEnrollEmail, adminLoginEmail } from "@/lib/email/templates";
 import { processStoredEvent } from "@/lib/hotmart/repo";
 import { rateLimit } from "@/lib/rate-limit";
 import { EMAIL } from "@/lib/signups/validate";
@@ -67,6 +67,37 @@ export async function requestEnrollLink(_prev: EnrollRequestState, formData: For
     console.error(`[admin] enrol link failed (db=${db}): ${cause || (e instanceof Error ? e.message.split("\n")[0] : e)}`);
   }
   return { status: "sent" };
+}
+
+/**
+ * TEMPORARY: sign-in link without passkey, only for ADMIN_LINK_LOGIN_EMAILS. Same answer for
+ * every email, so the form does not reveal who may use it.
+ */
+export async function requestAdminLoginLink(_prev: EnrollRequestState, formData: FormData): Promise<EnrollRequestState> {
+  const raw = formData.get("email");
+  const email = typeof raw === "string" ? raw.trim().toLowerCase() : "";
+  if (!email || email.length > 254 || !EMAIL.test(email)) return { status: "error", error: "Escribe un correo válido." };
+  const byIp = await rateLimit(`admin-link:ip:${await ipKey()}`, 5, 3600);
+  const byEmail = await rateLimit(`admin-link:email:${createHash("sha256").update(email).digest("hex").slice(0, 32)}`, 5, 3600);
+  if (!byIp.allowed || !byEmail.allowed) return { status: "error", error: "Demasiados intentos. Prueba más tarde." };
+  try {
+    const token = await createAdminLoginLink(getDb(), email, new Date());
+    if (token) await sendEmail({ to: email, ...adminLoginEmail({ url: `${SITE_URL}/admin/entrar/enlace?token=${encodeURIComponent(token)}` }) });
+    else console.warn("[admin] sign-in link not sent: email not in ADMIN_LINK_LOGIN_EMAILS");
+  } catch (e) {
+    console.error(`[admin] sign-in link failed: ${e instanceof Error ? e.message.split("\n")[0] : e}`);
+  }
+  return { status: "sent" };
+}
+
+/** The button on /admin/entrar/enlace (a click, so mail scanners that open links do not spend it). */
+export async function confirmAdminLoginLink(formData: FormData) {
+  const limit = await rateLimit(`admin-link-use:ip:${await ipKey()}`, 20, 600);
+  const token = String(formData.get("token") ?? "");
+  const r = limit.allowed ? await finishLinkLogin(getDb(), token, new Date()) : { ok: false as const };
+  if (!r.ok) redirect(`/admin/entrar/enlace?token=${encodeURIComponent(token.slice(0, 200))}`);
+  await setAdminCookie(r.sessionToken);
+  redirect("/admin");
 }
 
 export async function startEnroll(token: string) {

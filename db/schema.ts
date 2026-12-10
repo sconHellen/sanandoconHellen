@@ -36,7 +36,7 @@ export const subscriptionStatusEnum = pgEnum("subscription_status", [
   "expired",
 ]);
 export const hotmartEventStatusEnum = pgEnum("hotmart_event_status", ["pending", "processed", "failed", "ignored"]);
-export const accessTokenPurposeEnum = pgEnum("access_token_purpose", ["welcome", "login", "device_change", "revoke_device", "admin_enroll"]);
+export const accessTokenPurposeEnum = pgEnum("access_token_purpose", ["welcome", "login", "device_change", "revoke_device", "admin_enroll", "admin_login"]);
 export const deviceStatusEnum = pgEnum("device_status", ["active", "revoked", "pending_review"]);
 export const legalKindEnum = pgEnum("legal_kind", ["terms", "privacy", "cookies"]);
 export const availabilityEnum = pgEnum("availability", ["free", "locked", "soon"]);

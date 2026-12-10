@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { daysLeft, dueDate, uploadExtension } from "../../lib/custom-meditation/validate.ts";
 import { answerRows, validateAnswers } from "../../lib/custom-meditation/form.ts";
 import { matchHotmart } from "../../config/plans.ts";
+import { briefNoticeRecipients, briefPdf } from "../../lib/custom-meditation/notice.ts";
 import { customBriefNoticeEmail, customOrderEmail, customReadyEmail } from "../../lib/email/templates.ts";
 
 /** A complete, valid answer set for Hellen's form (as FormData would give it). */
@@ -89,5 +90,31 @@ test("emails escape what the person wrote and carry the links", () => {
   assert.ok(order.text.includes("https://x.test/acceso/confirmar?token=a"));
   assert.ok(order.text.includes("8 días"));
   assert.ok(customReadyEmail({ name: null, url: "https://x.test/miembros#personalizada" }).text.includes("/miembros#personalizada"));
-  assert.match(customBriefNoticeEmail({ crisis: true, url: "u", dueAt: new Date() }).subject, /PRIORIDAD/);
+  const notice = customBriefNoticeEmail({ crisis: true, url: "https://x.test/admin/personalizadas/1", adminUrl: "https://x.test/admin", dueAt: new Date(), callName: "<Ana>", attached: true });
+  assert.match(notice.subject, /PRIORIDAD/);
+  assert.ok(notice.html.includes("&lt;Ana&gt;") && !notice.html.includes("<Ana>"));
+  assert.ok(notice.text.includes("https://x.test/admin") && notice.text.includes("adjunto en PDF"));
+});
+
+test("the team notice goes to the admins plus BRIEF_NOTICE_EMAILS, once each", () => {
+  assert.deepEqual(briefNoticeRecipients({ ADMIN_EMAILS: "Hellen@x.com, keyron@x.com", BRIEF_NOTICE_EMAILS: "ventas@x.com hellen@x.com" }), ["hellen@x.com", "keyron@x.com", "ventas@x.com"]);
+  assert.deepEqual(briefNoticeRecipients({}), []);
+});
+
+test("the form PDF carries every answer, in Spanish characters", async () => {
+  const f = fullAnswers();
+  const parsed = validateAnswers(f.get, f.getAll);
+  assert.ok(parsed.ok);
+  const pdf = briefPdf({ callName: "Ana María", accountEmail: "ana@correo.com", accountName: null, sentAt: new Date("2026-12-10T10:00:00Z"), dueAt: new Date("2026-12-18T10:00:00Z"), source: "order", crisis: false, answers: parsed.answers });
+  assert.equal(pdf.filename, "formulario-ana-maria-2026-12-10.pdf");
+  const raw = pdf.content.toString("latin1");
+  assert.ok(raw.startsWith("%PDF-1.4") && raw.trimEnd().endsWith("%%EOF"));
+  assert.ok(raw.includes("(Para: Ana Mar\u00eda)"), "accents as WinAnsi bytes");
+  assert.ok(raw.includes("Estoy empezando de nuevo."));
+  // The xref offsets point at the objects.
+  const xref = Number(raw.match(/startxref\n(\d+)/)![1]);
+  assert.ok(raw.slice(xref).startsWith("xref"));
+  for (const [, off, n] of [...raw.slice(xref).matchAll(/(\d{10}) 00000 n /g)].map((m, i) => [m, Number(m[1]), i + 1] as const)) {
+    assert.ok(raw.slice(off).startsWith(`${n} 0 obj`), `object ${n}`);
+  }
 });

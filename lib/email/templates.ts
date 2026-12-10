@@ -64,6 +64,18 @@ export function adminEnrollEmail(input: { url: string }) {
   return { subject, html, text };
 }
 
+export function adminLoginEmail(input: { url: string }) {
+  const subject = "Tu enlace para entrar al panel de administración";
+  const html = layout(
+    subject,
+    `<p>Hola:</p><p>Pediste entrar al panel de administración de Sanando con Hellen.</p>${button(input.url, "Entrar al panel")}
+<p style="font-size:14px">Sirve <strong>una sola vez</strong> y vence en <strong>${ACCESS.linkMinutes} minutos</strong>. La sesión dura 12 horas.</p>
+<p style="font-size:14px">¿No lo pediste? Ignora este correo y avisa a Keyron: alguien escribió tu correo en la página de entrada.</p>`,
+  );
+  const text = `Hola:\n\nEntra al panel de administración con este enlace: ${input.url}\n\nSirve una sola vez y vence en ${ACCESS.linkMinutes} minutos.\n\n¿No lo pediste? Ignora este correo.`;
+  return { subject, html, text };
+}
+
 /** After buying the personalised meditation: link to sign in and tell Hellen what to work on. */
 export function customOrderEmail(input: { name?: string | null; url: string; loginUrl: string; dueDays: number }) {
   const subject = "Tu meditación personalizada: cuéntale a Hellen qué quieres trabajar";
@@ -125,14 +137,23 @@ export function customReadyEmail(input: { name?: string | null; url: string }) {
 }
 
 /** To Hellen: a brief arrived (marked when it contains crisis language). */
-export function customBriefNoticeEmail(input: { crisis: boolean; url: string; dueAt: Date }) {
-  const subject = input.crisis ? "PRIORIDAD: pedido de meditación personalizada con señales de crisis" : "Nuevo pedido de meditación personalizada";
+export function customBriefNoticeEmail(input: { crisis: boolean; url: string; adminUrl: string; dueAt: Date; callName: string; attached: boolean }) {
+  const subject = input.crisis
+    ? `PRIORIDAD: pedido de meditación personalizada con señales de crisis (${input.callName})`
+    : `Nuevo pedido de meditación personalizada: ${input.callName}`;
   const due = input.dueAt.toLocaleDateString("es-ES", { dateStyle: "long", timeZone: "Europe/Malta" });
+  const lead = input.crisis
+    ? "<strong>El texto contiene palabras de crisis.</strong> A la persona ya se le mostraron líneas de ayuda; revísalo cuanto antes."
+    : "Llegó un nuevo pedido de meditación personalizada.";
+  const attachedHtml = input.attached ? "<p>El formulario completo va <strong>adjunto en PDF</strong>.</p>" : "";
   const html = layout(
     subject,
-    `<p>Hola, Hellen:</p><p>${input.crisis ? "<strong>El texto contiene palabras de crisis.</strong> A la persona ya se le mostraron líneas de ayuda; revísalo cuanto antes." : "Llegó un nuevo pedido de meditación personalizada."}</p>
-<p>Fecha límite de entrega: <strong>${esc(due)}</strong>.</p>${button(input.url, "Ver el pedido en el panel")}`,
+    `<p>Hola:</p><p>${lead}</p>
+<p>Nombre en la meditación: <strong>${esc(input.callName)}</strong><br>Fecha límite de entrega: <strong>${esc(due)}</strong>.</p>${attachedHtml}
+<p>También lo ves en el panel de administración, en <strong>Personalizadas</strong>. Desde ahí subes el audio cuando esté listo.</p>${button(input.url, "Ver el pedido en el panel")}
+<p style="font-size:14px">Panel: <a href="${esc(input.adminUrl)}" style="color:#5B4880">${esc(input.adminUrl)}</a></p>
+<p style="font-size:13px;color:#6E5C8C">Contiene datos de salud y bienestar: no reenvíes este correo fuera del equipo.</p>`,
   );
-  const text = `Hola, Hellen:\n\n${input.crisis ? "El texto contiene palabras de crisis; revísalo cuanto antes." : "Llegó un nuevo pedido de meditación personalizada."}\n\nFecha límite: ${due}.\n\n${input.url}`;
+  const text = `Hola:\n\n${input.crisis ? "El texto contiene palabras de crisis; revísalo cuanto antes." : "Llegó un nuevo pedido de meditación personalizada."}\n\nNombre en la meditación: ${input.callName}\nFecha límite: ${due}.\n${input.attached ? "\nEl formulario completo va adjunto en PDF.\n" : ""}\nVer el pedido en el panel (Personalizadas): ${input.url}\nPanel: ${input.adminUrl}\n\nContiene datos de salud y bienestar: no reenvíes este correo fuera del equipo.`;
   return { subject, html, text };
 }

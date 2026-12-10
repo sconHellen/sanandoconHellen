@@ -1,4 +1,5 @@
 /** Personalised meditation end to end: brief in Mi espacio → Hellen delivers → the buyer listens. */
+import { readFileSync } from "node:fs";
 import { expect, test, type Page } from "@playwright/test";
 import { eq } from "drizzle-orm";
 import * as schema from "../../db/schema.ts";
@@ -72,7 +73,15 @@ test("the buyer tells Hellen, Hellen uploads the audio, the buyer listens", asyn
   await page.goto(`/miembros/personalizada/${b.orderId}`);
   await expect(page).toHaveURL(/\/miembros#personalizada$/);
   await expect(section.getByRole("heading", { name: "Hellen está creando tu meditación" })).toBeVisible();
-  expect((await lastEmailTo("admin-e2e@prueba.test", /Nuevo pedido de meditación personalizada/)).text).toMatch(/\/admin\/personalizadas\//);
+  expect((await lastEmailTo("admin-e2e@prueba.test", /Nuevo pedido de meditación personalizada: Anita/)).text).toMatch(/\/admin\/personalizadas\//);
+  // The sales inbox gets it too, with the form as a PDF.
+  const sales = (await lastEmailTo("ventas-e2e@prueba.test", /Nuevo pedido de meditación personalizada: Anita/)) as unknown as { text: string; attachments: { filename: string; path: string }[] };
+  expect(sales.text).toMatch(/\/admin\n|\/admin$/m);
+  expect(sales.attachments).toHaveLength(1);
+  expect(sales.attachments[0]!.filename).toMatch(/^formulario-anita-\d{4}-\d{2}-\d{2}\.pdf$/);
+  const pdf = readFileSync(sales.attachments[0]!.path).toString("latin1");
+  expect(pdf.startsWith("%PDF")).toBe(true);
+  expect(pdf).toContain("Quiero soltar el miedo a empezar de nuevo en otro pa\u00eds.");
 
   const [row] = await testDb().select().from(schema.customMeditations).where(eq(schema.customMeditations.orderId, b.orderId));
   expect(row?.callName).toBe("Anita");

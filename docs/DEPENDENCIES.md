@@ -30,6 +30,8 @@ Las pruebas unitarias usan el ejecutor nativo `node:test`: **cero dependencias**
 
 **Sin librería de autenticación:** enlaces de un solo uso, sesiones y dispositivos están en `lib/auth/` (tokens aleatorios de 32 bytes con `node:crypto`, solo el hash SHA-256 en la base). Alternativas descartadas: Auth.js / Lucia — su modelo (proveedores, varias sesiones) no encaja con "un dispositivo a la vez" y añadiría superficie que no usamos.
 
+**Sin librería de PDF:** el formulario adjunto al aviso de la meditación personalizada es solo texto, así que `lib/email/text-pdf.ts` (~100 líneas) escribe el PDF a mano con las fuentes estándar Helvetica (WinAnsi: tildes, ñ, ¿ ¡). Alternativas descartadas: `pdfkit` y `pdf-lib` (más superficie de ataque para un documento de texto plano).
+
 ## Auditoría (`npm audit`)
 
 - 4 avisos *moderate* en `esbuild` ≤ 0.24.2, arrastrado por `drizzle-kit` (vía `@esbuild-kit/*`). Afecta solo al **servidor de desarrollo de esbuild**, que no usamos; `drizzle-kit` es dependencia de desarrollo y no llega a producción. `npm audit fix --force` bajaría `drizzle-kit` a 0.18 (rompe). Se revisa en cada actualización de `drizzle-kit`.

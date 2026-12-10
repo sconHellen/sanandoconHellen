@@ -3,10 +3,10 @@
 import { revalidatePath } from "next/cache";
 import { hotmartEnvironment } from "@/config/plans";
 import { getDb } from "@/db/client";
-import { adminEmails } from "@/lib/admin/auth";
 import { requireMember } from "@/lib/auth/session";
 import { submitBrief, submitPremiumBrief } from "@/lib/custom-meditation/service";
 import { validateAnswers } from "@/lib/custom-meditation/form";
+import { briefNoticeRecipients, briefPdf } from "@/lib/custom-meditation/notice";
 import { dueDate } from "@/lib/custom-meditation/validate";
 import { sendEmail } from "@/lib/email/send";
 import { customBriefNoticeEmail } from "@/lib/email/templates";
@@ -64,13 +64,38 @@ export async function sendCustomBrief(_prev: BriefState, formData: FormData): Pr
     return { status: "error", error };
   }
 
-  // Tell Hellen (and Keyron) a brief arrived; never fail the person's submission because of it.
+  // Tell the team (ADMIN_EMAILS + BRIEF_NOTICE_EMAILS) with the form attached as a PDF; never fail
+  // the person's submission because of it.
+  const due = dueDate(now);
+  let attachment: { filename: string; content: Buffer } | undefined;
   try {
-    for (const to of adminEmails()) {
-      await sendEmail({ to, ...customBriefNoticeEmail({ crisis: result.crisis, url: `${SITE_URL}/admin/personalizadas/${result.id}`, dueAt: dueDate(now) }) });
-    }
+    attachment = briefPdf({
+      callName: parsed.callName,
+      accountEmail: member.email,
+      accountName: member.name,
+      sentAt: now,
+      dueAt: due,
+      source: slot === "premium" ? "premium" : "order",
+      crisis: result.crisis,
+      answers: parsed.answers,
+    });
   } catch (e) {
-    console.error(`[custom] admin notice failed: ${e instanceof Error ? e.message : e}`);
+    console.error(`[custom] form PDF failed: ${e instanceof Error ? e.message : e}`);
+  }
+  const notice = customBriefNoticeEmail({
+    crisis: result.crisis,
+    url: `${SITE_URL}/admin/personalizadas/${result.id}`,
+    adminUrl: `${SITE_URL}/admin`,
+    dueAt: due,
+    callName: parsed.callName,
+    attached: Boolean(attachment),
+  });
+  for (const to of briefNoticeRecipients()) {
+    try {
+      await sendEmail({ to, ...notice, attachments: attachment ? [attachment] : undefined });
+    } catch (e) {
+      console.error(`[custom] admin notice failed: ${e instanceof Error ? e.message : e}`);
+    }
   }
   // No revalidatePath: the confirmation (or the help lines) must stay on screen; the card shows
   // the new state on the next visit.

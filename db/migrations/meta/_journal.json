@@ -85,6 +85,13 @@
       "when": 1796933770039,
       "tag": "0011_email_preferences",
       "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1796936891428,
+      "tag": "0012_admin_login_link",
+      "breakpoints": true
     }
   ]
 }
