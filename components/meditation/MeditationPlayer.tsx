@@ -3,6 +3,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { PlayIcon } from "@/components/icons";
 import { SubscribeNotice } from "@/components/subscribe/SubscribeNotice";
+import { PracticeNotice } from "@/components/practice/PracticeNotice";
+import { NOTICE_TEXT, isEmotional } from "@/lib/practice/notices";
 import { clock, emphasisParts, indexAt, musicGainAt, resumePoint } from "@/lib/meditation/timeline";
 import { usePlaybackLock } from "@/lib/use-playback-lock";
 import styles from "./MeditationPlayer.module.css";
@@ -395,12 +397,36 @@ export function MeditationPlayer({
     navigator.mediaSession.setActionHandler("seekforward", () => seek((voice.current?.currentTime ?? 0) + 15));
   }, [m, play, pause, seek]);
 
+  // Meditations that may bring up strong emotions: a care notice before the first start (Hellen, 2026-12-10).
+  const [care, setCare] = useState(false);
+  const cared = useRef(false);
+  const pendingFrom = useRef<number | undefined>(undefined);
+  const start = (from?: number) => {
+    if (!startedRef.current && !cared.current && isEmotional(m.group)) {
+      pendingFrom.current = from;
+      setCare(true);
+      return;
+    }
+    void play(from);
+  };
+  const careNotice = (
+    <PracticeNotice
+      content={care ? { eyebrow: m.group === "Sanar" ? "Sanar mis emociones" : "Calmar mi ansiedad", title: m.n, text: NOTICE_TEXT.emotional, icon: "🤍", confirm: "▶ Empezar" } : null}
+      onConfirm={() => {
+        cared.current = true;
+        setCare(false);
+        void play(pendingFrom.current);
+      }}
+      onClose={() => setCare(false)}
+    />
+  );
+
   const onKey = (e: React.KeyboardEvent) => {
     if ((e.target as HTMLElement).closest("input, select")) return;
     if (e.key === " " || e.key === "k") {
       e.preventDefault();
       if (phase === "playing") pause();
-      else void play();
+      else start();
     } else if (e.key === "ArrowRight") seek(t + 15);
     else if (e.key === "ArrowLeft") seek(t - 15);
   };
@@ -427,6 +453,7 @@ export function MeditationPlayer({
     const suggested = sounds.find((s) => s.id === m.sug);
     return (
       <div className={space.player} onKeyDown={onKey}>
+        {careNotice}
         <div ref={stage} className={space.stage} data-drawn={scene ? "" : undefined} style={scene ? undefined : sky}>
           {scene ? (
             <iframe ref={sceneFrame} className={space.scene} src={scene} title="Escena" aria-hidden="true" tabIndex={-1} sandbox="allow-scripts" />
@@ -461,11 +488,11 @@ export function MeditationPlayer({
               </button>
             ) : null}
             {phase === "error" ? (
-              <button type="button" className={space.go} onClick={() => ((retries.current = 0), void play(t))}>
+              <button type="button" className={space.go} onClick={() => ((retries.current = 0), start(t))}>
                 Reintentar
               </button>
             ) : phase === "ended" ? (
-              <button type="button" className={space.go} onClick={() => void play(0)}>
+              <button type="button" className={space.go} onClick={() => start(0)}>
                 Escucharla otra vez
               </button>
             ) : (
@@ -473,14 +500,14 @@ export function MeditationPlayer({
                 type="button"
                 className={space.go}
                 onClick={() =>
-                  running ? pause() : started ? void play() : void play(resumeAt || (!intro && m.ch[1] ? m.ch[1][0] : undefined))
+                  running ? pause() : started ? start() : start(resumeAt || (!intro && m.ch[1] ? m.ch[1][0] : undefined))
                 }
               >
                 {running ? "Pausar" : started ? "Continuar" : resumeAt ? `Seguir desde ${clock(resumeAt)}` : "Empezar"}
               </button>
             )}
             {!started && resumeAt ? (
-              <button type="button" className={space.ghost} onClick={() => void play(0)}>
+              <button type="button" className={space.ghost} onClick={() => start(0)}>
                 Desde el inicio
               </button>
             ) : null}
@@ -518,7 +545,7 @@ export function MeditationPlayer({
             const r = e.currentTarget.getBoundingClientRect();
             const at = Math.min(1, Math.max(0, (e.clientX - r.left) / r.width)) * m.end;
             if (started) seek(at);
-            else void play(at);
+            else start(at);
           }}
           onKeyDown={(e) => {
             if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
@@ -608,6 +635,7 @@ export function MeditationPlayer({
 
   return (
     <div className={styles.player} onKeyDown={onKey}>
+      {careNotice}
       <div ref={stage} className={styles.stage} style={sky} data-running={running || undefined}>
         <div className={styles.orb} aria-hidden="true" />
         {watermark ? (
@@ -625,11 +653,11 @@ export function MeditationPlayer({
           <div className={styles.intro}>
             <p>Siéntate o acuéstate como te resulte más cómodo, usa audífonos si puedes y deja que la voz te guíe. No la escuches mientras conduces.</p>
             <div className={styles.introActions}>
-              <button type="button" className={styles.start} onClick={() => void play(resumeAt || (!intro && m.ch[1] ? m.ch[1][0] : undefined))}>
+              <button type="button" className={styles.start} onClick={() => start(resumeAt || (!intro && m.ch[1] ? m.ch[1][0] : undefined))}>
                 <PlayIcon size={18} /> {resumeAt ? `Seguir desde ${clock(resumeAt)}` : "Comenzar"}
               </button>
               {resumeAt ? (
-                <button type="button" className={styles.ghost} onClick={() => void play(0)}>
+                <button type="button" className={styles.ghost} onClick={() => start(0)}>
                   Empezar desde el inicio
                 </button>
               ) : null}
@@ -646,7 +674,7 @@ export function MeditationPlayer({
         {phase === "error" ? (
           <div className={styles.intro} role="alert">
             <p>No se pudo cargar el audio. Revisa tu conexión e inténtalo de nuevo.</p>
-            <button type="button" className={styles.start} onClick={() => ((retries.current = 0), void play(t))}>
+            <button type="button" className={styles.start} onClick={() => ((retries.current = 0), start(t))}>
               Reintentar
             </button>
           </div>
@@ -660,7 +688,7 @@ export function MeditationPlayer({
                   {endCta.label}
                 </a>
               ) : null}
-              <button type="button" className={styles.ghost} onClick={() => void play(0)}>
+              <button type="button" className={styles.ghost} onClick={() => start(0)}>
                 Escucharla otra vez
               </button>
             </div>
@@ -676,7 +704,7 @@ export function MeditationPlayer({
           <button
             type="button"
             className={styles.main}
-            onClick={() => (running ? pause() : void play())}
+            onClick={() => (running ? pause() : start())}
             aria-label={running ? "Pausar" : "Reproducir"}
           >
             {running ? <span className={styles.pauseIcon} aria-hidden="true" /> : <PlayIcon size={20} />}
@@ -768,7 +796,7 @@ export function MeditationPlayer({
       <ol className={styles.chapters} aria-label="Capítulos">
         {m.ch.map(([at, title], i) => (
           <li key={at}>
-            <button type="button" aria-current={i === chapterIndex ? "true" : undefined} onClick={() => (phase === "intro" ? void play(at) : seek(at))}>
+            <button type="button" aria-current={i === chapterIndex ? "true" : undefined} onClick={() => (phase === "intro" ? start(at) : seek(at))}>
               <span>{clock(at)}</span>
               <b>{title}</b>
             </button>

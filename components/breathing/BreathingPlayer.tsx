@@ -16,6 +16,8 @@ import { usePlaybackLock } from "@/lib/use-playback-lock";
 import { LANDING } from "@/config/landing";
 import { BreathingEngine, fmt, type Guide, type RunState } from "@/lib/breathing/engine";
 import { SubscribeNotice } from "@/components/subscribe/SubscribeNotice";
+import { PracticeNotice, type NoticeContent } from "@/components/practice/PracticeNotice";
+import { NOTICE_TEXT, breathingNotice, hideKey } from "@/lib/practice/notices";
 import { GIFT_EVENT } from "@/lib/landing-events";
 import styles from "./BreathingPlayer.module.css";
 
@@ -76,6 +78,7 @@ export function BreathingPlayer({
   const [runState, setRunState] = useState<RunState>("idle");
   const [skippable, setSkippable] = useState(false);
   const [notice, setNotice] = useState(false);
+  const [care, setCare] = useState<NoticeContent | null>(null);
 
   const playerRef = useRef<HTMLElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -151,8 +154,22 @@ export function BreathingPlayer({
 
   const onGo = () => {
     if (!practisable) return;
-    if (running) engineRef.current?.togglePause();
-    else void engineRef.current?.start();
+    if (running) return engineRef.current?.togglePause();
+    // A care notice first (Hellen, 2026-12-10): always for intense ones, the gentle one until hidden.
+    const kind = breathingNotice(cur);
+    if (kind === "intense") {
+      return setCare({ eyebrow: "Respiración intensa o con retención", title: "Antes de esta práctica", text: NOTICE_TEXT.intense, healthLink: true, confirm: "Entiendo, empezar", softer: true });
+    }
+    if (store.get(hideKey(cur.id)) !== "1") {
+      return setCare({ eyebrow: "Respiración", title: cur.n, text: NOTICE_TEXT.gentle, icon: "🌬️", hideable: true, confirm: "▶ Empezar" });
+    }
+    void engineRef.current?.start();
+  };
+
+  const startAfterNotice = (hide: boolean) => {
+    if (hide) store.set(hideKey(cur.id), "1");
+    setCare(null);
+    void engineRef.current?.start();
   };
 
   // Space: another technique from the list, in the same player.
@@ -175,6 +192,7 @@ export function BreathingPlayer({
 
   return (
     <div className={styles.wrap} data-space={space ? "" : undefined} style={{ ["--sage" as string]: palette.a }}>
+      <PracticeNotice content={care} onConfirm={startAfterNotice} onClose={() => setCare(null)} />
       <SubscribeNotice open={notice} onClose={() => setNotice(false)} what={practisable ? "Esa música" : "Esta respiración"} onPlans={onLeave} plansHref={plansHref} />
       {space ? (
         <header className={styles.spaceHead}>

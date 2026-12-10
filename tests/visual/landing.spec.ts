@@ -116,14 +116,14 @@ test.describe("landing", () => {
     const pack = card("Paquete de 3 meditaciones");
     await expect(pack.getByText("65", { exact: true })).toBeVisible();
     await expect(pack.getByText("Ahorras 10 USD")).toBeVisible();
-    // Each button goes to its Hotmart checkout (config/plans.ts); until it exists a plan links to
-    // #planes and a one-off product says "Muy pronto".
-    for (const [name, label] of [["Mensual", "Empezar mensual"], ["Anual Bienestar", "Quiero Bienestar"], ["Anual Premium", "Quiero el Premium"]] as const) {
-      await expect(card(name).getByRole("link", { name: label })).toHaveAttribute("href", /^(https:\/\/pay\.hotmart\.com\/|#planes$)/);
+    // Each button first goes to "Antes de continuar" (checkout.spec.ts), then to Hotmart; a one-off
+    // product without a checkout yet says "Muy pronto".
+    for (const [name, label, item] of [["Mensual", "Empezar mensual", "basic_monthly"], ["Anual Bienestar", "Quiero Bienestar", "basic_yearly"], ["Anual Premium", "Quiero el Premium", "premium_yearly"]] as const) {
+      await expect(card(name).getByRole("link", { name: label })).toHaveAttribute("href", `/antes-de-pagar/${item}`);
     }
-    for (const [name, label] of [["1 meditación personalizada", "Quiero mi meditación"], ["Paquete de 3 meditaciones", "Quiero el paquete"]] as const) {
+    for (const [name, label, item] of [["1 meditación personalizada", "Quiero mi meditación", "custom_meditation"], ["Paquete de 3 meditaciones", "Quiero el paquete", "custom_pack"]] as const) {
       const link = card(name).getByRole("link", { name: label });
-      if (await link.count()) await expect(link).toHaveAttribute("href", /^https:\/\/pay\.hotmart\.com\//);
+      if (await link.count()) await expect(link).toHaveAttribute("href", `/antes-de-pagar/${item}`);
       else await expect(card(name).getByText("Muy pronto")).toBeVisible();
     }
     await expect(plans.locator("ol li")).toHaveCount(4);

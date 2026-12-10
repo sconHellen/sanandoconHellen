@@ -11,7 +11,7 @@ import { deriveEntitlements, planEffects, type Effect, type SubscriptionStatus }
 import { minimizePayload, parseHotmartEvent, type HotmartEvent } from "./events.ts";
 
 export type { Db };
-const { auditLog, entitlements, hotmartEvents, orders, sessions, subscriptions, users } = schema;
+const { auditLog, checkoutConsents, entitlements, hotmartEvents, orders, sessions, subscriptions, users } = schema;
 
 /** Stores the (minimised) event once. Returns null when the id was already received. */
 export async function storeEvent(db: Db, e: HotmartEvent, env: HotmartEnvironment): Promise<string | null> {
@@ -148,6 +148,17 @@ export async function applyEffects(tx: Tx, effects: Effect[], now: Date, eventRo
         if (sub[0]) {
           await tx.update(sessions).set({ revokedAt: now }).where(and(eq(sessions.userId, sub[0].userId), isNull(sessions.revokedAt)));
         }
+        break;
+      }
+      case "consent.link": {
+        // Only an unlinked consent is claimed, so a reused sck cannot move someone else's record.
+        const userId = await upsertUser(tx, fx.email);
+        const linked = await tx
+          .update(checkoutConsents)
+          .set({ userId, hotmartTransaction: fx.transaction ?? null, linkedAt: now })
+          .where(and(eq(checkoutConsents.id, fx.consentId), isNull(checkoutConsents.userId)))
+          .returning({ id: checkoutConsents.id });
+        if (!linked[0]) notes.push(`consent ${fx.consentId} not found or already linked`);
         break;
       }
       case "review": {

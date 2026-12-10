@@ -1,4 +1,7 @@
+import Link from "next/link";
+import { CheckoutButton } from "@/components/checkout/CheckoutButton";
 import { PLANS, SERVICES, checkoutHref, formatUsd, monthlyEquivalent, type Plan } from "@/config/plans";
+import type { CheckoutItem } from "@/lib/checkout/consent";
 import { CUSTOM_MEDITATION } from "@/config/custom-meditation";
 import { TELEGRAM_CIRCLE_URL } from "@/config/contact";
 import { LANDING } from "@/config/landing";
@@ -7,8 +10,8 @@ import styles from "./Plans.module.css";
 
 /**
  * Plans and personalised meditations on a night sky (Hellen's second proposal, 2026-12-08).
- * Prices and Hotmart links come from config/plans.ts. A plan without its checkout yet (sandbox)
- * links back to #planes, as before; a one-off product without one shows "Muy pronto".
+ * Prices and Hotmart links come from config/plans.ts. Every button opens "Antes de continuar"
+ * (components/checkout) before going to Hotmart.
  */
 
 // The Telegram group perks wait for its link (config/contact.ts, config/landing.ts).
@@ -17,6 +20,7 @@ const BASE = ["Todas las meditaciones y respiraciones", "Las nuevas que se sumen
 const YEARLY = [...(telegram ? ["Grupo privado de Telegram con novedades", "Tips de bienestar cada quince días"] : []), "Contenido exclusivo para miembros"];
 
 interface Card {
+  item: CheckoutItem;
   plan: Plan;
   name: string;
   tag: string;
@@ -29,8 +33,9 @@ interface Card {
 }
 
 const CARDS: Card[] = [
-  { plan: PLANS.basic_monthly, name: "Mensual", tag: "Para empezar y probar", per: "USD / mes", note: "Cancela cuando quieras", items: BASE.map((t) => ({ t })), cta: "Empezar mensual" },
+  { item: "basic_monthly", plan: PLANS.basic_monthly, name: "Mensual", tag: "Para empezar y probar", per: "USD / mes", note: "Cancela cuando quieras", items: BASE.map((t) => ({ t })), cta: "Empezar mensual" },
   {
+    item: "basic_yearly",
     plan: PLANS.basic_yearly,
     name: "Anual Bienestar",
     tag: "Tu práctica, todo el año",
@@ -40,6 +45,7 @@ const CARDS: Card[] = [
     cta: "Quiero Bienestar",
   },
   {
+    item: "premium_yearly",
     plan: PLANS.premium_yearly,
     name: "Anual Premium",
     tag: "Una experiencia hecha para ti",
@@ -71,13 +77,15 @@ function Check() {
   );
 }
 
-/** Link to Hotmart, or a disabled "Muy pronto" while the checkout does not exist yet. */
-function Buy({ href, label, solid }: { href: string; label: string; solid?: boolean }) {
+/**
+ * Opens "Antes de continuar" (consent, then Hotmart). A one-off product whose checkout does not
+ * exist yet shows a disabled "Muy pronto"; plans always open it (the form says if paying is not
+ * available in this environment).
+ */
+function Buy({ item, label, solid, available = true }: { item: CheckoutItem; label: string; solid?: boolean; available?: boolean }) {
   const cls = `${styles.btn} ${solid ? styles.btnSolid : ""}`;
-  return href ? (
-    <a className={cls} href={href}>
-      {label}
-    </a>
+  return available ? (
+    <CheckoutButton item={item} label={label} className={cls} />
   ) : (
     <span className={`${cls} ${styles.soon}`} aria-disabled="true">
       Muy pronto
@@ -122,7 +130,7 @@ export function Plans({ intro = false }: { intro?: boolean }) {
                   </li>
                 ))}
               </ul>
-              <Buy href={checkoutHref(c.plan, "#planes")} label={c.cta} solid={c.best} />
+              <Buy item={c.item} label={c.cta} solid={c.best} />
             </article>
           ))}
         </div>
@@ -154,7 +162,7 @@ export function Plans({ intro = false }: { intro?: boolean }) {
                 <span>USD · pago único</span>
               </p>
               <span className={styles.offerLine}>Para un momento especial de tu vida.</span>
-              <Buy href={checkoutHref(SERVICES.custom_meditation, "")} label="Quiero mi meditación" />
+              <Buy item="custom_meditation" label="Quiero mi meditación" available={Boolean(checkoutHref(SERVICES.custom_meditation, ""))} />
             </article>
             <article className={`${styles.offer} ${styles.offerBest}`}>
               <div className={styles.offerTop}>
@@ -166,7 +174,7 @@ export function Plans({ intro = false }: { intro?: boolean }) {
                 <span>USD · pago único</span>
               </p>
               <span className={styles.offerLine}>Para acompañar un proceso: pídelas cuando las necesites durante un año.</span>
-              <Buy href={checkoutHref(SERVICES.custom_pack, "")} label="Quiero el paquete" solid />
+              <Buy item="custom_pack" label="Quiero el paquete" solid available={Boolean(checkoutHref(SERVICES.custom_pack, ""))} />
             </article>
           </div>
 
@@ -184,8 +192,10 @@ export function Plans({ intro = false }: { intro?: boolean }) {
         </section>
 
         <p className={styles.footnote}>
-          Precios en dólares (USD); Hotmart te cobra en la moneda de tu país. Los planes se renuevan automáticamente y puedes cancelarlos
-          cuando quieras. 7 días de garantía.
+          Precios en dólares (USD); Hotmart te cobra en la moneda de tu país. Renovación automática: cancela cuando quieras desde tu
+          cuenta de Hotmart, en Mis compras.{" "}
+          <Link href="/legal/garantia">7 días de garantía</Link>: si no es para ti, escríbenos dentro de los 7 días después de tu compra y
+          te devolvemos el dinero.
         </p>
       </div>
     </div>

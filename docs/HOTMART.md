@@ -67,6 +67,10 @@ La página no da acceso por sí misma ni lee parámetros de Hotmart: el acceso s
 
 **Paquete de 3 meditaciones** (`custom_pack`, 65 USD): es la oferta `bbvtuzdt` del mismo producto `I108842216S` (la meditación sola es la oferta `2e926qgs`, precio base de 25 USD). Usa la misma página de agradecimiento. Se reconoce por el código de oferta; una compra del producto con otra oferta cuenta como una sola meditación. Cada paquete da 3 meditaciones para pedir durante un año (`config/custom-meditation.ts`: `packSize`, `packValidMonths`). Si se cambia la oferta en Hotmart, se cambia en `SERVICES` de `config/plans.ts`.
 
+### Consentimiento antes de pagar (`sck`)
+
+Ningún botón lleva directo a Hotmart: primero se aceptan las casillas de «Antes de continuar» y se guarda una fila en `checkout_consents`. Al enlace de pago se le añade `sck=c<id del consentimiento>`. Hotmart lo devuelve en el webhook (`data.purchase.origin.sck`) y la compra aprobada enlaza ese consentimiento con la persona y la transacción (solo si aún no estaba enlazado). No hay que configurar nada en Hotmart. Si el enlace de pago de un plan está vacío, la ventana dice que el pago aún no está disponible.
+
 ### Meditación personalizada: qué pasa después de pagar
 
 1. Hotmart avisa la compra aprobada → se crea el pedido y **un** correo con un enlace para entrar (aunque llegue también *compra completa*, no se repite).

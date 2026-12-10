@@ -179,3 +179,30 @@ test("daily job: retries, then creates a subscription that Hotmart has but we mi
   const [log] = await db.select().from(schema.auditLog).where(eq(schema.auditLog.action, "hotmart_daily"));
   assert.ok(log);
 });
+
+test("checkout consent: the sck sent to Hotmart links the consent to the buyer, once", { skip: !url }, async () => {
+  const { sckOf } = await import("../../lib/checkout/consent.ts");
+  const [consent] = await db
+    .insert(schema.checkoutConsents)
+    .values({ item: "premium_yearly", checks: { age: true, health: true, terms: true, withdrawal: true }, versions: { terms: "0-draft" } })
+    .returning();
+  const withSck = (id: string, transaction: string, email: string) =>
+    purchase("PURCHASE_APPROVED", id, (d) => {
+      d.purchase.origin = { sck: sckOf(consent!.id) };
+      d.purchase.transaction = transaction;
+      d.buyer.email = email;
+      d.subscription.subscriber.code = `SCK-${transaction}`;
+    });
+  assert.equal(await deliver(withSck("evt-sck-1", "HP-SCK-1", "consiente@prueba.test")), "processed");
+  const [linked] = await db.select().from(schema.checkoutConsents).where(eq(schema.checkoutConsents.id, consent!.id));
+  const [buyer] = await db.select().from(schema.users).where(eq(schema.users.email, "consiente@prueba.test"));
+  assert.equal(linked?.userId, buyer!.id);
+  assert.equal(linked?.hotmartTransaction, "HP-SCK-1");
+  assert.ok(linked?.linkedAt);
+
+  // A second purchase that reuses the same sck cannot take the consent over.
+  assert.equal(await deliver(withSck("evt-sck-2", "HP-SCK-2", "otra-sck@prueba.test")), "processed");
+  const [still] = await db.select().from(schema.checkoutConsents).where(eq(schema.checkoutConsents.id, consent!.id));
+  assert.equal(still?.userId, buyer!.id);
+  assert.equal(still?.hotmartTransaction, "HP-SCK-1");
+});

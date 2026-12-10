@@ -241,6 +241,22 @@ export const legalDocuments = pgTable("legal_documents", {
   createdAt: createdAt(),
 }, (t) => [uniqueIndex("legal_documents_kind_version_uq").on(t.kind, t.version)]);
 
+// Consent given in the "Antes de continuar" window before going to Hotmart (Hellen, 2026-12-10).
+// Anonymous until the purchase webhook brings back its id (Hotmart's sck parameter) and links it.
+export const checkoutConsents = pgTable("checkout_consents", {
+  id: id(),
+  /** Plan or service key from config/plans.ts. */
+  item: text("item").notNull(),
+  /** Boxes ticked (all required ones). */
+  checks: jsonb("checks").notNull(),
+  /** Versions of the accepted texts (lib/legal/versions.ts). */
+  versions: jsonb("versions").notNull(),
+  userId: uuid("user_id").references(() => users.id, { onDelete: "set null" }),
+  hotmartTransaction: text("hotmart_transaction"),
+  linkedAt: timestamp("linked_at", { withTimezone: true }),
+  createdAt: createdAt(),
+}, (t) => [index("checkout_consents_user_idx").on(t.userId), index("checkout_consents_created_idx").on(t.createdAt)]);
+
 export const legalAcceptances = pgTable("legal_acceptances", {
   id: id(),
   userId: uuid("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),

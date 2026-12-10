@@ -78,8 +78,12 @@ export const FORM_SECTIONS: Section[] = [
     sub: "Para cuidarte en cada respiración",
     fields: [
       { kind: "choice", id: "salud", label: "¿Tienes asma, embarazo o alguna condición del corazón?", options: ["No", "Sí", "Prefiero no decir"], hint: "Si es así, usaré respiraciones suaves" },
-      { kind: "check", id: "aviso", label: "Entiendo que esta meditación es una práctica de bienestar y no sustituye la atención psicológica ni médica." },
-      { kind: "check", id: "datos", label: "Acepto que mis respuestas se usen solo para crear mi meditación." },
+      { kind: "check", id: "aviso", label: "Entiendo que mi meditación es de bienestar y no sustituye un tratamiento médico ni psicológico." },
+      {
+        kind: "check",
+        id: "datos",
+        label: "Doy mi permiso para que Hellen use lo que compartí sobre cómo me siento solo para crear mi meditación. No se comparte con nadie y se borra 6 meses después de la entrega.",
+      },
     ],
   },
 ];
@@ -121,7 +125,7 @@ const ERRORS: Record<string, string> = {
   espiritual: "Elige qué prefieres en lo espiritual.",
   salud: "Responde la pregunta sobre asma, embarazo o el corazón.",
   aviso: "Marca la casilla del aviso de bienestar para continuar.",
-  datos: "Marca la casilla de uso de tus respuestas para continuar.",
+  datos: "Marca la casilla del permiso para usar tus respuestas para continuar.",
 };
 
 /** Validates the form (`get` reads a single value, `getAll` a list, as FormData does). */
