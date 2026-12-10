@@ -8,6 +8,7 @@ import { Plans } from "@/components/landing/Plans";
 import { MeditationSpace, type SpaceGroup } from "@/components/members/MeditationSpace";
 import { SoundsPlayer } from "@/components/members/SoundsPlayer";
 import { CheckoutButton } from "@/components/checkout/CheckoutButton";
+import { BuyCustom } from "@/components/members/BuyCustom";
 import { CancelPlan } from "@/components/members/CancelPlan";
 import { PLAN_DISPLAY, PLANS, formatUsd } from "@/config/plans";
 import { GROUP_GLOW, MEDITATION_GROUP_LIST, MEDITATIONS } from "@/content/meditations";
@@ -76,6 +77,10 @@ export default async function PersonalPage() {
           : null,
       }
     : null;
+  // Bought only a personalised meditation (no plan, decision of 2026-12-10): the page shows just
+  // that, plus a small invitation to the plans, instead of the whole catalog behind a lock.
+  const customOnly = !hasPlan && !plan && !premium && custom.length > 0;
+  const buyCustomLead = "Una meditación creada para ti, con el sonido real de los cuencos de Hellen. La recibes en un máximo de 8 días.";
   // "Espacio para meditar" (Hellen's design): every meditation inside its space.
   const spaceGroups: SpaceGroup[] = MEDITATION_GROUP_LIST.map((g) => ({
     title: g.title,
@@ -102,7 +107,11 @@ export default async function PersonalPage() {
       <header className={m.intro}>
         <span className="eyebrow">{member.name ? `Hola, ${member.name}` : "Hola"}</span>
         <h1>Mi espacio</h1>
-        <p className="lead">Todas tus meditaciones, respiraciones y sonidos, en un solo lugar. Elige lo que necesitas hoy.</p>
+        <p className="lead">
+          {customOnly
+            ? "Aquí está tu meditación personalizada: cuéntale a Hellen qué quieres trabajar y escúchala cuando esté lista."
+            : "Todas tus meditaciones, respiraciones y sonidos, en un solo lugar. Elige lo que necesitas hoy."}
+        </p>
       </header>
 
       {custom.length || premium ? (
@@ -112,80 +121,101 @@ export default async function PersonalPage() {
         </section>
       ) : null}
 
-      {resume && resumeMed ? (
-        <section className={m.section} aria-labelledby="retomar">
-          <h2 id="retomar">Retomar donde lo dejaste</h2>
-          <div className={m.resume}>
-            <div className={m.art} style={skyOf(resumeMed)} aria-hidden="true" />
-            <div>
-              <span className={m.meta}>
-                {resumeMed.group} · {minutesLabel(resumeMed.end)}
-              </span>
-              <h3>{resumeMed.n}</h3>
-              <div className={m.bar} role="img" aria-label={`Escuchada al ${percent(resume.position, resumeMed.end)} %`}>
-                <span style={{ width: `${percent(resume.position, resumeMed.end)}%` }} />
-              </div>
+      {customOnly ? (
+        <>
+          <section className={m.section} aria-labelledby="otra-titulo">
+            <h2 id="otra-titulo">¿Quieres otra meditación?</h2>
+            <BuyCustom email={member.email} title="Pide otra cuando la necesites." lead={buyCustomLead} />
+          </section>
+          <section id="mi-plan" className={m.section} aria-labelledby="plan-titulo">
+            <h2 id="plan-titulo">¿Quieres acompañarte también el resto de los días?</h2>
+            <p>Con un plan tienes todas las meditaciones, las respiraciones guiadas y los sonidos para relajarte, cuando los necesites.</p>
+            <div className={m.row}>
+              <a className={`${buttons.outline} ${buttons.small}`} href="/#planes">
+                Conoce los planes
+              </a>
             </div>
-            <Link className={buttons.primary} href={`/miembros/meditaciones/${resumeMed.id}`}>
-              <PlayIcon /> Continuar
-            </Link>
-          </div>
-        </section>
-      ) : null}
-
-      <section id="meditaciones" className={m.section} aria-labelledby="meditaciones-titulo">
-        <MeditationSpace
-          groups={spaceGroups}
-          breathing={<BreathingPlayer space breathingId="cuadrada" initialAccess={access} plansHref="#mi-plan" />}
-        />
-      </section>
-
-      <section id="sonidos" className={m.section} aria-labelledby="sonidos-titulo">
-        <h2 id="sonidos-titulo">Sonidos</h2>
-        <p className="lead">Sin palabras, solo calma. Para relajarte, concentrarte o descansar antes de dormir.</p>
-        {member.entitlements.has("sounds") ? (
-          <SoundsPlayer sounds={CALM_SOUNDS} />
-        ) : (
-          <p className={m.notice}>Los sonidos se abren con tu plan.</p>
-        )}
-      </section>
-
-      <section id="mi-plan" className={m.section} aria-labelledby="plan-titulo">
-        <h2 id="plan-titulo">Mi plan</h2>
-        {plan ? (
-          <div className={m.resume}>
-            <div>
-              <span className={m.meta}>{plan.courtesy ? "Acceso de cortesía" : plan.period === "yearly" ? "Pago anual" : "Pago mensual"}</span>
-              <h3>Plan {PLAN_DISPLAY[plan.tier].name}</h3>
-              <p className={m.meta}>
-                {plan.until ? `Tienes acceso hasta el ${fmtDate(plan.until, false)}.` : "Se renueva automáticamente. Puedes cancelarlo cuando quieras, aquí mismo o desde tu cuenta de Hotmart, en Mis compras."}
-              </p>
-              {plan.cancellable ? <CancelPlan subscriptionId={plan.subscriptionId} planName={PLAN_DISPLAY[plan.tier].name} periodEnd={plan.periodEnd?.toISOString() ?? null} /> : null}
-            </div>
-            {plan.tier === "basic" ? (
-              <div>
-                <p>
-                  <strong>Pasa a Premium</strong> y recibe además 3 meditaciones al año diseñadas para tu historia, tus necesidades y tus intenciones, con el sonido real de los cuencos de Hellen.
-                </p>
-                <div className={m.row}>
-                  <CheckoutButton item="premium_yearly" className={`${buttons.primary} ${buttons.small}`} label={`Premium anual · ${formatUsd(PLANS.premium_yearly.priceUsd)} USD`} />
+          </section>
+        </>
+      ) : (
+        <>
+          {resume && resumeMed ? (
+            <section className={m.section} aria-labelledby="retomar">
+              <h2 id="retomar">Retomar donde lo dejaste</h2>
+              <div className={m.resume}>
+                <div className={m.art} style={skyOf(resumeMed)} aria-hidden="true" />
+                <div>
+                  <span className={m.meta}>
+                    {resumeMed.group} · {minutesLabel(resumeMed.end)}
+                  </span>
+                  <h3>{resumeMed.n}</h3>
+                  <div className={m.bar} role="img" aria-label={`Escuchada al ${percent(resume.position, resumeMed.end)} %`}>
+                    <span style={{ width: `${percent(resume.position, resumeMed.end)}%` }} />
+                  </div>
                 </div>
-                <p className={m.meta}>Si pasas a Premium, cancela {PLAN_DISPLAY.basic.name} desde tu cuenta de Hotmart, en Mis compras, para no pagar los dos.</p>
+                <Link className={buttons.primary} href={`/miembros/meditaciones/${resumeMed.id}`}>
+                  <PlayIcon /> Continuar
+                </Link>
+              </div>
+            </section>
+          ) : null}
+
+          <section id="meditaciones" className={m.section} aria-labelledby="meditaciones-titulo">
+            <MeditationSpace
+              groups={spaceGroups}
+              breathing={<BreathingPlayer space breathingId="cuadrada" initialAccess={access} plansHref="#mi-plan" />}
+            />
+          </section>
+
+          <section id="sonidos" className={m.section} aria-labelledby="sonidos-titulo">
+            <h2 id="sonidos-titulo">Sonidos</h2>
+            <p className="lead">Sin palabras, solo calma. Para relajarte, concentrarte o descansar antes de dormir.</p>
+            {member.entitlements.has("sounds") ? (
+              <SoundsPlayer sounds={CALM_SOUNDS} />
+            ) : (
+              <p className={m.notice}>Los sonidos se abren con tu plan.</p>
+            )}
+          </section>
+
+          <section id="mi-plan" className={m.section} aria-labelledby="plan-titulo">
+            <h2 id="plan-titulo">Mi plan</h2>
+            {plan ? (
+              <div className={m.resume}>
+                <div>
+                  <span className={m.meta}>{plan.courtesy ? "Acceso de cortesía" : plan.period === "yearly" ? "Pago anual" : "Pago mensual"}</span>
+                  <h3>Plan {PLAN_DISPLAY[plan.tier].name}</h3>
+                  <p className={m.meta}>
+                    {plan.until ? `Tienes acceso hasta el ${fmtDate(plan.until, false)}.` : "Se renueva automáticamente. Puedes cancelarlo cuando quieras, aquí mismo o desde tu cuenta de Hotmart, en Mis compras."}
+                  </p>
+                  {plan.cancellable ? <CancelPlan subscriptionId={plan.subscriptionId} planName={PLAN_DISPLAY[plan.tier].name} periodEnd={plan.periodEnd?.toISOString() ?? null} /> : null}
+                </div>
+                {plan.tier === "basic" ? (
+                  <div>
+                    <p>
+                      <strong>Pasa a Premium</strong> y recibe además 3 meditaciones al año diseñadas para tu historia, tus necesidades y tus intenciones, con el sonido real de los cuencos de Hellen.
+                    </p>
+                    <div className={m.row}>
+                      <CheckoutButton item="premium_yearly" className={`${buttons.primary} ${buttons.small}`} label={`Premium anual · ${formatUsd(PLANS.premium_yearly.priceUsd)} USD`} />
+                    </div>
+                    <p className={m.meta}>Si pasas a Premium, cancela {PLAN_DISPLAY.basic.name} desde tu cuenta de Hotmart, en Mis compras, para no pagar los dos.</p>
+                    <BuyCustom email={member.email} title="¿O prefieres solo una meditación personalizada?" lead={buyCustomLead} />
+                  </div>
+                ) : (
+                  <p>
+                    <CheckIcon size={16} /> Tu plan incluye meditaciones personalizadas.{" "}
+                    <a href="#personalizada">Pídela aquí</a>.
+                  </p>
+                )}
               </div>
             ) : (
-              <p>
-                <CheckIcon size={16} /> Tu plan incluye meditaciones personalizadas.{" "}
-                <a href="#personalizada">Pídela aquí</a>.
-              </p>
+              <Plans />
             )}
-          </div>
-        ) : (
-          <Plans />
-        )}
-        <p className={m.meta}>
-          ¿Quieres una sesión 1 a 1 con Hellen? <a href="/#uno-a-uno">Mira las sesiones y servicios</a>.
-        </p>
-      </section>
+            <p className={m.meta}>
+              ¿Quieres una sesión 1 a 1 con Hellen? <a href="/#uno-a-uno">Mira las sesiones y servicios</a>.
+            </p>
+          </section>
+        </>
+      )}
     </>
   );
 }

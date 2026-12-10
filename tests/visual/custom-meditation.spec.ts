@@ -45,7 +45,15 @@ test("the buyer tells Hellen, Hellen uploads the audio, the buyer listens", asyn
   await signInContext(member, baseURL!, b.id);
   const page = await member.newPage();
   await page.goto("/miembros");
-  await expect(page.getByText("Aquí tienes tu meditación personalizada")).toBeVisible();
+  // Only the personalised meditation: no locked catalog, breathing or sounds; a small invitation instead.
+  await expect(page.getByText("Aquí está tu meditación personalizada")).toBeVisible();
+  await expect(page.locator("#meditaciones")).toHaveCount(0);
+  await expect(page.locator("#sonidos")).toHaveCount(0);
+  await expect(page.getByRole("link", { name: "Conoce los planes" })).toHaveAttribute("href", "/#planes");
+  await expect(page.getByRole("link", { name: "1 meditación · 25 USD" })).toBeVisible();
+  await page.getByRole("link", { name: "Paquete de 3 · 65 USD" }).click();
+  await expect(page.getByRole("dialog")).toBeVisible();
+  await page.keyboard.press("Escape");
   const section = page.locator("#personalizada");
   await expect(section.getByRole("heading", { name: "Cuéntale a Hellen qué quieres trabajar" })).toBeVisible();
 
