@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { accessLinkEmail, newDeviceEmail } from "../../lib/email/templates.ts";
+import { accessLinkEmail, loginCodeEmail, newDeviceEmail } from "../../lib/email/templates.ts";
 
 test("access link email: link, single use and expiry are explained; names are escaped", () => {
   const m = accessLinkEmail({ name: "Ana <script>", url: "https://www.sanandoconhellen.com/acceso/confirmar?token=abc&x=1", welcome: true });
@@ -17,4 +17,11 @@ test("new device email names the device and offers 'No fui yo'", () => {
   assert.equal(m.subject, "Tu cuenta se abrió en un nuevo dispositivo");
   assert.ok(m.html.includes("Safari en iPhone") && m.html.includes("No fui yo"));
   assert.ok(m.text.includes("https://x/acceso/no-fui-yo?token=t"));
+});
+
+test("sign-in code email: the code in the subject and body, valid 2 days", () => {
+  const m = loginCodeEmail({ name: "<Ana>", code: "048213", hours: 48 });
+  assert.equal(m.subject, "Tu código para entrar: 048213");
+  assert.ok(m.html.includes("048213") && m.html.includes("&lt;Ana&gt;") && m.html.includes("2 días"));
+  assert.ok(m.text.includes("048213") && m.text.includes("2 días"));
 });

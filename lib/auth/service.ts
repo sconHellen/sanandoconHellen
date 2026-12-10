@@ -14,7 +14,7 @@ const { accessTokens, auditLog, devices, entitlements, legalAcceptances, legalDo
 const MIN = 60 * 1000;
 const DAY = 24 * 60 * MIN;
 
-export type LinkPurpose = "welcome" | "login" | "device_change" | "revoke_device" | "admin_enroll" | "admin_login";
+export type LinkPurpose = "welcome" | "login" | "device_change" | "revoke_device" | "admin_enroll" | "admin_login" | "login_code";
 
 // ---------------------------------------------------------------- users
 

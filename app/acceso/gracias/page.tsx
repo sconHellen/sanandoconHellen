@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import buttons from "@/components/Button.module.css";
-import { ACCESS } from "@/config/access";
 import { CUSTOM_MEDITATION } from "@/config/custom-meditation";
 import styles from "../acceso.module.css";
 
@@ -35,13 +34,11 @@ export default async function ThanksPage({ searchParams }: { searchParams: Promi
       <ul className={styles.note}>
         <li>Llega al correo con el que pagaste en Hotmart.</li>
         <li>Si no lo ves, revisa la carpeta de spam o promociones.</li>
-        <li>
-          El enlace sirve una sola vez y vence en {ACCESS.linkMinutes} minutos. Si venció, pide otro: es inmediato.
-        </li>
+        <li>¿No te llegó o ya pasó tiempo? Entra cuando quieras con el correo con el que pagaste: te enviamos un código.</li>
         <li>También recibirás el recibo de Hotmart; ese correo es solo el comprobante de pago.</li>
       </ul>
       <Link className={buttons.outline} href="/acceso/entrar">
-        ¿No te llegó? Pídelo aquí
+        Entrar con mi correo
       </Link>
     </>
   );
