@@ -8,6 +8,7 @@ import { Plans } from "@/components/landing/Plans";
 import { MeditationSpace, type SpaceGroup } from "@/components/members/MeditationSpace";
 import { SoundsPlayer } from "@/components/members/SoundsPlayer";
 import { CheckoutButton } from "@/components/checkout/CheckoutButton";
+import { CancelPlan } from "@/components/members/CancelPlan";
 import { PLAN_DISPLAY, PLANS, formatUsd } from "@/config/plans";
 import { GROUP_GLOW, MEDITATION_GROUP_LIST, MEDITATIONS } from "@/content/meditations";
 import { fmtDate } from "@/lib/admin/format";
@@ -157,8 +158,9 @@ export default async function PersonalPage() {
               <span className={m.meta}>{plan.courtesy ? "Acceso de cortesía" : plan.period === "yearly" ? "Pago anual" : "Pago mensual"}</span>
               <h3>Plan {PLAN_DISPLAY[plan.tier].name}</h3>
               <p className={m.meta}>
-                {plan.until ? `Tienes acceso hasta el ${fmtDate(plan.until, false)}.` : "Se renueva automáticamente. Puedes cancelarlo cuando quieras desde tu cuenta de Hotmart, en Mis compras."}
+                {plan.until ? `Tienes acceso hasta el ${fmtDate(plan.until, false)}.` : "Se renueva automáticamente. Puedes cancelarlo cuando quieras, aquí mismo o desde tu cuenta de Hotmart, en Mis compras."}
               </p>
+              {plan.cancellable ? <CancelPlan subscriptionId={plan.subscriptionId} planName={PLAN_DISPLAY[plan.tier].name} periodEnd={plan.periodEnd?.toISOString() ?? null} /> : null}
             </div>
             {plan.tier === "basic" ? (
               <div>

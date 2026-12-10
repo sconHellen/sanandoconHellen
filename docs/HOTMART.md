@@ -198,4 +198,5 @@ El acceso se calcula siempre a partir de **todas** las suscripciones de la perso
 | Eventos de compra | `PURCHASE_APPROVED`, `_COMPLETE`, `_CANCELED`, `_REFUNDED`, `_CHARGEBACK`, `_PROTEST`, `_DELAYED`, `_EXPIRED`, `_BILLET_PRINTED` | ídem |
 | Otros eventos | `SUBSCRIPTION_CANCELLATION`, `SWITCH_PLAN`, `UPDATE_SUBSCRIPTION_CHARGE_DATE` | `2.0.0/webhook/*` |
 | Suscripciones | `GET /payments/api/v1/subscriptions` · filtros `product_id`, `plan_id`, `status`, `accession_date` (por defecto últimos 30 días), `max_results`, `page_token`… · estados `ACTIVE`, `INACTIVE`, `DELAYED`, `OVERDUE`, `STARTED`, `CANCELLED_BY_CUSTOMER/SELLER/ADMIN` | `v1/subscription/get-subscribers` |
+| Cancelar suscripciones | `POST /payments/api/v1/subscriptions/cancel` con `{"subscriber_code": [...], "send_mail": true}`; responde `success_subscriptions` y `fail_subscriptions` (p. ej. `SUBSCRIPTION_ALREADY_CANCELED_OR_OVERDUE`) y avisa al webhook (verificado 2026-12-10). Lo usa «Cancelar mi plan». | `v1/subscription/cancel-subscriptions` |
 | Historial de avisos | 60 días en Herramientas → Webhook | `1.0.0/webhook/about-webhook` |

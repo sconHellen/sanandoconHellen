@@ -63,3 +63,48 @@ test("progress: saved on the server, resume picks the latest unfinished one, 95%
   await saveProgress(db, userId, "gratitud", 9999, false, at(4));
   assert.equal((await progressFor(db, userId)).get("gratitud")?.completed, true, "positions are clamped to the length");
 });
+
+test("Cancelar mi plan: Hotmart stops the renewal, access stays until the paid period ends", { skip: !url }, async () => {
+  const { cancelPlan } = await import("../../lib/members/cancel.ts");
+  const { currentPlan } = await import("../../lib/members/plan.ts");
+  const { eq } = await import("drizzle-orm");
+  const [u] = await db.insert(schema.users).values({ email: "cancela@prueba.test" }).returning();
+  const [other] = await db.insert(schema.users).values({ email: "otra-cancela@prueba.test" }).returning();
+  const periodEnd = new Date("2026-12-20T00:00:00Z");
+  const [sub] = await db
+    .insert(schema.subscriptions)
+    .values({ userId: u!.id, planKey: "basic_monthly", tier: "basic", period: "monthly", status: "active", hotmartSubscriberCode: "CANCEL-1", currentPeriodEnd: periodEnd })
+    .returning();
+  const calls: string[][] = [];
+  const nextCharge = new Date("2026-12-21T12:00:00Z");
+  const hotmart = async (codes: string[]) => {
+    calls.push(codes);
+    return { cancelled: codes.map((code) => ({ code, nextCharge })), failed: [] };
+  };
+
+  assert.equal((await currentPlan(db, u!.id, T0))?.cancellable, true);
+  assert.deepEqual(await cancelPlan(db, other!.id, sub!.id, hotmart, T0), { ok: false, reason: "not_found" }, "only one's own plan");
+  assert.equal(calls.length, 0);
+
+  const failing = async (codes: string[]) => ({ cancelled: [], failed: codes.map((code) => ({ code, error: "SUBSCRIPTION_ALREADY_CANCELED_OR_OVERDUE" })) });
+  assert.deepEqual(await cancelPlan(db, u!.id, sub!.id, failing, T0), { ok: false, reason: "hotmart" }, "nothing changes if Hotmart refuses");
+  assert.equal((await db.select().from(schema.subscriptions).where(eq(schema.subscriptions.id, sub!.id)))[0]?.status, "active");
+
+  assert.deepEqual(await cancelPlan(db, u!.id, sub!.id, hotmart, T0), { ok: true, until: nextCharge });
+  assert.deepEqual(calls, [["CANCEL-1"]]);
+  const plan = await currentPlan(db, u!.id, T0);
+  assert.equal(plan?.status, "canceled");
+  assert.equal(plan?.until?.toISOString(), nextCharge.toISOString(), "access until the end of the paid period");
+  assert.equal(plan?.cancellable, false);
+  const ents = await db.select().from(schema.entitlements).where(eq(schema.entitlements.userId, u!.id));
+  assert.ok(ents.length > 0, "the catalogue stays open meanwhile");
+  assert.deepEqual(await cancelPlan(db, u!.id, sub!.id, hotmart, T0), { ok: false, reason: "not_cancellable" }, "only once");
+  const audit = await db.select().from(schema.auditLog).where(eq(schema.auditLog.action, "plan_canceled_by_member"));
+  assert.equal(audit.length, 1);
+
+  const [courtesy] = await db
+    .insert(schema.subscriptions)
+    .values({ userId: other!.id, planKey: "basic_yearly", tier: "basic", period: "yearly", status: "active", hotmartSubscriberCode: "cortesia:abc" })
+    .returning();
+  assert.deepEqual(await cancelPlan(db, other!.id, courtesy!.id, hotmart, T0), { ok: false, reason: "not_cancellable" }, "courtesy access is not a Hotmart plan");
+});

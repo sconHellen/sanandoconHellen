@@ -1,5 +1,7 @@
 "use server";
 
+import { revalidatePath } from "next/cache";
+import { hotmartEnvironment } from "@/config/plans";
 import { getDb } from "@/db/client";
 import { adminEmails } from "@/lib/admin/auth";
 import { requireMember } from "@/lib/auth/session";
@@ -8,6 +10,8 @@ import { validateAnswers } from "@/lib/custom-meditation/form";
 import { dueDate } from "@/lib/custom-meditation/validate";
 import { sendEmail } from "@/lib/email/send";
 import { customBriefNoticeEmail } from "@/lib/email/templates";
+import { createHotmartClient, credentialsFromEnv } from "@/lib/hotmart/client";
+import { cancelPlan } from "@/lib/members/cancel";
 import { ruleModerator } from "@/lib/moderation";
 import { rateLimit } from "@/lib/rate-limit";
 import { SITE_URL } from "@/lib/site";
@@ -71,4 +75,22 @@ export async function sendCustomBrief(_prev: BriefState, formData: FormData): Pr
   // No revalidatePath: the confirmation (or the help lines) must stay on screen; the card shows
   // the new state on the next visit.
   return { status: "sent", crisis: result.crisis };
+}
+
+export interface CancelState {
+  status: "idle" | "error" | "done";
+  until?: string;
+}
+
+/** "Cancelar mi plan": cancels the renewal in Hotmart; access stays until the end of the paid period. */
+export async function cancelMyPlan(_prev: CancelState, formData: FormData): Promise<CancelState> {
+  const member = await requireMember();
+  if (!(await rateLimit(`cancel-plan:${member.userId}`, 5, 3600)).allowed) return { status: "error" };
+  const credentials = credentialsFromEnv();
+  if (!credentials) return { status: "error" };
+  const client = createHotmartClient({ env: hotmartEnvironment(), credentials });
+  const r = await cancelPlan(getDb(), member.userId, String(formData.get("subscription") ?? ""), (codes) => client.cancelSubscriptions(codes), new Date());
+  if (!r.ok) return { status: "error" };
+  revalidatePath("/miembros");
+  return { status: "done", until: r.until?.toISOString() };
 }

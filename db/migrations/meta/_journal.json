@@ -78,6 +78,13 @@
       "when": 1796928892757,
       "tag": "0010_checkout_consents",
       "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1796933770039,
+      "tag": "0011_email_preferences",
+      "breakpoints": true
     }
   ]
 }
