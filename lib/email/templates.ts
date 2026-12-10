@@ -2,6 +2,8 @@
  * Transactional email templates (Spanish, brand colours). Pure functions returning
  * subject/html/text; every dynamic value is escaped.
  */
+import type { Answers } from "../custom-meditation/form.ts";
+import { formHtml } from "./form-html.ts";
 import { ACCESS } from "../../config/access.ts";
 
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
@@ -152,7 +154,7 @@ export function customReadyEmail(input: { name?: string | null; url: string }) {
 }
 
 /** To Hellen: a brief arrived (marked when it contains crisis language). */
-export function customBriefNoticeEmail(input: { crisis: boolean; url: string; adminUrl: string; dueAt: Date; callName: string; attached: boolean }) {
+export function customBriefNoticeEmail(input: { crisis: boolean; url: string; adminUrl: string; dueAt: Date; callName: string; attached: boolean; answers?: Answers }) {
   const subject = input.crisis
     ? `PRIORIDAD: pedido de meditación personalizada con señales de crisis (${input.callName})`
     : `Nuevo pedido de meditación personalizada: ${input.callName}`;
@@ -160,14 +162,14 @@ export function customBriefNoticeEmail(input: { crisis: boolean; url: string; ad
   const lead = input.crisis
     ? "<strong>El texto contiene palabras de crisis.</strong> A la persona ya se le mostraron líneas de ayuda; revísalo cuanto antes."
     : "Llegó un nuevo pedido de meditación personalizada.";
-  const attachedHtml = input.attached ? "<p>El formulario completo va <strong>adjunto en PDF</strong>.</p>" : "";
+  const attachedHtml = input.attached ? "<p>El formulario completo va abajo y también <strong>adjunto en PDF</strong>.</p>" : "";
   const html = layout(
     subject,
     `<p>Hola:</p><p>${lead}</p>
 <p>Nombre en la meditación: <strong>${esc(input.callName)}</strong><br>Fecha límite de entrega: <strong>${esc(due)}</strong>.</p>${attachedHtml}
 <p>También lo ves en el panel de administración, en <strong>Personalizadas</strong>. Desde ahí subes el audio cuando esté listo.</p>${button(input.url, "Ver el pedido en el panel")}
 <p style="font-size:14px">Panel: <a href="${esc(input.adminUrl)}" style="color:#5B4880">${esc(input.adminUrl)}</a></p>
-<p style="font-size:13px;color:#6E5C8C">Contiene datos de salud y bienestar: no reenvíes este correo fuera del equipo.</p>`,
+<p style="font-size:13px;color:#6E5C8C">Contiene datos de salud y bienestar: no reenvíes este correo fuera del equipo.</p>${input.answers ? formHtml(input.answers) : ""}`,
   );
   const text = `Hola:\n\n${input.crisis ? "El texto contiene palabras de crisis; revísalo cuanto antes." : "Llegó un nuevo pedido de meditación personalizada."}\n\nNombre en la meditación: ${input.callName}\nFecha límite: ${due}.\n${input.attached ? "\nEl formulario completo va adjunto en PDF.\n" : ""}\nVer el pedido en el panel (Personalizadas): ${input.url}\nPanel: ${input.adminUrl}\n\nContiene datos de salud y bienestar: no reenvíes este correo fuera del equipo.`;
   return { subject, html, text };

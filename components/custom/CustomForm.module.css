@@ -386,3 +386,77 @@
 .thanks > p {
   margin: 0;
 }
+
+/* Read-only view of a sent form (Mi espacio, admin panel): same design, locked. */
+.locked {
+  gap: 18px;
+  margin: 0;
+}
+
+/* On a light page (the admin panel) the translucent cards need the night behind them. */
+.night {
+  max-width: 820px;
+  padding: clamp(14px, 3vw, 28px);
+  border-radius: 28px;
+  background: var(--ink);
+}
+
+.lockedNote {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  align-self: flex-start;
+  padding: 8px 14px;
+  border-radius: 99px;
+  border: 1px solid var(--line);
+  background: rgba(27, 21, 38, 0.6);
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--muted);
+}
+
+.locked .chip,
+.locked .chip input {
+  cursor: default;
+}
+
+.locked .chip:not(:has(input:checked)) {
+  opacity: 0.4;
+}
+
+.answer {
+  padding: 13px 16px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 14px;
+  background: rgba(27, 21, 38, 0.55);
+  color: #fff;
+  font-size: 16px;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.answer.empty {
+  color: var(--dim);
+}
+
+.locked .q > span:first-child {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.sectionTitle {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: 28px;
+  font-weight: 600;
+  line-height: 1.1;
+  color: var(--title);
+}
+
+.check > span {
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--muted);
+}

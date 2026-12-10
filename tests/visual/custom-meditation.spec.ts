@@ -83,10 +83,20 @@ test("the buyer tells Hellen, Hellen uploads the audio, the buyer listens", asyn
   await expect(section.getByRole("heading", { name: "Hellen está creando tu meditación" })).toBeVisible();
   // The form as sent, read-only, in Mi espacio.
   await section.getByText("Ver tu formulario").click();
-  await expect(section.getByRole("heading", { name: "1. Sobre ti" })).toBeVisible();
+  // Same design as the form, locked: chosen chips ticked, nothing editable.
+  await expect(section.getByText("Formulario enviado · solo lectura")).toBeVisible();
+  await expect(section.getByRole("heading", { name: "Sobre ti" })).toBeVisible();
   await expect(section.getByText("Quiero soltar el miedo a empezar de nuevo en otro país.")).toBeVisible();
-  await expect(section.getByText("Cansancio, Miedo")).toBeVisible();
-  expect((await lastEmailTo("admin-e2e@prueba.test", /Nuevo pedido de meditación personalizada: Anita/)).text).toMatch(/\/admin\/personalizadas\//);
+  const feel = section.getByRole("group", { name: "¿Cómo te sientes hoy?" });
+  await expect(feel.getByRole("checkbox", { name: "Cansancio" })).toBeChecked();
+  await expect(feel.getByRole("checkbox", { name: "Miedo" })).toBeChecked();
+  await expect(feel.getByRole("checkbox", { name: "Ansiedad" })).not.toBeChecked();
+  await expect(feel.getByRole("checkbox", { name: "Ansiedad" })).toBeDisabled();
+  const notice = await lastEmailTo("admin-e2e@prueba.test", /Nuevo pedido de meditación personalizada: Anita/);
+  expect(notice.text).toMatch(/\/admin\/personalizadas\//);
+  // The form itself, drawn in the email body.
+  expect(notice.html).toContain("Formulario enviado · solo lectura");
+  expect(notice.html).toContain("✓ Cansancio");
   // The sales inbox gets it too, with the form as a PDF.
   const sales = (await lastEmailTo("ventas-e2e@prueba.test", /Nuevo pedido de meditación personalizada: Anita/)) as unknown as { text: string; attachments: { filename: string; path: string }[] };
   expect(sales.text).toMatch(/\/admin\n|\/admin$/m);
@@ -107,7 +117,7 @@ test("the buyer tells Hellen, Hellen uploads the audio, the buyer listens", asyn
   await panel.goto(`/admin/personalizadas/${row!.id}`);
   await expect(panel.getByRole("heading", { name: "Meditación para Anita" })).toBeVisible();
   await expect(panel.getByText("Quiero soltar el miedo a empezar de nuevo en otro país.")).toBeVisible();
-  await expect(panel.getByText("Cansancio, Miedo")).toBeVisible();
+  await expect(panel.getByRole("group", { name: "¿Cómo te sientes hoy?" }).getByRole("checkbox", { name: "Miedo" })).toBeChecked();
   await panel.getByLabel(/Archivo de audio/).setInputFiles("tests/fixtures/media/respiraciones/cierre.mp3");
   await panel.getByRole("button", { name: "Subir y entregar" }).click();
   await expect(panel.getByText("¡Entregada! Le enviamos un correo a la persona.")).toBeVisible();

@@ -89,6 +89,7 @@ export async function sendCustomBrief(_prev: BriefState, formData: FormData): Pr
     dueAt: due,
     callName: parsed.callName,
     attached: Boolean(attachment),
+    answers: parsed.answers,
   });
   for (const to of briefNoticeRecipients()) {
     try {
