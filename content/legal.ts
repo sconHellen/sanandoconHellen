@@ -18,13 +18,8 @@ export interface LegalDoc {
 
 export const LEGAL_EMAIL = "privacidad@sanandoconhellen.com";
 
-const OWNER = [
-  "Titular: Hellen Ramirez Romero",
-  "Documento de identificación (Malta ID / TIN): 0542346A",
-  "Domicilio: 65, Crystal Towers, Triq ir-Roza, Marsaskala, Malta",
-  "Teléfono: +356 9962 4012",
-  `Correo de contacto: ${LEGAL_EMAIL}`,
-] as const;
+// Only the name, the country and the e-mail are published (Hellen's decision of 2026-12-10).
+const OWNER = ["Titular: Hellen Ramirez Romero", "País: Malta", `Correo de contacto: ${LEGAL_EMAIL}`] as const;
 
 const UPDATED = "10 de diciembre de 2026";
 
