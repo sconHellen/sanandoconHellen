@@ -20,8 +20,8 @@ export default async function EnterPage({ searchParams }: { searchParams: Promis
         </p>
       ) : null}
       <p>
-        Escribe el correo con el que compraste y entra a tu espacio, sin contraseñas. Puedes entrar desde cualquier
-        dispositivo: el móvil, la tablet o el ordenador.
+        Escribe el correo con el que compraste y te enviaremos un código para entrar, sin contraseñas. Puedes entrar desde
+        cualquier dispositivo: el móvil, la tablet o el ordenador.
       </p>
       <SignInForm />
       <p className={styles.small}>

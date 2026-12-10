@@ -34,7 +34,7 @@ export default async function ThanksPage({ searchParams }: { searchParams: Promi
       <ul className={styles.note}>
         <li>Llega al correo con el que pagaste en Hotmart.</li>
         <li>Si no lo ves, revisa la carpeta de spam o promociones.</li>
-        <li>¿No te llegó o ya pasó tiempo? Entra cuando quieras escribiendo el correo con el que pagaste.</li>
+        <li>¿No te llegó o ya pasó tiempo? Entra cuando quieras con el correo con el que pagaste: te enviamos un código.</li>
         <li>También recibirás el recibo de Hotmart; ese correo es solo el comprobante de pago.</li>
       </ul>
       <Link className={buttons.outline} href="/acceso/entrar">

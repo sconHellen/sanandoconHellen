@@ -1,6 +1,6 @@
 /**
- * Access end to end in a real browser (owners' decision of 2026-12-10): the purchase email is
- * enough to enter, from any device; the emailed link enters at once; terms → members area;
+ * Access end to end in a real browser (owners' decision of 2026-12-10): purchase email → a
+ * 6-digit code by email → in, from any device; the emailed link enters at once; terms → members area;
  * "No fui yo"; sign out; one playback at a time.
  * Needs TEST_DATABASE_URL; emails are read from the server's outbox folder.
  */
@@ -13,9 +13,19 @@ import { createMember, lastEmailTo, linkIn, signInContext, TEST_DB, testDb } fro
 
 test.skip(!TEST_DB, "needs TEST_DATABASE_URL");
 
-async function signInWithEmail(page: Page, email: string) {
+async function askCode(page: Page, email: string) {
   await page.goto("/acceso/entrar");
   await page.getByLabel("Tu correo de compra").fill(email);
+  await page.getByRole("button", { name: "Enviarme el código" }).click();
+}
+
+const codeIn = (text: string) => text.match(/\b(\d{6})\b/)![1]!;
+
+async function signInWithEmail(page: Page, email: string) {
+  await askCode(page, email);
+  await expect(page.getByRole("status")).toContainText("Te enviamos un código de 6 dígitos");
+  const code = codeIn((await lastEmailTo(email.toLowerCase(), /Tu código para entrar/)).text);
+  await page.getByLabel("Código").fill(code);
   await page.getByRole("button", { name: "Entrar", exact: true }).click();
 }
 
@@ -33,15 +43,29 @@ test("thank-you page after paying points to the email and to signing in with it"
   await expect(page).toHaveURL(/\/acceso\/entrar$/);
 });
 
-test("an email without a purchase does not enter and gets no email", async ({ page, context }) => {
+test("an email without a purchase gets no code", async ({ page, context }) => {
   await asNewVisitor(context);
-  await signInWithEmail(page, "nadie@prueba.test");
+  await askCode(page, "nadie@prueba.test");
   await expect(page.locator("main form").getByRole("alert")).toContainText("No encontramos una compra con ese correo");
   await expect(page).toHaveURL(/\/acceso\/entrar$/);
   await expect(lastEmailTo("nadie@prueba.test", undefined, 1500)).rejects.toThrow();
 });
 
-test("the purchase email alone → terms (unticked) → members", async ({ page, context }) => {
+test("a wrong code does not enter; the right one does", async ({ page, context }) => {
+  await asNewVisitor(context);
+  const m = await createMember();
+  await askCode(page, m.email);
+  const code = codeIn((await lastEmailTo(m.email, /Tu código para entrar/)).text);
+  await page.getByLabel("Código").fill(code === "000000" ? "111111" : "000000");
+  await page.getByRole("button", { name: "Entrar", exact: true }).click();
+  await expect(page.locator("main form").getByRole("alert")).toContainText("El código no es correcto");
+  await expect(page).toHaveURL(/\/acceso\/entrar$/);
+  await page.getByLabel("Código").fill(code);
+  await page.getByRole("button", { name: "Entrar", exact: true }).click();
+  await expect(page).toHaveURL(/\/acceso\/terminos$/);
+});
+
+test("purchase email → code → terms (unticked) → members", async ({ page, context }) => {
   await asNewVisitor(context);
   const m = await createMember();
   await signInWithEmail(page, m.email.toUpperCase());

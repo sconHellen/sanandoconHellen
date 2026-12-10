@@ -9,6 +9,9 @@ import { sendNewDeviceNotice } from "@/lib/auth/mailer";
 import { acceptLegal, consumeAccessLink, findActiveUserByEmail, revokeDeviceWithLink, revokeSessionToken, signInDevice, userEntitlements } from "@/lib/auth/service";
 import { clearSessionCookie, DEVICE_COOKIE, getMember, SESSION_COOKIE, setSessionCookies } from "@/lib/auth/session";
 import { hasCustomOrder } from "@/lib/custom-meditation/service";
+import { createLoginCode, redeemLoginCode } from "@/lib/auth/code";
+import { loginCodeEmail } from "@/lib/email/templates";
+import { ACCESS } from "@/config/access";
 import { sendEmail } from "@/lib/email/send";
 import { rateLimit } from "@/lib/rate-limit";
 import { SITE_URL } from "@/lib/site";
@@ -22,47 +25,72 @@ async function ipKey() {
 }
 
 export interface SignInState {
-  status: "idle" | "error";
+  /** "code": the code was emailed, the form now asks for it. */
+  status: "idle" | "error" | "code";
+  email?: string;
   error?: string;
 }
 
-/**
- * "Entrar" with the purchase email only (owners' decision of 2026-12-10: the public is not
- * technical, so no link or extra step). Whoever types an email with a purchase enters that
- * account on this device. Rate limits slow down guessing.
- */
-export async function signInWithEmail(_prev: SignInState, formData: FormData): Promise<SignInState> {
+const readEmail = (formData: FormData) => {
   const raw = formData.get("email");
-  const email = typeof raw === "string" ? raw.trim().toLowerCase() : "";
-  if (!email || email.length > 254 || !EMAIL.test(email)) return { status: "error", error: "Escribe un correo válido." };
+  return typeof raw === "string" ? raw.trim().toLowerCase() : "";
+};
 
-  const [byIp, byEmail] = await Promise.all([rateLimit(`login:ip:${await ipKey()}`, 10, 600), rateLimit(`login:email:${email}`, 10, 3600)]);
-  if (!byIp.allowed || !byEmail.allowed) return { status: "error", error: "Hubo varios intentos seguidos. Espera unos minutos y vuelve a probar." };
-
+/** The account behind a purchase email, if it has a plan or a shop purchase. */
+async function buyerByEmail(email: string, now: Date) {
   const db = getDb();
-  const now = new Date();
-  let entered = false;
+  const user = await findActiveUserByEmail(db, email);
+  return user && ((await userEntitlements(db, user.id, now)).size > 0 || (await hasCustomOrder(db, user.id))) ? user : null;
+}
+
+/**
+ * "Entrar", step 1 (owners' decision of 2026-12-10): the purchase email → a 6-digit code by
+ * email, valid ACCESS.codeHours. Unknown emails are told so (a non-technical public needs to
+ * know they typed another address).
+ */
+export async function requestLoginCode(_prev: SignInState, formData: FormData): Promise<SignInState> {
+  const email = readEmail(formData);
+  if (!email || email.length > 254 || !EMAIL.test(email)) return { status: "error", error: "Escribe un correo válido." };
+  const [byIp, byEmail] = await Promise.all([rateLimit(`code:ip:${await ipKey()}`, 10, 600), rateLimit(`code:email:${email}`, 5, 3600)]);
+  if (!byIp.allowed || !byEmail.allowed) return { status: "error", error: "Pediste varios códigos seguidos. Espera unos minutos y revisa tu correo (también spam)." };
   try {
-    const user = await findActiveUserByEmail(db, email);
-    if (user && ((await userEntitlements(db, user.id, now)).size > 0 || (await hasCustomOrder(db, user.id)))) {
-      const label = deviceLabel((await headers()).get("user-agent") ?? "");
-      const result = await signInDevice(db, { userId: user.id, deviceCookie: (await cookies()).get(DEVICE_COOKIE)?.value ?? null, label, now });
-      await setSessionCookies(result.sessionToken, result.deviceId);
-      entered = true;
-      if (result.kind === "new_device" && result.otherActiveDevices > 0) {
-        try {
-          await sendNewDeviceNotice(db, sendEmail, SITE_URL, user.id, result.deviceId, label, now);
-        } catch (e) {
-          console.error(`[access] new-device notice failed: ${e instanceof Error ? e.message : e}`);
-        }
-      }
-    }
+    const now = new Date();
+    const user = await buyerByEmail(email, now);
+    if (!user) return { status: "error", error: "No encontramos una compra con ese correo. Escribe el mismo correo con el que pagaste en Hotmart." };
+    const code = await createLoginCode(getDb(), user.id, now);
+    await sendEmail({ to: user.email, ...loginCodeEmail({ name: user.name, code, hours: ACCESS.codeHours }) });
   } catch (e) {
-    console.error(`[access] email sign-in failed: ${e instanceof Error ? e.message : e}`);
+    console.error(`[access] login code failed: ${e instanceof Error ? e.message : e}`);
     return { status: "error", error: "Algo salió mal. Inténtalo de nuevo en un momento." };
   }
-  if (!entered) {
-    return { status: "error", error: "No encontramos una compra con ese correo. Escribe el mismo correo con el que pagaste en Hotmart." };
+  return { status: "code", email };
+}
+
+/** "Entrar", step 2: the emailed code signs this device in. */
+export async function signInWithCode(_prev: SignInState, formData: FormData): Promise<SignInState> {
+  const email = readEmail(formData);
+  const code = String(formData.get("code") ?? "");
+  const limit = await rateLimit(`code-use:ip:${await ipKey()}`, 20, 600);
+  if (!limit.allowed) return { status: "code", email, error: "Hubo varios intentos seguidos. Espera unos minutos y vuelve a probar." };
+  const db = getDb();
+  const now = new Date();
+  const user = email && EMAIL.test(email) ? await buyerByEmail(email, now) : null;
+  if (!user) return { status: "error", error: "No encontramos una compra con ese correo. Escribe el mismo correo con el que pagaste en Hotmart." };
+  const r = await redeemLoginCode(db, user.id, code, now);
+  if (!r.ok) {
+    return r.reason === "blocked"
+      ? { status: "error", email, error: "Ese código ya no sirve (venció o se escribió mal varias veces). Pide uno nuevo." }
+      : { status: "code", email, error: "El código no es correcto. Revisa el último correo que te enviamos." };
+  }
+  const label = deviceLabel((await headers()).get("user-agent") ?? "");
+  const result = await signInDevice(db, { userId: user.id, deviceCookie: (await cookies()).get(DEVICE_COOKIE)?.value ?? null, label, now });
+  await setSessionCookies(result.sessionToken, result.deviceId);
+  if (result.kind === "new_device" && result.otherActiveDevices > 0) {
+    try {
+      await sendNewDeviceNotice(db, sendEmail, SITE_URL, user.id, result.deviceId, label, now);
+    } catch (e) {
+      console.error(`[access] new-device notice failed: ${e instanceof Error ? e.message : e}`);
+    }
   }
   redirect("/miembros");
 }

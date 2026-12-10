@@ -30,10 +30,25 @@ export function accessLinkEmail(input: { name?: string | null; url: string; welc
   const html = layout(
     subject,
     `<p>${hello}</p><p>${intro}</p>${button(input.url, "Entrar a mi espacio")}
-<p style="font-size:14px">El enlace sirve <strong>una sola vez</strong> y vence en <strong>${ACCESS.linkMinutes} minutos</strong>. Después entra cuando quieras, desde cualquier dispositivo, escribiendo este correo en <a href="${esc(new URL(input.url).origin)}/acceso/entrar" style="color:#5B4880">${esc(new URL(input.url).host)}/acceso/entrar</a>.</p>
+<p style="font-size:14px">El enlace sirve <strong>una sola vez</strong> y vence en <strong>${ACCESS.linkMinutes} minutos</strong>. Después entra cuando quieras, desde cualquier dispositivo, pidiendo un código con este correo en <a href="${esc(new URL(input.url).origin)}/acceso/entrar" style="color:#5B4880">${esc(new URL(input.url).host)}/acceso/entrar</a>.</p>
 <p style="font-size:14px">¿No lo pediste? Puedes ignorar este correo; nadie podrá entrar sin el enlace.</p>`,
   );
-  const text = `${input.name ? `Hola, ${input.name}:` : "Hola:"}\n\n${intro}\n\nEntrar: ${input.url}\n\nEl enlace sirve una sola vez y vence en ${ACCESS.linkMinutes} minutos. Después entra cuando quieras escribiendo este correo en ${new URL(input.url).origin}/acceso/entrar.\n\n¿No lo pediste? Ignora este correo.`;
+  const text = `${input.name ? `Hola, ${input.name}:` : "Hola:"}\n\n${intro}\n\nEntrar: ${input.url}\n\nEl enlace sirve una sola vez y vence en ${ACCESS.linkMinutes} minutos. Después entra cuando quieras pidiendo un código con este correo en ${new URL(input.url).origin}/acceso/entrar.\n\n¿No lo pediste? Ignora este correo.`;
+  return { subject, html, text };
+}
+
+export function loginCodeEmail(input: { name?: string | null; code: string; hours: number }) {
+  const subject = `Tu código para entrar: ${input.code}`;
+  const hello = input.name ? `Hola, ${esc(input.name)}:` : "Hola:";
+  const days = input.hours % 24 === 0 ? `${input.hours / 24} días` : `${input.hours} horas`;
+  const html = layout(
+    subject,
+    `<p>${hello}</p><p>Este es tu código para entrar a tu espacio en Sanando con Hellen:</p>
+<p style="margin:24px 0;font-size:34px;font-weight:700;letter-spacing:8px;color:#3A2C55">${esc(input.code)}</p>
+<p>Escríbelo en la página donde pusiste tu correo. Sirve <strong>una vez</strong> y vale <strong>${days}</strong>.</p>
+<p style="font-size:14px">¿No lo pediste? Ignora este correo: sin el código nadie puede entrar. No lo compartas con nadie.</p>`,
+  );
+  const text = `${input.name ? `Hola, ${input.name}:` : "Hola:"}\n\nTu código para entrar a Sanando con Hellen: ${input.code}\n\nEscríbelo en la página donde pusiste tu correo. Sirve una vez y vale ${days}.\n\n¿No lo pediste? Ignora este correo. No lo compartas con nadie.`;
   return { subject, html, text };
 }
 
