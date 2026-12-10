@@ -172,3 +172,25 @@ test("courtesy access: grants the plan until a date, never counts as a sale, can
   const [paid] = await db.select().from(schema.subscriptions).where(eq(schema.subscriptions.hotmartSubscriberCode, "A"));
   assert.equal(await ops.revokeCourtesy(db, actor!.id, paid!.id, at(63)), null, "paid subscriptions cannot be revoked as courtesy");
 });
+
+test("temporary email-link sign-in: only listed admins, once, 15 minutes, never a member link", { skip: !url }, async () => {
+  assert.deepEqual([...admin.linkLoginEmails({ ADMIN_EMAILS: "hellen@correo.com,keyron@correo.com", ADMIN_LINK_LOGIN_EMAILS: "Hellen@correo.com, extra@correo.com" })], ["hellen@correo.com"], "must also be an admin");
+  const LINK = new Set(["hellen@correo.com"]);
+  assert.equal(await admin.createAdminLoginLink(db, "keyron@correo.com", T0, LINK), null, "admins not listed keep the passkey");
+  assert.equal(await admin.createAdminLoginLink(db, "nadie@correo.com", T0, LINK), null);
+
+  const token = await admin.createAdminLoginLink(db, "hellen@correo.com", T0, LINK);
+  assert.ok(token);
+  // A member flow cannot spend it.
+  assert.deepEqual(await auth.consumeAccessLink(db, token, at(1), ["welcome", "login", "device_change"]), { ok: false, reason: "invalid" });
+  assert.equal((await admin.adminLoginLinkUser(db, token, at(1), LINK))?.email, "hellen@correo.com");
+  assert.equal(await admin.adminLoginLinkUser(db, token, at(1), new Set()), null, "removed from the list → link useless");
+
+  const r = await admin.finishLinkLogin(db, token, at(2), LINK);
+  assert.ok(r.ok);
+  assert.equal((await admin.validateAdminSession(db, r.sessionToken, at(3), ALLOW))?.email, "hellen@correo.com");
+  assert.deepEqual(await admin.finishLinkLogin(db, token, at(3), LINK), { ok: false }, "once");
+
+  const late = await admin.createAdminLoginLink(db, "hellen@correo.com", T0, LINK);
+  assert.deepEqual(await admin.finishLinkLogin(db, late!, at(16), LINK), { ok: false }, "15 minutes");
+});

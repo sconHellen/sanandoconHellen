@@ -4,7 +4,7 @@ import buttons from "@/components/Button.module.css";
 import { AddPasskey } from "@/components/admin/AddPasskey";
 import { getDb } from "@/db/client";
 import { adminPasskeys, users } from "@/db/schema";
-import { adminEmails } from "@/lib/admin/auth";
+import { adminEmails, linkLoginEmails } from "@/lib/admin/auth";
 import { fmtDate } from "@/lib/admin/format";
 import { requireAdmin } from "@/lib/admin/session";
 import { removePasskey, setOwnNameAction } from "../../actions";
@@ -21,6 +21,7 @@ export default async function Security({ searchParams }: { searchParams: Promise
     .innerJoin(users, eq(users.id, adminPasskeys.userId))
     .orderBy(users.email, desc(adminPasskeys.createdAt));
   const allowed = [...adminEmails()];
+  const byLink = [...linkLoginEmails()];
   return (
     <>
       <h1>Seguridad</h1>
@@ -41,6 +42,12 @@ export default async function Security({ searchParams }: { searchParams: Promise
           {allowed.join(" · ")}. La lista se cambia en Vercel (variable <code>ADMIN_EMAILS</code>); quien salga de ella pierde el
           acceso al momento.
         </p>
+        {byLink.length ? (
+          <p className={styles.alert} role="status">
+            Temporal: {byLink.join(" · ")} puede entrar con un enlace a su correo, sin passkey. Es menos seguro: quien controle
+            ese correo entra al panel. Para quitarlo, vacía la variable <code>ADMIN_LINK_LOGIN_EMAILS</code> en Vercel.
+          </p>
+        ) : null}
       </section>
       <section className={styles.card}>
         <h2>Passkeys</h2>
