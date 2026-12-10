@@ -4,12 +4,27 @@
   gap: var(--space-4);
   max-width: 48rem;
   padding-block: 64px 96px;
+  line-height: 1.7;
 }
 
-.pending {
-  padding: var(--space-5);
-  border-radius: var(--radius-card-sm);
-  border: var(--border-width) dashed var(--lavender-200);
-  background: var(--surface);
-  color: var(--text-muted);
+.doc p,
+.doc ul { margin: 0; }
+
+.doc ul {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-left: 1.25rem;
 }
+
+.doc a { color: var(--link); overflow-wrap: anywhere; }
+.doc a:hover { color: var(--text-strong); }
+
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  margin-top: var(--space-4);
+}
+
+.section h2 { font-size: clamp(1.4rem, 1.2rem + 0.8vw, 1.75rem); }

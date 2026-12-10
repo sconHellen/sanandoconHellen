@@ -1,15 +1,18 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { notFound } from "next/navigation";
+import { Fragment, type ReactNode } from "react";
+import { COOKIES, GUARANTEE, HEALTH, PRIVACY, TERMS, type LegalDoc } from "@/content/legal";
 import { LEGAL_VERSIONS, NOTICE_VERSIONS } from "@/lib/legal/versions";
 import styles from "./page.module.css";
 
 const DOCS = {
-  terminos: { title: "Términos y condiciones", version: LEGAL_VERSIONS.terms },
-  privacidad: { title: "Política de privacidad", version: LEGAL_VERSIONS.privacy },
-  cookies: { title: "Política de cookies", version: LEGAL_VERSIONS.cookies },
-  salud: { title: "Aviso de salud", version: NOTICE_VERSIONS.health },
-  garantia: { title: "Garantía y cancelación", version: NOTICE_VERSIONS.guarantee },
-} as const;
+  terminos: { doc: TERMS, version: LEGAL_VERSIONS.terms },
+  privacidad: { doc: PRIVACY, version: LEGAL_VERSIONS.privacy },
+  cookies: { doc: COOKIES, version: LEGAL_VERSIONS.cookies },
+  salud: { doc: HEALTH, version: NOTICE_VERSIONS.health },
+  garantia: { doc: GUARANTEE, version: NOTICE_VERSIONS.guarantee },
+} as const satisfies Record<string, { doc: LegalDoc; version: string }>;
 
 type DocKey = keyof typeof DOCS;
 const isDoc = (v: string): v is DocKey => v in DOCS;
@@ -21,83 +24,52 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: { params: Promise<{ doc: string }> }): Promise<Metadata> {
   const { doc } = await params;
   if (!isDoc(doc)) return {};
-  // Placeholder legal texts must not be indexed until the final versions are published.
-  return { title: DOCS[doc].title, alternates: { canonical: `/legal/${doc}` }, robots: { index: false } };
+  return { title: DOCS[doc].doc.title, alternates: { canonical: `/legal/${doc}` } };
+}
+
+// E-mail addresses, https:// URLs and "/legal/..." paths inside the texts become links.
+const LINKS = /([\w.+-]+@[\w-]+\.[\w.]+[a-z])|(https:\/\/[^\s)]+[^\s).,])|(\/legal\/[a-z]+)/g;
+
+function linkify(text: string): ReactNode {
+  const out: ReactNode[] = [];
+  let last = 0;
+  for (const m of text.matchAll(LINKS)) {
+    out.push(text.slice(last, m.index));
+    const [whole, email, url, path] = m;
+    if (email) out.push(<a key={m.index} href={`mailto:${email}`}>{email}</a>);
+    else if (url) out.push(<a key={m.index} href={url} target="_blank" rel="noopener noreferrer">{url}</a>);
+    else if (path) out.push(<Link key={m.index} href={path}>{path === "/legal/salud" ? "Aviso de salud" : DOCS[path.slice(7) as DocKey]?.doc.title ?? path}</Link>);
+    last = m.index + whole.length;
+  }
+  out.push(text.slice(last));
+  return out.map((n, i) => <Fragment key={i}>{n}</Fragment>);
 }
 
 export default async function LegalPage({ params }: { params: Promise<{ doc: string }> }) {
   const { doc } = await params;
   if (!isDoc(doc)) notFound();
-  const { title, version } = DOCS[doc];
+  const { doc: d, version } = DOCS[doc];
   return (
     <article className={`container ${styles.doc}`}>
-      <span className="eyebrow">Versión {version}</span>
-      <h1>{title}</h1>
-      {doc === "salud" || doc === "garantia" ? null : (
-      <p className={styles.pending}>
-        [PENDIENTE: texto legal definitivo. Responsable del tratamiento con sede en Malta; aplica el Reglamento General de
-        Protección de Datos (RGPD).]
-      </p>
-      )}
-      {doc === "terminos" ? (
-        <>
-          <h2>Derechos de autor</h2>
-          <p className={styles.pending}>
-            [PENDIENTE: cláusula definitiva. Puntos a cubrir: las meditaciones, respiraciones, voces, música, textos e imágenes son
-            obra de Sanando con Hellen y están protegidos por derechos de autor; el acceso es una licencia personal e
-            intransferible, solo para uso propio; no se permite grabar, descargar, copiar, compartir, revender ni publicar el
-            contenido; las meditaciones personalizadas son solo para la persona que las pidió; el incumplimiento permite cerrar la
-            cuenta sin reembolso.]
-          </p>
-        </>
-      ) : null}
-      {doc === "salud" ? (
-        <>
-          <h2>Lo que ofrecemos</h2>
-          <p>
-            Sanando con Hellen ofrece prácticas de bienestar y acompañamiento: meditaciones guiadas, respiraciones y sonidos. No
-            diagnostica, no trata ninguna enfermedad y no sustituye la atención médica ni psicológica profesional.
-          </p>
-          <h2>Respiraciones intensas o con retención</h2>
-          <p>
-            Consulta a tu médico antes de hacerlas si estás embarazada o tienes epilepsia, problemas del corazón o de presión,
-            crisis de pánico, glaucoma o una cirugía reciente.
-          </p>
-          <p>
-            Escucha a tu cuerpo. Si sientes mareo u hormigueo, vuelve a respirar normal y descansa. Nunca practiques manejando ni
-            dentro del agua. Ante la duda, elige una práctica más suave.
-          </p>
-          <h2>Meditaciones que tocan emociones</h2>
-          <p>
-            Algunas meditaciones pueden despertar emociones fuertes. Puedes pausar o detenerte cuando lo necesites. Si ahora mismo
-            te sientes en crisis o piensas en hacerte daño, contacta a los servicios de emergencia de tu país.
-          </p>
-        </>
-      ) : null}
-      {doc === "garantia" ? (
-        <>
-          <h2>7 días de garantía</h2>
-          <p>
-            Si no es para ti, escríbenos dentro de los 7 días después de tu compra y te devolvemos el dinero. Hotmart gestiona el
-            reembolso.
-          </p>
-          <h2>Cancelación</h2>
-          <p>
-            Cancela cuando quieras desde tu cuenta de Hotmart, en Mis compras. Conservas el acceso hasta el final del periodo que
-            ya pagaste.
-          </p>
-          <h2>Derecho de desistimiento</h2>
-          <p>
-            Al pedir acceso inmediato al contenido digital y empezar a usarlo, renuncias al derecho de desistimiento de 14 días.
-            La garantía de 7 días se mantiene.
-          </p>
-          <h2>Meditaciones personalizadas</h2>
-          <p>
-            Se crean a medida. Una vez que Hellen empieza a prepararla, no se puede devolver. La recibes en tu correo en un máximo
-            de 8 días.
-          </p>
-        </>
-      ) : null}
+      <span className="eyebrow">Versión {version} · Última actualización: {d.updated}</span>
+      <h1>{d.title}</h1>
+      {d.intro?.map((p) => <p key={p}>{linkify(p)}</p>)}
+      {d.sections.map((s) => (
+        <section key={s.h} className={styles.section}>
+          <h2>{s.h}</h2>
+          {s.blocks.map((b, i) =>
+            "p" in b ? (
+              <p key={i}>{linkify(b.p)}</p>
+            ) : (
+              <ul key={i}>
+                {b.list.map((li) => (
+                  <li key={li}>{linkify(li)}</li>
+                ))}
+              </ul>
+            ),
+          )}
+        </section>
+      ))}
     </article>
   );
 }

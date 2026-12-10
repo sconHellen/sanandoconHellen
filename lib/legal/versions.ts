@@ -1,18 +1,18 @@
 // Current versions of the legal documents. Bump when a text changes so consent is asked again.
-// [PENDIENTE: textos legales definitivos]
+// Version 1: final texts of 2026-12-10 (content/legal.ts).
 export const LEGAL_VERSIONS = {
-  terms: "0-draft",
-  privacy: "0-draft",
-  cookies: "0-draft",
+  terms: "1",
+  privacy: "1",
+  cookies: "1",
 } as const;
 
 /**
  * Notices that are accepted before paying but are not part of the first sign-in (Hellen's
- * "Antes de pagar" of 2026-12-10). Bump when their text changes. Version 1: reviewed by legal (2026-12-10).
+ * "Antes de pagar" of 2026-12-10). Bump when their text changes. Version 2: full texts of 2026-12-10 (content/legal.ts).
  */
 export const NOTICE_VERSIONS = {
-  health: "1",
-  guarantee: "1",
+  health: "2",
+  guarantee: "2",
 } as const;
 
 /** What a checkout consent records: the version of every text the person accepted. */
