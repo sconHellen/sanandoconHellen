@@ -269,7 +269,6 @@ test("courtesy access from the panel: the person gets the link, enters and hears
   await asNewVisitor(member);
   const m = await member.newPage();
   await m.goto(linkIn((await lastEmailTo(email, /acceso/i)).text, "/acceso/confirmar?token="));
-  await m.getByRole("button", { name: "Entrar desde este dispositivo" }).click();
   await expect(m).toHaveURL(/\/acceso\/terminos$/);
   await expect(m.getByRole("checkbox")).toHaveCount(3);
   for (const b of await m.getByRole("checkbox").all()) await b.check();

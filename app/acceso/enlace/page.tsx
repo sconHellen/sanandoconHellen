@@ -18,7 +18,7 @@ export default async function LinkProblemPage({ searchParams }: { searchParams: 
       <h1>No pudimos abrir tu espacio</h1>
       <p>{REASONS[motivo] ?? REASONS.invalido}</p>
       <Link className={buttons.primary} href="/acceso/entrar">
-        Pedir un enlace nuevo
+        Entrar con mi correo
       </Link>
     </>
   );

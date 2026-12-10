@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { RequestLinkForm } from "@/components/access/RequestLinkForm";
+import { SignInForm } from "@/components/access/SignInForm";
 import { getMember } from "@/lib/auth/session";
 import styles from "../acceso.module.css";
 
@@ -20,10 +20,10 @@ export default async function EnterPage({ searchParams }: { searchParams: Promis
         </p>
       ) : null}
       <p>
-        Escribe el correo con el que compraste y te enviaremos un enlace para entrar, sin contraseñas. Puedes entrar desde
-        cualquier dispositivo: el móvil, la tablet o el ordenador.
+        Escribe el correo con el que compraste y entra a tu espacio, sin contraseñas. Puedes entrar desde cualquier
+        dispositivo: el móvil, la tablet o el ordenador.
       </p>
-      <RequestLinkForm />
+      <SignInForm />
       <p className={styles.small}>
         ¿Aún no tienes tu plan? <Link href="/#planes">Conoce los planes</Link>.
       </p>

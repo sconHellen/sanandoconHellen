@@ -5,7 +5,7 @@ import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { getDb } from "@/db/client";
 import { deviceLabel } from "@/lib/auth/device-label";
-import { sendAccessLink, sendNewDeviceNotice } from "@/lib/auth/mailer";
+import { sendNewDeviceNotice } from "@/lib/auth/mailer";
 import { acceptLegal, consumeAccessLink, findActiveUserByEmail, revokeDeviceWithLink, revokeSessionToken, signInDevice, userEntitlements } from "@/lib/auth/service";
 import { clearSessionCookie, DEVICE_COOKIE, getMember, SESSION_COOKIE, setSessionCookies } from "@/lib/auth/session";
 import { hasCustomOrder } from "@/lib/custom-meditation/service";
@@ -21,40 +21,53 @@ async function ipKey() {
   return createHash("sha256").update(ip).digest("hex").slice(0, 32);
 }
 
-export interface RequestLinkState {
-  status: "idle" | "error" | "sent";
+export interface SignInState {
+  status: "idle" | "error";
   error?: string;
 }
 
-
 /**
- * "Entrar": emails a single-use link. The answer is the same whether or not the address has
- * an account, so the form cannot be used to find out who is a member.
+ * "Entrar" with the purchase email only (owners' decision of 2026-12-10: the public is not
+ * technical, so no link or extra step). Whoever types an email with a purchase enters that
+ * account on this device. Rate limits slow down guessing.
  */
-export async function requestAccessLink(_prev: RequestLinkState, formData: FormData): Promise<RequestLinkState> {
+export async function signInWithEmail(_prev: SignInState, formData: FormData): Promise<SignInState> {
   const raw = formData.get("email");
   const email = typeof raw === "string" ? raw.trim().toLowerCase() : "";
   if (!email || email.length > 254 || !EMAIL.test(email)) return { status: "error", error: "Escribe un correo válido." };
 
-  const [byIp, byEmail] = await Promise.all([rateLimit(`login:ip:${await ipKey()}`, 5, 600), rateLimit(`login:email:${email}`, 3, 3600)]);
-  if (!byIp.allowed || !byEmail.allowed) return { status: "error", error: "Has pedido varios enlaces seguidos. Espera unos minutos y revisa tu correo." };
+  const [byIp, byEmail] = await Promise.all([rateLimit(`login:ip:${await ipKey()}`, 10, 600), rateLimit(`login:email:${email}`, 10, 3600)]);
+  if (!byIp.allowed || !byEmail.allowed) return { status: "error", error: "Hubo varios intentos seguidos. Espera unos minutos y vuelve a probar." };
 
+  const db = getDb();
+  const now = new Date();
+  let entered = false;
   try {
-    const db = getDb();
-    const now = new Date();
     const user = await findActiveUserByEmail(db, email);
     if (user && ((await userEntitlements(db, user.id, now)).size > 0 || (await hasCustomOrder(db, user.id)))) {
-      const sameDevice = Boolean((await cookies()).get(DEVICE_COOKIE)?.value);
-      await sendAccessLink(db, sendEmail, SITE_URL, user.id, sameDevice ? "login" : "device_change", now);
+      const label = deviceLabel((await headers()).get("user-agent") ?? "");
+      const result = await signInDevice(db, { userId: user.id, deviceCookie: (await cookies()).get(DEVICE_COOKIE)?.value ?? null, label, now });
+      await setSessionCookies(result.sessionToken, result.deviceId);
+      entered = true;
+      if (result.kind === "new_device" && result.otherActiveDevices > 0) {
+        try {
+          await sendNewDeviceNotice(db, sendEmail, SITE_URL, user.id, result.deviceId, label, now);
+        } catch (e) {
+          console.error(`[access] new-device notice failed: ${e instanceof Error ? e.message : e}`);
+        }
+      }
     }
   } catch (e) {
-    console.error(`[access] login link failed: ${e instanceof Error ? e.message : e}`);
+    console.error(`[access] email sign-in failed: ${e instanceof Error ? e.message : e}`);
     return { status: "error", error: "Algo salió mal. Inténtalo de nuevo en un momento." };
   }
-  return { status: "sent" };
+  if (!entered) {
+    return { status: "error", error: "No encontramos una compra con ese correo. Escribe el mismo correo con el que pagaste en Hotmart." };
+  }
+  redirect("/miembros");
 }
 
-/** Confirmation button of the emailed link: consumes it and signs this device in. */
+/** The emailed link (purchase emails): consumes it and signs this device in (auto-submitted). */
 export async function confirmAccess(formData: FormData): Promise<void> {
   const token = String(formData.get("token") ?? "");
   const limit = await rateLimit(`confirm:ip:${await ipKey()}`, 20, 600);

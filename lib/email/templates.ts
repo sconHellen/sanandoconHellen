@@ -30,10 +30,10 @@ export function accessLinkEmail(input: { name?: string | null; url: string; welc
   const html = layout(
     subject,
     `<p>${hello}</p><p>${intro}</p>${button(input.url, "Entrar a mi espacio")}
-<p style="font-size:14px">El enlace sirve <strong>una sola vez</strong> y vence en <strong>${ACCESS.linkMinutes} minutos</strong>. Puedes entrar desde cualquier dispositivo pidiendo un enlace con tu correo.</p>
+<p style="font-size:14px">El enlace sirve <strong>una sola vez</strong> y vence en <strong>${ACCESS.linkMinutes} minutos</strong>. Después entra cuando quieras, desde cualquier dispositivo, escribiendo este correo en <a href="${esc(new URL(input.url).origin)}/acceso/entrar" style="color:#5B4880">${esc(new URL(input.url).host)}/acceso/entrar</a>.</p>
 <p style="font-size:14px">¿No lo pediste? Puedes ignorar este correo; nadie podrá entrar sin el enlace.</p>`,
   );
-  const text = `${input.name ? `Hola, ${input.name}:` : "Hola:"}\n\n${intro}\n\nEntrar: ${input.url}\n\nEl enlace sirve una sola vez y vence en ${ACCESS.linkMinutes} minutos. Puedes entrar desde cualquier dispositivo pidiendo un enlace con tu correo.\n\n¿No lo pediste? Ignora este correo.`;
+  const text = `${input.name ? `Hola, ${input.name}:` : "Hola:"}\n\n${intro}\n\nEntrar: ${input.url}\n\nEl enlace sirve una sola vez y vence en ${ACCESS.linkMinutes} minutos. Después entra cuando quieras escribiendo este correo en ${new URL(input.url).origin}/acceso/entrar.\n\n¿No lo pediste? Ignora este correo.`;
   return { subject, html, text };
 }
 
