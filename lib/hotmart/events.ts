@@ -72,6 +72,8 @@ export interface EventFacts {
   productId?: string;
   dateNextCharge: Date | null;
   subscriptionStatus?: string;
+  /** Our checkout consent, sent to Hotmart as the "sck" link parameter (lib/checkout/consent.ts). */
+  sck?: string;
 }
 
 export function extractFacts(e: HotmartEvent): EventFacts {
@@ -88,6 +90,7 @@ export function extractFacts(e: HotmartEvent): EventFacts {
     productId: str(at(d, "product", "id")) ?? str(at(d, "subscription", "product", "id")),
     dateNextCharge: toDate(at(d, "purchase", "date_next_charge")) ?? toDate(d.date_next_charge) ?? toDate(at(d, "subscription", "date_next_charge")),
     subscriptionStatus: str(at(d, "subscription", "status")),
+    sck: str(at(d, "purchase", "origin", "sck")),
   };
 }
 
@@ -113,6 +116,7 @@ export function minimizePayload(e: HotmartEvent): Json {
     purchase: purchase && {
       ...pick(purchase, ["transaction", "status", "recurrence_number", "date_next_charge", "approved_date", "order_date"]),
       offer: pick(purchase.offer, ["code", "name"]),
+      origin: pick(purchase.origin, ["sck"]),
       price: pick(purchase.price, ["value", "currency_value"]),
     },
     subscription: subscription && {

@@ -5,7 +5,7 @@
  * pack), or per monthly cycle of a Premium
  * subscription (see allowance.ts), created when the brief is sent.
  */
-import { and, desc, eq, inArray, isNotNull, isNull, ne, or, sql } from "drizzle-orm";
+import { and, desc, eq, inArray, isNotNull, isNull, lt, ne, or, sql } from "drizzle-orm";
 import * as schema from "../../db/schema.ts";
 import type { Db } from "../../db/types.ts";
 import type { ModerationResult } from "../moderation/index.ts";
@@ -344,4 +344,30 @@ export async function pendingCustomCount(db: Db): Promise<number> {
     .leftJoin(subscriptions, eq(subscriptions.id, customMeditations.subscriptionId))
     .where(and(isNull(customMeditations.deliveredAt), stillPaid));
   return rows[0]?.n ?? 0;
+}
+
+/** Placeholder left in `intention` once the answers are erased. */
+export const ERASED_INTENTION = "Tus respuestas se borraron 6 meses después de la entrega, como te prometimos.";
+
+/**
+ * Erases the form answers of meditations delivered more than answersRetentionMonths ago (daily
+ * cron). The call name, dates and audio stay so the meditation is still in "Mi espacio".
+ */
+export async function eraseOldAnswers(db: Db, now: Date): Promise<number> {
+  const before = addMonths(now, -CUSTOM_MEDITATION.answersRetentionMonths);
+  const rows = await db
+    .update(customMeditations)
+    .set({ intention: ERASED_INTENTION, answers: null, moderation: null, updatedAt: now })
+    .where(
+      and(
+        isNotNull(customMeditations.deliveredAt),
+        lt(customMeditations.deliveredAt, before),
+        or(isNotNull(customMeditations.answers), ne(customMeditations.intention, ERASED_INTENTION)),
+      ),
+    )
+    .returning({ id: customMeditations.id });
+  if (rows.length) {
+    await db.insert(auditLog).values(rows.map((r) => ({ action: "custom_answers_erased", subjectType: "custom_meditation", subjectId: r.id })));
+  }
+  return rows.length;
 }

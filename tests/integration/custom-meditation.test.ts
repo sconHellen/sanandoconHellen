@@ -288,3 +288,31 @@ test("form reminder: once, after 3 days, only to buyers who have not sent anythi
 
   assert.deepEqual(await sendCustomFormReminders(db, send, "https://ejemplo.test", new Date(now.getTime() + 86_400_000)), { sent: 0, failed: 0 }, "only once");
 });
+
+test("answers are erased 6 months after delivery; the audio and name stay", { skip: !url }, async () => {
+  const { eraseOldAnswers, ERASED_INTENTION } = await import("../../lib/custom-meditation/service.ts");
+  const make = async (email: string, deliveredAt: Date | null) => {
+    const [u] = await db.insert(schema.users).values({ email }).returning();
+    const [o] = await db.insert(schema.orders).values({ userId: u!.id, serviceKey: "custom_meditation", status: "approved", hotmartTransaction: `HP-ERASE-${email}` }).returning();
+    const r = await submitBrief(db, { userId: u!.id, orderId: o!.id, callName: "Mar", intention: "Me siento triste por mi mudanza", answers: { vida: "Me mudé" }, moderation: allow }, new Date("2026-01-01T10:00:00Z"));
+    assert.ok(r.ok);
+    const [row] = await db.select().from(schema.customMeditations).where(eq(schema.customMeditations.userId, u!.id));
+    if (deliveredAt) await db.update(schema.customMeditations).set({ deliveredAt, mediaKey: uploadKey(row!.id, "mp3", "x") }).where(eq(schema.customMeditations.id, row!.id));
+    return row!.id;
+  };
+  const now = new Date("2026-12-10T10:00:00Z");
+  const old = await make("borrar-vieja@prueba.test", new Date("2026-06-01T10:00:00Z"));
+  const recent = await make("borrar-reciente@prueba.test", new Date("2026-07-01T10:00:00Z"));
+  const pending = await make("borrar-pendiente@prueba.test", null);
+
+  assert.equal(await eraseOldAnswers(db, now), 1);
+  const byId = async (id: string) => (await db.select().from(schema.customMeditations).where(eq(schema.customMeditations.id, id)))[0]!;
+  const erased = await byId(old);
+  assert.equal(erased.intention, ERASED_INTENTION);
+  assert.equal(erased.answers, null);
+  assert.equal(erased.callName, "Mar");
+  assert.ok(erased.mediaKey, "the audio stays");
+  assert.equal((await byId(recent)).intention, "Me siento triste por mi mudanza");
+  assert.equal((await byId(pending)).intention, "Me siento triste por mi mudanza");
+  assert.equal(await eraseOldAnswers(db, now), 0, "only once");
+});
