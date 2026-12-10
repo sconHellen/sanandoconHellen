@@ -92,6 +92,13 @@
       "when": 1796936891428,
       "tag": "0012_admin_login_link",
       "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "7",
+      "when": 1796941486814,
+      "tag": "0013_multiple_devices",
+      "breakpoints": true
     }
   ]
 }

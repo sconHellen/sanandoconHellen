@@ -48,6 +48,7 @@ export const ACTION_LABEL: Record<string, string> = {
   login: "Entró",
   device_changed: "Cambió de dispositivo",
   device_change_pending: "Cambio de dispositivo en revisión",
+  device_added: "Entró desde otro dispositivo",
   device_revoked_by_owner: "Desconectó un dispositivo («No fui yo»)",
   legal_accepted: "Aceptó documentos legales",
   access_link_sent: "Enlace de acceso enviado",

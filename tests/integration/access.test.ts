@@ -68,7 +68,7 @@ test("§8.1.4 first sign-in binds the device and opens a session", { skip: !url 
   const r = await auth.signInDevice(db, { userId, deviceCookie: null, label: "Chrome en Windows", now: at(5) });
   assert.equal(r.kind, "new_device");
   if (r.kind !== "new_device") return;
-  assert.deepEqual(r.replacedDeviceIds, []);
+  assert.equal(r.otherActiveDevices, 0);
   firstSession = r.sessionToken;
   firstDevice = r.deviceId;
   const v = await auth.validateSession(db, firstSession, at(6));
@@ -95,58 +95,46 @@ test("§8.1.3 legal: nothing accepted → all three pending; after accepting non
   }
 });
 
-test("same device signing in again keeps the device and replaces the session", { skip: !url }, async () => {
+test("same device signing in again keeps the device and adds a session", { skip: !url }, async () => {
   const r = await auth.signInDevice(db, { userId, deviceCookie: firstDevice, label: "Chrome en Windows", now: at(10) });
   assert.equal(r.kind, "same_device");
-  assert.equal(await auth.validateSession(db, firstSession, at(11)), null, "old session closed: one session per account");
+  assert.ok(await auth.validateSession(db, firstSession, at(11)), "the earlier session keeps working");
   if (r.kind === "same_device") firstSession = r.sessionToken;
   assert.ok(await auth.validateSession(db, firstSession, at(11)));
 });
 
 let secondDevice = "";
-test("§8.1.5 new device: the previous one is revoked and its session ends on the next request", { skip: !url }, async () => {
+test("any device, any time (2026-12-10): a new device is added and the others stay signed in", { skip: !url }, async () => {
   const r = await auth.signInDevice(db, { userId, deviceCookie: null, label: "Safari en iPhone", now: at(20) });
   assert.equal(r.kind, "new_device");
   if (r.kind !== "new_device") return;
-  assert.deepEqual(r.replacedDeviceIds, [firstDevice]);
+  assert.equal(r.otherActiveDevices, 1, "the caller sends the new-device notice");
   secondDevice = r.deviceId;
-  assert.equal(await auth.validateSession(db, firstSession, at(21)), null);
+  assert.ok(await auth.validateSession(db, firstSession, at(21)), "first device still signed in");
   assert.ok(await auth.validateSession(db, r.sessionToken, at(21)));
-  const actives = await db.select().from(schema.devices).where(eq(schema.devices.status, "active"));
-  assert.equal(actives.length, 1, "never two active devices");
-  const log = await db.select().from(schema.auditLog).where(eq(schema.auditLog.action, "device_changed"));
-  assert.equal(log.length, 1);
+  assert.equal((await db.select().from(schema.devices).where(eq(schema.devices.status, "active"))).length, 2);
+  assert.equal((await db.select().from(schema.auditLog).where(eq(schema.auditLog.action, "device_added"))).length, 1);
+  // No monthly limit or manual review any more.
+  for (let i = 0; i < 6; i++) {
+    const more = await auth.signInDevice(db, { userId, deviceCookie: null, label: `Navegador ${i}`, now: at(22 + i) });
+    assert.equal(more.kind, "new_device");
+  }
+  assert.equal((await db.select().from(schema.devices).where(eq(schema.devices.status, "pending_review"))).length, 0);
 });
 
-test("§8.1.5 'No fui yo' link revokes that device and closes its sessions (single use)", { skip: !url }, async () => {
-  const token = await auth.createAccessLink(db, userId, "revoke_device", at(22), secondDevice);
-  const r = await auth.revokeDeviceWithLink(db, token, at(23));
+test("§8.1.5 'No fui yo' link revokes only that device and closes its sessions (single use)", { skip: !url }, async () => {
+  const token = await auth.createAccessLink(db, userId, "revoke_device", at(30), secondDevice);
+  const r = await auth.revokeDeviceWithLink(db, token, at(31));
   assert.ok(r.ok);
   const [d] = await db.select().from(schema.devices).where(eq(schema.devices.id, secondDevice));
   assert.equal(d!.status, "revoked");
   const open = await db.select().from(schema.sessions).where(sql`${schema.sessions.deviceId} = ${secondDevice} and ${schema.sessions.revokedAt} is null`);
   assert.equal(open.length, 0);
-  assert.deepEqual(await auth.revokeDeviceWithLink(db, token, at(24)), { ok: false, reason: "used" });
+  assert.ok(await auth.validateSession(db, firstSession, at(32)), "the other devices keep working");
+  assert.deepEqual(await auth.revokeDeviceWithLink(db, token, at(33)), { ok: false, reason: "used" });
   // A login link cannot be used as a revoke link.
-  const login = await auth.createAccessLink(db, userId, "login", at(24));
-  assert.equal((await auth.revokeDeviceWithLink(db, login, at(25))).ok, false);
-});
-
-test("§8.1.7 more than 3 device changes in 30 days → pending manual review, no session", { skip: !url }, async () => {
-  // This month: first device (at 5) + changes at 20 and 30 → a third change is still allowed…
-  const third = await auth.signInDevice(db, { userId, deviceCookie: null, label: "Firefox en Mac", now: at(30) });
-  assert.equal(third.kind, "new_device");
-  const fourth = await auth.signInDevice(db, { userId, deviceCookie: null, label: "Opera en Windows", now: at(35) });
-  assert.equal(fourth.kind, "new_device", "3rd change of the month: allowed");
-  // …the 4th change in 30 days exceeds the limit.
-  const blocked = await auth.signInDevice(db, { userId, deviceCookie: null, label: "Chrome en Android", now: at(40) });
-  assert.equal(blocked.kind, "pending_review");
-  const [d] = await db.select().from(schema.devices).where(eq(schema.devices.label, "Chrome en Android"));
-  assert.equal(d!.status, "pending_review");
-  if (fourth.kind === "new_device") assert.ok(await auth.validateSession(db, fourth.sessionToken, at(41)), "the current device keeps working");
-  // 31 days later the window has passed.
-  const later = await auth.signInDevice(db, { userId, deviceCookie: null, label: "Chrome en Android", now: new Date(at(40).getTime() + 31 * 86_400_000) });
-  assert.equal(later.kind, "new_device");
+  const login = await auth.createAccessLink(db, userId, "login", at(33));
+  assert.equal((await auth.revokeDeviceWithLink(db, login, at(34))).ok, false);
 });
 
 test("§8.1.6 one playback per account: the newest player takes over", { skip: !url }, async () => {
@@ -164,8 +152,7 @@ test("sessions expire, can be closed (logout) and die with a deleted account", {
   const [u2] = await db.insert(schema.users).values({ email: "otra@correo.com" }).returning();
   const open = async (minute: number) => {
     const r = await auth.signInDevice(db, { userId: u2!.id, deviceCookie: null, label: "Edge en Windows", now: at(minute) });
-    assert.notEqual(r.kind, "pending_review");
-    return r.kind === "pending_review" ? "" : r.sessionToken;
+    return r.sessionToken;
   };
   const s1 = await open(60);
   assert.equal(await auth.validateSession(db, s1, new Date(at(60).getTime() + (ACCESS.sessionDays + 1) * 86_400_000)), null, "expired");
