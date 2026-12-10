@@ -149,11 +149,11 @@ test.describe("landing", () => {
     expect(robots).toContain("Disallow: /miembros");
   });
 
-  test("legal placeholder pages exist and are noindex", async ({ page }) => {
-    for (const doc of ["terminos", "privacidad", "cookies"]) {
+  test("legal pages exist and, with their final texts, can be indexed", async ({ page }) => {
+    for (const doc of ["terminos", "privacidad", "cookies", "salud", "garantia"]) {
       const res = await page.goto(`/legal/${doc}`);
       expect(res?.status()).toBe(200);
-      await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", /noindex/);
+      await expect(page.locator('meta[name="robots"][content*="noindex"]')).toHaveCount(0);
     }
     expect((await page.goto("/legal/otra"))?.status()).toBe(404);
   });

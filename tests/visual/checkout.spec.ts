@@ -49,10 +49,10 @@ test("footer: legal links and the care disclaimer", async ({ page }) => {
   await expect(legal.getByRole("link", { name: "Contacto" })).toHaveAttribute("href", /^https:\/\/wa\.me\//);
   await expect(page.getByRole("contentinfo")).toContainText("Si estás en crisis, contacta a los servicios de emergencia de tu país.");
   await page.goto("/legal/garantia");
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Garantía y cancelación");
-  await expect(page.getByText(/en Mis compras/)).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Garantía, cancelación y reembolsos");
+  await expect(page.getByText(/en la sección Mis compras/)).toBeVisible();
   await page.goto("/legal/salud");
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Aviso de salud");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Aviso de salud y bienestar");
 });
 
 test.describe("care notices in Mi espacio", () => {
@@ -93,4 +93,18 @@ test.describe("care notices in Mi espacio", () => {
     await expect(page.getByRole("button", { name: "Pausar" })).toBeVisible({ timeout: 10_000 });
     await ctx.close();
   });
+});
+
+test("legal pages: final texts, version 1 or later, contact e-mail as a link, no pending markers", async ({ page }) => {
+  for (const [path, h1] of [["/legal/terminos", "Términos y condiciones"], ["/legal/privacidad", "Política de privacidad"], ["/legal/cookies", "Política de cookies"]] as const) {
+    await page.goto(path);
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(h1);
+    await expect(page.locator("main")).not.toContainText("PENDIENTE");
+    await expect(page.locator('main a[href="mailto:privacidad@sanandoconhellen.com"]').first()).toBeVisible();
+  }
+  await page.goto("/legal/privacidad");
+  await expect(page.getByText(/se borran 6 meses después de la entrega/)).toBeVisible();
+  await expect(page.getByRole("link", { name: "https://idpc.org.mt" })).toHaveAttribute("target", "_blank");
+  await page.goto("/legal/terminos");
+  await expect(page.locator("main").getByRole("link", { name: "Aviso de salud" })).toHaveAttribute("href", "/legal/salud");
 });
