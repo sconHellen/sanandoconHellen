@@ -33,10 +33,12 @@ export default async function LegalPage({ params }: { params: Promise<{ doc: str
     <article className={`container ${styles.doc}`}>
       <span className="eyebrow">Versión {version}</span>
       <h1>{title}</h1>
+      {doc === "salud" || doc === "garantia" ? null : (
       <p className={styles.pending}>
         [PENDIENTE: texto legal definitivo. Responsable del tratamiento con sede en Malta; aplica el Reglamento General de
         Protección de Datos (RGPD).]
       </p>
+      )}
       {doc === "terminos" ? (
         <>
           <h2>Derechos de autor</h2>
@@ -57,11 +59,13 @@ export default async function LegalPage({ params }: { params: Promise<{ doc: str
             diagnostica, no trata ninguna enfermedad y no sustituye la atención médica ni psicológica profesional.
           </p>
           <h2>Respiraciones intensas o con retención</h2>
-          <p className={styles.pending}>
-            [PENDIENTE: revisión legal y médica. Puntos a cubrir: consulta a tu médico antes de hacerlas si estás embarazada o
-            tienes epilepsia, problemas del corazón o de presión, crisis de pánico, glaucoma o una cirugía reciente; escucha a tu
-            cuerpo y, si sientes mareo u hormigueo, vuelve a respirar normal y descansa; nunca practiques manejando ni dentro del
-            agua; ante la duda, elige una práctica más suave.]
+          <p>
+            Consulta a tu médico antes de hacerlas si estás embarazada o tienes epilepsia, problemas del corazón o de presión,
+            crisis de pánico, glaucoma o una cirugía reciente.
+          </p>
+          <p>
+            Escucha a tu cuerpo. Si sientes mareo u hormigueo, vuelve a respirar normal y descansa. Nunca practiques manejando ni
+            dentro del agua. Ante la duda, elige una práctica más suave.
           </p>
           <h2>Meditaciones que tocan emociones</h2>
           <p>
@@ -83,9 +87,9 @@ export default async function LegalPage({ params }: { params: Promise<{ doc: str
             ya pagaste.
           </p>
           <h2>Derecho de desistimiento</h2>
-          <p className={styles.pending}>
-            [PENDIENTE: revisión legal. Puntos a cubrir: al pedir acceso inmediato al contenido digital y empezar a usarlo, la
-            persona renuncia al derecho de desistimiento de 14 días; la garantía de 7 días se mantiene.]
+          <p>
+            Al pedir acceso inmediato al contenido digital y empezar a usarlo, renuncias al derecho de desistimiento de 14 días.
+            La garantía de 7 días se mantiene.
           </p>
           <h2>Meditaciones personalizadas</h2>
           <p>

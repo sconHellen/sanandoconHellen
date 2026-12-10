@@ -10,7 +10,7 @@ export interface Testimonial {
 export const TESTIMONIALS: Testimonial[] = [
   {
     text: "La experiencia resultó sumamente acogedora desde mi ingreso a la sesión. Durante el proceso terapéutico experimenté una liberación emocional significativa, y regresé a casa con una profunda sensación de paz y bienestar.",
-    who: "Andrea · Sesión con cuencos tibetanos",
+    who: "Andrea · Terapia con cuencos tibetanos",
     visible: true,
   },
   {
@@ -21,7 +21,7 @@ export const TESTIMONIALS: Testimonial[] = [
   },
   {
     text: "Hellen, quería agradecerte por tu acompañamiento en el proceso de sanar mi sistema nervioso y mi sueño. La terapia con cuencos me ayudó muchísimo, la meditación guiada fue muy relajante y sobre todo sus consejos y el seguimiento que me brindaste más allá de la terapia.",
-    who: "Susana · Sesión con cuencos y meditación guiada",
+    who: "Susana · Terapia con cuencos y meditación guiada",
     visible: true,
   },
 ];
