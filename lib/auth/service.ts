@@ -85,15 +85,15 @@ async function createSession(tx: Tx, userId: string, deviceId: string, now: Date
 
 export type SignInResult =
   | { kind: "same_device"; sessionToken: string; deviceId: string }
-  | { kind: "new_device"; sessionToken: string; deviceId: string; replacedDeviceIds: string[] }
-  | { kind: "pending_review"; deviceId: string };
+  | { kind: "new_device"; sessionToken: string; deviceId: string; otherActiveDevices: number };
 
 /**
- * Signs the user in on this browser after a valid link.
- * - Same active device (device cookie matches): new session, nothing else changes.
- * - Another device: the previous one is revoked and its sessions closed (brief §8.1.5),
- *   unless the monthly device-change limit is exceeded → pending manual review (§8.1.7).
- * Only one session is ever active per account.
+ * Signs the user in on this browser after a valid link (decision of 2026-12-10: any number of
+ * devices, whenever the person wants; the emailed link is what proves who they are).
+ * - Known active device (device cookie matches): a new session for it.
+ * - Another browser: a new active device and session. Other devices stay signed in; the
+ *   caller sends the "new device" notice (with "No fui yo") when there were others.
+ * Playback stays one at a time per account (startPlayback).
  */
 export async function signInDevice(db: Db, input: { userId: string; deviceCookie: string | null; label: string; now: Date }): Promise<SignInResult> {
   const { userId, deviceCookie, label, now } = input;
@@ -101,45 +101,26 @@ export async function signInDevice(db: Db, input: { userId: string; deviceCookie
     // Serialise concurrent sign-ins of the same account.
     await tx.execute(sql`select id from ${users} where id = ${userId} for update`);
 
-    const active = (await tx.select().from(devices).where(and(eq(devices.userId, userId), eq(devices.status, "active")))).at(0);
+    const active = await tx.select({ id: devices.id }).from(devices).where(and(eq(devices.userId, userId), eq(devices.status, "active")));
+    const known = deviceCookie ? active.find((d) => d.id === deviceCookie) : undefined;
 
-    if (active && deviceCookie && active.id === deviceCookie) {
-      await tx.update(sessions).set({ revokedAt: now }).where(and(eq(sessions.userId, userId), isNull(sessions.revokedAt)));
-      await tx.update(devices).set({ lastSeenAt: now }).where(eq(devices.id, active.id));
-      const sessionToken = await createSession(tx, userId, active.id, now);
-      await tx.insert(auditLog).values({ actorUserId: userId, action: "login", subjectType: "device", subjectId: active.id, metadata: { same_device: true } });
-      return { kind: "same_device", sessionToken, deviceId: active.id };
+    if (known) {
+      await tx.update(devices).set({ lastSeenAt: now }).where(eq(devices.id, known.id));
+      const sessionToken = await createSession(tx, userId, known.id, now);
+      await tx.insert(auditLog).values({ actorUserId: userId, action: "login", subjectType: "device", subjectId: known.id, metadata: { same_device: true } });
+      return { kind: "same_device", sessionToken, deviceId: known.id };
     }
 
-    const since = new Date(now.getTime() - 30 * DAY);
-    const everBefore = (await tx.select({ value: count() }).from(devices).where(and(eq(devices.userId, userId), lt(devices.createdAt, since))))[0]?.value ?? 0;
-    const recent = (await tx.select({ value: count() }).from(devices).where(and(eq(devices.userId, userId), gt(devices.createdAt, since))))[0]?.value ?? 0;
-    // The first device of a brand-new account is not a "change".
-    const changesUsed = everBefore > 0 ? recent : Math.max(0, recent - 1);
-    const isChange = Boolean(active) || everBefore + recent > 0;
-
-    if (isChange && changesUsed >= ACCESS.deviceChangesPer30Days) {
-      const [pending] = await tx.insert(devices).values({ userId, label, status: "pending_review", createdAt: now }).returning({ id: devices.id });
-      await tx.insert(auditLog).values({ actorUserId: userId, action: "device_change_pending", subjectType: "device", subjectId: pending!.id, metadata: { label, changes_in_30_days: changesUsed } });
-      return { kind: "pending_review", deviceId: pending!.id };
-    }
-
-    const replaced = await tx
-      .update(devices)
-      .set({ status: "revoked", revokedAt: now })
-      .where(and(eq(devices.userId, userId), eq(devices.status, "active")))
-      .returning({ id: devices.id });
-    await tx.update(sessions).set({ revokedAt: now }).where(and(eq(sessions.userId, userId), isNull(sessions.revokedAt)));
     const [device] = await tx.insert(devices).values({ userId, label, status: "active", lastSeenAt: now, createdAt: now }).returning({ id: devices.id });
     const sessionToken = await createSession(tx, userId, device!.id, now);
     await tx.insert(auditLog).values({
       actorUserId: userId,
-      action: replaced.length ? "device_changed" : "login",
+      action: active.length ? "device_added" : "login",
       subjectType: "device",
       subjectId: device!.id,
-      metadata: { label, replaced: replaced.map((r) => r.id) },
+      metadata: { label, other_active_devices: active.length },
     });
-    return { kind: "new_device", sessionToken, deviceId: device!.id, replacedDeviceIds: replaced.map((r) => r.id) };
+    return { kind: "new_device", sessionToken, deviceId: device!.id, otherActiveDevices: active.length };
   });
 }
 

@@ -30,10 +30,10 @@ export function accessLinkEmail(input: { name?: string | null; url: string; welc
   const html = layout(
     subject,
     `<p>${hello}</p><p>${intro}</p>${button(input.url, "Entrar a mi espacio")}
-<p style="font-size:14px">El enlace sirve <strong>una sola vez</strong> y vence en <strong>${ACCESS.linkMinutes} minutos</strong>. Tu cuenta funciona en un dispositivo a la vez: si entras desde uno nuevo, el anterior se desconecta.</p>
+<p style="font-size:14px">El enlace sirve <strong>una sola vez</strong> y vence en <strong>${ACCESS.linkMinutes} minutos</strong>. Puedes entrar desde cualquier dispositivo pidiendo un enlace con tu correo.</p>
 <p style="font-size:14px">¿No lo pediste? Puedes ignorar este correo; nadie podrá entrar sin el enlace.</p>`,
   );
-  const text = `${input.name ? `Hola, ${input.name}:` : "Hola:"}\n\n${intro}\n\nEntrar: ${input.url}\n\nEl enlace sirve una sola vez y vence en ${ACCESS.linkMinutes} minutos. Tu cuenta funciona en un dispositivo a la vez.\n\n¿No lo pediste? Ignora este correo.`;
+  const text = `${input.name ? `Hola, ${input.name}:` : "Hola:"}\n\n${intro}\n\nEntrar: ${input.url}\n\nEl enlace sirve una sola vez y vence en ${ACCESS.linkMinutes} minutos. Puedes entrar desde cualquier dispositivo pidiendo un enlace con tu correo.\n\n¿No lo pediste? Ignora este correo.`;
   return { subject, html, text };
 }
 
@@ -43,12 +43,12 @@ export function newDeviceEmail(input: { name?: string | null; deviceLabel: strin
   const hello = input.name ? `Hola, ${esc(input.name)}:` : "Hola:";
   const html = layout(
     subject,
-    `<p>${hello}</p><p>Tu cuenta se abrió en <strong>${esc(input.deviceLabel)}</strong> el ${esc(when)} (hora de Malta). El dispositivo anterior se desconectó.</p>
+    `<p>${hello}</p><p>Tu cuenta se abrió en <strong>${esc(input.deviceLabel)}</strong> el ${esc(when)} (hora de Malta). Tus otros dispositivos siguen conectados.</p>
 <p>Si fuiste tú, no tienes que hacer nada.</p>
 <p><strong>Si no fuiste tú</strong>, desconecta ese dispositivo ahora:</p>${button(input.revokeUrl, "No fui yo: desconectarlo")}
-<p style="font-size:14px">Después pide un nuevo enlace de acceso desde tu dispositivo de siempre.</p>`,
+<p style="font-size:14px">Solo se desconecta ese dispositivo; los tuyos siguen funcionando.</p>`,
   );
-  const text = `${input.name ? `Hola, ${input.name}:` : "Hola:"}\n\nTu cuenta se abrió en ${input.deviceLabel} el ${when} (hora de Malta). El dispositivo anterior se desconectó.\n\nSi no fuiste tú, desconéctalo: ${input.revokeUrl}`;
+  const text = `${input.name ? `Hola, ${input.name}:` : "Hola:"}\n\nTu cuenta se abrió en ${input.deviceLabel} el ${when} (hora de Malta). Tus otros dispositivos siguen conectados.\n\nSi no fuiste tú, desconéctalo: ${input.revokeUrl}`;
   return { subject, html, text };
 }
 

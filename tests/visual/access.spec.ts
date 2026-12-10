@@ -74,7 +74,7 @@ test("cookies are httpOnly, Secure and SameSite=Lax", async ({ page, context, ba
   expect(session?.sameSite).toBe("Lax");
 });
 
-test("new device: the old one is signed out, the owner is warned and can revoke the new one", async ({ browser, baseURL }) => {
+test("another device: both stay signed in, the owner is warned and can revoke the new one", async ({ browser, baseURL }) => {
   const m = await createMember();
   const oldDevice = await browser.newContext();
   await signInContext(oldDevice, baseURL!, m.id);
@@ -89,9 +89,9 @@ test("new device: the old one is signed out, the owner is warned and can revoke 
   await newPage.getByRole("button", { name: "Entrar desde este dispositivo" }).click();
   await expect(newPage).toHaveURL(/\/miembros$/); // terms already accepted for this account
 
-  // The previous device is closed on its next request.
+  // Any device, any time (2026-12-10): the previous device keeps working.
   await oldPage.reload();
-  await expect(oldPage).toHaveURL(/\/acceso\/entrar$/);
+  await expect(oldPage).toHaveURL(/\/miembros$/);
 
   // Warning email with "No fui yo".
   const notice = await lastEmailTo(m.email, /nuevo dispositivo/);
@@ -100,6 +100,8 @@ test("new device: the old one is signed out, the owner is warned and can revoke 
   await expect(oldPage.getByRole("status")).toContainText("desconectamos ese dispositivo");
   await newPage.reload();
   await expect(newPage).toHaveURL(/\/acceso\/entrar$/);
+  await oldPage.goto("/miembros");
+  await expect(oldPage).toHaveURL(/\/miembros$/);
   await oldDevice.close();
   await newDevice.close();
 });

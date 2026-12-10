@@ -39,7 +39,6 @@ export async function signInContext(context: BrowserContext, baseURL: string, us
   const db = testDb();
   const now = new Date();
   const r = await signInDevice(db, { userId, deviceCookie: null, label: "Chrome en Linux", now });
-  if (r.kind === "pending_review") throw new Error("unexpected pending review");
   if (acceptTerms) await acceptLegal(db, userId, r.deviceId, [...LEGAL_KINDS], now);
   // The server runs with NODE_ENV=production → "__Host-" cookie names, which need a secure URL
   // here (Chromium still sends them to http://localhost, a secure context).

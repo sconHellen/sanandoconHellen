@@ -119,13 +119,14 @@ export async function pendingDevices(db: Db) {
     .orderBy(desc(devices.createdAt));
 }
 
-/** Approves a device change: the current device is revoked and the reviewed one becomes active. */
+/**
+ * Approves a device left under review by the old one-device rule (none are created since
+ * 2026-12-10): it becomes active; the person's other devices stay signed in.
+ */
 export async function approveDevice(db: Db, actor: string, deviceId: string, now: Date): Promise<{ userId: string } | null> {
   return db.transaction(async (tx) => {
     const [dev] = await tx.select().from(devices).where(and(eq(devices.id, deviceId), eq(devices.status, "pending_review"))).limit(1);
     if (!dev) return null;
-    await tx.update(devices).set({ status: "revoked", revokedAt: now }).where(and(eq(devices.userId, dev.userId), eq(devices.status, "active")));
-    await tx.update(sessions).set({ revokedAt: now }).where(and(eq(sessions.userId, dev.userId), isNull(sessions.revokedAt)));
     await tx.update(devices).set({ status: "active" }).where(eq(devices.id, deviceId));
     await tx.insert(auditLog).values({ actorUserId: actor, action: "admin_device_approved", subjectType: "device", subjectId: deviceId, metadata: { user: dev.userId } });
     return { userId: dev.userId };

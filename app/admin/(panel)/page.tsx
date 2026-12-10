@@ -136,7 +136,7 @@ export default async function Summary() {
           <p className={styles.muted}>Nada pendiente.</p>
         )}
         <p className={styles.muted}>
-          Al aprobar, el dispositivo anterior se desconecta y la persona recibe un enlace para entrar desde el nuevo.
+          Desde el 10 de diciembre de 2026 se puede entrar desde cualquier dispositivo, así que aquí solo quedan casos antiguos. Al aprobar, la persona recibe un enlace para entrar desde ese dispositivo.
         </p>
       </section>
 

@@ -352,7 +352,7 @@ export const PRIVACY: LegalDoc = {
       blocks: [
         {
           list: [
-            "Darte acceso a lo que compraste, mantener tu cuenta en un solo dispositivo, enviarte los enlaces de acceso y crear y entregarte tus meditaciones personalizadas: ejecución del contrato.",
+            "Darte acceso a lo que compraste, proteger el acceso a tu cuenta, enviarte los enlaces de acceso y crear y entregarte tus meditaciones personalizadas: ejecución del contrato.",
             "Crear tu meditación personalizada con lo que compartes sobre tu salud y tus emociones: tu consentimiento explícito.",
             "Enviarte el regalo gratuito y, si te apuntas, nuestras novedades: tu consentimiento, que puedes retirar en cualquier momento.",
             "Proteger tu cuenta y el Sitio Web (evitar accesos indebidos, cuentas compartidas y fraude): nuestro interés legítimo en un servicio seguro.",
@@ -478,7 +478,7 @@ export const COOKIES: LegalDoc = {
         {
           list: [
             "sch_session: mantiene tu sesión abierta en tu espacio. Dura 30 días.",
-            "sch_device: identifica con un número aleatorio el dispositivo vinculado a tu cuenta, para que solo se use en un dispositivo a la vez. Dura 400 días.",
+            "sch_device: identifica con un número aleatorio cada dispositivo desde el que entras a tu cuenta, para reconocerlo y avisarte si se abre en uno nuevo. Dura 400 días.",
             "theme: recuerda si elegiste el tema claro u oscuro. Dura 1 año.",
             "sch_gift: recuerda que ya pediste el regalo gratuito, para abrirlo en este navegador. Dura 1 año.",
             "sch_admin, sch_webauthn y admin_nav: solo para el panel de administración de Hellen; no se usan con las personas usuarias.",
