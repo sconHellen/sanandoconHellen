@@ -170,7 +170,6 @@ export const devices = pgTable("devices", {
 }, (t) => [
   index("devices_user_idx").on(t.userId),
   // At most one active device per account, enforced by the database.
-  uniqueIndex("devices_one_active_per_user_uq").on(t.userId).where(sql`${t.status} = 'active'`),
 ]);
 
 export const sessions = pgTable("sessions", {

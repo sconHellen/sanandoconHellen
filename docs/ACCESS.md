@@ -1,4 +1,4 @@
-# Acceso: enlace único, términos y un solo dispositivo
+# Acceso: enlace único, términos y cualquier dispositivo
 
 Cómo funciona el acceso de las personas compradoras (brief §8) y cómo operarlo.
 
@@ -12,10 +12,10 @@ Cómo funciona el acceso de las personas compradoras (brief §8) y cómo operarl
 3. **Primera entrada** → `/acceso/terminos`: tres casillas **sin marcar** (términos, privacidad, cookies). Se guarda versión, fecha y hora, y dispositivo (`legal_acceptances`). Si cambia una versión en `lib/legal/versions.ts`, se vuelve a pedir solo ese documento.
 4. **Dispositivo**: se crea un dispositivo activo (`devices`, con nombre legible tipo *"Safari en iPhone"*) y una sesión (`sessions`). Cookies `__Host-sch_session` y `__Host-sch_device`: `httpOnly`, `Secure`, `SameSite=Lax`, ligadas al dominio exacto.
 5. **Otro dispositivo**: la persona pide un enlace en `/acceso/entrar` desde el nuevo. Al usarlo:
-   - el dispositivo anterior queda **revocado** y su sesión se cierra en su siguiente petición;
+   - se añade como otro dispositivo activo; **los demás siguen conectados** (decisión del 2026-12-10: se puede entrar desde cualquier dispositivo, cuando la persona quiera, siempre con un enlace a su correo);
    - llega el correo *"Tu cuenta se abrió en un nuevo dispositivo"* con el botón **"No fui yo"** (`/acceso/no-fui-yo`, válido 7 días), que desconecta el dispositivo nuevo.
 6. **Una reproducción a la vez**: el reproductor avisa a `/api/playback` al empezar y cada 30 s. Si empieza otra reproducción en la misma cuenta, la anterior recibe "stop" y se pausa.
-7. **Antiabuso**: más de **3 cambios de dispositivo en 30 días** → el cambio queda `pending_review` (`/acceso/revisar`) y el dispositivo de siempre sigue funcionando.
+7. **Antiabuso**: ya no hay límite de dispositivos ni revisión manual (decisión del 2026-12-10). Lo que protege la cuenta es que cada entrada nueva exige un enlace enviado a su correo, el aviso con **"No fui yo"** y que solo se reproduce un audio a la vez por cuenta. Los dispositivos que quedaron `pending_review` antes de ese cambio se pueden aprobar o rechazar en el panel.
 
 Todos los valores están en `config/access.ts`.
 
@@ -52,7 +52,7 @@ Reembolso o contracargo: Hotmart → `sessions.revoke` (Fase 3) cierra la sesió
 ## 5. Operación
 
 - **Alguien no recibe el correo**: que revise spam y pida otro en `/acceso/entrar`. En Resend → *Emails* se ve si se entregó.
-- **Cambio de dispositivo en revisión**: en el panel (`/admin`, sección *Cambios de dispositivo en revisión*) → **Aprobar** (el anterior se desconecta y la persona recibe un enlace) o **Rechazar**. Ver [`ADMIN.md`](ADMIN.md).
+- **Cambio de dispositivo en revisión**: en el panel (`/admin`, sección *Cambios de dispositivo en revisión*) → **Aprobar** (se activa y la persona recibe un enlace; sus otros dispositivos siguen conectados) o **Rechazar**. Ver [`ADMIN.md`](ADMIN.md).
 - **Registro**: `audit_log` guarda `access_link_sent`, `login`, `device_changed`, `device_change_pending`, `device_revoked_by_owner`, `legal_accepted`.
 
 ## 6. Privacidad (RGPD)

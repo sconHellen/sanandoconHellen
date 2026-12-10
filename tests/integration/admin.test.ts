@@ -86,7 +86,7 @@ test("lost device: the other admin deletes the passkey → signed out and email 
   assert.equal(log!.actorUserId, keyron.userId);
 });
 
-test("device under review: approving revokes the old device and activates the reviewed one", { skip: !url }, async () => {
+test("device left under review: approving activates it and keeps the other devices", { skip: !url }, async () => {
   const [m] = await db.insert(schema.users).values({ email: "miembro@correo.com" }).returning();
   const [actor] = await db.select().from(schema.users).where(eq(schema.users.email, "keyron@correo.com"));
   const [old] = await db.insert(schema.devices).values({ userId: m!.id, label: "Chrome en Windows", status: "active" }).returning();
@@ -96,10 +96,10 @@ test("device under review: approving revokes the old device and activates the re
   assert.equal((await ops.pendingDevices(db)).length, 1);
   assert.deepEqual(await ops.approveDevice(db, actor!.id, pend!.id, at(1)), { userId: m!.id });
   const devs = await db.select().from(schema.devices).where(eq(schema.devices.userId, m!.id));
-  assert.equal(devs.find((d) => d.id === old!.id)?.status, "revoked");
+  assert.equal(devs.find((d) => d.id === old!.id)?.status, "active");
   assert.equal(devs.find((d) => d.id === pend!.id)?.status, "active");
   const [sess] = await db.select().from(schema.sessions).where(eq(schema.sessions.userId, m!.id));
-  assert.ok(sess!.revokedAt);
+  assert.equal(sess!.revokedAt, null);
 
   // The approved browser keeps its device cookie → it signs in as the same device, no new review.
   const r = await auth.signInDevice(db, { userId: m!.id, deviceCookie: pend!.id, label: "Safari en iPhone", now: at(2) });

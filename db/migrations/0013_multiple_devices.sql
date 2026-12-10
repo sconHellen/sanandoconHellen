@@ -1,0 +1,1 @@
+DROP INDEX "devices_one_active_per_user_uq";
