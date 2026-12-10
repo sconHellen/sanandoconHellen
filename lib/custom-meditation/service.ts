@@ -34,7 +34,7 @@ export interface MemberCustomOrder {
   /** Pack only: what is left and until when. */
   pack: { size: number; left: number; expiresAt: Date } | null;
   /** null: a meditation of this order still to ask for (the form's slot is the order id). */
-  brief: { id: string; callName: string; intention: string; briefAt: Date; dueAt: Date; deliveredAt: Date | null; crisis: boolean } | null;
+  brief: { id: string; callName: string; intention: string; answers: Answers | null; briefAt: Date; dueAt: Date; deliveredAt: Date | null; crisis: boolean } | null;
 }
 
 /**
@@ -66,7 +66,7 @@ export async function memberCustomOrders(db: Db, userId: string, now: Date = new
         orderId: order.id,
         boughtAt: order.createdAt,
         pack,
-        brief: { id: b.id, callName: b.callName, intention: b.intention, briefAt: b.briefAt, dueAt: b.dueAt, deliveredAt: b.deliveredAt, crisis: b.crisis },
+        brief: { id: b.id, callName: b.callName, intention: b.intention, answers: (b.answers as Answers | null) ?? null, briefAt: b.briefAt, dueAt: b.dueAt, deliveredAt: b.deliveredAt, crisis: b.crisis },
       });
     }
   }
@@ -99,6 +99,8 @@ export interface MemberPremiumBrief {
   id: string;
   callName: string;
   intention: string;
+  /** The form as sent; null once erased (6 months after delivery) or for old requests. */
+  answers: Answers | null;
   briefAt: Date;
   dueAt: Date;
   deliveredAt: Date | null;
@@ -137,7 +139,7 @@ export async function memberPremiumBriefs(db: Db, userId: string): Promise<Membe
     .innerJoin(subscriptions, eq(subscriptions.id, customMeditations.subscriptionId))
     .where(and(eq(customMeditations.userId, userId), ne(subscriptions.status, "revoked")))
     .orderBy(desc(customMeditations.briefAt));
-  return rows.map(({ b }) => ({ id: b.id, callName: b.callName, intention: b.intention, briefAt: b.briefAt, dueAt: b.dueAt, deliveredAt: b.deliveredAt, crisis: b.crisis }));
+  return rows.map(({ b }) => ({ id: b.id, callName: b.callName, intention: b.intention, answers: (b.answers as Answers | null) ?? null, briefAt: b.briefAt, dueAt: b.dueAt, deliveredAt: b.deliveredAt, crisis: b.crisis }));
 }
 
 export type PremiumSubmitResult = { ok: true; id: string; crisis: boolean } | { ok: false; reason: "not_premium" | "already_sent" | "waiting_payment" };
