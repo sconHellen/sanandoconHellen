@@ -8,6 +8,7 @@ import { requireAdmin } from "@/lib/admin/session";
 import { customById } from "@/lib/custom-meditation/service";
 import { daysLeft } from "@/lib/custom-meditation/validate";
 import type { Answers } from "@/lib/custom-meditation/form";
+import type { PackagePlayer } from "@/lib/custom-meditation/package";
 import { FormView } from "@/components/custom/FormView";
 import styles from "../../panel.module.css";
 
@@ -22,6 +23,7 @@ export default async function CustomDetail({ params }: { params: Promise<{ id: s
   const row = await customById(getDb(), id);
   if (!row) notFound();
   const b = row.brief;
+  const pkg = b.player as PackagePlayer | null;
   const left = daysLeft(b.dueAt, new Date());
   const payLabel = row.source === "premium" ? label(SUB_STATUS_LABEL, row.payStatus) : label(ORDER_STATUS_LABEL, row.payStatus);
   return (
@@ -69,6 +71,21 @@ export default async function CustomDetail({ params }: { params: Promise<{ id: s
       )}
 
       <h2>{b.deliveredAt ? `Entregada el ${fmtDate(b.deliveredAt)}` : "Entregar"}</h2>
+      {b.deliveredAt && pkg ? (
+        <div className={styles.card}>
+          <p>
+            <strong>Entregada con su escena</strong> (paquete .zip): «{pkg.title || b.callName}» · {Math.max(1, Math.round(pkg.end / 60))} min · {pkg.ch.length}{" "}
+            capítulos · {pkg.music ? "con su música" : "sin música propia"}. La persona la ve en <em>Mi espacio</em> con el mismo reproductor de las
+            meditaciones.
+          </p>
+          <iframe
+            src={`/api/escenas/personalizada/${b.id}`}
+            title="Vista previa de la escena"
+            sandbox="allow-scripts"
+            style={{ width: "100%", aspectRatio: "16 / 9", border: 0, borderRadius: 14, background: "#000" }}
+          />
+        </div>
+      ) : null}
       {b.deliveredAt ? (
         <audio controls preload="none" src={`/api/media/personalizada/${b.id}`} style={{ width: "100%" }}>
           Tu navegador no puede reproducir este audio.

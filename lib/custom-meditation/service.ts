@@ -10,6 +10,7 @@ import * as schema from "../../db/schema.ts";
 import type { Db } from "../../db/types.ts";
 import type { ModerationResult } from "../moderation/index.ts";
 import type { Answers } from "./form.ts";
+import type { PackagePlayer } from "./package.ts";
 import { currentPlan } from "../members/plan.ts";
 import { CUSTOM_MEDITATION } from "../../config/custom-meditation.ts";
 import { addMonths, premiumAllowance, type PremiumAllowance } from "./allowance.ts";
@@ -34,7 +35,7 @@ export interface MemberCustomOrder {
   /** Pack only: what is left and until when. */
   pack: { size: number; left: number; expiresAt: Date } | null;
   /** null: a meditation of this order still to ask for (the form's slot is the order id). */
-  brief: { id: string; callName: string; intention: string; answers: Answers | null; briefAt: Date; dueAt: Date; deliveredAt: Date | null; crisis: boolean } | null;
+  brief: { id: string; callName: string; intention: string; answers: Answers | null; briefAt: Date; dueAt: Date; deliveredAt: Date | null; crisis: boolean; scene: boolean } | null;
 }
 
 /**
@@ -66,7 +67,7 @@ export async function memberCustomOrders(db: Db, userId: string, now: Date = new
         orderId: order.id,
         boughtAt: order.createdAt,
         pack,
-        brief: { id: b.id, callName: b.callName, intention: b.intention, answers: (b.answers as Answers | null) ?? null, briefAt: b.briefAt, dueAt: b.dueAt, deliveredAt: b.deliveredAt, crisis: b.crisis },
+        brief: { id: b.id, callName: b.callName, intention: b.intention, answers: (b.answers as Answers | null) ?? null, briefAt: b.briefAt, dueAt: b.dueAt, deliveredAt: b.deliveredAt, crisis: b.crisis, scene: Boolean(b.player) },
       });
     }
   }
@@ -105,6 +106,8 @@ export interface MemberPremiumBrief {
   dueAt: Date;
   deliveredAt: Date | null;
   crisis: boolean;
+  /** Delivered as Hellen's package (scene, voice and music). */
+  scene: boolean;
 }
 
 export interface PremiumCustomState {
@@ -139,7 +142,7 @@ export async function memberPremiumBriefs(db: Db, userId: string): Promise<Membe
     .innerJoin(subscriptions, eq(subscriptions.id, customMeditations.subscriptionId))
     .where(and(eq(customMeditations.userId, userId), ne(subscriptions.status, "revoked")))
     .orderBy(desc(customMeditations.briefAt));
-  return rows.map(({ b }) => ({ id: b.id, callName: b.callName, intention: b.intention, answers: (b.answers as Answers | null) ?? null, briefAt: b.briefAt, dueAt: b.dueAt, deliveredAt: b.deliveredAt, crisis: b.crisis }));
+  return rows.map(({ b }) => ({ id: b.id, callName: b.callName, intention: b.intention, answers: (b.answers as Answers | null) ?? null, briefAt: b.briefAt, dueAt: b.dueAt, deliveredAt: b.deliveredAt, crisis: b.crisis, scene: Boolean(b.player) }));
 }
 
 export type PremiumSubmitResult = { ok: true; id: string; crisis: boolean } | { ok: false; reason: "not_premium" | "already_sent" | "waiting_payment" };
@@ -304,17 +307,31 @@ export function uploadKey(id: string, ext: string, nonce: string): string {
   return `personalizadas/${id}/${nonce}.${ext}`;
 }
 
-/** Marks the meditation as delivered with the uploaded file. Returns false if it does not exist. */
-export async function deliver(db: Db, id: string, mediaKey: string, adminUserId: string, now: Date): Promise<boolean> {
+/** Storage keys of a delivered package, next to its voice (personalizadas/<id>/<nonce>/voz.mp4). */
+export function packageKeys(id: string, nonce: string) {
+  const dir = `personalizadas/${id}/${nonce}`;
+  return { voice: `${dir}/voz.mp4`, music: `${dir}/musica.mp4`, scene: `${dir}/escena.html` };
+}
+
+/** The music or scene of a package, from its voice key. */
+export function packagePart(voiceKey: string, part: "music" | "scene"): string {
+  return voiceKey.replace(/\/[^/]+$/, part === "music" ? "/musica.mp4" : "/escena.html");
+}
+
+/**
+ * Marks the meditation as delivered with the uploaded file (and, for a package, its player data;
+ * null for a plain audio file). Returns false if it does not exist.
+ */
+export async function deliver(db: Db, id: string, mediaKey: string, adminUserId: string, now: Date, player: PackagePlayer | null = null): Promise<boolean> {
   if (!mediaKey.startsWith(`personalizadas/${id}/`)) return false;
   return db.transaction(async (tx) => {
     const updated = await tx
       .update(customMeditations)
-      .set({ mediaKey, deliveredAt: now, updatedAt: now })
+      .set({ mediaKey, player, deliveredAt: now, updatedAt: now })
       .where(eq(customMeditations.id, id))
       .returning({ id: customMeditations.id });
     if (!updated[0]) return false;
-    await tx.insert(auditLog).values({ actorUserId: adminUserId, action: "admin_custom_delivered", subjectType: "custom_meditation", subjectId: id, metadata: { mediaKey } });
+    await tx.insert(auditLog).values({ actorUserId: adminUserId, action: "admin_custom_delivered", subjectType: "custom_meditation", subjectId: id, metadata: { mediaKey, package: Boolean(player) } });
     return true;
   });
 }
@@ -327,14 +344,20 @@ const stillPaid = or(eq(orders.status, "approved"), and(isNotNull(subscriptions.
  * order, or a Premium subscription that was not refunded: it stays theirs after cancelling).
  */
 export async function deliveredKeyFor(db: Db, userId: string, id: string): Promise<string | null> {
+  return (await deliveredFor(db, userId, id))?.key ?? null;
+}
+
+/** A delivered meditation of this member (same rule as deliveredKeyFor), with its player data. */
+export async function deliveredFor(db: Db, userId: string, id: string): Promise<{ key: string; player: PackagePlayer | null; callName: string } | null> {
   const rows = await db
-    .select({ key: customMeditations.mediaKey })
+    .select({ key: customMeditations.mediaKey, player: customMeditations.player, callName: customMeditations.callName })
     .from(customMeditations)
     .leftJoin(orders, eq(orders.id, customMeditations.orderId))
     .leftJoin(subscriptions, eq(subscriptions.id, customMeditations.subscriptionId))
     .where(and(eq(customMeditations.id, id), eq(customMeditations.userId, userId), stillPaid))
     .limit(1);
-  return rows[0]?.key ?? null;
+  const r = rows[0];
+  return r?.key ? { key: r.key, player: (r.player as PackagePlayer | null) ?? null, callName: r.callName } : null;
 }
 
 /** Pending briefs without delivery, for the admin summary. */

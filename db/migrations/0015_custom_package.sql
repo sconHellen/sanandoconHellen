@@ -1,0 +1,1 @@
+ALTER TABLE "custom_meditations" ADD COLUMN "player" jsonb;

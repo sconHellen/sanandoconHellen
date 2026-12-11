@@ -23,10 +23,13 @@ export const CUSTOM_MEDITATION = {
   maxCallName: 60,
   maxIntention: 2000,
   minIntention: 20,
-  /** Largest audio file Hellen can upload (bytes). */
+  /** Largest file Hellen can upload, audio or package (bytes). */
   maxUploadBytes: 300 * 1024 * 1024,
-  /** Audio formats accepted for the delivery, by extension. */
-  uploadTypes: { mp3: "audio/mpeg", m4a: "audio/mp4", mp4: "video/mp4", wav: "audio/wav" } as Record<string, string>,
+  /**
+   * Formats accepted for the delivery, by extension: an audio file, or Hellen's package (.zip
+   * with index.html, the voice and her music) shown with the space player and its scene.
+   */
+  uploadTypes: { mp3: "audio/mpeg", m4a: "audio/mp4", mp4: "video/mp4", wav: "audio/wav", zip: "application/zip" } as Record<string, string>,
 } as const;
 
 /**

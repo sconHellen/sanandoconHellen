@@ -10,14 +10,15 @@ import { hotmartEnvironment } from "@/config/plans";
 import { getDb } from "@/db/client";
 import { auditLog } from "@/db/schema";
 import { adminEmails, beginLogin, createAdminLoginLink, finishLinkLogin, beginRegistration, createEnrollLink, deletePasskey, enrollLinkUser, finishAddPasskey, finishEnrollment, finishLogin, revokeAdminSession } from "@/lib/admin/auth";
-import { approveDevice, customMediaKeys, endSubscriptionNow, erasePerson, grantCourtesy, rejectDevice, revokeCourtesy, setAccountSuspended, setOwnName } from "@/lib/admin/ops";
+import { approveDevice, customMediaKeys, storedFilesOf, endSubscriptionNow, erasePerson, grantCourtesy, rejectDevice, revokeCourtesy, setAccountSuspended, setOwnName } from "@/lib/admin/ops";
 import { ADMIN_COOKIE, clearAdminCookie, relyingParty, requireAdmin, setAdminCookie, setChallengeCookie, takeChallengeCookie } from "@/lib/admin/session";
 import { deviceLabel } from "@/lib/auth/device-label";
 import { welcomeHook } from "@/lib/auth/mail-server";
 import { sendAccessLink, sendCustomReady } from "@/lib/auth/mailer";
-import { customById, deliver, uploadKey } from "@/lib/custom-meditation/service";
+import { unpackPackage } from "@/lib/custom-meditation/package";
+import { customById, deliver, packageKeys, uploadKey } from "@/lib/custom-meditation/service";
 import { uploadExtension } from "@/lib/custom-meditation/validate";
-import { deleteMedia, mediaExists, uploadTarget } from "@/lib/media/storage";
+import { deleteMedia, mediaExists, putMedia, readMedia, uploadTarget } from "@/lib/media/storage";
 import { sendEmail } from "@/lib/email/send";
 import { adminEnrollEmail, adminLoginEmail } from "@/lib/email/templates";
 import { processStoredEvent } from "@/lib/hotmart/repo";
@@ -306,7 +307,7 @@ export async function prepareCustomUpload(id: string, fileName: string, size: nu
   if (!row) return { ok: false, error: "No encontramos este pedido." };
   if (!row.payOk) return { ok: false, error: "El pago ya no está aprobado; no se puede entregar." };
   const ext = uploadExtension(fileName);
-  if (!ext) return { ok: false, error: "Sube el audio en MP3, M4A, MP4 o WAV." };
+  if (!ext) return { ok: false, error: "Sube el paquete .zip de la meditación, o solo el audio en MP3, M4A, MP4 o WAV." };
   if (!Number.isFinite(size) || size <= 0 || size > CUSTOM_MEDITATION.maxUploadBytes) {
     return { ok: false, error: `El archivo debe pesar menos de ${Math.round(CUSTOM_MEDITATION.maxUploadBytes / 1048576)} MB.` };
   }
@@ -324,7 +325,30 @@ export async function confirmCustomDelivery(id: string, key: string): Promise<{ 
   const row = await customById(db, id);
   if (!row) return { ok: false, error: "No encontramos este pedido." };
   const now = new Date();
-  if (!(await deliver(db, id, key, admin.userId, now))) return { ok: false, error: "No se pudo guardar la entrega." };
+  const previous = storedFilesOf(row.brief.mediaKey, row.brief.player);
+
+  let mediaKey = key;
+  let player = null;
+  if (key.endsWith(".zip")) {
+    // Hellen's package: voice, music and scene stored next to each other; the zip is not kept.
+    const zip = await readMedia(key);
+    if (!zip) return { ok: false, error: "El archivo no terminó de subirse. Inténtalo de nuevo." };
+    const pkg = unpackPackage(zip);
+    await deleteMedia(key).catch(() => false);
+    if (!pkg.ok) return { ok: false, error: pkg.error };
+    const keys = packageKeys(id, randomBytes(8).toString("hex"));
+    const stored = await Promise.all([
+      putMedia(keys.voice, pkg.voice.body, "video/mp4"),
+      pkg.music ? putMedia(keys.music, pkg.music.body, "video/mp4") : true,
+      putMedia(keys.scene, Buffer.from(pkg.scene, "utf8"), "text/html; charset=utf-8"),
+    ]);
+    if (stored.includes(false)) return { ok: false, error: "No se pudieron guardar los archivos del paquete. Inténtalo de nuevo." };
+    mediaKey = keys.voice;
+    player = pkg.player;
+  }
+  if (!(await deliver(db, id, mediaKey, admin.userId, now, player))) return { ok: false, error: "No se pudo guardar la entrega." };
+  // A replacement leaves no old files behind.
+  for (const old of previous) if (old !== mediaKey) await deleteMedia(old).catch(() => false);
   // A replacement of an already delivered file does not email again.
   if (!row.brief.deliveredAt) {
     await sendCustomReady(db, sendEmail, SITE_URL, row.brief.userId, formEmailOf(row.brief.answers)).catch((e) => console.error(`[custom] ready email failed: ${e instanceof Error ? e.message : e}`));
