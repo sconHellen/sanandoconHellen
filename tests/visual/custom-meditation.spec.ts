@@ -51,6 +51,13 @@ test("the buyer tells Hellen, Hellen uploads the audio, the buyer listens", asyn
   await expect(page.locator("#meditaciones")).toHaveCount(0);
   await expect(page.locator("#sonidos")).toHaveCount(0);
   await expect(page.getByRole("link", { name: "Conoce los planes" })).toHaveAttribute("href", "/#planes");
+  // What a plan opens: every space and the breathing space, all behind a padlock, leading to the plans.
+  const plans = page.locator("#mi-plan");
+  await expect(plans.getByRole("heading", { name: "Dormir mejor" })).toBeVisible();
+  await expect(plans.getByRole("heading", { name: "Manifestar mis sueños" })).toBeVisible();
+  await expect(plans.getByText("Gratis")).toHaveCount(0);
+  await expect(plans.getByText("Con un plan →")).toHaveCount(7);
+  for (const href of await plans.locator("a").evaluateAll((as) => as.map((a) => a.getAttribute("href")))) expect(href).toBe("/#planes");
   await expect(page.getByRole("link", { name: "1 meditación · 25 USD" })).toBeVisible();
   await page.getByRole("link", { name: "Paquete de 3 · 65 USD" }).click();
   await expect(page.getByRole("dialog")).toBeVisible();

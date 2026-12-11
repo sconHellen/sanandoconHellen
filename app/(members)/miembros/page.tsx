@@ -10,6 +10,7 @@ import { SoundsPlayer } from "@/components/members/SoundsPlayer";
 import { CheckoutButton } from "@/components/checkout/CheckoutButton";
 import { BuyCustom } from "@/components/members/BuyCustom";
 import { CancelPlan } from "@/components/members/CancelPlan";
+import { SpacesGrid } from "@/components/landing/NeedsSection";
 import { PLAN_DISPLAY, PLANS, formatUsd } from "@/config/plans";
 import { GROUP_GLOW, MEDITATION_GROUP_LIST, MEDITATIONS } from "@/content/meditations";
 import { fmtDate } from "@/lib/admin/format";
@@ -133,10 +134,11 @@ export default async function PersonalPage() {
             <h2 id="plan-titulo">¿Quieres acompañarte también el resto de los días?</h2>
             <p>Con un plan tienes todas las meditaciones, las respiraciones guiadas y los sonidos para relajarte, cuando los necesites.</p>
             <div className={m.row}>
-              <a className={`${buttons.outline} ${buttons.small}`} href="/#planes">
+              <a className={buttons.gold} href="/#planes">
                 Conoce los planes
               </a>
             </div>
+            <SpacesGrid locked />
           </section>
         </>
       ) : (

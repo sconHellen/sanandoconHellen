@@ -2,7 +2,7 @@
  * "¿Qué necesitas hoy?" on a night sky (Hellen's proposal, 2026-12-08). The section is dark in
  * both themes by design, so its colours are local tokens here, not the page theme.
  */
-.sky {
+.tokens {
   --sky-bg: #1b1526;
   --sky-card: rgba(43, 32, 66, 0.72);
   --sky-line: rgba(255, 255, 255, 0.1);
@@ -14,7 +14,10 @@
   --sky-lock: #9d8fc4;
   --sky-gold: #ffd36e;
   --sky-shadow: 0 18px 40px rgba(8, 4, 20, 0.45);
+}
 
+.sky {
+  composes: tokens;
   padding: clamp(64px, 8vw, 96px) var(--gutter) clamp(72px, 9vw, 110px);
   scroll-margin-top: 5rem;
   color: var(--sky-text);
@@ -30,6 +33,16 @@
     radial-gradient(1px 1px at 47% 66%, #fff6, transparent),
     radial-gradient(1.5px 1.5px at 66% 90%, #fff7, transparent);
   background-size: 420px 420px;
+}
+
+/* The grid and the breathing card; carries the colours so it also works inside Mi espacio. */
+.spaces {
+  composes: tokens;
+  display: flex;
+  flex-direction: column;
+  gap: clamp(40px, 5vw, 56px);
+  color: var(--sky-text);
+  font-family: var(--font-sans);
 }
 
 .inner {
