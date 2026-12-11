@@ -9,7 +9,7 @@ import { hotmartEnvironment } from "@/config/plans";
 import { getDb } from "@/db/client";
 import { auditLog } from "@/db/schema";
 import { ADMIN_CODE_HOURS, adminEmails, closeAdminSession, createAdminCode, revokeAdminSession, signInWithAdminCode } from "@/lib/admin/auth";
-import { approveDevice, customMediaKeys, storedFilesOf, endSubscriptionNow, erasePerson, grantCourtesy, rejectDevice, revokeCourtesy, setAccountSuspended, setOwnName } from "@/lib/admin/ops";
+import { COURTESY_PLANS, approveDevice, customMediaKeys, planLabel, storedFilesOf, endSubscriptionNow, erasePerson, grantCourtesy, rejectDevice, revokeCourtesy, setAccountSuspended, setOwnName } from "@/lib/admin/ops";
 import { ADMIN_COOKIE, clearAdminCookie, requireAdmin, setAdminCookie } from "@/lib/admin/session";
 import { welcomeHook } from "@/lib/auth/mail-server";
 import { sendAccessLink, sendCustomReady } from "@/lib/auth/mailer";
@@ -184,25 +184,26 @@ export interface CourtesyState {
   userId?: string;
 }
 
-/** Gives Basic or Premium for N days without Hotmart; optionally emails the access link. */
+/** Gives one of the plans on sale for N days without Hotmart; optionally emails the access link. */
 export async function grantCourtesyAction(_prev: CourtesyState, formData: FormData): Promise<CourtesyState> {
   const admin = await requireAdmin();
   const email = String(formData.get("email") ?? "").trim().toLowerCase();
   const name = String(formData.get("name") ?? "").trim().slice(0, 80);
-  const tier = formData.get("tier") === "premium" ? "premium" : "basic";
+  const planKey = COURTESY_PLANS.find((k) => k === formData.get("plan"));
   const days = Number.parseInt(String(formData.get("days") ?? ""), 10);
   if (!email || email.length > 254 || !EMAIL.test(email)) return { status: "error", message: "Escribe un correo válido." };
+  if (!planKey) return { status: "error", message: "Elige un plan." };
   if (!Number.isFinite(days) || days < 1 || days > 366) return { status: "error", message: "Elige entre 1 y 366 días." };
   const db = getDb();
   const now = new Date();
   try {
-    const r = await grantCourtesy(db, admin.userId, { email, name, tier, days }, now);
+    const r = await grantCourtesy(db, admin.userId, { email, name, planKey, days }, now);
     let sent = false;
     if (formData.get("send") === "on") {
       sent = await sendAccessLink(db, sendEmail, SITE_URL, r.userId, r.activated ? "welcome" : "login", now).catch(() => false);
     }
     revalidatePath("/admin", "layout");
-    return { status: "done", userId: r.userId, message: `Listo: ${tier === "premium" ? "Premium" : "Bienestar"} por ${days} días para ${email}.${sent ? " Le enviamos su enlace de acceso." : ""}` };
+    return { status: "done", userId: r.userId, message: `Listo: ${planLabel(planKey)} por ${days} días para ${email}.${sent ? " Le enviamos su enlace de acceso." : ""}` };
   } catch (e) {
     console.error(`[admin] courtesy failed: ${e instanceof Error ? e.message : e}`);
     return { status: "error", message: "No se pudo dar el acceso (¿la cuenta fue borrada?)." };

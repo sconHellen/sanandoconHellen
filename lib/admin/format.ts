@@ -7,8 +7,10 @@ export const PLAN_LABEL: Record<string, string> = {
   basic_yearly: "Bienestar anual",
   premium_monthly: "Premium mensual",
   premium_yearly: "Premium anual",
-  courtesy_basic: "Cortesía Bienestar",
-  courtesy_premium: "Cortesía Premium",
+  courtesy_basic_monthly: "Cortesía Bienestar mensual",
+  courtesy_basic_yearly: "Cortesía Bienestar anual",
+  courtesy_premium_monthly: "Cortesía Premium mensual",
+  courtesy_premium_yearly: "Cortesía Premium anual",
 };
 export const SERVICE_LABEL: Record<string, string> = {
   custom_meditation: "Meditación creada para ti",

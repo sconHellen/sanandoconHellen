@@ -28,11 +28,11 @@ const secondaryButton = (url: string, label: string) =>
 
 const LINK_HOURS = `${ACCESS.memberLinkHours} horas`;
 
-/** "Sirve una vez y vence en 12 horas" plus a button to ask for a new access (owners, 2026-12-11). */
+/** "Sirve una vez y vence en 12 horas" plus a button to type the email again for a new access (owners, 2026-12-11). */
 function linkExpiry(loginUrl: string) {
   return {
-    html: `<p style="font-size:14px;margin-bottom:0">El enlace sirve <strong>una sola vez</strong> y vence en <strong>${LINK_HOURS}</strong>. Si venció, pide uno nuevo con este mismo correo:</p>${secondaryButton(loginUrl, "Pedir un acceso nuevo")}`,
-    text: `El enlace sirve una sola vez y vence en ${LINK_HOURS}. Si venció, pide uno nuevo con este mismo correo: ${loginUrl}`,
+    html: `<p style="font-size:14px;margin-bottom:0">El enlace sirve <strong>una sola vez</strong> y vence en <strong>${LINK_HOURS}</strong>. Si ya venció, ingresa de nuevo tu correo para pedir un acceso nuevo:</p>${secondaryButton(loginUrl, "Ingresar mi correo")}`,
+    text: `El enlace sirve una sola vez y vence en ${LINK_HOURS}. Si ya venció, ingresa de nuevo tu correo para pedir un acceso nuevo: ${loginUrl}`,
   };
 }
 

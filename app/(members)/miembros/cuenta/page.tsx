@@ -8,7 +8,6 @@ import { getDb } from "@/db/client";
 import * as schema from "@/db/schema";
 import { pendingEmailChange } from "@/lib/account/email-change";
 import { FORM_SOURCE, FORM_STATUS, formsList } from "@/lib/account/forms";
-import { securityOverview } from "@/lib/account/security";
 import { fmtDate } from "@/lib/admin/format";
 import { requireMember } from "@/lib/auth/session";
 import { hasCustomOrder, memberCustomOrders, memberPremiumBriefs, premiumCustomState } from "@/lib/custom-meditation/service";
@@ -21,19 +20,18 @@ export const metadata: Metadata = { title: "Mi cuenta" };
 /**
  * "Mi cuenta" (decision of 2026-12-11), opened from the person button beside «Salir»:
  * personal data (with the email change), membership (only with a plan), every personalised
- * meditation's form (only if there are any) and the account's security history.
+ * meditation's form (only if there are any). No security history (owners, 2026-12-11: too much noise).
  */
 export default async function AccountPage() {
   const member = await requireMember();
   const db = getDb();
   const now = new Date();
-  const [[user], plan, orders, premiumBriefs, premiumState, security, pendingEmail, custom] = await Promise.all([
+  const [[user], plan, orders, premiumBriefs, premiumState, pendingEmail, custom] = await Promise.all([
     db.select({ createdAt: schema.users.createdAt }).from(schema.users).where(eq(schema.users.id, member.userId)).limit(1),
     currentPlan(db, member.userId, now),
     memberCustomOrders(db, member.userId, now),
     memberPremiumBriefs(db, member.userId),
     premiumCustomState(db, member.userId, now),
-    securityOverview(db, member.userId, member.deviceId),
     pendingEmailChange(db, member.userId, now),
     hasCustomOrder(db, member.userId),
   ]);
@@ -50,7 +48,6 @@ export default async function AccountPage() {
           <a href="#datos">Mis datos</a>
           {hasPlan ? <a href="#membresia">Mi membresía</a> : null}
           {showForms ? <a href="#formularios">Mis formularios</a> : null}
-          <a href="#seguridad">Seguridad</a>
         </nav>
       </header>
 
@@ -131,45 +128,6 @@ export default async function AccountPage() {
         </section>
       ) : null}
 
-      <section id="seguridad" className={a.section} aria-labelledby="seguridad-titulo">
-        <h2 id="seguridad-titulo">Seguridad de mi cuenta</h2>
-        <h3>Dispositivos conectados</h3>
-        <ul className={a.list}>
-          {security.devices.map((d) => (
-            <li key={d.id} className={a.row}>
-              <span>
-                <b>{d.label}</b>
-                {d.current ? <span className={a.badge}>Este dispositivo</span> : null}
-              </span>
-              <span className={a.meta}>
-                Desde el {fmtDate(d.since, false)}
-                {d.lastSeen ? ` · última vez ${fmtDate(d.lastSeen)}` : ""}
-              </span>
-            </li>
-          ))}
-        </ul>
-        <h3>Actividad reciente</h3>
-        {security.activity.length ? (
-          <ol className={a.list} data-activity>
-            {security.activity.map((e) => (
-              <li key={e.id} className={a.row}>
-                <span>
-                  {e.what}
-                  {e.detail ? <span className={a.meta}> · {e.detail}</span> : null}
-                </span>
-                <time className={a.meta} dateTime={e.at.toISOString()}>
-                  {fmtDate(e.at)}
-                </time>
-              </li>
-            ))}
-          </ol>
-        ) : (
-          <p className={a.meta}>Sin actividad todavía.</p>
-        )}
-        <p className={a.meta}>
-          ¿Ves algo que no reconoces? Sal de tu cuenta y escríbenos a <a href="mailto:privacidad@sanandoconhellen.com">privacidad@sanandoconhellen.com</a>.
-        </p>
-      </section>
     </>
   );
 }

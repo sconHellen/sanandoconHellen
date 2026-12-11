@@ -127,3 +127,15 @@
   gap: 4px;
   padding-left: 1.1rem;
 }
+
+/* Hellen's invitation to fill in the form, signed like her section of the landing. */
+.invite {
+  line-height: 1.7;
+}
+
+.signature {
+  margin: calc(var(--space-2) * -1) 0 0;
+  font-size: 34px;
+  line-height: 1.1;
+  color: var(--sky-gold-soft, #ffe7a8);
+}

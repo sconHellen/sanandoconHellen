@@ -8,7 +8,7 @@ test("access link email: link, single use and expiry are explained; names are es
   assert.ok(m.html.includes("Ana &lt;script&gt;") && !m.html.includes("<script>"));
   assert.ok(m.html.includes("token=abc&amp;x=1"));
   assert.ok(m.text.includes("https://www.sanandoconhellen.com/acceso/confirmar?token=abc&x=1"));
-  assert.match(m.text, /una sola vez y vence en 12 horas\. Si venció, pide uno nuevo con este mismo correo: https?:\/\/\S+\/acceso\/entrar/);
+  assert.match(m.text, /una sola vez y vence en 12 horas\. Si ya venció, ingresa de nuevo tu correo para pedir un acceso nuevo: https?:\/\/\S+\/acceso\/entrar/);
   assert.match(m.html, /no sustituyen la atención médica/);
 });
 
@@ -33,9 +33,9 @@ test("personalised-meditation emails: the link lasts 12 hours, with a button to 
     customFormReminderEmail({ name: "Ana", url: "https://x/acceso/confirmar?token=t", loginUrl: "https://x/acceso/entrar", dueDays: 8, pack: false }),
   ]) {
     assert.match(m.html, /vence en <strong>12 horas<\/strong>/);
-    assert.match(m.html, /href="https:\/\/x\/acceso\/entrar"[^>]*>Pedir un acceso nuevo</);
+    assert.match(m.html, /href="https:\/\/x\/acceso\/entrar"[^>]*>Ingresar mi correo</);
     assert.ok(!m.html.includes("minutos</strong>"));
-    assert.match(m.text, /vence en 12 horas\. Si venció, pide uno nuevo con este mismo correo: https:\/\/x\/acceso\/entrar/);
+    assert.match(m.text, /vence en 12 horas\. Si ya venció, ingresa de nuevo tu correo para pedir un acceso nuevo: https:\/\/x\/acceso\/entrar/);
   }
 });
 

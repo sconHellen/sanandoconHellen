@@ -24,12 +24,11 @@ export default async function MembersLayout({ children }: { children: React.Reac
   const custom = member.entitlements.has("custom_meditation") || (await hasCustomOrder(getDb(), member.userId));
   const buyer = !hasPlan && custom;
   // Account menu (decision of 2026-12-11): membership only with a plan, forms only with
-  // personalised meditations; data and security for everybody.
+  // personalised meditations; data for everybody (no security section: owners, 2026-12-11).
   const accountLinks: AccountLink[] = [
     { href: "/miembros/cuenta#datos", label: "Mis datos" },
     ...(plan ? [{ href: "/miembros/cuenta#membresia", label: "Mi membresía" }] : []),
     ...(custom ? [{ href: "/miembros/cuenta#formularios", label: "Mis formularios" }] : []),
-    { href: "/miembros/cuenta#seguridad", label: "Seguridad de mi cuenta" },
   ];
   // One look for the whole members area: always night, the sky behind everything between
   // header and footer (decision of 2026-12-08), whatever theme the landing uses.
