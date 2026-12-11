@@ -189,6 +189,26 @@ export function customReadyEmail(input: { name?: string | null; url: string }) {
 }
 
 /** To Hellen: a brief arrived (marked when it contains crisis language). */
+/** To the team: a person asked to change something of their personalised meditation. Reply-To is the person. */
+export function customChangeNoticeEmail(input: { callName: string; accountEmail: string; message: string; afterDelivery: boolean; crisis: boolean; replyBy: Date; url: string }) {
+  const subject = input.crisis
+    ? `PRIORIDAD: pedido de cambio con señales de crisis (${input.callName})`
+    : `Pedido de cambio de la meditación de ${input.callName}`;
+  const by = input.replyBy.toLocaleDateString("es-ES", { dateStyle: "long", timeZone: "Europe/Malta" });
+  const when = input.afterDelivery ? "ya entregada" : "todavía sin entregar";
+  const crisisHtml = input.crisis ? "<p><strong>El texto contiene palabras de crisis.</strong> A la persona ya se le mostraron líneas de ayuda; revísalo cuanto antes.</p>" : "";
+  const html = layout(
+    subject,
+    `<p>Hola:</p>${crisisHtml}<p><strong>${esc(input.accountEmail)}</strong> pide un cambio en la meditación de <strong>${esc(input.callName)}</strong> (${when}):</p>
+<blockquote style="margin:16px 0;padding:12px 16px;border-left:3px solid #B9A3D6;background:#FBF7F0;white-space:pre-wrap">${esc(input.message)}</blockquote>
+<p>Responde a este correo y le llega directamente a la persona. Le dijimos que le responderás <strong>a más tardar el ${esc(by)}</strong>.</p>
+<p>Cuando le hayas respondido, márcalo como respondido en el panel; así podrá enviar otro si lo necesita.</p>${button(input.url, "Ver la meditación en el panel")}
+<p style="font-size:13px;color:#6E5C8C">Contiene datos de salud y bienestar: no reenvíes este correo fuera del equipo.</p>`,
+  );
+  const text = `Hola:\n\n${input.crisis ? "El texto contiene palabras de crisis; revísalo cuanto antes.\n\n" : ""}${input.accountEmail} pide un cambio en la meditación de ${input.callName} (${when}):\n\n${input.message}\n\nResponde a este correo y le llega a la persona. Le dijimos que le responderás a más tardar el ${by}.\nCuando le respondas, márcalo como respondido en el panel: ${input.url}\n\nContiene datos de salud y bienestar: no reenvíes este correo fuera del equipo.`;
+  return { subject, html, text };
+}
+
 export function customBriefNoticeEmail(input: { crisis: boolean; url: string; adminUrl: string; dueAt: Date; callName: string; attached: boolean; answers?: Answers }) {
   const subject = input.crisis
     ? `PRIORIDAD: pedido de meditación personalizada con señales de crisis (${input.callName})`

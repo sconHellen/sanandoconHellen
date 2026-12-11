@@ -13,6 +13,8 @@ export interface EmailMessage {
    * List-Unsubscribe-Post (RFC 8058) so mail clients show their own "unsubscribe" button.
    */
   unsubscribe?: string;
+  /** Reply-To for this message only (e.g. a change request: Hellen answers the person directly). */
+  replyTo?: string;
   /** Files attached to the email (e.g. the form PDF for the team). */
   attachments?: { filename: string; content: Buffer }[];
 }
@@ -25,7 +27,7 @@ export interface EmailMessage {
 export async function sendEmail(msg: EmailMessage): Promise<void> {
   const key = process.env.EMAIL_API_KEY?.trim();
   const from = senderFrom(process.env.EMAIL_FROM);
-  const replyTo = process.env.EMAIL_REPLY_TO?.trim();
+  const replyTo = msg.replyTo?.trim() || process.env.EMAIL_REPLY_TO?.trim();
 
   if (!key) {
     if (process.env.VERCEL_ENV) throw new Error("EMAIL_API_KEY is not set");

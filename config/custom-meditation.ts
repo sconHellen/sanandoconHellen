@@ -19,6 +19,14 @@ export const CUSTOM_MEDITATION = {
    * after delivery, as promised in the form's permission box (Hellen, 2026-12-10). The audio stays.
    */
   answersRetentionMonths: 6,
+  /**
+   * "Pedir un cambio" (owners, 2026-12-11): allowed before delivery and up to this many days after
+   * it; Hellen replies by email within changeReplyDays (a real person reads each one).
+   */
+  changeAfterDeliveryDays: 15,
+  changeReplyDays: 5,
+  minChange: 10,
+  maxChange: 2000,
   /** Length limits of the form fields. */
   maxCallName: 60,
   maxIntention: 2000,

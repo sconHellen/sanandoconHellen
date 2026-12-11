@@ -2,10 +2,13 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { CustomUpload } from "@/components/admin/CustomUpload";
+import buttons from "@/components/Button.module.css";
 import { getDb } from "@/db/client";
 import { fmtDate, label, ORDER_STATUS_LABEL, SUB_STATUS_LABEL } from "@/lib/admin/format";
 import { requireAdmin } from "@/lib/admin/session";
+import { changesOf, replyBy } from "@/lib/custom-meditation/changes";
 import { customById } from "@/lib/custom-meditation/service";
+import { answerChangeAction } from "../../../actions";
 import { daysLeft } from "@/lib/custom-meditation/validate";
 import type { Answers } from "@/lib/custom-meditation/form";
 import type { PackagePlayer } from "@/lib/custom-meditation/package";
@@ -20,7 +23,8 @@ export default async function CustomDetail({ params }: { params: Promise<{ id: s
   await requireAdmin();
   const { id } = await params;
   if (!UUID.test(id)) notFound();
-  const row = await customById(getDb(), id);
+  const db = getDb();
+  const [row, changes] = await Promise.all([customById(db, id), changesOf(db, id)]);
   if (!row) notFound();
   const b = row.brief;
   const pkg = b.player as PackagePlayer | null;
@@ -58,6 +62,35 @@ export default async function CustomDetail({ params }: { params: Promise<{ id: s
         <dt>{row.source === "premium" ? "Suscripción" : "Pago"}</dt>
         <dd>{payLabel}</dd>
       </dl>
+      {changes.length ? (
+        <section id="cambios" aria-labelledby="cambios-titulo">
+          <h2 id="cambios-titulo">Pedidos de cambio</h2>
+          <p className={styles.muted}>
+            Le llegó a tu correo: respóndele desde ahí (la respuesta va directo a la persona). Después márcalo como respondido; así puede enviar
+            otro si lo necesita.
+          </p>
+          <ul style={{ listStyle: "none", padding: 0, display: "grid", gap: 12 }}>
+            {changes.map((c) => (
+              <li key={c.id} className={styles.card}>
+                <p className={styles.muted}>
+                  {fmtDate(c.createdAt)} · {c.afterDelivery ? "después de la entrega" : "antes de la entrega"}
+                  {c.answeredAt ? ` · respondido el ${fmtDate(c.answeredAt)}` : ` · responder a más tardar el ${fmtDate(replyBy(c.createdAt), false)}`}
+                  {c.crisis ? <span className={styles.badge}> Prioridad</span> : null}
+                </p>
+                <p className={styles.pre}>{c.message}</p>
+                {c.answeredAt ? null : (
+                  <form action={answerChangeAction}>
+                    <input type="hidden" name="id" value={c.id} />
+                    <button type="submit" className={`${buttons.primary} ${buttons.small}`}>
+                      Marcar como respondido
+                    </button>
+                  </form>
+                )}
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
       {b.answers ? (
         <>
           <h2>Su formulario</h2>

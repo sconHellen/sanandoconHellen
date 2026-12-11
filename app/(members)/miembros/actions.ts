@@ -9,7 +9,8 @@ import { validateAnswers } from "@/lib/custom-meditation/form";
 import { briefNoticeRecipients, briefPdf } from "@/lib/custom-meditation/notice";
 import { dueDate } from "@/lib/custom-meditation/validate";
 import { sendEmail } from "@/lib/email/send";
-import { customBriefNoticeEmail } from "@/lib/email/templates";
+import { customBriefNoticeEmail, customChangeNoticeEmail } from "@/lib/email/templates";
+import { changeTextError, replyBy, submitChange } from "@/lib/custom-meditation/changes";
 import { createHotmartClient, credentialsFromEnv } from "@/lib/hotmart/client";
 import { cancelPlan } from "@/lib/members/cancel";
 import { ruleModerator } from "@/lib/moderation";
@@ -101,6 +102,61 @@ export async function sendCustomBrief(_prev: BriefState, formData: FormData): Pr
   // No revalidatePath: the confirmation (or the help lines) must stay on screen; the card shows
   // the new state on the next visit.
   return { status: "sent", crisis: result.crisis };
+}
+
+export interface ChangeRequestState {
+  status: "idle" | "error" | "sent";
+  error?: string;
+  /** Latest reply date promised to the person (ISO). */
+  replyBy?: string;
+  crisis?: boolean;
+}
+
+/** "Pedir un cambio" of a personalised meditation: saved, and emailed to the team (Reply-To: the person). */
+export async function requestCustomChange(_prev: ChangeRequestState, formData: FormData): Promise<ChangeRequestState> {
+  const member = await requireMember();
+  if (!(await rateLimit(`custom-change:${member.userId}`, 5, 3600)).allowed) {
+    return { status: "error", error: "Has intentado varias veces seguidas. Espera un momento y vuelve a enviarlo." };
+  }
+  const message = String(formData.get("message") ?? "").trim();
+  const invalid = changeTextError(message);
+  if (invalid) return { status: "error", error: invalid };
+  const check = ruleModerator.check(message, "free_text");
+  if (check.reasons.includes("contains_link")) return { status: "error", error: "Por seguridad, quita los enlaces o direcciones web de tu mensaje." };
+
+  const now = new Date();
+  const db = getDb();
+  const customId = String(formData.get("id") ?? "");
+  const result = await submitChange(db, { userId: member.userId, customId, message, moderation: check }, now);
+  if (!result.ok) {
+    const error =
+      result.reason === "pending"
+        ? "Hellen todavía no responde tu pedido anterior. Cuando lo haga, podrás enviar otro."
+        : result.reason === "closed"
+          ? "El plazo para pedir cambios de esta meditación ya terminó. Si necesitas ayuda, escríbenos."
+          : result.reason === "invalid"
+            ? "Revisa tu mensaje y vuelve a enviarlo."
+            : "No encontramos esta meditación.";
+    return { status: "error", error };
+  }
+  const by = replyBy(now);
+  const notice = customChangeNoticeEmail({
+    callName: result.callName,
+    accountEmail: member.email,
+    message,
+    afterDelivery: result.afterDelivery,
+    crisis: result.crisis,
+    replyBy: by,
+    url: `${SITE_URL}/admin/personalizadas/${customId}`,
+  });
+  for (const to of briefNoticeRecipients()) {
+    try {
+      await sendEmail({ to, ...notice, replyTo: member.email });
+    } catch (e) {
+      console.error(`[custom] change notice failed: ${e instanceof Error ? e.message : e}`);
+    }
+  }
+  return { status: "sent", replyBy: by.toISOString(), crisis: result.crisis };
 }
 
 export interface CancelState {
