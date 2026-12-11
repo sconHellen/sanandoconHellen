@@ -177,6 +177,21 @@ npm run design:espacios
 
 Actualiza `content/meditations.json` (textos y colores; los audios no se tocan) y genera `content/escenas/<id>.html` sin los enlaces a Google Fonts. Las escenas se sirven en `/api/escenas/<id>` con la misma regla que los audios (la muestra gratis de cada espacio para todos; el resto con un plan) y **aisladas**: sin acceso a cookies ni a la página, sin red, y solo este sitio puede mostrarlas (`lib/media/scenes.ts`).
 
+## Meditaciones personalizadas con su escena (paquete .zip)
+
+Desde el 2026-12-11 Hellen entrega una personalizada **con el mismo paquete que las del catálogo**, desde el panel (*Personalizadas › pedido › Subir y entregar*), sin comandos:
+
+1. Elige el `.zip` tal cual lo exporta su equipo: `index.html` (su página con la escena y el reproductor), la voz (`voz.mp4`, o el nombre que use el `index.html`, p. ej. `voz-v2.mp4`) y, si tiene, la música (`musica.mp4`). Puede venir dentro de una carpeta.
+2. El navegador sube el `.zip` directo a R2 (misma regla CORS `PUT` de arriba). El servidor lo abre, comprueba que esté todo y guarda en `personalizadas/<pedido>/<código>/`:
+   - `voz.mp4` y `musica.mp4`, **sin tocar**;
+   - `escena.html`: su página convertida en escena (solo el escenario, sin audio propio, siguiendo el tiempo del reproductor). Es la misma conversión con la que se hicieron las 19 escenas del catálogo, y las pruebas lo comprueban contra todas ellas.
+   El `.zip` no se guarda. Los capítulos, las frases, la duración y cuándo baja la música se leen del `index.html` (sin ejecutarlo) y quedan en la base (`custom_meditations.player`).
+3. La persona la abre en *Mi espacio › Escuchar tu meditación* (`/miembros/mi-meditacion/<id>`), con el reproductor de los espacios: escena, frases, capítulos, su música, velocidad, marca de agua con su nombre y un solo audio a la vez.
+
+Solo la dueña (con su pago vigente) o un administrador pueden pedir la voz, la música (`/api/media/personalizada/<id>?parte=musica`) o la escena (`/api/escenas/personalizada/<id>`); a cualquier otra cuenta le responde *no encontrado*. La escena se sirve aislada como las del catálogo. Al reemplazar la entrega o borrar la cuenta se borran los tres archivos.
+
+Espacio que ocupa: una personalizada de unos 15 minutos pesa unos 25–35 MB (mil ≈ 30 GB).
+
 ## Revisar que estén todos los audios (sin subir nada)
 
 Desde tu computadora, en la carpeta del proyecto (usa las mismas claves de `.env.local`):

@@ -1,6 +1,6 @@
 import "server-only";
-import { readFile, rm } from "node:fs/promises";
-import { join, resolve } from "node:path";
+import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
+import { dirname, join, resolve } from "node:path";
 import { r2HostFromEnv } from "./r2";
 import { presignUrl } from "./sigv4";
 
@@ -137,6 +137,51 @@ export async function deleteMedia(key: string): Promise<boolean> {
     const path = localPath(key);
     if (!path) return false;
     await rm(path, { force: true });
+    return true;
+  }
+  return false;
+}
+
+/**
+ * Reads a stored object on the server (the personalised-meditation package the admin uploaded,
+ * a personal scene). Null when it is missing or storage is not configured.
+ */
+export async function readMedia(key: string): Promise<Buffer | null> {
+  const provider = mediaProvider();
+  if (provider === "r2") {
+    const c = r2Config();
+    if (!c) return null;
+    const url = presignUrl({ method: "GET", host: c.host, path: `/${c.bucket}/${key}`, region: "auto", accessKeyId: c.accessKeyId, secretAccessKey: c.secretAccessKey, expiresSeconds: 120 });
+    const res = await fetch(url);
+    return res.ok ? Buffer.from(await res.arrayBuffer()) : null;
+  }
+  if (provider === "local") {
+    const path = localPath(key);
+    if (!path) return null;
+    try {
+      return await readFile(path);
+    } catch {
+      return null;
+    }
+  }
+  return null;
+}
+
+/** Stores an object from the server. */
+export async function putMedia(key: string, body: Buffer, contentType: string): Promise<boolean> {
+  const provider = mediaProvider();
+  if (provider === "r2") {
+    const c = r2Config();
+    if (!c) return false;
+    const url = presignUrl({ method: "PUT", host: c.host, path: `/${c.bucket}/${key}`, region: "auto", accessKeyId: c.accessKeyId, secretAccessKey: c.secretAccessKey, expiresSeconds: 300 });
+    const res = await fetch(url, { method: "PUT", body: new Uint8Array(body), headers: { "Content-Type": contentType } });
+    return res.ok;
+  }
+  if (provider === "local") {
+    const path = localPath(key);
+    if (!path) return false;
+    await mkdir(dirname(path), { recursive: true });
+    await writeFile(path, new Uint8Array(body));
     return true;
   }
   return false;

@@ -25,6 +25,8 @@ export interface CustomItemView {
     dueLabel: string;
     delivered: boolean;
     crisis: boolean;
+    /** Delivered as Hellen's package: it opens in its own page, with its scene. */
+    scene: boolean;
   } | null;
 }
 
@@ -148,9 +150,17 @@ export function CustomMeditation({ items, premium, defaultName }: { items: Custo
               <p className={styles.meta}>
                 {o.meta} · Creada por Hellen solo para ti. Escúchala las veces que quieras; no la escuches mientras conduces.
               </p>
-              <audio className={styles.audio} controls controlsList="nodownload" preload="none" src={`/api/media/personalizada/${o.brief.id}`}>
-                Tu navegador no puede reproducir este audio.
-              </audio>
+              {o.brief.scene ? (
+                <p>
+                  <Link className={buttons.primary} href={`/miembros/mi-meditacion/${o.brief.id}`}>
+                    Escuchar tu meditación
+                  </Link>
+                </p>
+              ) : (
+                <audio className={styles.audio} controls controlsList="nodownload" preload="none" src={`/api/media/personalizada/${o.brief.id}`}>
+                  Tu navegador no puede reproducir este audio.
+                </audio>
+              )}
               <SentForm brief={o.brief} />
             </>
           ) : (
