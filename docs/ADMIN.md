@@ -2,16 +2,16 @@
 
 `/admin` · solo para Hellen y Keyron (brief §12). No se indexa.
 
-## 1. Primera vez (cada persona, en su dispositivo)
+## 1. Cómo entrar
 
-1. En Vercel, la variable **`ADMIN_EMAILS`** debe tener los dos correos separados por comas, en **Production** y en **Preview**. Después, redeploy.
-2. Abre `https://www.sanandoconhellen.com/admin` → *¿Primera vez o perdiste tu dispositivo?* → escribe tu correo → **Enviarme el enlace**.
-3. Abre el correo *"Activa tu acceso al panel de administración"* **en el dispositivo que vas a usar** → **Crear mi passkey** → huella, cara o PIN.
-4. Listo: desde ahora entras con **Entrar con passkey**, sin correo ni contraseña.
+1. En Vercel, la variable **`ADMIN_EMAILS`** debe tener los correos que pueden entrar, separados por comas, en **Production** y en **Preview**. Después, redeploy.
+2. Abre `https://www.sanandoconhellen.com/admin` → escribe tu correo → **Enviarme el código**.
+3. Te llega el correo *"Tu código para el panel: 123456"*. Escribe esos **6 dígitos** → **Entrar al panel**.
+4. Listo: la sesión dura **una semana** en ese dispositivo. Pasado ese tiempo, o si pulsas *Salir*, se pide otro código.
 
-**Temporal: entrar sin passkey.** Los correos de la variable **`ADMIN_LINK_LOGIN_EMAILS`** (que también deben estar en `ADMIN_EMAILS`) pueden entrar con un enlace a su correo: `/admin` → *Entrar con un enlace a mi correo* → **Enviarme el enlace para entrar** → abrir el correo *"Tu enlace para entrar al panel de administración"* → **Entrar al panel**. El enlace sirve una vez y vence en 15 minutos; la sesión dura 12 horas. Es menos seguro que la passkey (quien controle ese correo entra), así que es provisional: para quitarlo, vacía la variable y haz redeploy.
+El código sirve **una sola vez** y vale **12 horas**. Pedir uno nuevo anula el anterior. Tras **5 intentos fallidos** el código deja de servir y hay que pedir otro. La página responde lo mismo con cualquier correo, así que no revela quién puede administrar; a los correos que no están en `ADMIN_EMAILS` no se les envía nada.
 
-Para usar otro dispositivo (por ejemplo, el ordenador además del móvil): entra con el que ya tienes, ve a **Seguridad** → **Añadir passkey de este dispositivo**. Si tu passkey se guarda en iCloud o en Google, ya funciona en tus otros dispositivos de esa cuenta.
+**Importante:** quien entre a uno de esos buzones puede entrar al panel. Activad la **verificación en dos pasos** en los dos correos (Gmail, Outlook…).
 
 ## 2. Qué hay en cada sección
 
@@ -27,19 +27,17 @@ Para usar otro dispositivo (por ejemplo, el ordenador además del móvil): entra
 | **Regalo** | Correos que pidieron el regalo, con su consentimiento. **Descargar CSV**. |
 | **Histórico** | Todo lo que se hizo desde el panel (activar, desactivar, cancelar planes, cortesías, borrados, dispositivos…), con fecha, persona, quién lo hizo y el motivo. |
 | **Actividad** | Registro de auditoría: accesos, cambios de dispositivo, pagos y todo lo hecho en el panel (con quién lo hizo). |
-| **Seguridad** | **Tu nombre** (el que se ve en el menú y en el histórico), quién puede administrar y las passkeys de cada persona. |
+| **Seguridad** | **Tu nombre** (el que se ve en el menú y en el histórico), quién puede administrar y las **sesiones abiertas del panel** (quién, desde cuándo y hasta cuándo), con **Cerrar sesión** en cada una. |
 
 ## 3. Seguridad
 
-- **Quién**: solo los correos de `ADMIN_EMAILS`. Si se quita uno, esa persona pierde el acceso en su siguiente clic, aunque tenga passkey.
-- **Cómo**: passkey (WebAuthn) con verificación de la persona (huella, cara o PIN). En el servidor solo se guarda la clave **pública**.
-- **Correo solo para la primera passkey**: el enlace por correo solo se envía si esa persona **no tiene ninguna** passkey. Así, quien robe el correo no puede añadir un dispositivo.
-- **Dispositivo perdido**: la otra persona entra a **Seguridad** → *Eliminar (dispositivo perdido)*. Eso cierra la sesión de quien lo perdió y le permite crear una passkey nueva por correo. Si las dos pierden sus dispositivos a la vez, hace falta un desarrollador (borrar sus filas en `admin_passkeys`).
-- **Sesión**: 12 horas, cookie `__Host-sch_admin` (`httpOnly`, `Secure`, `SameSite=Strict`), separada de la de miembros.
-- **Acciones**: todas pasan por el servidor, que vuelve a comprobar la sesión, y quedan en el registro de actividad.
-- **Entrada por enlace (temporal)**: solo para `ADMIN_LINK_LOGIN_EMAILS`. Un solo uso, 15 minutos, hay que pulsar un botón (los antivirus del correo no lo gastan), 5 pedidos por hora por IP y por correo. *Seguridad* muestra un aviso mientras esté activa.
+- **Quién**: solo los correos de `ADMIN_EMAILS`. Si se quita uno, esa persona pierde el acceso en su siguiente clic, aunque tenga la sesión abierta.
+- **Cómo**: correo + código de 6 dígitos (decisión de los dueños, 2026-12-11; sustituye a las passkeys). En la base solo se guarda el **hash** del código; un solo uso, 12 horas, 5 intentos.
+- **Dispositivo perdido**: la otra persona entra a **Seguridad** → *Sesiones abiertas del panel* → **Cerrar sesión** en la de ese dispositivo. Si las dos pierden el acceso a la vez, basta con pedir un código nuevo desde otro dispositivo (el correo sigue siendo vuestro).
+- **Sesión**: 7 días, cookie `__Host-sch_admin` (`httpOnly`, `Secure`, `SameSite=Strict`), separada de la de miembros.
+- **Acciones**: todas pasan por el servidor, que vuelve a comprobar la sesión, y quedan en el registro de actividad (incluidos los códigos enviados, los códigos incorrectos y las sesiones cerradas).
 - **El PDF del formulario** contiene datos de salud: llega solo a los correos de esas dos variables y no se guarda en ningún otro sitio. Quien lo reciba no debe reenviarlo.
-- **Límites**: 3 enlaces por hora y 20 intentos de passkey cada 10 minutos por IP.
+- **Límites**: 5 códigos por hora por correo y 10 por IP; 20 intentos de código cada 10 minutos por IP.
 - **Exportación CSV**: las celdas que empiezan por `=`, `+`, `-` o `@` se neutralizan para que Excel no las ejecute.
 
 ## 4. Borrar una cuenta (RGPD)

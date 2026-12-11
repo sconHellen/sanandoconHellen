@@ -1,13 +1,10 @@
 import type { Metadata } from "next";
-import { desc, eq } from "drizzle-orm";
 import buttons from "@/components/Button.module.css";
-import { AddPasskey } from "@/components/admin/AddPasskey";
 import { getDb } from "@/db/client";
-import { adminPasskeys, users } from "@/db/schema";
-import { adminEmails, linkLoginEmails } from "@/lib/admin/auth";
+import { adminEmails, openAdminSessions } from "@/lib/admin/auth";
 import { fmtDate } from "@/lib/admin/format";
 import { requireAdmin } from "@/lib/admin/session";
-import { removePasskey, setOwnNameAction } from "../../actions";
+import { closeAdminSessionAction, setOwnNameAction } from "../../actions";
 import styles from "../panel.module.css";
 
 export const metadata: Metadata = { title: "Seguridad" };
@@ -15,13 +12,8 @@ export const metadata: Metadata = { title: "Seguridad" };
 export default async function Security({ searchParams }: { searchParams: Promise<{ nombre?: string }> }) {
   const me = await requireAdmin();
   const { nombre } = await searchParams;
-  const keys = await getDb()
-    .select({ id: adminPasskeys.id, label: adminPasskeys.label, createdAt: adminPasskeys.createdAt, lastUsedAt: adminPasskeys.lastUsedAt, email: users.email, userId: adminPasskeys.userId })
-    .from(adminPasskeys)
-    .innerJoin(users, eq(users.id, adminPasskeys.userId))
-    .orderBy(users.email, desc(adminPasskeys.createdAt));
+  const open = await openAdminSessions(getDb(), new Date());
   const allowed = [...adminEmails()];
-  const byLink = [...linkLoginEmails()];
   return (
     <>
       <h1>Seguridad</h1>
@@ -42,51 +34,44 @@ export default async function Security({ searchParams }: { searchParams: Promise
           {allowed.join(" · ")}. La lista se cambia en Vercel (variable <code>ADMIN_EMAILS</code>); quien salga de ella pierde el
           acceso al momento.
         </p>
-        {byLink.length ? (
-          <p className={styles.alert} role="status">
-            Temporal: {byLink.join(" · ")} puede entrar con un enlace a su correo, sin passkey. Es menos seguro: quien controle
-            ese correo entra al panel. Para quitarlo, vacía la variable <code>ADMIN_LINK_LOGIN_EMAILS</code> en Vercel.
-          </p>
-        ) : null}
       </section>
       <section className={styles.card}>
-        <h2>Passkeys</h2>
+        <h2>Sesiones abiertas del panel</h2>
+        <p>
+          Se entra con un código que llega al correo y la sesión dura una semana en ese dispositivo. Si perdiste un dispositivo o
+          entraste desde uno que no es tuyo, cierra su sesión aquí.
+        </p>
         <div className={styles.tableWrap}>
           <table className={styles.table}>
             <thead>
               <tr>
                 <th scope="col">Persona</th>
-                <th scope="col">Dispositivo</th>
-                <th scope="col">Creada</th>
-                <th scope="col">Último uso</th>
+                <th scope="col">Entró</th>
+                <th scope="col">Vence</th>
                 <th scope="col"><span className="visually-hidden">Acción</span></th>
               </tr>
             </thead>
             <tbody>
-              {keys.map((k) => (
-                <tr key={k.id}>
-                  <td>{k.email}</td>
-                  <td>{k.label}</td>
-                  <td>{fmtDate(k.createdAt, false)}</td>
-                  <td>{fmtDate(k.lastUsedAt)}</td>
+              {open.map((o) => (
+                <tr key={o.id}>
+                  <td>{o.email}</td>
+                  <td>{fmtDate(o.createdAt)}</td>
+                  <td>{fmtDate(o.expiresAt)}</td>
                   <td>
-                    <form action={removePasskey}>
-                      <input type="hidden" name="id" value={k.id} />
-                      <button type="submit" className={`${buttons.outline} ${buttons.small}`}>
-                        {k.userId === me.userId ? "Eliminar" : "Eliminar (dispositivo perdido)"}
-                      </button>
-                    </form>
+                    {o.id === me.sessionId ? (
+                      <span className={styles.muted}>Esta sesión</span>
+                    ) : (
+                      <form action={closeAdminSessionAction}>
+                        <input type="hidden" name="id" value={o.id} />
+                        <button type="submit" className={`${buttons.outline} ${buttons.small}`}>Cerrar sesión</button>
+                      </form>
+                    )}
                   </td>
                 </tr>
               ))}
             </tbody>
           </table>
         </div>
-        <p className={styles.muted}>
-          Si alguien pierde su dispositivo, elimina sus passkeys: se cierra su sesión y podrá crear una nueva con el enlace por
-          correo desde «Entrar». Si eliminas tu última passkey, tendrás que hacer lo mismo.
-        </p>
-        <AddPasskey />
       </section>
     </>
   );

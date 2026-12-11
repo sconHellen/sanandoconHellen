@@ -76,7 +76,7 @@ export const linkIn = (text: string, path: string) => {
   return new URL(m[0]).pathname + new URL(m[0]).search;
 };
 
-/** An admin session without the passkey ceremony (the ceremony has its own test). */
+/** An admin session without the emailed code (the code sign-in has its own test). */
 export async function adminContext(context: BrowserContext, baseURL: string, email = "admin-sesion@prueba.test") {
   const db = testDb();
   const found = await db.select().from(schema.users).where(sql`lower(${schema.users.email}) = ${email}`);

@@ -1,6 +1,5 @@
 /**
- * Admin panel rules against a real PostgreSQL. The WebAuthn ceremony itself is exercised in
- * the browser tests with a virtual authenticator (tests/visual/admin.spec.ts).
+ * Admin panel rules against a real PostgreSQL (sign-in with an emailed code since 2026-12-11).
  */
 import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
@@ -38,52 +37,69 @@ test("ADMIN_EMAILS parsing", () => {
   assert.equal(admin.adminEmails({}).size, 0);
 });
 
-test("enrolment links: only allow-listed emails, and only while they have no passkey", { skip: !url }, async () => {
-  assert.equal(await admin.createEnrollLink(db, "intrusa@correo.com", T0, ALLOW), null);
+test("sign-in code: only allow-listed emails, 12 hours, once, a new code cancels the old one, 5 wrong tries", { skip: !url }, async () => {
+  assert.equal(await admin.createAdminCode(db, "intrusa@correo.com", T0, ALLOW), null);
   assert.equal((await db.select().from(schema.users)).length, 0, "no account is created for strangers");
 
-  const link = await admin.createEnrollLink(db, "Hellen@correo.com", T0, ALLOW);
-  assert.ok(link);
-  const [u] = await db.select().from(schema.users).where(eq(schema.users.id, link.userId));
-  assert.equal(u!.isAdmin, true);
-  assert.equal((await admin.enrollLinkUser(db, link.token, at(1)))?.email, "hellen@correo.com");
-  assert.equal(await admin.enrollLinkUser(db, link.token, at(16)), null, "expires after 15 minutes");
-
-  // A member link page can never spend an admin link (and vice versa).
-  const asMember = await auth.consumeAccessLink(db, link.token, at(1), ["welcome", "login", "device_change"]);
-  assert.deepEqual(asMember, { ok: false, reason: "invalid" });
-  assert.ok(await admin.enrollLinkUser(db, link.token, at(1)), "still usable for its own purpose");
-  assert.equal(await auth.linkIsUsable(db, link.token, at(1), ["welcome", "login", "device_change"]), false);
-
-  // Once a passkey exists, no more email links (a stolen mailbox cannot add a device).
-  await db.insert(schema.adminPasskeys).values({ userId: link.userId, credentialId: "cred-1", publicKey: "AA", label: "iPhone" });
-  assert.equal(await admin.createEnrollLink(db, "hellen@correo.com", at(2), ALLOW), null);
-});
-
-test("admin sessions: 12 hours, revocable, and end when the email leaves ADMIN_EMAILS", { skip: !url }, async () => {
+  const first = await admin.createAdminCode(db, " Hellen@correo.com ", T0, ALLOW);
+  assert.ok(first);
+  assert.match(first.code, /^\d{6}$/);
   const [u] = await db.select().from(schema.users).where(eq(schema.users.email, "hellen@correo.com"));
-  const token = "t".repeat(43);
-  await db.insert(schema.adminSessions).values({ userId: u!.id, tokenHash: hashToken(token), expiresAt: at(12 * 60) });
-  assert.equal((await admin.validateAdminSession(db, token, at(1), ALLOW))?.email, "hellen@correo.com");
-  assert.equal(await admin.validateAdminSession(db, token, at(12 * 60 + 1), ALLOW), null);
-  assert.equal(await admin.validateAdminSession(db, token, at(1), new Set(["keyron@correo.com"])), null);
-  await admin.revokeAdminSession(db, token, at(2));
-  assert.equal(await admin.validateAdminSession(db, token, at(3), ALLOW), null);
+  assert.equal(u!.isAdmin, true);
+  assert.ok(!JSON.stringify(await db.select().from(schema.accessTokens)).includes(first.code), "only a hash is stored");
+  assert.deepEqual(await admin.signInWithAdminCode(db, "intrusa@correo.com", first.code, at(1), ALLOW), { ok: false, reason: "wrong" });
+
+  // A new code cancels the previous one.
+  const second = await admin.createAdminCode(db, "hellen@correo.com", at(1), ALLOW);
+  assert.ok(second);
+  if (second.code !== first.code) assert.equal((await admin.signInWithAdminCode(db, "hellen@correo.com", first.code, at(2), ALLOW)).ok, false);
+  const ok = await admin.signInWithAdminCode(db, "hellen@correo.com", second.code, at(2), ALLOW);
+  assert.ok(ok.ok);
+  assert.equal((await admin.validateAdminSession(db, ok.sessionToken, at(3), ALLOW))?.email, "hellen@correo.com");
+  assert.equal((await admin.signInWithAdminCode(db, "hellen@correo.com", second.code, at(3), ALLOW)).ok, false, "once");
+
+  // 12 hours.
+  const late = await admin.createAdminCode(db, "hellen@correo.com", at(10), ALLOW);
+  assert.equal((await admin.signInWithAdminCode(db, "hellen@correo.com", late!.code, at(10 + admin.ADMIN_CODE_HOURS * 60 + 1), ALLOW)).ok, false);
+
+  // Too many wrong codes block the open one, even before the right one is typed.
+  const k = await admin.createAdminCode(db, "keyron@correo.com", T0, ALLOW);
+  const wrong = k!.code === "000000" ? "111111" : "000000";
+  for (let i = 1; i < admin.ADMIN_CODE_MAX_ATTEMPTS; i++) assert.deepEqual(await admin.signInWithAdminCode(db, "keyron@correo.com", wrong, at(1), ALLOW), { ok: false, reason: "wrong" });
+  assert.deepEqual(await admin.signInWithAdminCode(db, "keyron@correo.com", wrong, at(1), ALLOW), { ok: false, reason: "blocked" });
+  assert.equal((await admin.signInWithAdminCode(db, "keyron@correo.com", k!.code, at(2), ALLOW)).ok, false);
+
+  // An admin code is never a member link, and the email must still be listed.
+  assert.equal(await auth.linkIsUsable(db, late!.code, at(11), ["welcome", "login", "device_change"]), false);
+  const again = await admin.createAdminCode(db, "keyron@correo.com", at(3), ALLOW);
+  assert.equal((await admin.signInWithAdminCode(db, "keyron@correo.com", again!.code, at(4), new Set(["hellen@correo.com"]))).ok, false);
 });
 
-test("lost device: the other admin deletes the passkey → signed out and email enrolment works again", { skip: !url }, async () => {
-  const keyron = await admin.createEnrollLink(db, "keyron@correo.com", T0, ALLOW);
-  assert.ok(keyron);
-  const [hellen] = await db.select().from(schema.users).where(eq(schema.users.email, "hellen@correo.com"));
-  const [pk] = await db.select().from(schema.adminPasskeys).where(eq(schema.adminPasskeys.userId, hellen!.id));
-  const token = "s".repeat(43);
-  await db.insert(schema.adminSessions).values({ userId: hellen!.id, tokenHash: hashToken(token), expiresAt: at(600) });
+test("admin sessions: one week, revocable, and end when the email leaves ADMIN_EMAILS", { skip: !url }, async () => {
+  const h = await admin.createAdminCode(db, "hellen@correo.com", T0, ALLOW);
+  const r = await admin.signInWithAdminCode(db, "hellen@correo.com", h!.code, T0, ALLOW);
+  assert.ok(r.ok);
+  const week = admin.ADMIN_SESSION_DAYS * 24 * 60;
+  assert.equal((await admin.validateAdminSession(db, r.sessionToken, at(week - 1), ALLOW))?.email, "hellen@correo.com");
+  assert.equal(await admin.validateAdminSession(db, r.sessionToken, at(week + 1), ALLOW), null);
+  assert.equal(await admin.validateAdminSession(db, r.sessionToken, at(1), new Set(["keyron@correo.com"])), null);
+  await admin.revokeAdminSession(db, r.sessionToken, at(2));
+  assert.equal(await admin.validateAdminSession(db, r.sessionToken, at(3), ALLOW), null);
+});
 
-  assert.equal(await admin.deletePasskey(db, keyron.userId, pk!.id, at(5)), true);
-  assert.equal(await admin.validateAdminSession(db, token, at(6), ALLOW), null, "her open sessions end");
-  assert.ok(await admin.createEnrollLink(db, "hellen@correo.com", at(6), ALLOW), "she can enrol again by email");
-  const [log] = await db.select().from(schema.auditLog).where(eq(schema.auditLog.action, "admin_passkey_deleted"));
-  assert.equal(log!.actorUserId, keyron.userId);
+test("lost device: the other admin closes that session from «Seguridad»", { skip: !url }, async () => {
+  const [keyron] = await db.select().from(schema.users).where(eq(schema.users.email, "keyron@correo.com"));
+  const h = await admin.createAdminCode(db, "hellen@correo.com", T0, ALLOW);
+  const r = await admin.signInWithAdminCode(db, "hellen@correo.com", h!.code, T0, ALLOW);
+  assert.ok(r.ok);
+  const open = await admin.openAdminSessions(db, at(1));
+  const mine = (await admin.validateAdminSession(db, r.sessionToken, at(1), ALLOW))!;
+  assert.ok(open.some((o) => o.id === mine.sessionId && o.email === "hellen@correo.com"));
+  assert.equal(await admin.closeAdminSession(db, keyron!.id, mine.sessionId, at(5)), true);
+  assert.equal(await admin.validateAdminSession(db, r.sessionToken, at(6), ALLOW), null);
+  assert.equal(await admin.closeAdminSession(db, keyron!.id, mine.sessionId, at(7)), false, "already closed");
+  const [log] = await db.select().from(schema.auditLog).where(eq(schema.auditLog.action, "admin_session_closed"));
+  assert.equal(log!.actorUserId, keyron!.id);
 });
 
 test("device left under review: approving activates it and keeps the other devices", { skip: !url }, async () => {
@@ -177,24 +193,3 @@ test("courtesy access: grants the plan until a date, never counts as a sale, can
   assert.equal(await ops.revokeCourtesy(db, actor!.id, paid!.id, at(63)), null, "paid subscriptions cannot be revoked as courtesy");
 });
 
-test("temporary email-link sign-in: only listed admins, once, 15 minutes, never a member link", { skip: !url }, async () => {
-  assert.deepEqual([...admin.linkLoginEmails({ ADMIN_EMAILS: "hellen@correo.com,keyron@correo.com", ADMIN_LINK_LOGIN_EMAILS: "Hellen@correo.com, extra@correo.com" })], ["hellen@correo.com"], "must also be an admin");
-  const LINK = new Set(["hellen@correo.com"]);
-  assert.equal(await admin.createAdminLoginLink(db, "keyron@correo.com", T0, LINK), null, "admins not listed keep the passkey");
-  assert.equal(await admin.createAdminLoginLink(db, "nadie@correo.com", T0, LINK), null);
-
-  const token = await admin.createAdminLoginLink(db, "hellen@correo.com", T0, LINK);
-  assert.ok(token);
-  // A member flow cannot spend it.
-  assert.deepEqual(await auth.consumeAccessLink(db, token, at(1), ["welcome", "login", "device_change"]), { ok: false, reason: "invalid" });
-  assert.equal((await admin.adminLoginLinkUser(db, token, at(1), LINK))?.email, "hellen@correo.com");
-  assert.equal(await admin.adminLoginLinkUser(db, token, at(1), new Set()), null, "removed from the list → link useless");
-
-  const r = await admin.finishLinkLogin(db, token, at(2), LINK);
-  assert.ok(r.ok);
-  assert.equal((await admin.validateAdminSession(db, r.sessionToken, at(3), ALLOW))?.email, "hellen@correo.com");
-  assert.deepEqual(await admin.finishLinkLogin(db, token, at(3), LINK), { ok: false }, "once");
-
-  const late = await admin.createAdminLoginLink(db, "hellen@correo.com", T0, LINK);
-  assert.deepEqual(await admin.finishLinkLogin(db, late!, at(16), LINK), { ok: false }, "15 minutes");
-});

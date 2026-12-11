@@ -9,8 +9,6 @@ Regla del proyecto: cada dependencia se justifica aquí. Versiones fijadas exact
 | `next` | 16.4.5 | Framework (App Router, Route Handlers, Proxy, `next/font`, `next/image`) | Remix / Astro: el brief pide Next.js en Vercel | MIT |
 | `react`, `react-dom` | 19.3.1 | UI | — (requerido por Next) | MIT |
 | `drizzle-orm` | 0.45.4 | ORM tipado + consultas parametrizadas | **Prisma**: motor binario aparte, cliente generado más pesado y arranque en frío más lento en serverless. Drizzle es SQL-first, sin binario, y las migraciones son SQL legible y revisable en cada PR | Apache-2.0 |
-| `@simplewebauthn/server` | 14.1.0 | Verificar passkeys (WebAuthn) del panel de administración | Implementarlo a mano: hay que decodificar CBOR/COSE y validar firmas, desafío, origen, RP y contador; un error ahí abre el panel. Es la librería recomendada por OWASP y la más usada, mantenida y auditada. Arrastra `@peculiar/asn1-*` y `tiny-cbor` | MIT |
-| `@simplewebauthn/browser` | 14.0.0 | Llamar a `navigator.credentials` desde el panel (solo en `/admin`, no se carga en el landing) | Escribir la conversión base64url ↔ ArrayBuffer a mano: poco código pero propenso a errores entre navegadores | MIT |
 | `postgres` (postgres.js) | 3.4.9 | Driver PostgreSQL | `@neondatabase/serverless`: nos ataría a Neon. postgres.js funciona con cualquier Postgres gestionado (Neon incluido vía URL con pooler). Se usa la 3.4.x estable en lugar de la 4.x (publicada hace < 3 semanas) | Unlicense |
 
 ## Desarrollo
