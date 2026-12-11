@@ -38,7 +38,7 @@ export async function userEntitlements(db: Db | Tx, userId: string, now: Date): 
 /** Creates a single-use link token. Returns the plain token (only its hash is stored). */
 export async function createAccessLink(db: Db | Tx, userId: string, purpose: LinkPurpose, now: Date, deviceId?: string): Promise<string> {
   const token = generateToken();
-  const ttl = purpose === "revoke_device" ? ACCESS.revokeLinkDays * DAY : ACCESS.linkMinutes * MIN;
+  const ttl = purpose === "revoke_device" ? ACCESS.revokeLinkDays * DAY : ACCESS.memberLinkHours * 60 * MIN;
   await db.insert(accessTokens).values({ userId, tokenHash: hashToken(token), purpose, deviceId: deviceId ?? null, expiresAt: new Date(now.getTime() + ttl) });
   return token;
 }

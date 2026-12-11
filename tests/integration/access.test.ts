@@ -35,14 +35,14 @@ after(async () => {
   if (client) await client.end();
 });
 
-test("§8.1.2 link: 32+ random bytes, only the hash is stored, single use, expires in 15 minutes", { skip: !url }, async () => {
+test("§8.1.2 link: 32+ random bytes, only the hash is stored, single use, expires in 12 hours (owners, 2026-12-11)", { skip: !url }, async () => {
   const token = await auth.createAccessLink(db, userId, "welcome", T0);
   assert.ok(Buffer.from(token, "base64url").length >= 32);
   const rows = await db.select().from(schema.accessTokens);
   assert.equal(rows.length, 1);
   assert.equal(rows[0]!.tokenHash, hashToken(token));
   assert.ok(!JSON.stringify(rows).includes(token), "plain token never stored");
-  assert.equal(rows[0]!.expiresAt.getTime() - T0.getTime(), ACCESS.linkMinutes * 60_000);
+  assert.equal(rows[0]!.expiresAt.getTime() - T0.getTime(), ACCESS.memberLinkHours * 3600_000);
 
   assert.equal(await auth.linkIsUsable(db, token, at(1)), true); // the confirmation page does NOT consume it
   assert.equal(await auth.linkIsUsable(db, token, at(1)), true);
@@ -52,7 +52,8 @@ test("§8.1.2 link: 32+ random bytes, only the hash is stored, single use, expir
   assert.deepEqual(second, { ok: false, reason: "used" });
 
   const late = await auth.createAccessLink(db, userId, "login", T0);
-  assert.deepEqual(await auth.consumeAccessLink(db, late, at(16)), { ok: false, reason: "expired" });
+  assert.ok(await auth.linkIsUsable(db, late, at(ACCESS.memberLinkHours * 60 - 1)), "still valid just before 12 hours");
+  assert.deepEqual(await auth.consumeAccessLink(db, late, at(ACCESS.memberLinkHours * 60 + 1)), { ok: false, reason: "expired" });
   assert.deepEqual(await auth.consumeAccessLink(db, "no-existe", T0), { ok: false, reason: "invalid" });
 });
 

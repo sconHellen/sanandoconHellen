@@ -8,7 +8,7 @@ test("access link email: link, single use and expiry are explained; names are es
   assert.ok(m.html.includes("Ana &lt;script&gt;") && !m.html.includes("<script>"));
   assert.ok(m.html.includes("token=abc&amp;x=1"));
   assert.ok(m.text.includes("https://www.sanandoconhellen.com/acceso/confirmar?token=abc&x=1"));
-  assert.match(m.text, /una sola vez y vence en 15 minutos/);
+  assert.match(m.text, /una sola vez y vence en 12 horas\. Si venció, pide uno nuevo con este mismo correo: https?:\/\/\S+\/acceso\/entrar/);
   assert.match(m.html, /no sustituyen la atención médica/);
 });
 
@@ -24,4 +24,27 @@ test("sign-in code email: the code in the subject and body, valid 2 days", () =>
   assert.equal(m.subject, "Tu código para entrar: 048213");
   assert.ok(m.html.includes("048213") && m.html.includes("&lt;Ana&gt;") && m.html.includes("2 días"));
   assert.ok(m.text.includes("048213") && m.text.includes("2 días"));
+});
+
+test("personalised-meditation emails: the link lasts 12 hours, with a button to ask for a new access", async () => {
+  const { customOrderEmail, customFormReminderEmail } = await import("../../lib/email/templates.ts");
+  for (const m of [
+    customOrderEmail({ name: "Ana", url: "https://x/acceso/confirmar?token=t", loginUrl: "https://x/acceso/entrar", dueDays: 8 }),
+    customFormReminderEmail({ name: "Ana", url: "https://x/acceso/confirmar?token=t", loginUrl: "https://x/acceso/entrar", dueDays: 8, pack: false }),
+  ]) {
+    assert.match(m.html, /vence en <strong>12 horas<\/strong>/);
+    assert.match(m.html, /href="https:\/\/x\/acceso\/entrar"[^>]*>Pedir un acceso nuevo</);
+    assert.ok(!m.html.includes("minutos</strong>"));
+    assert.match(m.text, /vence en 12 horas\. Si venció, pide uno nuevo con este mismo correo: https:\/\/x\/acceso\/entrar/);
+  }
+});
+
+test("courtesy status in the panel: Pendiente until the first sign-in, then Activa", async () => {
+  const { courtesyStatusLabel } = await import("../../lib/admin/format.ts");
+  const now = new Date("2026-12-11T10:00:00Z");
+  const later = new Date("2027-01-11T10:00:00Z");
+  assert.equal(courtesyStatusLabel("canceled", later, false, now), "Pendiente");
+  assert.equal(courtesyStatusLabel("canceled", later, true, now), "Activa");
+  assert.equal(courtesyStatusLabel("canceled", new Date("2026-12-01T00:00:00Z"), true, now), "Terminada");
+  assert.equal(courtesyStatusLabel("revoked", later, true, now), "Quitada");
 });

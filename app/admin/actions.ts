@@ -4,15 +4,13 @@ import { createHash, randomBytes } from "node:crypto";
 import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
-import type { AuthenticationResponseJSON, RegistrationResponseJSON } from "@simplewebauthn/server";
 import { CUSTOM_MEDITATION } from "@/config/custom-meditation";
 import { hotmartEnvironment } from "@/config/plans";
 import { getDb } from "@/db/client";
 import { auditLog } from "@/db/schema";
-import { adminEmails, beginLogin, createAdminLoginLink, finishLinkLogin, beginRegistration, createEnrollLink, deletePasskey, enrollLinkUser, finishAddPasskey, finishEnrollment, finishLogin, revokeAdminSession } from "@/lib/admin/auth";
+import { ADMIN_CODE_HOURS, adminEmails, closeAdminSession, createAdminCode, revokeAdminSession, signInWithAdminCode } from "@/lib/admin/auth";
 import { approveDevice, customMediaKeys, storedFilesOf, endSubscriptionNow, erasePerson, grantCourtesy, rejectDevice, revokeCourtesy, setAccountSuspended, setOwnName } from "@/lib/admin/ops";
-import { ADMIN_COOKIE, clearAdminCookie, relyingParty, requireAdmin, setAdminCookie, setChallengeCookie, takeChallengeCookie } from "@/lib/admin/session";
-import { deviceLabel } from "@/lib/auth/device-label";
+import { ADMIN_COOKIE, clearAdminCookie, requireAdmin, setAdminCookie } from "@/lib/admin/session";
 import { welcomeHook } from "@/lib/auth/mail-server";
 import { sendAccessLink, sendCustomReady } from "@/lib/auth/mailer";
 import { unpackPackage } from "@/lib/custom-meditation/package";
@@ -20,7 +18,7 @@ import { customById, deliver, packageKeys, uploadKey } from "@/lib/custom-medita
 import { uploadExtension } from "@/lib/custom-meditation/validate";
 import { deleteMedia, mediaExists, putMedia, readMedia, uploadTarget } from "@/lib/media/storage";
 import { sendEmail } from "@/lib/email/send";
-import { adminEnrollEmail, adminLoginEmail } from "@/lib/email/templates";
+import { adminCodeEmail } from "@/lib/email/templates";
 import { processStoredEvent } from "@/lib/hotmart/repo";
 import { rateLimit } from "@/lib/rate-limit";
 import { EMAIL } from "@/lib/signups/validate";
@@ -32,106 +30,49 @@ async function ipKey() {
   const ip = (await headers()).get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";
   return createHash("sha256").update(ip).digest("hex").slice(0, 32);
 }
-const label = async () => deviceLabel((await headers()).get("user-agent") ?? "");
 
-// ------------------------------------------------------------ sign-in
+// ------------------------------------------------------------ sign-in (email + code)
 
-export interface EnrollRequestState {
-  status: "idle" | "sent" | "error";
+export interface AdminSignInState {
+  /** "code": a code was sent if the email may enter; the form now asks for it. */
+  status: "idle" | "code" | "error";
+  email?: string;
   error?: string;
 }
 
-/** Same answer for every email: the form does not reveal who is an admin. */
-export async function requestEnrollLink(_prev: EnrollRequestState, formData: FormData): Promise<EnrollRequestState> {
-  const raw = formData.get("email");
-  const email = typeof raw === "string" ? raw.trim().toLowerCase() : "";
-  if (!email || email.length > 254 || !EMAIL.test(email)) return { status: "error", error: "Escribe un correo válido." };
-  const limit = await rateLimit(`admin-enroll:ip:${await ipKey()}`, 3, 3600);
-  if (!limit.allowed) return { status: "error", error: "Demasiados intentos. Prueba más tarde." };
-  try {
-    const link = await createEnrollLink(getDb(), email, new Date());
-    if (link) {
-      await sendEmail({ to: email, ...adminEnrollEmail({ url: `${SITE_URL}/admin/registrar?token=${encodeURIComponent(link.token)}` }) });
-      console.info("[admin] enrol link sent");
-    } else {
-      // Server log only (the page answers the same): helps tell a missing ADMIN_EMAILS from an existing passkey.
-      const allowed = adminEmails();
-      console.warn(`[admin] enrol link not sent: ${allowed.has(email) ? "this admin already has a passkey" : `email not in ADMIN_EMAILS (${allowed.size} configured)`}`);
-    }
-  } catch (e) {
-    // The driver's own message (e.g. "relation does not exist") is in `cause`; the endpoint id says which database.
-    const cause = e instanceof Error && e.cause instanceof Error ? e.cause.message : "";
-    let db = "unknown";
-    try {
-      db = new URL(process.env.DATABASE_URL ?? "").hostname.split(".")[0] ?? "unknown";
-    } catch {}
-    console.error(`[admin] enrol link failed (db=${db}): ${cause || (e instanceof Error ? e.message.split("\n")[0] : e)}`);
-  }
-  return { status: "sent" };
-}
+const codeStepError = (email: string, error: string): AdminSignInState => ({ status: "code", email, error });
 
-/**
- * TEMPORARY: sign-in link without passkey, only for ADMIN_LINK_LOGIN_EMAILS. Same answer for
- * every email, so the form does not reveal who may use it.
- */
-export async function requestAdminLoginLink(_prev: EnrollRequestState, formData: FormData): Promise<EnrollRequestState> {
+/** Step 1. Same answer for every email: the form does not reveal who is an admin. */
+export async function requestAdminCode(_prev: AdminSignInState, formData: FormData): Promise<AdminSignInState> {
   const raw = formData.get("email");
   const email = typeof raw === "string" ? raw.trim().toLowerCase() : "";
   if (!email || email.length > 254 || !EMAIL.test(email)) return { status: "error", error: "Escribe un correo válido." };
-  const byIp = await rateLimit(`admin-link:ip:${await ipKey()}`, 5, 3600);
-  const byEmail = await rateLimit(`admin-link:email:${createHash("sha256").update(email).digest("hex").slice(0, 32)}`, 5, 3600);
+  const byIp = await rateLimit(`admin-code:ip:${await ipKey()}`, 10, 3600);
+  const byEmail = await rateLimit(`admin-code:email:${createHash("sha256").update(email).digest("hex").slice(0, 32)}`, 5, 3600);
   if (!byIp.allowed || !byEmail.allowed) return { status: "error", error: "Demasiados intentos. Prueba más tarde." };
   try {
-    const token = await createAdminLoginLink(getDb(), email, new Date());
-    if (token) await sendEmail({ to: email, ...adminLoginEmail({ url: `${SITE_URL}/admin/entrar/enlace?token=${encodeURIComponent(token)}` }) });
-    else console.warn("[admin] sign-in link not sent: email not in ADMIN_LINK_LOGIN_EMAILS");
+    const r = await createAdminCode(getDb(), email, new Date());
+    if (r) await sendEmail({ to: r.email, ...adminCodeEmail({ code: r.code, hours: ADMIN_CODE_HOURS }) });
+    else console.warn(`[admin] code not sent: email not in ADMIN_EMAILS (${adminEmails().size} configured)`);
   } catch (e) {
-    console.error(`[admin] sign-in link failed: ${e instanceof Error ? e.message.split("\n")[0] : e}`);
+    console.error(`[admin] code failed: ${e instanceof Error ? e.message.split("\n")[0] : e}`);
   }
-  return { status: "sent" };
+  return { status: "code", email };
 }
 
-/** The button on /admin/entrar/enlace (a click, so mail scanners that open links do not spend it). */
-export async function confirmAdminLoginLink(formData: FormData) {
-  const limit = await rateLimit(`admin-link-use:ip:${await ipKey()}`, 20, 600);
-  const token = String(formData.get("token") ?? "");
-  const r = limit.allowed ? await finishLinkLogin(getDb(), token, new Date()) : { ok: false as const };
-  if (!r.ok) redirect(`/admin/entrar/enlace?token=${encodeURIComponent(token.slice(0, 200))}`);
+/** Step 2: the code opens a session on this device. */
+export async function enterWithAdminCode(_prev: AdminSignInState, formData: FormData): Promise<AdminSignInState> {
+  const email = String(formData.get("email") ?? "").trim().toLowerCase();
+  const limit = await rateLimit(`admin-code-use:ip:${await ipKey()}`, 20, 600);
+  if (!limit.allowed) return codeStepError(email, "Demasiados intentos. Espera unos minutos.");
+  const r = await signInWithAdminCode(getDb(), email, String(formData.get("code") ?? ""), new Date());
+  if (!r.ok) {
+    return r.reason === "blocked"
+      ? { status: "error", email, error: "Ese código ya no sirve. Pide uno nuevo." }
+      : codeStepError(email, "El código no es correcto o ya venció. Revísalo o pide uno nuevo.");
+  }
   await setAdminCookie(r.sessionToken);
   redirect("/admin");
-}
-
-export async function startEnroll(token: string) {
-  const db = getDb();
-  const user = await enrollLinkUser(db, token, new Date());
-  if (!user) return { ok: false as const };
-  const { options, challengeKey } = await beginRegistration(db, relyingParty(), { id: user.userId, email: user.email, name: user.name }, new Date());
-  await setChallengeCookie(challengeKey);
-  return { ok: true as const, options };
-}
-
-export async function completeEnroll(token: string, response: RegistrationResponseJSON) {
-  const limit = await rateLimit(`admin-webauthn:ip:${await ipKey()}`, 20, 600);
-  if (!limit.allowed) return { ok: false as const };
-  const r = await finishEnrollment(getDb(), relyingParty(), token, await takeChallengeCookie(), response, await label(), new Date());
-  if (!r.ok || !r.sessionToken) return { ok: false as const };
-  await setAdminCookie(r.sessionToken);
-  return { ok: true as const };
-}
-
-export async function startLogin() {
-  const { options, challengeKey } = await beginLogin(getDb(), relyingParty(), new Date());
-  await setChallengeCookie(challengeKey);
-  return options;
-}
-
-export async function completeLogin(response: AuthenticationResponseJSON) {
-  const limit = await rateLimit(`admin-webauthn:ip:${await ipKey()}`, 20, 600);
-  if (!limit.allowed) return { ok: false as const };
-  const r = await finishLogin(getDb(), relyingParty(), await takeChallengeCookie(), response, new Date());
-  if (!r.ok) return { ok: false as const };
-  await setAdminCookie(r.sessionToken);
-  return { ok: true as const };
 }
 
 export async function adminSignOut() {
@@ -141,25 +82,10 @@ export async function adminSignOut() {
   redirect("/admin/entrar");
 }
 
-// ------------------------------------------------------------ passkeys
-
-export async function startAddPasskey() {
+/** «Seguridad»: close an open admin session (a lost or shared device). */
+export async function closeAdminSessionAction(formData: FormData) {
   const admin = await requireAdmin();
-  const { options, challengeKey } = await beginRegistration(getDb(), relyingParty(), { id: admin.userId, email: admin.email, name: admin.name }, new Date());
-  await setChallengeCookie(challengeKey);
-  return options;
-}
-
-export async function completeAddPasskey(response: RegistrationResponseJSON) {
-  const admin = await requireAdmin();
-  const r = await finishAddPasskey(getDb(), relyingParty(), admin.userId, await takeChallengeCookie(), response, await label(), new Date());
-  revalidatePath("/admin/seguridad");
-  return { ok: r.ok };
-}
-
-export async function removePasskey(formData: FormData) {
-  const admin = await requireAdmin();
-  await deletePasskey(getDb(), admin.userId, String(formData.get("id") ?? ""), new Date());
+  await closeAdminSession(getDb(), admin.userId, String(formData.get("id") ?? ""), new Date());
   revalidatePath("/admin/seguridad");
 }
 
