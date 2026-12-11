@@ -17,10 +17,10 @@ const MEMBER_NAV = [
 
 /**
  * Header shared by the landing and the personal page (same look). On small screens the nav
- * collapses into a native <details> menu (no JS). Members get their sections and a sign-out
- * button (passed in, so this component stays free of server actions).
+ * collapses into a native <details> menu (no JS). Members get their sections, their account
+ * menu and a sign-out button (passed in, so this component stays free of server actions).
  */
-export function MarketingHeader({ member }: { member?: { signOut: React.ReactNode } }) {
+export function MarketingHeader({ member }: { member?: { signOut: React.ReactNode; account?: React.ReactNode } }) {
   const nav = member ? MEMBER_NAV : NAV;
   const links = nav.map((item) => (
     <li key={item.href}>
@@ -37,6 +37,7 @@ export function MarketingHeader({ member }: { member?: { signOut: React.ReactNod
         </nav>
         <div className={styles.actions}>
           {member ? null : <ThemeToggle />}
+          {member?.account ?? null}
           {member ? (
             <span className={styles.exitWide}>{member.signOut}</span>
           ) : (

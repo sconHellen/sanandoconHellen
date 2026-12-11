@@ -43,6 +43,9 @@ function SentForm({ brief }: { brief: NonNullable<CustomItemView["brief"]> }) {
       ) : (
         <p className={styles.quote}>{brief.intention}</p>
       )}
+      <p className={styles.small}>
+        <Link href={`/miembros/formulario/${brief.id}`}>Abrir el formulario en su propia página</Link>
+      </p>
     </details>
   );
 }

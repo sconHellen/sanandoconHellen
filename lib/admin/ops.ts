@@ -260,6 +260,7 @@ export async function erasePerson(db: Db, actor: string, userId: string, now: Da
     await tx.delete(playbackLocks).where(eq(playbackLocks.userId, userId));
     await tx.delete(devices).where(eq(devices.userId, userId));
     await tx.delete(accessTokens).where(eq(accessTokens.userId, userId));
+    await tx.delete(schema.emailChanges).where(eq(schema.emailChanges.userId, userId));
     await tx.delete(entitlements).where(eq(entitlements.userId, userId));
     await tx.delete(playbackProgress).where(eq(playbackProgress.userId, userId));
     await tx.delete(legalAcceptances).where(eq(legalAcceptances.userId, userId));

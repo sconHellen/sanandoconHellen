@@ -167,6 +167,30 @@ export const accessTokens = pgTable("access_tokens", {
   createdAt: createdAt(),
 }, (t) => [uniqueIndex("access_tokens_hash_uq").on(t.tokenHash)]);
 
+/**
+ * Email changes made by the person (decision of 2026-12-11): a code to the new address confirms
+ * it; the old address gets a notice with a "No fui yo" link (only its hash is kept) that puts
+ * the old email back and closes every session. The old address stays linked to the account so
+ * Hotmart notices that still carry it (renewals) reach the same person.
+ */
+export const emailChanges = pgTable("email_changes", {
+  id: id(),
+  userId: uuid("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+  oldEmail: text("old_email").notNull(),
+  newEmail: text("new_email").notNull(),
+  codeHash: text("code_hash").notNull(),
+  attempts: integer("attempts").notNull().default(0),
+  expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+  confirmedAt: timestamp("confirmed_at", { withTimezone: true }),
+  revertTokenHash: text("revert_token_hash"),
+  revertedAt: timestamp("reverted_at", { withTimezone: true }),
+  createdAt: createdAt(),
+}, (t) => [
+  index("email_changes_user_idx").on(t.userId),
+  index("email_changes_old_email_idx").on(sql`lower(${t.oldEmail})`),
+  uniqueIndex("email_changes_revert_uq").on(t.revertTokenHash),
+]);
+
 export const devices = pgTable("devices", {
   id: id(),
   userId: uuid("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),

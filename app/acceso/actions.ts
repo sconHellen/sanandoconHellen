@@ -16,6 +16,7 @@ import { sendEmail } from "@/lib/email/send";
 import { rateLimit } from "@/lib/rate-limit";
 import { SITE_URL } from "@/lib/site";
 import { EMAIL } from "@/lib/signups/validate";
+import { revertEmailChange } from "@/lib/account/email-change";
 
 // Server Actions are POST-only and Next.js checks Origin against Host (CSRF protection).
 
@@ -142,6 +143,14 @@ export async function revokeDevice(_prev: RevokeState, formData: FormData): Prom
   const limit = await rateLimit(`revoke:ip:${await ipKey()}`, 10, 600);
   if (!limit.allowed) return { status: "error" };
   const result = await revokeDeviceWithLink(getDb(), String(formData.get("token") ?? ""), new Date());
+  return { status: result.ok ? "done" : "error" };
+}
+
+/** "No fui yo" from the email-changed notice: the account goes back to the old address. */
+export async function revertEmail(_prev: RevokeState, formData: FormData): Promise<RevokeState> {
+  const limit = await rateLimit(`revert-email:ip:${await ipKey()}`, 10, 600);
+  if (!limit.allowed) return { status: "error" };
+  const result = await revertEmailChange(getDb(), String(formData.get("token") ?? ""), new Date());
   return { status: result.ok ? "done" : "error" };
 }
 

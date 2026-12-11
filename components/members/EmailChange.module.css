@@ -1,0 +1,55 @@
+.box {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  max-width: 32rem;
+}
+
+.form label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: var(--fs-small);
+  font-weight: 600;
+  color: var(--text-strong);
+}
+
+.form input {
+  min-height: var(--tap-min);
+  padding: 10px 16px;
+  border-radius: var(--radius-input);
+  border: var(--border-width) solid var(--border);
+  background: var(--surface-soft);
+  color: var(--text-strong);
+  font: inherit;
+  font-weight: 400;
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
+.small {
+  font-size: var(--fs-meta);
+  color: var(--text-muted);
+}
+
+.error {
+  color: #ffb4a8;
+  font-weight: 600;
+}
+
+.done {
+  padding: var(--space-4);
+  border-radius: var(--radius-card-sm);
+  background: var(--lavender-100);
+  color: var(--text-strong);
+}

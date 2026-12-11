@@ -90,8 +90,8 @@ test("the emailed link enters at once, and only once", async ({ page, context })
   await expect(page).toHaveURL(/\/acceso\/terminos$/);
   await page.goto(link);
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Este enlace ya no sirve");
-  await page.getByRole("link", { name: "Entrar con mi correo" }).click();
-  await expect(page).toHaveURL(/\/acceso\/entrar$/);
+  // (This visitor is already signed in by the first visit, so following it would redirect on.)
+  await expect(page.getByRole("link", { name: "Entrar con mi correo" })).toHaveAttribute("href", "/acceso/entrar");
 });
 
 test("cookies are httpOnly, Secure and SameSite=Lax", async ({ page, context, baseURL }) => {
