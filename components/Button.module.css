@@ -50,6 +50,19 @@
   color: var(--btn-soft-fg);
 }
 
+/* Gold call to action on the night sky (same as the featured plan's button). */
+.gold {
+  composes: base;
+  background: #ffd36e;
+  color: #1b1526;
+  box-shadow: 0 0 30px #ffd36e66;
+}
+
+.gold:hover {
+  background: #ffe7a8;
+  color: #1b1526;
+}
+
 /* Compact size used inside cards (44px, 14px label). */
 .small {
   min-height: var(--tap-min);

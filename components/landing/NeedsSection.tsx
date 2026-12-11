@@ -32,7 +32,6 @@ function rowsOf(group: string, free: string | undefined) {
 }
 
 export function NeedsSection() {
-  const freeBreathing = BREATHINGS.find((b) => b.id === FREE_BREATHING_ID);
   return (
     <section id="que-necesitas" className={styles.sky} aria-labelledby="necesitas-titulo">
       <div className={styles.inner}>
@@ -42,81 +41,98 @@ export function NeedsSection() {
           <p>Elige un espacio y mira lo que te espera adentro. Empieza con una meditación y una respiración gratuitas, sin registro.</p>
         </div>
 
-        <ul className={styles.grid}>
-          {SPACES.map((s) => {
-            const look = LOOK[s.slug] ?? { glow: "#d8c3ff", icon: "" };
-            const rows = rowsOf(s.group, s.free);
-            return (
-              <li key={s.slug}>
-                <Link className={styles.card} href={`/espacios/${s.slug}`} style={{ "--glow": look.glow } as React.CSSProperties}>
-                  <div className={styles.top}>
-                    <span className={styles.badge} aria-hidden="true">
-                      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-                        <path d={look.icon} />
-                      </svg>
-                    </span>
-                    <div className={styles.names}>
-                      <h3>{s.need}</h3>
-                      <span>{s.line}</span>
-                    </div>
-                  </div>
-                  <span className={styles.rows}>
-                    {rows.map((r, k) => (
-                      <span key={r.id} className={styles.row}>
-                        {r.free ? (
-                          <>
-                            <svg className={styles.play} width="16" height="16" viewBox="0 0 24 24" fill="none" strokeWidth="2" aria-hidden="true">
-                              <path d="M8 5v14l11-7z" />
-                            </svg>
-                            <span className={styles.title}>{r.title}</span>
-                            <span className={styles.free}>Gratis</span>
-                          </>
-                        ) : (
-                          <>
-                            <svg className={styles.lock} width="16" height="16" viewBox="0 0 24 24" fill="none" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
-                              <rect x="5" y="11" width="14" height="9" rx="2" />
-                              <path d="M8 11V8a4 4 0 0 1 8 0v3" />
-                            </svg>
-                            <span className={styles.title}>
-                              <span className={styles.blur} style={{ width: WIDTHS[k % WIDTHS.length] }} aria-hidden="true" />
-                              <span className="visually-hidden">Meditación incluida en el plan</span>
-                            </span>
-                          </>
-                        )}
-                        <span className={styles.min}>{r.minutes} min</span>
-                      </span>
-                    ))}
-                  </span>
-                  <span className={styles.foot}>
-                    <span className={styles.count}>
-                      {`${rows.length} ${rows.length === 1 ? "meditación" : "meditaciones"} · ${s.free ? "1 gratis" : "con tu plan"}`}
-                    </span>
-                    <span className={styles.cta}>Entrar al espacio →</span>
-                  </span>
-                </Link>
-              </li>
-            );
-          })}
-        </ul>
-
-        <Link className={`${styles.card} ${styles.breath}`} href={`/espacios/${BREATHING_SPACE.slug}`}>
-          <span className={styles.ring} aria-hidden="true">
-            <span className={styles.orb}>Inhala</span>
-          </span>
-          <div className={styles.breathText}>
-            <span className={styles.eyebrow}>Espacio para respirar</span>
-            <h3>{BREATHINGS.length} respiraciones guiadas, con una bolita que respira contigo</h3>
-            <span className={styles.chips}>
-              <span className={styles.chipFree}>{freeBreathing?.n ?? "Respiración cuadrada"} · Gratis</span>
-              <span className={styles.chip}>Para calmarte</span>
-              <span className={styles.chip}>Para dormir</span>
-              <span className={styles.chip}>Para tener energía</span>
-              <span className={styles.chip}>+ {BREATHINGS.length - 1} más</span>
-            </span>
-          </div>
-          <span className={styles.breathCta}>Respirar ahora →</span>
-        </Link>
+        <SpacesGrid />
       </div>
     </section>
+  );
+}
+
+/**
+ * The six spaces and the breathing space. `locked` (Mi espacio of someone who only bought a
+ * personalised meditation, Hellen 2026-12-11): everything behind a padlock, leading to the plans.
+ */
+export function SpacesGrid({ locked = false, lockedHref = "/#planes" }: { locked?: boolean; lockedHref?: string }) {
+  const freeBreathing = BREATHINGS.find((b) => b.id === FREE_BREATHING_ID);
+  return (
+    <div className={styles.spaces}>
+      <ul className={styles.grid}>
+        {SPACES.map((s) => {
+          const look = LOOK[s.slug] ?? { glow: "#d8c3ff", icon: "" };
+          const rows = rowsOf(s.group, locked ? undefined : s.free);
+          return (
+            <li key={s.slug}>
+              <Link className={styles.card} href={locked ? lockedHref : `/espacios/${s.slug}`} style={{ "--glow": look.glow } as React.CSSProperties}>
+                <div className={styles.top}>
+                  <span className={styles.badge} aria-hidden="true">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                      <path d={look.icon} />
+                    </svg>
+                  </span>
+                  <div className={styles.names}>
+                    <h3>{s.need}</h3>
+                    <span>{s.line}</span>
+                  </div>
+                </div>
+                <span className={styles.rows}>
+                  {rows.map((r, k) => (
+                    <span key={r.id} className={styles.row}>
+                      {r.free ? (
+                        <>
+                          <svg className={styles.play} width="16" height="16" viewBox="0 0 24 24" fill="none" strokeWidth="2" aria-hidden="true">
+                            <path d="M8 5v14l11-7z" />
+                          </svg>
+                          <span className={styles.title}>{r.title}</span>
+                          <span className={styles.free}>Gratis</span>
+                        </>
+                      ) : (
+                        <>
+                          <svg className={styles.lock} width="16" height="16" viewBox="0 0 24 24" fill="none" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+                            <rect x="5" y="11" width="14" height="9" rx="2" />
+                            <path d="M8 11V8a4 4 0 0 1 8 0v3" />
+                          </svg>
+                          <span className={styles.title}>
+                            <span className={styles.blur} style={{ width: WIDTHS[k % WIDTHS.length] }} aria-hidden="true" />
+                            <span className="visually-hidden">Meditación incluida en el plan</span>
+                          </span>
+                        </>
+                      )}
+                      <span className={styles.min}>{r.minutes} min</span>
+                    </span>
+                  ))}
+                </span>
+                <span className={styles.foot}>
+                  <span className={styles.count}>
+                    {`${rows.length} ${rows.length === 1 ? "meditación" : "meditaciones"} · ${s.free && !locked ? "1 gratis" : "con tu plan"}`}
+                  </span>
+                  <span className={styles.cta}>{locked ? "Con un plan →" : "Entrar al espacio →"}</span>
+                </span>
+              </Link>
+            </li>
+          );
+        })}
+      </ul>
+
+      <Link className={`${styles.card} ${styles.breath}`} href={locked ? lockedHref : `/espacios/${BREATHING_SPACE.slug}`}>
+        <span className={styles.ring} aria-hidden="true">
+          <span className={styles.orb}>Inhala</span>
+        </span>
+        <div className={styles.breathText}>
+          <span className={styles.eyebrow}>Espacio para respirar</span>
+          <h3>{BREATHINGS.length} respiraciones guiadas, con una bolita que respira contigo</h3>
+          <span className={styles.chips}>
+            {locked ? (
+              <span className={styles.chip}>{freeBreathing?.n ?? "Respiración cuadrada"}</span>
+            ) : (
+              <span className={styles.chipFree}>{freeBreathing?.n ?? "Respiración cuadrada"} · Gratis</span>
+            )}
+            <span className={styles.chip}>Para calmarte</span>
+            <span className={styles.chip}>Para dormir</span>
+            <span className={styles.chip}>Para tener energía</span>
+            <span className={styles.chip}>+ {BREATHINGS.length - 1} más</span>
+          </span>
+        </div>
+        <span className={styles.breathCta}>{locked ? "Con un plan →" : "Respirar ahora →"}</span>
+      </Link>
+    </div>
   );
 }

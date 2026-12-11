@@ -69,6 +69,37 @@ export function newDeviceEmail(input: { name?: string | null; deviceLabel: strin
   return { subject, html, text };
 }
 
+/** "Cambiar mi correo", step 1: the code goes to the NEW address (proves it is the person's). */
+export function emailChangeCodeEmail(input: { name?: string | null; code: string; minutes: number }) {
+  const subject = `Tu código para cambiar tu correo: ${input.code}`;
+  const hello = input.name ? `Hola, ${esc(input.name)}:` : "Hola:";
+  const html = layout(
+    subject,
+    `<p>${hello}</p><p>Pediste usar este correo en tu cuenta de Sanando con Hellen. Escribe este código en la página de tu cuenta para confirmarlo:</p>
+<p style="margin:24px 0;font-size:34px;font-weight:700;letter-spacing:8px;color:#3A2C55">${esc(input.code)}</p>
+<p>Sirve <strong>una vez</strong> y vale <strong>${input.minutes} minutos</strong>.</p>
+<p style="font-size:14px">¿No lo pediste? Ignora este correo: sin el código tu correo no se usa para nada.</p>`,
+  );
+  const text = `${input.name ? `Hola, ${input.name}:` : "Hola:"}\n\nTu código para cambiar tu correo en Sanando con Hellen: ${input.code}\n\nSirve una vez y vale ${input.minutes} minutos.\n\n¿No lo pediste? Ignora este correo.`;
+  return { subject, html, text };
+}
+
+/** "Cambiar mi correo", done: a notice to the OLD address, with a way back if it was not them. */
+export function emailChangedNoticeEmail(input: { name?: string | null; newEmail: string; when: Date; revertUrl: string; days: number }) {
+  const subject = "El correo de tu cuenta cambió";
+  const when = input.when.toLocaleString("es-ES", { dateStyle: "long", timeStyle: "short", timeZone: "Europe/Malta" });
+  const hello = input.name ? `Hola, ${esc(input.name)}:` : "Hola:";
+  const html = layout(
+    subject,
+    `<p>${hello}</p><p>El ${esc(when)} (hora de Malta) el correo de tu cuenta de Sanando con Hellen cambió a <strong>${esc(input.newEmail)}</strong>. Desde ahora entras y recibes los avisos en ese correo.</p>
+<p>Si fuiste tú, no tienes que hacer nada.</p>
+<p><strong>Si no fuiste tú</strong>, recupera tu cuenta: vuelve a este correo y se cierran todas las sesiones abiertas.</p>${button(input.revertUrl, "No fui yo: recuperar mi cuenta")}
+<p style="font-size:14px">Este botón sirve una vez y durante ${input.days} días.</p>`,
+  );
+  const text = `${input.name ? `Hola, ${input.name}:` : "Hola:"}\n\nEl ${when} (hora de Malta) el correo de tu cuenta cambió a ${input.newEmail}.\n\nSi no fuiste tú, recupera tu cuenta: ${input.revertUrl}\n(Sirve una vez y durante ${input.days} días.)`;
+  return { subject, html, text };
+}
+
 export function adminEnrollEmail(input: { url: string }) {
   const subject = "Activa tu acceso al panel de administración";
   const html = layout(
