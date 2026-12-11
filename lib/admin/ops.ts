@@ -4,7 +4,7 @@
  */
 import { and, count, desc, eq, gte, ilike, inArray, isNull, or, sql } from "drizzle-orm";
 import { alias } from "drizzle-orm/pg-core";
-import { PLANS, monthlyEquivalent, type PlanKey } from "../../config/plans.ts";
+import { PLAN_DISPLAY, PLANS, PLANS_ON_SALE, monthlyEquivalent, type PlanKey } from "../../config/plans.ts";
 import { recomputeEntitlements } from "../hotmart/repo.ts";
 import * as schema from "../../db/schema.ts";
 import type { Db } from "../../db/types.ts";
@@ -83,7 +83,7 @@ export async function listPeople(db: Db, q: string, page: number) {
       name: users.name,
       isAdmin: users.isAdmin,
       createdAt: users.createdAt,
-      plan: sql<string | null>`(select case when s.hotmart_subscriber_code like 'cortesia:%' then 'courtesy_' || s.tier else s.plan_key end from subscriptions s where s.user_id = "users"."id" order by s.updated_at desc limit 1)`,
+      plan: sql<string | null>`(select case when s.hotmart_subscriber_code like 'cortesia:%' then 'courtesy_' || s.plan_key else s.plan_key end from subscriptions s where s.user_id = "users"."id" order by s.updated_at desc limit 1)`,
       status: sql<string | null>`(select case when s.hotmart_subscriber_code like 'cortesia:%' then (case when s.status <> 'revoked' and s.current_period_end > now() then (case when exists (select 1 from devices d where d.user_id = s.user_id) then 'courtesy_active' else 'courtesy_pending' end) else 'courtesy_ended' end) else s.status::text end from subscriptions s where s.user_id = "users"."id" order by s.updated_at desc limit 1)`,
       lastSeen: sql<Date | null>`(select max(d.last_seen_at) from devices d where d.user_id = "users"."id")`.mapWith((v) => (v ? new Date(v) : null)),
     })
@@ -283,15 +283,28 @@ export async function erasePerson(db: Db, actor: string, userId: string, now: Da
 
 // ------------------------------------------------------------ courtesy access
 
+/** Plans Hellen can give as a courtesy: the ones on sale (Bienestar monthly/yearly, Premium yearly). */
+export const COURTESY_PLANS: readonly PlanKey[] = PLANS_ON_SALE;
+
+/** "Bienestar mensual", "Bienestar anual", "Premium anual". */
+export function planLabel(key: PlanKey): string {
+  const p = PLANS[key];
+  return `${PLAN_DISPLAY[p.tier].name} ${p.period === "yearly" ? "anual" : "mensual"}`;
+}
+
 export async function grantCourtesy(
   db: Db,
   actor: string,
-  input: { email: string; name?: string | null; tier: "basic" | "premium"; days: number },
+  input: { email: string; name?: string | null; planKey: PlanKey; days: number },
   now: Date,
 ): Promise<{ userId: string; activated: boolean }> {
   const email = input.email.trim().toLowerCase();
   const days = Math.max(1, Math.min(366, Math.round(input.days)));
-  const planKey: PlanKey = input.tier === "premium" ? "premium_monthly" : "basic_monthly";
+  if (!COURTESY_PLANS.includes(input.planKey)) throw new Error("plan not offered as courtesy");
+  const planKey = input.planKey;
+  // Same tier and period as the plan sold, so Premium yearly counts its personalised meditations
+  // per year (3) like a paid one.
+  const { tier, period } = PLANS[planKey];
   return db.transaction(async (tx) => {
     const found = await tx.select({ id: users.id, deletedAt: users.deletedAt }).from(users).where(sql`lower(${users.email}) = ${email}`).limit(1);
     if (found[0]?.deletedAt) throw new Error("account erased");
@@ -300,10 +313,10 @@ export async function grantCourtesy(
     const end = new Date(now.getTime() + days * 86400_000);
     const [sub] = await tx
       .insert(subscriptions)
-      .values({ userId, planKey, tier: input.tier, period: "monthly", status: "canceled", hotmartSubscriberCode: `${COURTESY_PREFIX}${crypto.randomUUID()}`, currentPeriodEnd: end })
+      .values({ userId, planKey, tier, period, status: "canceled", hotmartSubscriberCode: `${COURTESY_PREFIX}${crypto.randomUUID()}`, currentPeriodEnd: end, createdAt: now, updatedAt: now })
       .returning({ id: subscriptions.id });
     await recomputeEntitlements(tx, userId, now);
-    await tx.insert(auditLog).values({ actorUserId: actor, action: "admin_courtesy_granted", subjectType: "user", subjectId: userId, metadata: { tier: input.tier, days, until: end.toISOString(), subscription: sub!.id } });
+    await tx.insert(auditLog).values({ actorUserId: actor, action: "admin_courtesy_granted", subjectType: "user", subjectId: userId, metadata: { tier, plan: planKey, days, until: end.toISOString(), subscription: sub!.id } });
     return { userId, activated: before === 0 };
   });
 }

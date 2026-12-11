@@ -22,7 +22,7 @@ test("with a plan: data, membership (cancel, pause, change), forms and security"
   await expect(menuButton).toHaveAttribute("aria-expanded", "false");
   await menuButton.click();
   const menu = page.getByRole("navigation", { name: "Mi cuenta" });
-  await expect(menu.getByRole("link")).toHaveText(["Mis datos", "Mi membresía", "Mis formularios", "Seguridad de mi cuenta"]);
+  await expect(menu.getByRole("link")).toHaveText(["Mis datos", "Mi membresía", "Mis formularios"]);
   await expect(page.getByText(m.email).first()).toBeVisible();
   await page.keyboard.press("Escape");
   await expect(menu).toBeHidden();
@@ -45,10 +45,8 @@ test("with a plan: data, membership (cancel, pause, change), forms and security"
   const forms = page.locator("[data-forms]");
   await expect(forms.getByRole("link", { name: /Formulario por completar/ })).toHaveAttribute("href", "/miembros/personalizada/premium");
 
-  const security = page.locator("#seguridad");
-  await expect(security.getByText("Chrome en Linux", { exact: true })).toBeVisible();
-  await expect(security.getByText("Este dispositivo")).toBeVisible();
-  await expect(security.locator("[data-activity]")).toContainText("Entraste a tu cuenta");
+  // No security section for members (owners, 2026-12-11): too much noise.
+  await expect(page.locator("#seguridad")).toHaveCount(0);
   await context.close();
 });
 
@@ -66,7 +64,7 @@ test("only a personalised meditation: no membership; each form has its own page,
   const page = await context.newPage();
   await page.goto("/miembros");
   await page.getByRole("button", { name: "Mi cuenta" }).click();
-  await expect(page.getByRole("navigation", { name: "Mi cuenta" }).getByRole("link")).toHaveText(["Mis datos", "Mis formularios", "Seguridad de mi cuenta"]);
+  await expect(page.getByRole("navigation", { name: "Mi cuenta" }).getByRole("link")).toHaveText(["Mis datos", "Mis formularios"]);
 
   await page.goto("/miembros/cuenta");
   await expect(page.locator("#membresia")).toHaveCount(0);
@@ -117,7 +115,6 @@ test("email change: a code to the new address; the old one can undo it with «No
   await expect(page.getByRole("status")).toContainText(`desde ahora tu cuenta usa ${fresh}`);
   await page.reload();
   await expect(page.locator("[data-account-email]")).toHaveText(fresh);
-  await expect(page.locator("[data-activity]")).toContainText("Cambiaste tu correo");
 
   // The old address gets the notice; «No fui yo» puts it back and closes the session.
   const notice = await lastEmailTo(m.email, /El correo de tu cuenta cambió/);

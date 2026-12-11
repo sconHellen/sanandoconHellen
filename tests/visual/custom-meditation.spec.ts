@@ -184,10 +184,14 @@ test("Premium yearly: counter, 15 days between requests, private to the member",
   const page = await context.newPage();
   await page.goto("/miembros#personalizada");
   const section = page.locator("#personalizada");
-  await expect(section.getByRole("heading", { name: "Pide tu próxima meditación" })).toBeVisible();
-  await expect(section.getByText(/Te quedan 3 de 3 este año · puedes pedir una cada 15 días\./)).toBeVisible();
+  await expect(section.getByRole("heading", { name: "Dispones de 3 meditaciones personalizadas" })).toBeVisible();
+  await expect(section.getByText(/Te quedan 3 de 3 este año, con un formulario para cada una\. Puedes pedir una cada 15 días/)).toBeVisible();
+  await expect(section.getByText(/Gracias por regalarte este momento/)).toBeVisible();
   await expect(page.locator("[data-balance]")).toHaveText("Te quedan 3 meditaciones personalizadas por pedir.");
-  await expect(page.getByText("Tu plan incluye meditaciones personalizadas.")).toBeVisible();
+  const includes = page.locator("[data-plan-includes]");
+  await expect(includes).toContainText("Todas las meditaciones");
+  await expect(includes).toContainText("22 respiraciones conscientes");
+  await expect(includes).toContainText("3 meditaciones personalizadas disponibles");
 
   await section.getByRole("link", { name: "Completar el formulario" }).click();
   await expect(page).toHaveURL(/\/miembros\/personalizada\/premium$/);

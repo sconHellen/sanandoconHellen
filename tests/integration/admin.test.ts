@@ -13,6 +13,7 @@ import * as admin from "../../lib/admin/auth.ts";
 import * as ops from "../../lib/admin/ops.ts";
 import * as auth from "../../lib/auth/service.ts";
 import { hashToken } from "../../lib/auth/tokens.ts";
+import * as custom from "../../lib/custom-meditation/service.ts";
 
 const url = process.env.TEST_DATABASE_URL;
 let client: ReturnType<typeof postgres>;
@@ -168,7 +169,7 @@ test("CSV export escapes quotes and blocks spreadsheet formulas", () => {
 
 test("courtesy access: grants the plan until a date, never counts as a sale, can be taken back", { skip: !url }, async () => {
   const [actor] = await db.select().from(schema.users).where(eq(schema.users.email, "keyron@correo.com"));
-  const r = await ops.grantCourtesy(db, actor!.id, { email: "Probadora@Correo.com", name: "Pru", tier: "premium", days: 30 }, T0);
+  const r = await ops.grantCourtesy(db, actor!.id, { email: "Probadora@Correo.com", name: "Pru", planKey: "premium_yearly", days: 30 }, T0);
   assert.equal(r.activated, true);
   const ents = await auth.userEntitlements(db, r.userId, at(60));
   assert.ok(ents.has("custom_meditation") && ents.has("catalog"));
@@ -178,7 +179,13 @@ test("courtesy access: grants the plan until a date, never counts as a sale, can
   assert.equal(s.courtesyActive, 1);
   assert.equal(s.byPlan.premium_monthly, 0, "courtesy is not counted as a paying plan (the earlier paid one was erased)");
   const people = await ops.listPeople(db, "probadora", 0);
-  assert.equal(people.rows[0]?.plan, "courtesy_premium");
+  assert.equal(people.rows[0]?.plan, "courtesy_premium_yearly");
+  // Premium yearly as a courtesy works like the paid one: 3 personalised meditations a year.
+  const state = await custom.premiumCustomState(db, r.userId, at(60));
+  assert.equal(state?.period, "yearly");
+  assert.equal(state?.allowance.yearly?.left, 3);
+  assert.equal(state?.allowance.canRequest, true);
+  await assert.rejects(ops.grantCourtesy(db, actor!.id, { email: "x@correo.com", planKey: "premium_monthly", days: 7 }, T0), "only the plans on sale");
   assert.equal(people.rows[0]?.status, "courtesy_pending", "Pendiente until the person signs in");
   await auth.signInDevice(db, { userId: r.userId, deviceCookie: null, label: "Chrome en Windows", now: at(61) });
   assert.equal((await ops.listPeople(db, "probadora", 0)).rows[0]?.status, "courtesy_active", "Activa once they entered");

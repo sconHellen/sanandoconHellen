@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useActionState } from "react";
 import { grantCourtesyAction, type CourtesyState } from "@/app/admin/actions";
+import { PREMIUM_PER_YEAR } from "@/lib/custom-meditation/allowance";
 import buttons from "@/components/Button.module.css";
 import styles from "@/app/admin/(panel)/panel.module.css";
 
@@ -22,9 +23,10 @@ export function CourtesyForm({ email = "" }: { email?: string }) {
       )}
       <label className={styles.field}>
         Plan
-        <select name="tier" defaultValue="premium">
-          <option value="basic">Bienestar</option>
-          <option value="premium">Premium</option>
+        <select name="plan" defaultValue="premium_yearly">
+          <option value="basic_monthly">Bienestar mensual</option>
+          <option value="basic_yearly">Bienestar anual</option>
+          <option value="premium_yearly">Premium anual · {PREMIUM_PER_YEAR} meditaciones personalizadas</option>
         </select>
       </label>
       <label className={styles.field}>
