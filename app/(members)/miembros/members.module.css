@@ -235,3 +235,15 @@ a.card:hover {
   .body h4 { font-size: 1.25rem; }
   .purpose { display: none; }
 }
+
+/* "Te quedan 3 meditaciones personalizadas por pedir…": one count for all of them. */
+.balance {
+  align-self: flex-start;
+  margin: 0;
+  padding: 10px 18px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 211, 110, 0.5);
+  background: rgba(255, 211, 110, 0.1);
+  color: #ffe7a8;
+  font-weight: 700;
+}

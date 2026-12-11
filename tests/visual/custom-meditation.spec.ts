@@ -58,10 +58,15 @@ test("the buyer tells Hellen, Hellen uploads the audio, the buyer listens", asyn
   await expect(plans.getByText("Gratis")).toHaveCount(0);
   await expect(plans.getByText("Con un plan →")).toHaveCount(7);
   for (const href of await plans.locator("a").evaluateAll((as) => as.map((a) => a.getAttribute("href")))) expect(href).toBe("/#planes");
-  await expect(page.getByRole("link", { name: "1 meditación · 25 USD" })).toBeVisible();
-  await page.getByRole("link", { name: "Paquete de 3 · 65 USD" }).click();
-  await expect(page.getByRole("dialog")).toBeVisible();
-  await page.keyboard.press("Escape");
+  // One still to ask for: the count, and no buying another one yet (not even by the address).
+  await expect(page.locator("[data-balance]")).toHaveText("Te queda 1 meditación personalizada por pedir.");
+  await expect(page.getByRole("link", { name: "1 meditación · 25 USD" })).toHaveCount(0);
+  await expect(page.getByText(/Todavía tienes 1 meditación por pedir/)).toBeVisible();
+  await page.goto("/antes-de-pagar/custom_pack");
+  for (const box of await page.getByRole("checkbox").all()) await box.check();
+  await page.getByRole("button", { name: /^Continuar al pago/ }).click();
+  await expect(page.locator("form").getByRole("alert")).toContainText("Todavía tienes 1 meditación por pedir");
+  await page.goto("/miembros");
   const section = page.locator("#personalizada");
   await expect(section.getByRole("heading", { name: "Cuéntale a Hellen qué quieres trabajar" })).toBeVisible();
 
@@ -85,6 +90,12 @@ test("the buyer tells Hellen, Hellen uploads the audio, the buyer listens", asyn
   await expect(page.getByText(/en los próximos 8 días/)).toBeVisible();
   await page.getByRole("link", { name: "Volver a mis espacios" }).click();
   await expect(page).toHaveURL(/\/miembros$/);
+  // All asked for: no count, and now another one can be bought.
+  await expect(page.locator("[data-balance]")).toHaveCount(0);
+  await expect(page.getByRole("link", { name: "1 meditación · 25 USD" })).toBeVisible();
+  await page.getByRole("link", { name: "Paquete de 3 · 65 USD" }).click();
+  await expect(page.getByRole("dialog")).toBeVisible();
+  await page.keyboard.press("Escape");
   // Already sent: the form's address goes back to Mi espacio.
   await page.goto(`/miembros/personalizada/${b.orderId}`);
   await expect(page).toHaveURL(/\/miembros#personalizada$/);
@@ -175,6 +186,7 @@ test("Premium yearly: counter, 15 days between requests, private to the member",
   const section = page.locator("#personalizada");
   await expect(section.getByRole("heading", { name: "Pide tu próxima meditación" })).toBeVisible();
   await expect(section.getByText(/Te quedan 3 de 3 este año · puedes pedir una cada 15 días\./)).toBeVisible();
+  await expect(page.locator("[data-balance]")).toHaveText("Te quedan 3 meditaciones personalizadas por pedir.");
   await expect(page.getByText("Tu plan incluye meditaciones personalizadas.")).toBeVisible();
 
   await section.getByRole("link", { name: "Completar el formulario" }).click();
@@ -184,6 +196,9 @@ test("Premium yearly: counter, 15 days between requests, private to the member",
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Tu meditación ya está en camino");
   await page.goto("/miembros#personalizada");
   await expect(section.getByText(/Te quedan 2 de 3 este año/)).toBeVisible();
+  // Two left (waiting the 15 days still counts): no buying more yet.
+  await expect(page.locator("[data-balance]")).toHaveText("Te quedan 2 meditaciones personalizadas por pedir.");
+  await expect(page.getByRole("link", { name: "1 meditación · 25 USD" })).toHaveCount(0);
   await expect(section.getByText(/Podrás pedir la siguiente el/)).toBeVisible();
   await expect(section.getByRole("heading", { name: "Hellen está creando tu meditación" })).toBeVisible();
   await expect(section.getByText(/Incluida en Premium · pedida el/)).toBeVisible();
@@ -215,6 +230,7 @@ test("pack of 3: one form per meditation, with what is left", async ({ browser, 
   const section = page.locator("#personalizada");
   await expect(section.getByRole("heading", { name: "Pide tu próxima meditación del paquete" })).toBeVisible();
   await expect(section.getByText(/Paquete de 3 · te quedan 3 · puedes pedirlas hasta el/)).toBeVisible();
+  await expect(page.locator("[data-balance]")).toHaveText("Te quedan 3 meditaciones personalizadas por pedir.");
 
   await section.getByRole("link", { name: "Completar el formulario" }).click();
   await fillForm(page, "Sol", "Quiero acompañar mi proceso de cambio de trabajo con calma.");
@@ -232,6 +248,8 @@ test("pack of 3: one form per meditation, with what is left", async ({ browser, 
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Tu meditación ya está en camino");
   await page.goto("/miembros");
   await expect(section.getByText(/Paquete de 3 · te queda 1 ·/)).toBeVisible();
+  await expect(page.locator("[data-balance]")).toHaveText("Te queda 1 meditación personalizada por pedir.");
+  await expect(page.getByRole("link", { name: "Paquete de 3 · 65 USD" })).toHaveCount(0);
   const cards = section.locator("article").filter({ has: page.getByText("Ver tu formulario") });
   await expect(cards).toHaveCount(2);
   const lives = { Sol: "Quiero acompañar mi proceso de cambio de trabajo con calma.", Luna: "Quiero soltar el enojo con mi hermana." };
@@ -339,4 +357,32 @@ test("Hellen delivers her package (.zip): the buyer hears it with its scene, lik
     expect((await other.request.get(path)).status(), path).toBe(404);
   }
   await Promise.all([member.close(), admin.close(), stranger.close()]);
+});
+
+test("one count for everything: a shop purchase plus Premium's 3, and buying more only once all are asked for", async ({ browser, baseURL }) => {
+  const m = await createMember({ keys: ["catalog", "breathing", "sounds", "custom_meditation"] });
+  const db = testDb();
+  const [sub] = await db
+    .insert(schema.subscriptions)
+    .values({ userId: m.id, planKey: "premium_yearly", tier: "premium", period: "yearly", status: "active", hotmartSubscriberCode: `E2E-${m.id}` })
+    .returning({ id: schema.subscriptions.id });
+  const [order] = await db.insert(schema.orders).values({ userId: m.id, serviceKey: "custom_meditation", status: "approved", hotmartTransaction: `HP-BAL-${m.id.slice(0, 8)}` }).returning({ id: schema.orders.id });
+  const context = await browser.newContext();
+  await signInContext(context, baseURL!, m.id);
+  const page = await context.newPage();
+  await page.goto("/miembros#personalizada");
+  await expect(page.locator("[data-balance]")).toHaveText("Te quedan 4 meditaciones personalizadas por pedir: 1 de tu compra y 3 de Premium.");
+  await expect(page.getByText("¿Quieres otra meditación personalizada?")).toHaveCount(0);
+
+  // Every one asked for (the shop one and Premium's three): the shop opens again, also in Premium.
+  const now = new Date();
+  const brief = (i: number) => ({ userId: m.id, callName: "Sol", intention: "Quiero dormir mejor cada noche.", briefAt: now, dueAt: now, cycleStart: new Date(now.getTime() + i * 1000) });
+  await db.insert(schema.customMeditations).values({ ...brief(0), orderId: order!.id, orderSlot: 0, cycleStart: null });
+  await db.insert(schema.customMeditations).values([1, 2, 3].map((i) => ({ ...brief(i), subscriptionId: sub!.id })));
+  await page.reload();
+  await expect(page.locator("[data-balance]")).toHaveCount(0);
+  const section = page.locator("#personalizada");
+  await expect(section.getByText("¿Quieres otra meditación personalizada?")).toBeVisible();
+  await expect(section.getByRole("link", { name: "Paquete de 3 · 65 USD" })).toHaveAttribute("href", "/antes-de-pagar/custom_pack");
+  await context.close();
 });
