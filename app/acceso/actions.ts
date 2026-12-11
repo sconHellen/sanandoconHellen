@@ -158,5 +158,6 @@ export async function signOut(): Promise<void> {
   const token = (await cookies()).get(SESSION_COOKIE)?.value;
   if (token) await revokeSessionToken(getDb(), token, new Date());
   await clearSessionCookie();
-  redirect("/acceso/entrar?salida=1");
+  // Back to the public home page (owners, 2026-12-11), not to the sign-in form.
+  redirect("/");
 }
