@@ -140,7 +140,8 @@ test("sign out closes the session on this device", async ({ page, context, baseU
   await signInContext(context, baseURL!, m.id);
   await page.goto("/miembros");
   await page.getByRole("button", { name: "Salir" }).click();
-  await expect(page).toHaveURL(/\/acceso\/entrar\?salida=1$/);
+  // «Salir» goes back to the home page (owners, 2026-12-11).
+  await expect(page).toHaveURL(new RegExp(`^${baseURL}/?$`));
   await page.goto("/miembros");
   await expect(page).toHaveURL(/\/acceso\/entrar$/);
 });

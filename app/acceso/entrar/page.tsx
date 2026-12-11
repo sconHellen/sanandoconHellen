@@ -7,18 +7,12 @@ import styles from "../acceso.module.css";
 
 export const metadata: Metadata = { title: "Entrar" };
 
-export default async function EnterPage({ searchParams }: { searchParams: Promise<{ salida?: string }> }) {
+export default async function EnterPage() {
   if (await getMember()) redirect("/miembros");
-  const { salida } = await searchParams;
   return (
     <>
       <span className="eyebrow">Tu espacio</span>
       <h1>Entrar</h1>
-      {salida ? (
-        <p className={styles.note} role="status">
-          Cerraste tu sesión en este dispositivo.
-        </p>
-      ) : null}
       <p>
         Escribe el correo con el que compraste y te enviaremos un código para entrar, sin contraseñas. Puedes entrar desde
         cualquier dispositivo: el móvil, la tablet o el ordenador.
