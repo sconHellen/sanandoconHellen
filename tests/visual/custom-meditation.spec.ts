@@ -390,3 +390,57 @@ test("one count for everything: a shop purchase plus Premium's 3, and buying mor
   await expect(section.getByRole("link", { name: "Paquete de 3 · 65 USD" })).toHaveAttribute("href", "/antes-de-pagar/custom_pack");
   await context.close();
 });
+
+test("pedir un cambio: the person writes it, Hellen gets it by email, marks it answered, another can be sent", async ({ browser, baseURL }) => {
+  const b = await buyer();
+  const now = Date.now();
+  const [row] = await testDb()
+    .insert(schema.customMeditations)
+    .values({ orderId: b.orderId, orderSlot: 1, userId: b.id, callName: "Luz", intention: "Quiero soltar el miedo", briefAt: new Date(now), dueAt: new Date(now + 8 * 86_400_000) })
+    .returning({ id: schema.customMeditations.id });
+  const context = await browser.newContext();
+  await signInContext(context, baseURL!, b.id);
+  const page = await context.newPage();
+  await page.goto("/miembros#personalizada");
+  await page.locator("#personalizada").getByRole("link", { name: "Pedir un cambio" }).click();
+  await expect(page).toHaveURL(new RegExp(`/miembros/formulario/${row!.id}#cambio$`));
+  const box = page.locator("#cambio");
+  await expect(box).toContainText("en un máximo de 5 días");
+  await box.getByLabel("¿Qué quieres cambiar?").fill("corto");
+  await box.getByRole("button", { name: "Enviar mi cambio a Hellen" }).click();
+  await expect(box.getByRole("alert")).toContainText("un poco más");
+  await box.getByLabel("¿Qué quieres cambiar?").fill("Me equivoqué: quiero que me llames Luz María.");
+  await box.getByRole("button", { name: "Enviar mi cambio a Hellen" }).click();
+  await expect(box.getByRole("status")).toContainText("te responderá a tu correo a más tardar el");
+
+  // The team gets it; replying goes straight to the person.
+  const mail = (await lastEmailTo("ventas-e2e@prueba.test", /Pedido de cambio de la meditación de Luz/)) as { text: string; replyTo?: string };
+  expect(mail.text).toContain("quiero que me llames Luz María");
+  expect(mail.replyTo).toBe(b.email);
+
+  // One at a time.
+  await page.reload();
+  await expect(box).toContainText("Hellen recibió tu pedido");
+  await expect(box.getByRole("button", { name: "Enviar mi cambio a Hellen" })).toHaveCount(0);
+
+  // Hellen marks it answered in the panel.
+  const admin = await browser.newContext();
+  await adminContext(admin, baseURL!);
+  const ap = await admin.newPage();
+  await ap.goto("/admin");
+  await expect(ap.getByText(/pedido\(s\) de cambio sin responder/)).toBeVisible();
+  await ap.goto("/admin/personalizadas");
+  await expect(ap.getByRole("row", { name: new RegExp(b.email) })).toContainText("Cambio pedido");
+  await ap.goto(`/admin/personalizadas/${row!.id}`);
+  const changes = ap.locator("#cambios");
+  await expect(changes).toContainText("quiero que me llames Luz María");
+  await changes.getByRole("button", { name: "Marcar como respondido" }).click();
+  await expect(changes).toContainText("respondido el");
+  await expect(changes.getByRole("button", { name: "Marcar como respondido" })).toHaveCount(0);
+
+  await page.reload();
+  await expect(box.getByRole("button", { name: "Enviar mi cambio a Hellen" })).toBeVisible();
+  await box.getByText("Tus pedidos anteriores (1)").click();
+  await expect(box).toContainText("quiero que me llames Luz María");
+  await Promise.all([context.close(), admin.close()]);
+});

@@ -33,6 +33,16 @@ export interface CustomItemView {
   } | null;
 }
 
+/** The way to «¿Quieres cambiar algo?» on the form's own page (owners, 2026-12-11). */
+function ChangeLink({ id, delivered = false }: { id: string; delivered?: boolean }) {
+  return (
+    <p className={styles.small}>
+      {delivered ? "¿Algo no quedó como esperabas?" : "¿Te equivocaste en algo?"}{" "}
+      <Link href={`/miembros/formulario/${id}#cambio`}>Pedir un cambio</Link>
+    </p>
+  );
+}
+
 /** "Ver tu formulario": the sent form, in its own design, locked. */
 function SentForm({ brief }: { brief: NonNullable<CustomItemView["brief"]> }) {
   return (
@@ -177,6 +187,7 @@ export function CustomMeditation({ items, premium, defaultName }: { items: Custo
                 </audio>
               )}
               <SentForm brief={o.brief} />
+              <ChangeLink id={o.brief.id} delivered />
             </>
           ) : (
             <>
@@ -187,6 +198,7 @@ export function CustomMeditation({ items, premium, defaultName }: { items: Custo
               </p>
               {o.brief.crisis ? <CrisisHelp /> : null}
               <SentForm brief={o.brief} />
+              <ChangeLink id={o.brief.id} />
             </>
           )}
         </article>

@@ -3,6 +3,7 @@ import Link from "next/link";
 import { getDb } from "@/db/client";
 import { fmtDate, label, ORDER_STATUS_LABEL, SUB_STATUS_LABEL } from "@/lib/admin/format";
 import { requireAdmin } from "@/lib/admin/session";
+import { openChanges } from "@/lib/custom-meditation/changes";
 import { adminCustomList } from "@/lib/custom-meditation/service";
 import { daysLeft } from "@/lib/custom-meditation/validate";
 import { CUSTOM_MEDITATION } from "@/config/custom-meditation";
@@ -20,7 +21,9 @@ function stateOf(r: Awaited<ReturnType<typeof adminCustomList>>[number], now: Da
 
 export default async function CustomList() {
   await requireAdmin();
-  const rows = await adminCustomList(getDb());
+  const db = getDb();
+  const [rows, changes] = await Promise.all([adminCustomList(db), openChanges(db)]);
+  const changed = new Set(changes.map((c) => c.customId));
   const now = new Date();
   const crisis = rows.filter((r) => r.brief?.crisis && !r.brief.deliveredAt && r.payOk).length;
   return (
@@ -29,8 +32,20 @@ export default async function CustomList() {
       <p className={styles.muted}>
         Primero las que tienen señales de crisis, luego las que hay que crear (la fecha más cercana arriba), las que esperan lo que
         la persona quiere trabajar y al final las entregadas. Plazo: {CUSTOM_MEDITATION.dueDays} días desde que la persona lo cuenta.
-        «Premium» son las incluidas en la suscripción (una por mes); «Tienda», las compradas sueltas.
+        «Premium» son las incluidas en la suscripción; «Tienda», las compradas sueltas. «Cambio pedido»: la persona pidió un cambio y espera tu respuesta por correo
+        (plazo: {CUSTOM_MEDITATION.changeReplyDays} días).
       </p>
+      {changes.length ? (
+        <p className={styles.alert} role="status">
+          {changes.length} pedido(s) de cambio sin responder: {changes.map((c, i) => (
+            <span key={c.id}>
+              {i ? ", " : ""}
+              <Link href={`/admin/personalizadas/${c.customId}#cambios`}>{c.callName || c.email}</Link>
+            </span>
+          ))}
+          .
+        </p>
+      ) : null}
       {crisis ? (
         <p className={styles.alert} role="status">
           {crisis} pedido(s) con señales de crisis. A la persona ya se le mostraron líneas de ayuda; revísalos primero.
@@ -54,12 +69,13 @@ export default async function CustomList() {
                 <td>
                   <Link href={`/admin/personas/${r.userId}`}>{r.email}</Link>
                   {r.brief?.crisis ? <span className={styles.badge}> Prioridad</span> : null}
+                  {r.brief && changed.has(r.brief.id) ? <span className={styles.badge}> Cambio pedido</span> : null}
                 </td>
                 <td>{r.source === "premium" ? "Premium" : "Tienda"}</td>
                 <td>{stateOf(r, now)}</td>
                 <td>{fmtDate(r.boughtAt, false)}</td>
                 <td>{r.brief ? fmtDate(r.brief.dueAt, false) : "—"}</td>
-                <td>{r.brief ? <Link href={`/admin/personalizadas/${r.brief.id}`}>{r.brief.deliveredAt ? "Ver" : "Abrir y entregar"}</Link> : "—"}</td>
+                <td>{r.brief ? <Link href={`/admin/personalizadas/${r.brief.id}`}>{r.brief && changed.has(r.brief.id) ? "Ver el cambio" : r.brief.deliveredAt ? "Ver" : "Abrir y entregar"}</Link> : "—"}</td>
               </tr>
             ))}
             {rows.length ? null : (

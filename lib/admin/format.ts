@@ -76,6 +76,8 @@ export const ACTION_LABEL: Record<string, string> = {
   admin_login_refused: "Panel: entrada rechazada",
   admin_code_sent: "Panel: código enviado",
   admin_code_wrong: "Panel: código equivocado",
+  custom_change_requested: "Pidió un cambio de su meditación personalizada",
+  admin_change_answered: "Panel: pedido de cambio respondido",
   admin_session_closed: "Panel: sesión cerrada desde Seguridad",
   admin_enroll_link_sent: "Panel: enlace para crear passkey",
   admin_login_link_sent: "Panel: enlace para entrar sin passkey",
