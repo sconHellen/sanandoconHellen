@@ -84,7 +84,7 @@ export async function listPeople(db: Db, q: string, page: number) {
       isAdmin: users.isAdmin,
       createdAt: users.createdAt,
       plan: sql<string | null>`(select case when s.hotmart_subscriber_code like 'cortesia:%' then 'courtesy_' || s.tier else s.plan_key end from subscriptions s where s.user_id = "users"."id" order by s.updated_at desc limit 1)`,
-      status: sql<string | null>`(select case when s.hotmart_subscriber_code like 'cortesia:%' then (case when s.status <> 'revoked' and s.current_period_end > now() then 'courtesy_active' else 'courtesy_ended' end) else s.status::text end from subscriptions s where s.user_id = "users"."id" order by s.updated_at desc limit 1)`,
+      status: sql<string | null>`(select case when s.hotmart_subscriber_code like 'cortesia:%' then (case when s.status <> 'revoked' and s.current_period_end > now() then (case when exists (select 1 from devices d where d.user_id = s.user_id) then 'courtesy_active' else 'courtesy_pending' end) else 'courtesy_ended' end) else s.status::text end from subscriptions s where s.user_id = "users"."id" order by s.updated_at desc limit 1)`,
       lastSeen: sql<Date | null>`(select max(d.last_seen_at) from devices d where d.user_id = "users"."id")`.mapWith((v) => (v ? new Date(v) : null)),
     })
     .from(users)
@@ -148,7 +148,7 @@ export const SUB_STATUSES = ["active", "past_due", "canceled", "revoked", "expir
 export async function listSubscriptions(db: Db, status: string | null, page: number) {
   const where = status && (SUB_STATUSES as readonly string[]).includes(status) ? eq(subscriptions.status, status as (typeof SUB_STATUSES)[number]) : undefined;
   const rows = await db
-    .select({ id: subscriptions.id, userId: subscriptions.userId, email: users.email, planKey: subscriptions.planKey, status: subscriptions.status, periodEnd: subscriptions.currentPeriodEnd, graceUntil: subscriptions.graceUntil, code: subscriptions.hotmartSubscriberCode, createdAt: subscriptions.createdAt, updatedAt: subscriptions.updatedAt })
+    .select({ id: subscriptions.id, userId: subscriptions.userId, email: users.email, planKey: subscriptions.planKey, status: subscriptions.status, periodEnd: subscriptions.currentPeriodEnd, graceUntil: subscriptions.graceUntil, code: subscriptions.hotmartSubscriberCode, createdAt: subscriptions.createdAt, updatedAt: subscriptions.updatedAt, signedIn: sql<boolean>`exists (select 1 from devices d where d.user_id = ${subscriptions.userId})` })
     .from(subscriptions)
     .innerJoin(users, eq(users.id, subscriptions.userId))
     .where(where)

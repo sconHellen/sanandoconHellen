@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import buttons from "@/components/Button.module.css";
 import { getDb } from "@/db/client";
-import { ACTION_LABEL, DEVICE_STATUS_LABEL, fmtDate, label, ORDER_STATUS_LABEL, PLAN_LABEL, SERVICE_LABEL, SUB_STATUS_LABEL } from "@/lib/admin/format";
+import { ACTION_LABEL, courtesyStatusLabel, DEVICE_STATUS_LABEL, fmtDate, label, ORDER_STATUS_LABEL, PLAN_LABEL, SERVICE_LABEL, SUB_STATUS_LABEL } from "@/lib/admin/format";
 import { isCourtesy, listAdminHistory, personDetail } from "@/lib/admin/ops";
 import { HistoryTable } from "@/components/admin/HistoryTable";
 import { CourtesyForm } from "@/components/admin/CourtesyForm";
@@ -194,11 +194,7 @@ export default async function Person({ params, searchParams }: { params: Promise
                   <td>{isCourtesy(s.hotmartSubscriberCode) ? `Cortesía ${s.tier === "premium" ? "Premium" : "Bienestar"}` : label(PLAN_LABEL, s.planKey)}</td>
                   <td>
                     {isCourtesy(s.hotmartSubscriberCode)
-                      ? s.status === "revoked"
-                        ? "Quitada"
-                        : s.currentPeriodEnd && s.currentPeriodEnd > new Date()
-                          ? "Activa"
-                          : "Terminada"
+                      ? courtesyStatusLabel(s.status, s.currentPeriodEnd, p.devices.length > 0, new Date())
                       : label(SUB_STATUS_LABEL, s.status)}
                     {isCourtesy(s.hotmartSubscriberCode) && s.status !== "revoked" && s.currentPeriodEnd && s.currentPeriodEnd > new Date() ? (
                       <form action={revokeCourtesyAction}>

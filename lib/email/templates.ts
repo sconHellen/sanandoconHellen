@@ -23,19 +23,33 @@ function layout(title: string, bodyHtml: string, unsubscribe?: { url: string; wh
 const button = (url: string, label: string) =>
   `<p style="margin:28px 0"><a href="${esc(url)}" style="display:inline-block;background:#4B3B6B;color:#FBF7F0;text-decoration:none;font-weight:700;padding:14px 28px;border-radius:999px">${esc(label)}</a></p>`;
 
+const secondaryButton = (url: string, label: string) =>
+  `<p style="margin:8px 0 20px"><a href="${esc(url)}" style="display:inline-block;border:2px solid #5B4880;color:#5B4880;text-decoration:none;font-weight:700;padding:10px 22px;border-radius:999px">${esc(label)}</a></p>`;
+
+const LINK_HOURS = `${ACCESS.memberLinkHours} horas`;
+
+/** "Sirve una vez y vence en 12 horas" plus a button to ask for a new access (owners, 2026-12-11). */
+function linkExpiry(loginUrl: string) {
+  return {
+    html: `<p style="font-size:14px;margin-bottom:0">El enlace sirve <strong>una sola vez</strong> y vence en <strong>${LINK_HOURS}</strong>. Si venció, pide uno nuevo con este mismo correo:</p>${secondaryButton(loginUrl, "Pedir un acceso nuevo")}`,
+    text: `El enlace sirve una sola vez y vence en ${LINK_HOURS}. Si venció, pide uno nuevo con este mismo correo: ${loginUrl}`,
+  };
+}
+
 export function accessLinkEmail(input: { name?: string | null; url: string; welcome: boolean }) {
   const hello = input.name ? `Hola, ${esc(input.name)}:` : "Hola:";
   const subject = input.welcome ? "Tu acceso a Sanando con Hellen" : "Tu enlace para entrar a Sanando con Hellen";
   const intro = input.welcome
     ? "Gracias por unirte. Tu espacio ya está listo: entra con este enlace desde el dispositivo donde vas a escuchar tus meditaciones."
     : "Pediste entrar a tu espacio. Usa este enlace desde el dispositivo donde quieres escuchar.";
+  const expiry = linkExpiry(`${new URL(input.url).origin}/acceso/entrar`);
   const html = layout(
     subject,
     `<p>${hello}</p><p>${intro}</p>${button(input.url, "Entrar a mi espacio")}
-<p style="font-size:14px">El enlace sirve <strong>una sola vez</strong> y vence en <strong>${ACCESS.linkMinutes} minutos</strong>. Después entra cuando quieras, desde cualquier dispositivo, pidiendo un código con este correo en <a href="${esc(new URL(input.url).origin)}/acceso/entrar" style="color:#5B4880">${esc(new URL(input.url).host)}/acceso/entrar</a>.</p>
+${expiry.html}
 <p style="font-size:14px">¿No lo pediste? Puedes ignorar este correo; nadie podrá entrar sin el enlace.</p>`,
   );
-  const text = `${input.name ? `Hola, ${input.name}:` : "Hola:"}\n\n${intro}\n\nEntrar: ${input.url}\n\nEl enlace sirve una sola vez y vence en ${ACCESS.linkMinutes} minutos. Después entra cuando quieras pidiendo un código con este correo en ${new URL(input.url).origin}/acceso/entrar.\n\n¿No lo pediste? Ignora este correo.`;
+  const text = `${input.name ? `Hola, ${input.name}:` : "Hola:"}\n\n${intro}\n\nEntrar: ${input.url}\n\n${expiry.text}\n\n¿No lo pediste? Ignora este correo.`;
   return { subject, html, text };
 }
 
@@ -105,10 +119,10 @@ export function adminEnrollEmail(input: { url: string }) {
   const html = layout(
     subject,
     `<p>Hola:</p><p>Con este enlace creas tu <strong>passkey</strong> (la huella, la cara o el PIN de tu dispositivo) para entrar al panel de administración de Sanando con Hellen.</p>${button(input.url, "Crear mi passkey")}
-<p style="font-size:14px">Sirve <strong>una sola vez</strong> y vence en <strong>${ACCESS.linkMinutes} minutos</strong>. Ábrelo en el dispositivo que vas a usar.</p>
+<p style="font-size:14px">Sirve <strong>una sola vez</strong> y vence en <strong>${ACCESS.adminLinkMinutes} minutos</strong>. Ábrelo en el dispositivo que vas a usar.</p>
 <p style="font-size:14px">¿No lo pediste? Ignora este correo: sin tu dispositivo nadie puede entrar.</p>`,
   );
-  const text = `Hola:\n\nCrea tu passkey para el panel de administración: ${input.url}\n\nSirve una sola vez y vence en ${ACCESS.linkMinutes} minutos.\n\n¿No lo pediste? Ignora este correo.`;
+  const text = `Hola:\n\nCrea tu passkey para el panel de administración: ${input.url}\n\nSirve una sola vez y vence en ${ACCESS.adminLinkMinutes} minutos.\n\n¿No lo pediste? Ignora este correo.`;
   return { subject, html, text };
 }
 
@@ -117,10 +131,10 @@ export function adminLoginEmail(input: { url: string }) {
   const html = layout(
     subject,
     `<p>Hola:</p><p>Pediste entrar al panel de administración de Sanando con Hellen.</p>${button(input.url, "Entrar al panel")}
-<p style="font-size:14px">Sirve <strong>una sola vez</strong> y vence en <strong>${ACCESS.linkMinutes} minutos</strong>. La sesión dura 12 horas.</p>
+<p style="font-size:14px">Sirve <strong>una sola vez</strong> y vence en <strong>${ACCESS.adminLinkMinutes} minutos</strong>. La sesión dura 12 horas.</p>
 <p style="font-size:14px">¿No lo pediste? Ignora este correo y avisa a Keyron: alguien escribió tu correo en la página de entrada.</p>`,
   );
-  const text = `Hola:\n\nEntra al panel de administración con este enlace: ${input.url}\n\nSirve una sola vez y vence en ${ACCESS.linkMinutes} minutos.\n\n¿No lo pediste? Ignora este correo.`;
+  const text = `Hola:\n\nEntra al panel de administración con este enlace: ${input.url}\n\nSirve una sola vez y vence en ${ACCESS.adminLinkMinutes} minutos.\n\n¿No lo pediste? Ignora este correo.`;
   return { subject, html, text };
 }
 
@@ -133,9 +147,9 @@ export function customOrderEmail(input: { name?: string | null; url: string; log
     `<p>${hello}</p><p>Gracias por tu compra. Hellen va a crear una meditación solo para ti, con su voz y a partir de lo que estás viviendo.</p>
 <p>Entra a tu espacio y cuéntale qué te gustaría trabajar:</p>${button(input.url, "Contarle a Hellen")}
 <p>Tu meditación estará lista <strong>a más tardar ${input.dueDays} días</strong> después de que se lo cuentes. Te avisaremos por correo y la escucharás en <strong>Mi espacio</strong>.</p>
-<p style="font-size:14px">El enlace sirve <strong>una sola vez</strong> y vence en <strong>${ACCESS.linkMinutes} minutos</strong>. Si venció, pide otro en <a href="${esc(input.loginUrl)}" style="color:#5B4880">${esc(input.loginUrl)}</a> con este mismo correo.</p>`,
+${linkExpiry(input.loginUrl).html}`,
   );
-  const text = `${input.name ? `Hola, ${input.name}:` : "Hola:"}\n\nGracias por tu compra. Hellen va a crear una meditación solo para ti.\n\nEntra y cuéntale qué te gustaría trabajar: ${input.url}\n\nEstará lista a más tardar ${input.dueDays} días después de que se lo cuentes.\n\nEl enlace sirve una sola vez y vence en ${ACCESS.linkMinutes} minutos. Si venció, pide otro en ${input.loginUrl}`;
+  const text = `${input.name ? `Hola, ${input.name}:` : "Hola:"}\n\nGracias por tu compra. Hellen va a crear una meditación solo para ti.\n\nEntra y cuéntale qué te gustaría trabajar: ${input.url}\n\nEstará lista a más tardar ${input.dueDays} días después de que se lo cuentes.\n\n${linkExpiry(input.loginUrl).text}`;
   return { subject, html, text };
 }
 
@@ -149,9 +163,9 @@ export function customFormReminderEmail(input: { name?: string | null; url: stri
     `<p>${hello}</p><p>Hace unos días compraste ${what}, y Hellen todavía no ha recibido tu formulario. Sin él no puede empezar: necesita saber cómo llegas, qué quieres trabajar y cómo te gustaría sentirte.</p>
 <p>Te toma unos minutos:</p>${button(input.url, "Completar mi formulario")}
 <p>Tu meditación estará lista <strong>a más tardar ${input.dueDays} días</strong> después de que lo envíes.${input.pack ? " Puedes pedir cada meditación del paquete cuando la necesites, durante un año." : ""}</p>
-<p style="font-size:14px">El enlace sirve <strong>una sola vez</strong> y vence en <strong>${ACCESS.linkMinutes} minutos</strong>. Si venció, pide otro en <a href="${esc(input.loginUrl)}" style="color:#5B4880">${esc(input.loginUrl)}</a> con este mismo correo.</p>`,
+${linkExpiry(input.loginUrl).html}`,
   );
-  const text = `${input.name ? `Hola, ${input.name}:` : "Hola:"}\n\nHace unos días compraste ${what}, y Hellen todavía no ha recibido tu formulario. Te toma unos minutos: ${input.url}\n\nTu meditación estará lista a más tardar ${input.dueDays} días después de que lo envíes.\n\nEl enlace sirve una sola vez y vence en ${ACCESS.linkMinutes} minutos. Si venció, pide otro en ${input.loginUrl}`;
+  const text = `${input.name ? `Hola, ${input.name}:` : "Hola:"}\n\nHace unos días compraste ${what}, y Hellen todavía no ha recibido tu formulario. Te toma unos minutos: ${input.url}\n\nTu meditación estará lista a más tardar ${input.dueDays} días después de que lo envíes.\n\n${linkExpiry(input.loginUrl).text}`;
   return { subject, html, text };
 }
 

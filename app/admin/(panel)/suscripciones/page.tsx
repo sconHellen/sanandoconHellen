@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Pager, pageFrom } from "@/components/admin/Pager";
 import { getDb } from "@/db/client";
-import { fmtDate, label, PLAN_LABEL, SUB_STATUS_LABEL } from "@/lib/admin/format";
+import { courtesyStatusLabel, fmtDate, label, PLAN_LABEL, SUB_STATUS_LABEL } from "@/lib/admin/format";
 import { isCourtesy, listSubscriptions, SUB_STATUSES } from "@/lib/admin/ops";
 import { requireAdmin } from "@/lib/admin/session";
 import styles from "../panel.module.css";
@@ -14,6 +14,7 @@ export default async function Subscriptions({ searchParams }: { searchParams: Pr
   const { estado, pagina } = await searchParams;
   const page = pageFrom(pagina);
   const { rows, hasMore } = await listSubscriptions(getDb(), estado ?? null, page);
+  const now = new Date();
   return (
     <>
       <h1>Suscripciones</h1>
@@ -42,7 +43,7 @@ export default async function Subscriptions({ searchParams }: { searchParams: Pr
               <tr key={s.id}>
                 <td><Link href={`/admin/personas/${s.userId}`}>{s.email}</Link></td>
                 <td>{isCourtesy(s.code) ? "Cortesía" : label(PLAN_LABEL, s.planKey)}</td>
-                <td>{label(SUB_STATUS_LABEL, s.status)}{s.graceUntil && s.status === "past_due" ? ` · gracia hasta ${fmtDate(s.graceUntil, false)}` : ""}</td>
+                <td>{isCourtesy(s.code) ? courtesyStatusLabel(s.status, s.periodEnd, s.signedIn, now) : label(SUB_STATUS_LABEL, s.status)}{s.graceUntil && s.status === "past_due" ? ` · gracia hasta ${fmtDate(s.graceUntil, false)}` : ""}</td>
                 <td>{fmtDate(s.periodEnd, false)}</td>
                 <td>{fmtDate(s.createdAt, false)}</td>
                 <td>{fmtDate(s.updatedAt)}</td>

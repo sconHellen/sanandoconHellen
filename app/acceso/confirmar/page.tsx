@@ -4,6 +4,7 @@ import buttons from "@/components/Button.module.css";
 import { getDb } from "@/db/client";
 import { linkIsUsable } from "@/lib/auth/service";
 import { AutoEnter } from "@/components/access/AutoEnter";
+import { ACCESS } from "@/config/access";
 
 export const metadata: Metadata = { title: "Confirmar acceso" };
 
@@ -15,7 +16,7 @@ export default async function ConfirmPage({ searchParams }: { searchParams: Prom
     return (
       <>
         <h1>Este enlace ya no sirve</h1>
-        <p>Puede que ya lo hayas usado o que hayan pasado más de 15 minutos. No pasa nada: entra con tu correo y te enviamos un código.</p>
+        <p>Puede que ya lo hayas usado o que hayan pasado más de {ACCESS.memberLinkHours} horas. No pasa nada: entra con tu correo y te enviamos un código.</p>
         <Link className={buttons.primary} href="/acceso/entrar">
           Entrar con mi correo
         </Link>
