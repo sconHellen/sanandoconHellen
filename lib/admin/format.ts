@@ -22,9 +22,21 @@ export const SUB_STATUS_LABEL: Record<string, string> = {
   canceled: "Cancelada",
   revoked: "Revocada",
   expired: "Vencida",
+  courtesy_pending: "Pendiente",
   courtesy_active: "Activa",
   courtesy_ended: "Terminada",
 };
+
+/**
+ * Status of a courtesy access as the panel shows it (owners, 2026-12-11). It is stored as a
+ * non-renewing subscription ("canceled" with an end date), which must not read "Cancelada":
+ * Pendiente until the person first signs in, Activa after, Terminada once the end date passes.
+ */
+export function courtesyStatusLabel(status: string, periodEnd: Date | null, signedIn: boolean, now: Date): string {
+  if (status === "revoked") return "Quitada";
+  if (!periodEnd || periodEnd <= now) return "Terminada";
+  return signedIn ? "Activa" : "Pendiente";
+}
 export const ORDER_STATUS_LABEL: Record<string, string> = {
   approved: "Aprobado",
   refunded: "Reembolsado",

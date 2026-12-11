@@ -163,7 +163,11 @@ test("courtesy access: grants the plan until a date, never counts as a sale, can
   assert.equal(s.byPlan.premium_monthly, 0, "courtesy is not counted as a paying plan (the earlier paid one was erased)");
   const people = await ops.listPeople(db, "probadora", 0);
   assert.equal(people.rows[0]?.plan, "courtesy_premium");
-  assert.equal(people.rows[0]?.status, "courtesy_active");
+  assert.equal(people.rows[0]?.status, "courtesy_pending", "Pendiente until the person signs in");
+  await auth.signInDevice(db, { userId: r.userId, deviceCookie: null, label: "Chrome en Windows", now: at(61) });
+  assert.equal((await ops.listPeople(db, "probadora", 0)).rows[0]?.status, "courtesy_active", "Activa once they entered");
+  const subs = await ops.listSubscriptions(db, null, 0);
+  assert.equal(subs.rows.find((x) => x.userId === r.userId)?.signedIn, true);
 
   const [sub] = await db.select().from(schema.subscriptions).where(eq(schema.subscriptions.userId, r.userId));
   assert.ok(ops.isCourtesy(sub!.hotmartSubscriberCode));
