@@ -12,7 +12,9 @@ import { BuyCustom } from "@/components/members/BuyCustom";
 import { CancelPlan } from "@/components/members/CancelPlan";
 import { SpacesGrid } from "@/components/landing/NeedsSection";
 import { PLAN_DISPLAY, PLANS, formatUsd } from "@/config/plans";
+import { BREATHINGS } from "@/content/breathing";
 import { GROUP_GLOW, MEDITATION_GROUP_LIST, MEDITATIONS } from "@/content/meditations";
+import { PREMIUM_PER_YEAR } from "@/lib/custom-meditation/allowance";
 import { fmtDate } from "@/lib/admin/format";
 import { requireMember } from "@/lib/auth/session";
 import type { Answers } from "@/lib/custom-meditation/form";
@@ -89,6 +91,7 @@ export default async function PersonalPage() {
   const balance = balanceOf(customOrders, premiumState);
   const balanceText = balanceLine(balance, premiumState?.period ?? null);
   const buyCustomLead = "Una meditación creada para ti, con el sonido real de los cuencos de Hellen. La recibes en un máximo de 8 días.";
+  const meditationCount = MEDITATION_GROUP_LIST.reduce((n, g) => n + g.items.filter((id) => MEDITATIONS[id]).length, 0);
   // "Espacio para meditar" (Hellen's design): every meditation inside its space.
   const spaceGroups: SpaceGroup[] = MEDITATION_GROUP_LIST.map((g) => ({
     title: g.title,
@@ -197,19 +200,60 @@ export default async function PersonalPage() {
           <section id="mi-plan" className={m.section} aria-labelledby="plan-titulo">
             <h2 id="plan-titulo">Mi plan</h2>
             {plan ? (
-              <div className={m.resume}>
+              <div className={`${m.resume} ${plan.tier === "basic" ? m.planCard : m.planSolo}`}>
                 <div>
                   <span className={m.meta}>{plan.courtesy ? "Acceso de cortesía" : plan.period === "yearly" ? "Pago anual" : "Pago mensual"}</span>
                   <h3>Plan {PLAN_DISPLAY[plan.tier].name}</h3>
                   <p className={m.meta}>
                     {plan.until ? `Tienes acceso hasta el ${fmtDate(plan.until, false)}.` : "Se renueva automáticamente. Puedes cancelarlo cuando quieras, aquí mismo o desde tu cuenta de Hotmart, en Mis compras."}
                   </p>
+                  <ul className={m.included} aria-label="Lo que tienes disponible" data-plan-includes>
+                    <li>
+                      <CheckIcon size={16} />
+                      <span>
+                        <a href="#meditaciones">Todas las meditaciones</a>: {meditationCount} en {MEDITATION_GROUP_LIST.length} espacios
+                      </span>
+                    </li>
+                    <li>
+                      <CheckIcon size={16} />
+                      <span>
+                        <a href="#meditaciones">{BREATHINGS.length} respiraciones conscientes</a>
+                      </span>
+                    </li>
+                    <li>
+                      <CheckIcon size={16} />
+                      <span>
+                        <a href="#sonidos">Sonidos</a> para relajarte, concentrarte o dormir
+                      </span>
+                    </li>
+                    <li>
+                      <CheckIcon size={16} />
+                      <span>Las nuevas meditaciones que se sumen</span>
+                    </li>
+                    {plan.tier === "premium" ? (
+                      <li className={m.gold}>
+                        <CheckIcon size={16} />
+                        <span>
+                        {balance.left > 0 ? (
+                          <>
+                            {balance.left === 1 ? "1 meditación personalizada disponible" : `${balance.left} meditaciones personalizadas disponibles`} ·{" "}
+                            <a href="#personalizada">{balance.left === 1 ? "Pídela aquí" : "Pídelas aquí"}</a>
+                          </>
+                        ) : premiumState?.allowance.yearly ? (
+                          `Ya pediste tus ${premiumState.allowance.yearly.total} meditaciones personalizadas de este año`
+                        ) : (
+                          "Ya pediste tu meditación personalizada de este mes"
+                        )}
+                        </span>
+                      </li>
+                    ) : null}
+                  </ul>
                   {plan.cancellable ? <CancelPlan subscriptionId={plan.subscriptionId} planName={PLAN_DISPLAY[plan.tier].name} periodEnd={plan.periodEnd?.toISOString() ?? null} /> : null}
                 </div>
                 {plan.tier === "basic" ? (
                   <div>
                     <p>
-                      <strong>Pasa a Premium</strong> y recibe además 3 meditaciones al año diseñadas para tu historia, tus necesidades y tus intenciones, con el sonido real de los cuencos de Hellen.
+                      <strong>Pasa a Premium</strong> y recibe además {PREMIUM_PER_YEAR} meditaciones al año diseñadas para tu historia, tus necesidades y tus intenciones, con el sonido real de los cuencos de Hellen.
                     </p>
                     <div className={m.row}>
                       <CheckoutButton item="premium_yearly" className={`${buttons.primary} ${buttons.small}`} label={`Premium anual · ${formatUsd(PLANS.premium_yearly.priceUsd)} USD`} />
@@ -221,12 +265,7 @@ export default async function PersonalPage() {
                       <p className={m.meta}>{cannotBuyYet(balance)}</p>
                     )}
                   </div>
-                ) : (
-                  <p>
-                    <CheckIcon size={16} /> Tu plan incluye meditaciones personalizadas.{" "}
-                    <a href="#personalizada">Pídela aquí</a>.
-                  </p>
-                )}
+                ) : null}
               </div>
             ) : (
               <Plans />

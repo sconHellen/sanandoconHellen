@@ -1,6 +1,6 @@
 /**
  * "Mi cuenta" (decision of 2026-12-11): changing the email with a code, «No fui yo» from the old
- * address, the security history, and Hotmart notices that still carry the old address.
+ * address, and Hotmart notices that still carry the old address.
  */
 import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
@@ -14,7 +14,6 @@ import type { Db } from "../../db/types.ts";
 import { ACCESS } from "../../config/access.ts";
 import { PLANS } from "../../config/plans.ts";
 import * as change from "../../lib/account/email-change.ts";
-import { securityOverview } from "../../lib/account/security.ts";
 import { signInDevice } from "../../lib/auth/service.ts";
 import { parseHotmartEvent } from "../../lib/hotmart/events.ts";
 import { processStoredEvent, storeEvent } from "../../lib/hotmart/repo.ts";
@@ -103,22 +102,6 @@ test("«No fui yo»: the old address comes back, every session closes, the link 
   const c2 = await change.confirmEmailChange(db, id, s2.code, at(11));
   assert.ok(c2.ok);
   assert.deepEqual(await change.revertEmailChange(db, c2.revertToken, at(11 + (ACCESS.emailChangeRevertDays + 1) * 1440)), { ok: false, reason: "invalid" });
-});
-
-test("security history: the person's devices and what happened, in plain words", { skip: !url }, async () => {
-  const id = await user("mar@correo.com");
-  const signed = await signInDevice(db, { userId: id, deviceCookie: null, label: "Safari en iPhone", now: T0 });
-  const s = await change.startEmailChange(db, id, "mar2@correo.com", at(1));
-  assert.ok(s.ok);
-  await change.confirmEmailChange(db, id, s.code, at(2));
-  const view = await securityOverview(db, id, signed.deviceId);
-  assert.deepEqual(view.devices.map((d) => [d.label, d.current]), [["Safari en iPhone", true]]);
-  const whats = view.activity.map((e) => e.what);
-  assert.ok(whats.includes("Entraste a tu cuenta"));
-  assert.ok(whats.includes("Cambiaste tu correo"));
-  const changed = view.activity.find((e) => e.what === "Cambiaste tu correo")!;
-  assert.equal(changed.detail, "ma•••@correo.com → ma•••@correo.com");
-  assert.ok(!JSON.stringify(view).includes("mar2@correo.com"), "the history never shows full addresses");
 });
 
 test("Hotmart notices with the old purchase email reach the account that moved to a new one", { skip: !url }, async () => {

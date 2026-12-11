@@ -1,5 +1,6 @@
 "use client";
 
+import { Allura } from "next/font/google";
 import Link from "next/link";
 import buttons from "@/components/Button.module.css";
 import { CRISIS_RESOURCES, CUSTOM_MEDITATION } from "@/config/custom-meditation";
@@ -7,6 +8,8 @@ import { YEARLY_MIN_GAP_DAYS } from "@/lib/custom-meditation/allowance";
 import type { Answers } from "@/lib/custom-meditation/form";
 import { FormView } from "./FormView";
 import styles from "./CustomMeditation.module.css";
+
+const allura = Allura({ subsets: ["latin"], weight: "400", display: "swap" });
 
 export interface CustomItemView {
   key: string;
@@ -85,7 +88,12 @@ export function CrisisHelp() {
 function FormLink({ slot, pack = false }: { slot: string; pack?: boolean }) {
   return (
     <>
-      <p>Responde unas preguntas sobre ti, tu intención y tu momento. Con eso, Hellen crea tu meditación.</p>
+      <p className={styles.invite}>
+        Gracias por regalarte este momento. Para crear tu meditación necesito conocerte un poquito: cuéntame cómo llegas hoy, qué te gustaría
+        sanar o soltar y qué intención quieres sembrar. No necesitas tenerlo todo claro; escríbeme desde el corazón y yo te leeré con calma y
+        con cariño.
+      </p>
+      <p className={`${styles.signature} ${allura.className}`}>Con amor, Hellen</p>
       <Link className={buttons.primary} href={`/miembros/personalizada/${slot}`}>
         Completar el formulario
       </Link>
@@ -102,11 +110,15 @@ function PremiumCard({ premium, defaultName }: { premium: PremiumView; defaultNa
   return (
     <article className={styles.card} aria-labelledby="premium-personalizada">
       <h3 id="premium-personalizada">
-        {premium.canRequest ? (y ? "Pide tu próxima meditación" : "Pide tu meditación de este mes") : "Incluida en tu Premium"}
+        {premium.canRequest
+          ? y
+            ? `Dispones de ${y.left === 1 ? "1 meditación personalizada" : `${y.left} meditaciones personalizadas`}`
+            : "Pide tu meditación de este mes"
+          : "Incluida en tu Premium"}
       </h3>
       <p className={styles.meta}>
         {y
-          ? `Te quedan ${y.left} de ${y.total} este año · puedes pedir una cada ${YEARLY_MIN_GAP_DAYS} días. Cada una la crea y revisa Hellen, a mano.`
+          ? `Te ${y.left === 1 ? "queda 1" : `quedan ${y.left}`} de ${y.total} este año, con un formulario para cada una. Puedes pedir una cada ${YEARLY_MIN_GAP_DAYS} días: cada una la crea y revisa Hellen, a mano.`
           : "Una meditación creada para ti cada mes de tu suscripción."}
       </p>
       {premium.canRequest ? (

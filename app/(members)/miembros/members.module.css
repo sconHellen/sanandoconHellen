@@ -178,6 +178,43 @@
   }
 }
 
+/* "Mi plan": what the plan opens, then (Bienestar) the way to Premium. */
+@media (min-width: 768px) {
+  .planSolo {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .planCard {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: start;
+  }
+}
+
+.included {
+  display: grid;
+  gap: var(--space-2);
+  margin: var(--space-4) 0;
+  padding: 0;
+  list-style: none;
+}
+
+.included li {
+  display: flex;
+  gap: var(--space-2);
+  align-items: baseline;
+}
+
+.included svg {
+  flex: none;
+  color: var(--lavender-300);
+}
+
+.included .gold,
+.included .gold svg {
+  color: #ffe7a8;
+  font-weight: 700;
+}
+
 .resume .art {
   height: 120px;
   border-radius: var(--radius-card-sm);
