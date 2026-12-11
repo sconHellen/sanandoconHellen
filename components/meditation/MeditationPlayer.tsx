@@ -86,6 +86,7 @@ export function MeditationPlayer({
   variant = "classic",
   scene,
   info,
+  sources,
 }: {
   meditation: PlayerMeditation;
   sounds: PlayerSound[];
@@ -102,6 +103,8 @@ export function MeditationPlayer({
   scene?: string;
   /** Description, "Lo que te puede regalar"... shown beside the controls (space variant). */
   info?: ReactNode;
+  /** Where the voice and own music come from, when not the catalog's (a personalised meditation). */
+  sources?: { voice: string; music: string | null };
 }) {
   const voice = useRef<HTMLAudioElement | null>(null);
   const music = useRef<HTMLAudioElement | null>(null);
@@ -131,7 +134,9 @@ export function MeditationPlayer({
   const line = m.ln[indexAt(m.ln, t)]?.[1] ?? "";
   const chapterIndex = indexAt(m.ch, t);
   const sky = useMemo(() => ({ background: `linear-gradient(165deg, rgb(${m.top.join(",")}), rgb(${m.bot.join(",")}))`, ["--accent" as string]: m.a }), [m]);
-  const musicSrc = bg === "own" ? `${MEDIA}/musica/${m.id}` : bg === "off" ? null : `${MEDIA}/fondo/${bg}`;
+  const voiceSrc = sources?.voice ?? `${MEDIA}/voz/${m.id}`;
+  const ownMusicSrc = sources ? sources.music : `${MEDIA}/musica/${m.id}`;
+  const musicSrc = bg === "own" ? ownMusicSrc : bg === "off" ? null : `${MEDIA}/fondo/${bg}`;
 
   // ---------- progress (server side, so "Retomar" works on any device)
   const save = useCallback(
@@ -153,7 +158,7 @@ export function MeditationPlayer({
     if (voice.current) return voice.current;
     const el = new Audio();
     el.preload = "auto";
-    el.src = `${MEDIA}/voz/${m.id}`;
+    el.src = voiceSrc;
     el.addEventListener("playing", () => setPhase("playing"));
     el.addEventListener("pause", () => {
       if (!el.ended) setPhase((p) => (p === "playing" ? "paused" : p));
@@ -176,7 +181,7 @@ export function MeditationPlayer({
       retries.current++;
       const at = el.currentTime;
       const wasPlaying = startedRef.current;
-      void loadAsBlob(`${MEDIA}/voz/${m.id}`).then((blobUrl) => {
+      void loadAsBlob(voiceSrc).then((blobUrl) => {
         if (!blobUrl) {
           setPhase("error");
           return;
@@ -194,7 +199,7 @@ export function MeditationPlayer({
     });
     voice.current = el;
     return el;
-  }, [m.id, save]);
+  }, [voiceSrc, save]);
 
   const ensureGraph = useCallback(() => {
     if (graph.current || !music.current) return;
@@ -591,7 +596,7 @@ export function MeditationPlayer({
                 Música
               </label>
               <select id={`bg-${m.id}`} className={space.sel} value={bg} onChange={(e) => choose(e.target.value)}>
-                <option value="own">Música original de la meditación</option>
+                {m.music ? <option value="own">Música original de la meditación</option> : null}
                 {sounds.map((s) => (
                   <option key={s.id} value={s.id}>
                     {s.name}

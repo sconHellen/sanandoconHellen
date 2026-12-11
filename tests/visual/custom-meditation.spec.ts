@@ -4,6 +4,7 @@ import { expect, test, type Page } from "@playwright/test";
 import { eq } from "drizzle-orm";
 import * as schema from "../../db/schema.ts";
 import { adminContext, createMember, lastEmailTo, signInContext, TEST_DB, testDb } from "./db.ts";
+import { makeZip } from "../fixtures/zip-writer.ts";
 
 test.skip(!TEST_DB, "needs TEST_DATABASE_URL");
 
@@ -118,7 +119,7 @@ test("the buyer tells Hellen, Hellen uploads the audio, the buyer listens", asyn
   await expect(panel.getByRole("heading", { name: "Meditación para Anita" })).toBeVisible();
   await expect(panel.getByText("Quiero soltar el miedo a empezar de nuevo en otro país.")).toBeVisible();
   await expect(panel.getByRole("group", { name: "¿Cómo te sientes hoy?" }).getByRole("checkbox", { name: "Miedo" })).toBeChecked();
-  await panel.getByLabel(/Archivo de audio/).setInputFiles("tests/fixtures/media/respiraciones/cierre.mp3");
+  await panel.getByLabel("Paquete de la meditación (.zip) o solo el audio").setInputFiles("tests/fixtures/media/respiraciones/cierre.mp3");
   await panel.getByRole("button", { name: "Subir y entregar" }).click();
   await expect(panel.getByText("¡Entregada! Le enviamos un correo a la persona.")).toBeVisible();
   expect((await lastEmailTo(b.email, /está lista/)).text).toMatch(/\/miembros#personalizada/);
@@ -256,4 +257,79 @@ test("pack of 3: one form per meditation, with what is left", async ({ browser, 
     await expect(panel.getByText(other.vida!)).toHaveCount(0);
   }
   await Promise.all([member.close(), admin.close()]);
+});
+
+test("Hellen delivers her package (.zip): the buyer hears it with its scene, like the catalog", async ({ browser, baseURL }) => {
+  const b = await buyer();
+  const member = await browser.newContext();
+  await signInContext(member, baseURL!, b.id);
+  const page = await member.newPage();
+  await page.goto(`/miembros/personalizada/${b.orderId}`);
+  await fillForm(page, "Lucía", "Quiero sentirme acompañada por algo más grande.");
+  await send(page);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Tu meditación ya está en camino");
+  const [row] = await testDb().select().from(schema.customMeditations).where(eq(schema.customMeditations.orderId, b.orderId));
+
+  // The same package as the catalog's: a folder with index.html (voice named with a version), voice and music.
+  const html = readFileSync("design/meditaciones/Espacio divino/meditaciones/Conectar con lo divino.html", "utf8").replace('src="voz.mp4"', 'src="voz-v2.mp4"');
+  const zip = makeZip(
+    {
+      "Para Lucía/index.html": html,
+      "Para Lucía/voz-v2.mp4": readFileSync("tests/fixtures/media/meditaciones/espacio-divino/divino/voz.mp4"),
+      "Para Lucía/musica.mp4": readFileSync("tests/fixtures/media/meditaciones/espacio-divino/divino/musica.mp4"),
+    },
+    { deflate: true },
+  );
+  const admin = await browser.newContext();
+  await adminContext(admin, baseURL!);
+  const panel = await admin.newPage();
+  await panel.goto(`/admin/personalizadas/${row!.id}`);
+  // A broken package is explained and nothing is delivered.
+  await panel.getByLabel("Paquete de la meditación (.zip) o solo el audio").setInputFiles({ name: "mal.zip", mimeType: "application/zip", buffer: makeZip({ "index.html": html }) });
+  await panel.getByRole("button", { name: "Subir y entregar" }).click();
+  await expect(panel.getByRole("status")).toHaveText("El .zip no tiene la voz (voz.mp4).");
+  await panel.getByLabel("Paquete de la meditación (.zip) o solo el audio").setInputFiles({ name: "Para Lucía.zip", mimeType: "application/zip", buffer: zip });
+  await panel.getByRole("button", { name: "Subir y entregar" }).click();
+  await expect(panel.getByText("¡Entregada! Le enviamos un correo a la persona.")).toBeVisible();
+  await expect(panel.getByText("Entregada con su escena")).toBeVisible();
+  await expect(panel.getByText(/«Conectar con lo divino» · 14 min · 11 capítulos · con su música/)).toBeVisible();
+
+  // Mi espacio: a button to her page instead of the plain audio.
+  await page.goto("/miembros#personalizada");
+  const section = page.locator("#personalizada");
+  await expect(section.getByRole("heading", { name: "Tu meditación, Lucía" })).toBeVisible();
+  await expect(section.locator("audio")).toHaveCount(0);
+  const scene = page.waitForResponse((r) => r.url().endsWith(`/api/escenas/personalizada/${row!.id}`));
+  await section.getByRole("link", { name: "Escuchar tu meditación" }).click();
+  await expect(page).toHaveURL(new RegExp(`/miembros/mi-meditacion/${row!.id}$`));
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Tu meditación personalizada");
+  await expect(page.getByRole("heading", { level: 2, name: "Conectar con lo divino" })).toBeVisible();
+  const sceneRes = await scene;
+  expect(sceneRes.status()).toBe(200);
+  expect(sceneRes.headers()["content-security-policy"]).toContain("sandbox allow-scripts");
+  const sceneHtml = await sceneRes.text();
+  expect(sceneHtml).toContain("addEventListener('message'");
+  expect(sceneHtml).not.toContain("voz-v2.mp4");
+  await expect(page.locator("iframe[title='Escena']")).toHaveAttribute("sandbox", "allow-scripts");
+  // Her own music first, as in the package.
+  await expect(page.locator("select")).toHaveValue("own");
+
+  const voice = page.waitForResponse((r) => r.url().endsWith(`/api/media/personalizada/${row!.id}`));
+  const music = page.waitForResponse((r) => r.url().endsWith(`/api/media/personalizada/${row!.id}?parte=musica`));
+  await page.getByRole("button", { name: "Empezar" }).click();
+  expect((await voice).status()).toBe(200);
+  expect((await music).status()).toBe(200);
+  await expect(page.getByRole("button", { name: "Pausar" })).toBeVisible();
+  await expect(page.locator("[aria-live='polite']")).toContainText("Conectar con lo divino");
+  await expect(page.locator("[data-corner]")).toHaveText("© Sanando con Hellen · Ana");
+
+  // Nobody else: no page, no scene, no voice, no music.
+  const stranger = await browser.newContext();
+  await signInContext(stranger, baseURL!, (await createMember()).id);
+  const other = await stranger.newPage();
+  expect((await other.goto(`/miembros/mi-meditacion/${row!.id}`))?.status()).toBe(404);
+  for (const path of [`/api/escenas/personalizada/${row!.id}`, `/api/media/personalizada/${row!.id}`, `/api/media/personalizada/${row!.id}?parte=musica`]) {
+    expect((await other.request.get(path)).status(), path).toBe(404);
+  }
+  await Promise.all([member.close(), admin.close(), stranger.close()]);
 });

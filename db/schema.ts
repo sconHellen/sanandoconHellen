@@ -131,8 +131,14 @@ export const customMeditations = pgTable("custom_meditations", {
   moderation: jsonb("moderation"),
   briefAt: timestamp("brief_at", { withTimezone: true }).notNull(),
   dueAt: timestamp("due_at", { withTimezone: true }).notNull(),
-  /** Storage key of the delivered audio (personalizadas/<id>/...). */
+  /** Storage key of the delivered audio (personalizadas/<id>/...); for a package, its voice. */
   mediaKey: text("media_key"),
+  /**
+   * Delivered as Hellen's package (.zip with scene, voice and music): the space player's data
+   * (lib/custom-meditation/package.ts PackagePlayer). The music and scene sit next to the voice
+   * (musica.mp4, escena.html). Null for a plain audio file.
+   */
+  player: jsonb("player"),
   deliveredAt: timestamp("delivered_at", { withTimezone: true }),
   createdAt: createdAt(),
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),

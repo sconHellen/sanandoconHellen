@@ -8,6 +8,7 @@ import { PLANS, monthlyEquivalent, type PlanKey } from "../../config/plans.ts";
 import { recomputeEntitlements } from "../hotmart/repo.ts";
 import * as schema from "../../db/schema.ts";
 import type { Db } from "../../db/types.ts";
+import { packagePart } from "../custom-meditation/service.ts";
 
 const { accessTokens, auditLog, customMeditations, devices, emailSignups, entitlements, hotmartEvents, legalAcceptances, legalDocuments, orders, playbackLocks, playbackProgress, sessions, subscriptions, users } = schema;
 
@@ -264,7 +265,7 @@ export async function erasePerson(db: Db, actor: string, userId: string, now: Da
     await tx.delete(legalAcceptances).where(eq(legalAcceptances.userId, userId));
     // Personalised meditations: the text and the audio carry personal data (the audio files are
     // deleted from storage by the calling action, with the keys from customMediaKeys()).
-    await tx.update(customMeditations).set({ callName: "", intention: "", answers: null, moderation: null, mediaKey: null, updatedAt: now }).where(eq(customMeditations.userId, userId));
+    await tx.update(customMeditations).set({ callName: "", intention: "", answers: null, moderation: null, mediaKey: null, player: null, updatedAt: now }).where(eq(customMeditations.userId, userId));
     await tx.update(subscriptions).set({ status: "revoked", updatedAt: now }).where(and(eq(subscriptions.userId, userId), inArray(subscriptions.status, ["active", "past_due", "canceled"])));
     // Stored Hotmart notices: drop the buyer's email and name, keep the billing facts.
     await tx
@@ -318,8 +319,14 @@ export async function revokeCourtesy(db: Db, actor: string, subscriptionId: stri
 
 /** Stored audio files of a person's personalised meditations (deleted on erasure). */
 export async function customMediaKeys(db: Db, userId: string): Promise<string[]> {
-  const rows = await db.select({ key: customMeditations.mediaKey }).from(customMeditations).where(eq(customMeditations.userId, userId));
-  return rows.map((r) => r.key).filter((k): k is string => Boolean(k));
+  const rows = await db.select({ key: customMeditations.mediaKey, player: customMeditations.player }).from(customMeditations).where(eq(customMeditations.userId, userId));
+  return rows.flatMap((r) => storedFilesOf(r.key, r.player));
+}
+
+/** Every stored file of a delivery: the audio, or the package's voice, music and scene. */
+export function storedFilesOf(key: string | null, player: unknown): string[] {
+  if (!key) return [];
+  return player ? [key, packagePart(key, "music"), packagePart(key, "scene")] : [key];
 }
 
 
