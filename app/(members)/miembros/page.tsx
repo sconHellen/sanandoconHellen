@@ -16,7 +16,8 @@ import { GROUP_GLOW, MEDITATION_GROUP_LIST, MEDITATIONS } from "@/content/medita
 import { fmtDate } from "@/lib/admin/format";
 import { requireMember } from "@/lib/auth/session";
 import type { Answers } from "@/lib/custom-meditation/form";
-import { memberCustomOrders, memberPremiumBriefs, premiumCustomState } from "@/lib/custom-meditation/service";
+import { balanceLine, cannotBuyYet } from "@/lib/custom-meditation/balance";
+import { balanceOf, memberCustomOrders, memberPremiumBriefs, premiumCustomState } from "@/lib/custom-meditation/service";
 import { getViewerAccess } from "@/lib/media/viewer";
 import { progressFor, resumeCandidate } from "@/lib/members/catalog";
 import { currentPlan } from "@/lib/members/plan";
@@ -83,6 +84,10 @@ export default async function PersonalPage() {
   // Bought only a personalised meditation (no plan, decision of 2026-12-10): the page shows just
   // that, plus a small invitation to the plans, instead of the whole catalog behind a lock.
   const customOnly = !hasPlan && !plan && !premium && custom.length > 0;
+  // One count for everything bought or included; another one can be bought only once every
+  // meditation owned has been asked for (Hellen, 2026-12-11).
+  const balance = balanceOf(customOrders, premiumState);
+  const balanceText = balanceLine(balance, premiumState?.period ?? null);
   const buyCustomLead = "Una meditación creada para ti, con el sonido real de los cuencos de Hellen. La recibes en un máximo de 8 días.";
   // "Espacio para meditar" (Hellen's design): every meditation inside its space.
   const spaceGroups: SpaceGroup[] = MEDITATION_GROUP_LIST.map((g) => ({
@@ -120,7 +125,15 @@ export default async function PersonalPage() {
       {custom.length || premium ? (
         <section id="personalizada" className={m.section} aria-labelledby="personalizada-titulo">
           <h2 id="personalizada-titulo">Tu meditación personalizada</h2>
+          {balanceText ? (
+            <p className={m.balance} data-balance>
+              {balanceText}
+            </p>
+          ) : null}
           <CustomMeditation items={custom} premium={premium} defaultName={member.name ?? ""} />
+          {premium && balance.canBuy ? (
+            <BuyCustom email={member.email} title="¿Quieres otra meditación personalizada?" lead={`Ya pediste las que incluye tu plan. ${buyCustomLead}`} />
+          ) : null}
         </section>
       ) : null}
 
@@ -128,7 +141,7 @@ export default async function PersonalPage() {
         <>
           <section className={m.section} aria-labelledby="otra-titulo">
             <h2 id="otra-titulo">¿Quieres otra meditación?</h2>
-            <BuyCustom email={member.email} title="Pide otra cuando la necesites." lead={buyCustomLead} />
+            {balance.canBuy ? <BuyCustom email={member.email} title="Pide otra cuando la necesites." lead={buyCustomLead} /> : <p>{cannotBuyYet(balance)}</p>}
           </section>
           <section id="mi-plan" className={m.section} aria-labelledby="plan-titulo">
             <h2 id="plan-titulo">¿Quieres acompañarte también el resto de los días?</h2>
@@ -202,7 +215,11 @@ export default async function PersonalPage() {
                       <CheckoutButton item="premium_yearly" className={`${buttons.primary} ${buttons.small}`} label={`Premium anual · ${formatUsd(PLANS.premium_yearly.priceUsd)} USD`} />
                     </div>
                     <p className={m.meta}>Si pasas a Premium, cancela {PLAN_DISPLAY.basic.name} desde tu cuenta de Hotmart, en Mis compras, para no pagar los dos.</p>
-                    <BuyCustom email={member.email} title="¿O prefieres solo una meditación personalizada?" lead={buyCustomLead} />
+                    {balance.canBuy ? (
+                      <BuyCustom email={member.email} title="¿O prefieres solo una meditación personalizada?" lead={buyCustomLead} />
+                    ) : (
+                      <p className={m.meta}>{cannotBuyYet(balance)}</p>
+                    )}
                   </div>
                 ) : (
                   <p>

@@ -14,6 +14,7 @@ import type { PackagePlayer } from "./package.ts";
 import { currentPlan } from "../members/plan.ts";
 import { CUSTOM_MEDITATION } from "../../config/custom-meditation.ts";
 import { addMonths, premiumAllowance, type PremiumAllowance } from "./allowance.ts";
+import { customBalance, type Balance } from "./balance.ts";
 import { dueDate } from "./validate.ts";
 
 const { auditLog, customMeditations, orders, subscriptions, users } = schema;
@@ -395,4 +396,22 @@ export async function eraseOldAnswers(db: Db, now: Date): Promise<number> {
     await db.insert(auditLog).values(rows.map((r) => ({ action: "custom_answers_erased", subjectType: "custom_meditation", subjectId: r.id })));
   }
   return rows.length;
+}
+
+/** Meditations bought in the shop and not asked for yet (open slots of orders not expired). */
+export function shopOpenOf(orders: MemberCustomOrder[]): number {
+  return orders.filter((o) => !o.brief).reduce((n, o) => n + (o.pack ? o.pack.left : 1), 0);
+}
+
+/** What a member can still ask for, and whether they may buy another one (lib/custom-meditation/balance.ts). */
+export function balanceOf(orders: MemberCustomOrder[], premium: { period: "monthly" | "yearly"; allowance: PremiumAllowance } | null): Balance {
+  return customBalance({
+    shopOpen: shopOpenOf(orders),
+    premium: premium ? { period: premium.period, usedThisCycle: premium.allowance.usedThisCycle, yearlyLeft: premium.allowance.yearly?.left ?? null } : null,
+  });
+}
+
+export async function customBalanceFor(db: Db, userId: string, now: Date = new Date()): Promise<Balance> {
+  const [orders, premium] = await Promise.all([memberCustomOrders(db, userId, now), premiumCustomState(db, userId, now)]);
+  return balanceOf(orders, premium);
 }
