@@ -1,8 +1,7 @@
 /**
- * Admin panel in a real browser. The passkey is created and used with Chromium's virtual
- * authenticator (WebAuthn over CDP), so the full ceremony runs against the server.
+ * Admin panel in a real browser. Sign-in is email + a 6-digit code read from the test outbox.
  */
-import { expect, test, type BrowserContext, type Page } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 import { eq } from "drizzle-orm";
 import * as schema from "../../db/schema.ts";
 import { adminContext, createMember, lastEmailTo, linkIn, signInContext, TEST_DB, testDb } from "./db.ts";
@@ -10,12 +9,17 @@ import { asNewVisitor } from "./helpers.ts";
 
 test.skip(!TEST_DB, "needs TEST_DATABASE_URL");
 
-async function virtualAuthenticator(context: BrowserContext, page: Page) {
-  const cdp = await context.newCDPSession(page);
-  await cdp.send("WebAuthn.enable");
-  await cdp.send("WebAuthn.addVirtualAuthenticator", {
-    options: { protocol: "ctap2", transport: "internal", hasResidentKey: true, hasUserVerification: true, isUserVerified: true, automaticPresenceSimulation: true },
-  });
+async function askCode(page: Page, email: string) {
+  await page.goto("/admin/entrar");
+  await page.getByLabel("Correo").fill(email);
+  await page.getByRole("button", { name: "Enviarme el código" }).click();
+  await expect(page.getByText("le llegó un código de 6 dígitos")).toBeVisible();
+}
+
+function codeIn(text: string) {
+  const m = /: (\d{6})\b/.exec(text);
+  if (!m) throw new Error("no code in email");
+  return m[1]!;
 }
 
 test("visitors are sent to the admin sign-in; admin pages are noindex", async ({ page }) => {
@@ -23,86 +27,73 @@ test("visitors are sent to the admin sign-in; admin pages are noindex", async ({
   await expect(page).toHaveURL(/\/admin\/entrar$/);
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", /noindex/);
   expect((await page.request.get("/admin/exportar/regalo")).status()).toBe(401);
+  // Only the email form: no passkeys, no other ways in.
+  await expect(page.locator("form button")).toHaveCount(1);
+  await expect(page.getByRole("textbox")).toHaveCount(1);
+  await expect(page.getByText(/passkey/i)).toHaveCount(0);
 });
 
-test("passkey: enrol by email link, sign out, sign back in with the passkey only", async ({ browser }) => {
+test("code: an admin types the emailed code and enters; the code works once; a wrong one is refused", async ({ browser }) => {
   const context = await browser.newContext();
   await asNewVisitor(context);
   const page = await context.newPage();
-  await virtualAuthenticator(context, page);
 
-  await page.goto("/admin/entrar");
-  await page.getByText("¿Primera vez o perdiste tu dispositivo?").click();
-  await page.getByLabel("Tu correo").fill("admin-e2e@prueba.test");
-  await page.getByRole("button", { name: "Enviarme el enlace" }).click();
-  await expect(page.getByRole("status")).toContainText("le llegó un enlace");
+  await askCode(page, "admin-e2e@prueba.test");
+  const code = codeIn((await lastEmailTo("admin-e2e@prueba.test", /Tu código para el panel/)).text);
+  const wrong = code === "000000" ? "111111" : "000000";
+  await page.getByLabel("Código").fill(wrong);
+  await page.getByRole("button", { name: "Entrar al panel" }).click();
+  await expect(page.getByRole("alert").filter({ hasText: "no es correcto" })).toBeVisible();
 
-  const mail = await lastEmailTo("admin-e2e@prueba.test", /panel de administración/);
-  const link = linkIn(mail.text, "/admin/registrar?token=");
-  await page.goto(link);
-  await page.getByRole("button", { name: "Crear mi passkey" }).click();
-  await expect(page).toHaveURL(/\/admin$/);
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Resumen");
-
-  // The link worked once.
-  await page.goto(link);
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Este enlace ya no sirve");
-
-  await page.goto("/admin");
-  await page.getByRole("button", { name: "Salir" }).click();
-  await expect(page).toHaveURL(/\/admin\/entrar$/);
-  await page.getByRole("button", { name: "Entrar con passkey" }).click();
-  await expect(page).toHaveURL(/\/admin$/);
-
-  // With a passkey in place, no more enrolment emails for this address.
-  const [u] = await testDb().select().from(schema.users).where(eq(schema.users.email, "admin-e2e@prueba.test"));
-  const before = (await testDb().select().from(schema.accessTokens).where(eq(schema.accessTokens.userId, u!.id))).length;
-  await page.getByRole("button", { name: "Salir" }).click();
-  await page.getByText("¿Primera vez o perdiste tu dispositivo?").click();
-  await page.getByLabel("Tu correo").fill("admin-e2e@prueba.test");
-  await page.getByRole("button", { name: "Enviarme el enlace" }).click();
-  await expect(page.getByRole("status")).toBeVisible();
-  expect((await testDb().select().from(schema.accessTokens).where(eq(schema.accessTokens.userId, u!.id))).length).toBe(before);
-  await context.close();
-});
-
-test("temporary: a listed admin enters with an emailed link, once; others get no link", async ({ browser }) => {
-  const context = await browser.newContext();
-  await asNewVisitor(context);
-  const page = await context.newPage();
-  await page.goto("/admin/entrar");
-  await page.getByText("Entrar con un enlace a mi correo").click();
-  await page.getByLabel("Correo autorizado").fill("admin-e2e@prueba.test");
-  await page.getByRole("button", { name: "Enviarme el enlace para entrar" }).click();
-  await expect(page.getByRole("status")).toContainText("Si ese correo puede entrar así");
-  await expect(lastEmailTo("admin-e2e@prueba.test", /enlace para entrar al panel/, 1500)).rejects.toThrow();
-
-  await page.goto("/admin/entrar");
-  await page.getByText("Entrar con un enlace a mi correo").click();
-  await page.getByLabel("Correo autorizado").fill("admin-enlace@prueba.test");
-  await page.getByRole("button", { name: "Enviarme el enlace para entrar" }).click();
-  await expect(page.getByRole("status")).toBeVisible();
-  const link = linkIn((await lastEmailTo("admin-enlace@prueba.test", /enlace para entrar al panel/)).text, "/admin/entrar/enlace?token=");
-
-  // Opening the link spends nothing (mail scanners); the button does.
-  await page.goto(link);
-  await page.goto(link);
+  await page.getByLabel("Código").fill(code);
   await page.getByRole("button", { name: "Entrar al panel" }).click();
   await expect(page).toHaveURL(/\/admin$/);
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Resumen");
-  await page.goto(link);
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Este enlace ya no sirve");
+
+  // The session cookie lasts a week.
+  const cookie = (await context.cookies()).find((c) => c.name === "__Host-sch_admin");
+  expect(cookie!.expires * 1000 - Date.now()).toBeGreaterThan(6.9 * 86400_000);
+
+  // Signed out, the same code does not work again.
+  await page.getByRole("button", { name: "Salir" }).click();
+  await expect(page).toHaveURL(/\/admin\/entrar$/);
+  await askCode(page, "admin-e2e@prueba.test");
+  await page.getByLabel("Código").fill(code);
+  await page.getByRole("button", { name: "Entrar al panel" }).click();
+  await expect(page.getByRole("alert").filter({ hasText: /no es correcto|ya no sirve/ })).toBeVisible();
+  await expect(page).toHaveURL(/\/admin\/entrar$/);
   await context.close();
 });
 
 test("strangers get the same answer and no email", async ({ page, context }) => {
   await asNewVisitor(context);
-  await page.goto("/admin/entrar");
-  await page.getByText("¿Primera vez o perdiste tu dispositivo?").click();
-  await page.getByLabel("Tu correo").fill("intrusa@prueba.test");
-  await page.getByRole("button", { name: "Enviarme el enlace" }).click();
-  await expect(page.getByRole("status")).toContainText("Si ese correo puede administrar");
+  await askCode(page, "intrusa@prueba.test");
   await expect(lastEmailTo("intrusa@prueba.test", undefined, 1500)).rejects.toThrow();
+  const users = await testDb().select().from(schema.users).where(eq(schema.users.email, "intrusa@prueba.test"));
+  expect(users).toHaveLength(0);
+});
+
+test("Seguridad: one admin closes the other admin's open session", async ({ browser, baseURL }) => {
+  const other = await browser.newContext();
+  const otherId = await adminContext(other, baseURL!, "admin-dos@prueba.test");
+  const mine = await browser.newContext();
+  await adminContext(mine, baseURL!);
+  const page = await mine.newPage();
+  await page.goto("/admin/seguridad");
+  await expect(page.getByRole("heading", { name: "Sesiones abiertas del panel" })).toBeVisible();
+  const rows = page.getByRole("row", { name: /admin-dos@prueba\.test/ });
+  for (let n = await rows.count(); n > 0; n--) {
+    await rows.first().getByRole("button", { name: "Cerrar sesión" }).click();
+    await expect(rows).toHaveCount(n - 1);
+  }
+
+  const otherPage = await other.newPage();
+  await otherPage.goto("/admin");
+  await expect(otherPage).toHaveURL(/\/admin\/entrar$/);
+  const open = await testDb().select().from(schema.adminSessions).where(eq(schema.adminSessions.userId, otherId));
+  expect(open.every((s) => s.revokedAt !== null)).toBe(true);
+  await other.close();
+  await mine.close();
 });
 
 test("summary → approve a device under review → the person gets a link", async ({ browser, baseURL }) => {

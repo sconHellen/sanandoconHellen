@@ -3,8 +3,6 @@ export const ACCESS = {
   /** Single-use sign-in links emailed to members (purchase, courtesy, personalised meditation)
    *  stay valid this many hours (owners, 2026-12-11: at least 12). */
   memberLinkHours: 12,
-  /** Links to the admin panel stay short. */
-  adminLinkMinutes: 15,
   /** "No fui yo" links in the new-device notice stay valid this many days. */
   revokeLinkDays: 7,
   /** Sign-in code sent by email (owners' decision of 2026-12-10): digits, validity, wrong tries. */

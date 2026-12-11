@@ -114,27 +114,17 @@ export function emailChangedNoticeEmail(input: { name?: string | null; newEmail:
   return { subject, html, text };
 }
 
-export function adminEnrollEmail(input: { url: string }) {
-  const subject = "Activa tu acceso al panel de administración";
+/** Admin panel sign-in (owners, 2026-12-11): a 6-digit code, no links. */
+export function adminCodeEmail(input: { code: string; hours: number }) {
+  const subject = `Tu código para el panel: ${input.code}`;
   const html = layout(
     subject,
-    `<p>Hola:</p><p>Con este enlace creas tu <strong>passkey</strong> (la huella, la cara o el PIN de tu dispositivo) para entrar al panel de administración de Sanando con Hellen.</p>${button(input.url, "Crear mi passkey")}
-<p style="font-size:14px">Sirve <strong>una sola vez</strong> y vence en <strong>${ACCESS.adminLinkMinutes} minutos</strong>. Ábrelo en el dispositivo que vas a usar.</p>
-<p style="font-size:14px">¿No lo pediste? Ignora este correo: sin tu dispositivo nadie puede entrar.</p>`,
+    `<p>Hola:</p><p>Este es tu código para entrar al panel de administración de Sanando con Hellen:</p>
+<p style="margin:24px 0;font-size:34px;font-weight:700;letter-spacing:8px;color:#3A2C55">${esc(input.code)}</p>
+<p>Escríbelo en la página donde pusiste tu correo. Sirve <strong>una vez</strong> y vale <strong>${input.hours} horas</strong>; una vez dentro, la sesión dura una semana en ese dispositivo.</p>
+<p style="font-size:14px">¿No lo pediste? Alguien escribió tu correo en la entrada del panel: no compartas el código y avisa a la otra persona administradora.</p>`,
   );
-  const text = `Hola:\n\nCrea tu passkey para el panel de administración: ${input.url}\n\nSirve una sola vez y vence en ${ACCESS.adminLinkMinutes} minutos.\n\n¿No lo pediste? Ignora este correo.`;
-  return { subject, html, text };
-}
-
-export function adminLoginEmail(input: { url: string }) {
-  const subject = "Tu enlace para entrar al panel de administración";
-  const html = layout(
-    subject,
-    `<p>Hola:</p><p>Pediste entrar al panel de administración de Sanando con Hellen.</p>${button(input.url, "Entrar al panel")}
-<p style="font-size:14px">Sirve <strong>una sola vez</strong> y vence en <strong>${ACCESS.adminLinkMinutes} minutos</strong>. La sesión dura 12 horas.</p>
-<p style="font-size:14px">¿No lo pediste? Ignora este correo y avisa a Keyron: alguien escribió tu correo en la página de entrada.</p>`,
-  );
-  const text = `Hola:\n\nEntra al panel de administración con este enlace: ${input.url}\n\nSirve una sola vez y vence en ${ACCESS.adminLinkMinutes} minutos.\n\n¿No lo pediste? Ignora este correo.`;
+  const text = `Hola:\n\nTu código para entrar al panel de Sanando con Hellen: ${input.code}\n\nSirve una vez y vale ${input.hours} horas. La sesión dura una semana en ese dispositivo.\n\n¿No lo pediste? No compartas el código.`;
   return { subject, html, text };
 }
 

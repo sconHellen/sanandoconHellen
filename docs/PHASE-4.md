@@ -37,7 +37,7 @@ Rama `feat-acceso` → PR hacia `stg`. Detalle de funcionamiento: [`ACCESS.md`](
 1. **Sesión de 30 días** en el mismo dispositivo (luego se pide un enlace nuevo). ¿Más larga?
 2. **Personas con plan vencido** pueden entrar y ver el área con el contenido bloqueado y un aviso para renovar (en lugar de cerrarles la puerta).
 3. **"No fui yo"** desconecta el dispositivo nuevo; la persona vuelve a entrar con un enlace desde el suyo.
-4. **Passkeys (WebAuthn)**: opcional en el brief; propuesta para más adelante (≈ 1–2 días) para entrar sin correo.
+4. **Passkeys (WebAuthn)**: opcional en el brief; no previsto (el panel también dejó de usarlas el 2026-12-11, ver `DECISIONS.md`).
 
 ## Pendiente
 
