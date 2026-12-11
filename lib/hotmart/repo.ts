@@ -9,6 +9,7 @@ import type { Db, Tx } from "../../db/types.ts";
 import { PLANS, type HotmartEnvironment } from "../../config/plans.ts";
 import { deriveEntitlements, planEffects, type Effect, type SubscriptionStatus } from "./effects.ts";
 import { minimizePayload, parseHotmartEvent, type HotmartEvent } from "./events.ts";
+import { previousOwnerOf } from "../account/email-change.ts";
 
 export type { Db };
 const { auditLog, checkoutConsents, entitlements, hotmartEvents, orders, sessions, subscriptions, users } = schema;
@@ -30,6 +31,9 @@ async function upsertUser(tx: Tx, email: string, name?: string): Promise<string>
     if (name) await tx.update(users).set({ name }).where(and(eq(users.id, existing[0].id), isNull(users.name)));
     return existing[0].id;
   }
+  // The person changed their email here: Hotmart still sends the purchase email (renewals).
+  const moved = await previousOwnerOf(tx, normalized);
+  if (moved) return moved;
   const inserted = await tx.insert(users).values({ email: normalized, name: name ?? null }).returning({ id: users.id });
   return inserted[0]!.id;
 }

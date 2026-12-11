@@ -8,6 +8,10 @@ export const ACCESS = {
   codeDigits: 6,
   codeHours: 48,
   codeMaxAttempts: 5,
+  /** Email change made by the person (decision of 2026-12-11): the code to the new address
+   *  lasts this many minutes; the "No fui yo" link sent to the old one, this many days. */
+  emailChangeMinutes: 30,
+  emailChangeRevertDays: 30,
   /** A signed-in device stays signed in this many days without a new link. */
   sessionDays: 30,
   /** The player reports every N seconds; a lock older than staleSeconds is free. */

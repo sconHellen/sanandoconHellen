@@ -113,6 +113,13 @@
       "when": 1796947592829,
       "tag": "0015_custom_package",
       "breakpoints": true
+    },
+    {
+      "idx": 16,
+      "version": "7",
+      "when": 1796975750030,
+      "tag": "0016_email_change",
+      "breakpoints": true
     }
   ]
 }
