@@ -330,3 +330,54 @@ test("answers are erased 6 months after delivery; the audio and name stay", { sk
   assert.equal((await byId(pending)).intention, "Me siento triste por mi mudanza");
   assert.equal(await eraseOldAnswers(db, now), 0, "only once");
 });
+
+test("change requests: own meditation only, one open at a time, until 15 days after delivery", { skip: !url }, async () => {
+  const ch = await import("../../lib/custom-meditation/changes.ts");
+  const [u] = await db.insert(schema.users).values({ email: "cambio@prueba.test" }).returning();
+  const [other] = await db.insert(schema.users).values({ email: "cambio-otra@prueba.test" }).returning();
+  const [o] = await db.insert(schema.orders).values({ userId: u!.id, serviceKey: "custom_meditation", status: "approved", hotmartTransaction: "HP-CHANGE-1" }).returning();
+  const t0 = new Date("2026-12-01T10:00:00Z");
+  const day = (n: number) => new Date(t0.getTime() + n * 86_400_000);
+  const r = await submitBrief(db, { userId: u!.id, orderId: o!.id, callName: "Luz", intention: "Quiero soltar el miedo", moderation: allow }, t0);
+  assert.ok(r.ok);
+  const id = r.id;
+  const msg = (text: string) => ({ userId: u!.id, customId: id, message: text, moderation: ruleModerator.check(text, "free_text") });
+
+  assert.equal((await ch.memberChangeState(db, other!.id, id, day(1))), null, "not someone else's meditation");
+  assert.deepEqual(await ch.submitChange(db, { ...msg("Mi nombre es Luz María, no Luz"), userId: other!.id }, day(1)), { ok: false, reason: "not_found" });
+  assert.deepEqual(await ch.submitChange(db, msg("corto"), day(1)), { ok: false, reason: "invalid" });
+
+  const first = await ch.submitChange(db, msg("Mi nombre es Luz María, no Luz"), day(1));
+  assert.ok(first.ok && !first.afterDelivery && first.callName === "Luz");
+  assert.deepEqual(await ch.submitChange(db, msg("Y también quiero que hable del mar"), day(1)), { ok: false, reason: "pending" }, "one open at a time");
+  const pending = await ch.memberChangeState(db, u!.id, id, day(2));
+  assert.equal(pending?.status, "pending");
+  assert.equal(ch.replyBy(day(1)).getTime(), day(6).getTime(), "Hellen answers within 5 days");
+  assert.equal((await ch.openChanges(db)).filter((c) => c.customId === id).length, 1);
+
+  const [admin] = await db.insert(schema.users).values({ email: "hellen-cambios@prueba.test", isAdmin: true }).returning();
+  assert.equal(await ch.answerChange(db, admin!.id, first.ok ? first.id : "", day(3)), id);
+  assert.equal(await ch.answerChange(db, admin!.id, first.ok ? first.id : "", day(3)), null, "only once");
+  assert.equal((await ch.memberChangeState(db, u!.id, id, day(3)))?.status, "can");
+
+  // Delivered: changes still possible for 15 days, then closed.
+  await db.update(schema.customMeditations).set({ deliveredAt: day(5), mediaKey: uploadKey(id, "mp3", "x") }).where(eq(schema.customMeditations.id, id));
+  const after = await ch.submitChange(db, msg("La música está un poco alta al final"), day(19));
+  assert.ok(after.ok && after.afterDelivery);
+  await ch.answerChange(db, admin!.id, after.ok ? after.id : "", day(19));
+  const closed = await ch.submitChange(db, msg("Otra cosa más que quiero cambiar"), day(21));
+  assert.deepEqual(closed, { ok: false, reason: "closed" });
+  assert.equal((await ch.memberChangeState(db, u!.id, id, day(21)))?.status, "closed");
+
+  // A refund closes it.
+  const [o2] = await db.insert(schema.orders).values({ userId: u!.id, serviceKey: "custom_meditation", status: "approved", hotmartTransaction: "HP-CHANGE-2" }).returning();
+  const r2 = await submitBrief(db, { userId: u!.id, orderId: o2!.id, callName: "Luz", intention: "Quiero dormir en paz", moderation: allow }, t0);
+  assert.ok(r2.ok);
+  await db.update(schema.orders).set({ status: "refunded" }).where(eq(schema.orders.id, o2!.id));
+  assert.equal(await ch.memberChangeState(db, u!.id, r2.id, day(1)), null);
+
+  // Erased with the form answers, 6 months after delivery.
+  await (await import("../../lib/custom-meditation/service.ts")).eraseOldAnswers(db, new Date("2027-07-01T10:00:00Z"));
+  const texts = (await ch.changesOf(db, id)).map((c) => c.message);
+  assert.deepEqual(texts, [ch.ERASED_CHANGE, ch.ERASED_CHANGE]);
+});

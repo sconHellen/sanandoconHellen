@@ -6,6 +6,7 @@ import { getDb } from "@/db/client";
 import { fmtDate, formatMoney, PLAN_LABEL } from "@/lib/admin/format";
 import { pendingDevices, summary } from "@/lib/admin/ops";
 import { requireAdmin } from "@/lib/admin/session";
+import { openChanges } from "@/lib/custom-meditation/changes";
 import { pendingCustomCount } from "@/lib/custom-meditation/service";
 import { approveDeviceAction, rejectDeviceAction } from "../actions";
 import styles from "./panel.module.css";
@@ -16,13 +17,19 @@ export default async function Summary() {
   await requireAdmin();
   const db = getDb();
   const now = new Date();
-  const [s, pending, custom] = await Promise.all([summary(db, now), pendingDevices(db), pendingCustomCount(db)]);
+  const [s, pending, custom, changes] = await Promise.all([summary(db, now), pendingDevices(db), pendingCustomCount(db), openChanges(db)]);
   return (
     <>
       <h1>Resumen</h1>
       {custom ? (
         <p className={styles.alert} role="status">
           Hay {custom} meditación(es) personalizada(s) por entregar. <Link href="/admin/personalizadas">Verlas</Link>
+        </p>
+      ) : null}
+      {changes.length ? (
+        <p className={styles.alert} role="status">
+          Hay {changes.length} pedido(s) de cambio sin responder.{" "}
+          <Link href={changes.length === 1 ? `/admin/personalizadas/${changes[0]!.customId}#cambios` : "/admin/personalizadas"}>Verlos</Link>
         </p>
       ) : null}
       {s.failedEvents ? (

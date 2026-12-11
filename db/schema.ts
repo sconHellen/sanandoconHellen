@@ -152,6 +152,28 @@ export const customMeditations = pgTable("custom_meditations", {
   ),
 ]);
 
+/**
+ * "Pedir un cambio" of a personalised meditation (owners, 2026-12-11): before delivery, or up to
+ * CUSTOM_MEDITATION.changeAfterDeliveryDays after it. One open request per meditation (partial
+ * unique index); Hellen marks it answered in the panel and replies by email.
+ */
+export const customChangeRequests = pgTable("custom_change_requests", {
+  id: id(),
+  customMeditationId: uuid("custom_meditation_id").notNull().references(() => customMeditations.id, { onDelete: "cascade" }),
+  userId: uuid("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+  message: text("message").notNull(),
+  /** The meditation was already delivered when the change was asked for. */
+  afterDelivery: boolean("after_delivery").notNull().default(false),
+  crisis: boolean("crisis").notNull().default(false),
+  moderation: jsonb("moderation"),
+  answeredAt: timestamp("answered_at", { withTimezone: true }),
+  answeredBy: uuid("answered_by").references(() => users.id, { onDelete: "set null" }),
+  createdAt: createdAt(),
+}, (t) => [
+  index("custom_change_requests_custom_idx").on(t.customMeditationId),
+  uniqueIndex("custom_change_requests_open_uq").on(t.customMeditationId).where(sql`${t.answeredAt} is null`),
+]);
+
 // ---------- Access ----------
 export const accessTokens = pgTable("access_tokens", {
   id: id(),

@@ -14,6 +14,7 @@ import { ADMIN_COOKIE, clearAdminCookie, requireAdmin, setAdminCookie } from "@/
 import { welcomeHook } from "@/lib/auth/mail-server";
 import { sendAccessLink, sendCustomReady } from "@/lib/auth/mailer";
 import { unpackPackage } from "@/lib/custom-meditation/package";
+import { answerChange } from "@/lib/custom-meditation/changes";
 import { customById, deliver, packageKeys, uploadKey } from "@/lib/custom-meditation/service";
 import { uploadExtension } from "@/lib/custom-meditation/validate";
 import { deleteMedia, mediaExists, putMedia, readMedia, uploadTarget } from "@/lib/media/storage";
@@ -218,6 +219,14 @@ export async function revokeCourtesyAction(formData: FormData) {
 }
 
 // ------------------------------------------------------------ personalised meditation
+
+/** Hellen replied to a change request by email: mark it answered (the person can send another). */
+export async function answerChangeAction(formData: FormData) {
+  const admin = await requireAdmin();
+  const customId = await answerChange(getDb(), admin.userId, String(formData.get("id") ?? ""), new Date());
+  revalidatePath("/admin", "layout");
+  if (customId) redirect(`/admin/personalizadas/${customId}#cambios`);
+}
 
 /** Email the person gave in Hellen's form (older requests have none). */
 const formEmailOf = (answers: unknown) => {

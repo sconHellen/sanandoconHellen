@@ -16,6 +16,7 @@ import { CUSTOM_MEDITATION } from "../../config/custom-meditation.ts";
 import { addMonths, premiumAllowance, type PremiumAllowance } from "./allowance.ts";
 import { customBalance, type Balance } from "./balance.ts";
 import { dueDate } from "./validate.ts";
+import { eraseOldChanges } from "./changes.ts";
 
 const { auditLog, customMeditations, orders, subscriptions, users } = schema;
 /** Shop services that give personalised meditations: one alone, or a pack (config/custom-meditation.ts). */
@@ -395,6 +396,8 @@ export async function eraseOldAnswers(db: Db, now: Date): Promise<number> {
   if (rows.length) {
     await db.insert(auditLog).values(rows.map((r) => ({ action: "custom_answers_erased", subjectType: "custom_meditation", subjectId: r.id })));
   }
+  // What the person asked to change goes with the answers.
+  await eraseOldChanges(db, before);
   return rows.length;
 }
 

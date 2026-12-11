@@ -48,3 +48,15 @@ test("courtesy status in the panel: Pendiente until the first sign-in, then Acti
   assert.equal(courtesyStatusLabel("canceled", new Date("2026-12-01T00:00:00Z"), true, now), "Terminada");
   assert.equal(courtesyStatusLabel("revoked", later, true, now), "Quitada");
 });
+
+test("change request notice: the person's text escaped, the reply date, a link to the panel", async () => {
+  const { customChangeNoticeEmail } = await import("../../lib/email/templates.ts");
+  const m = customChangeNoticeEmail({ callName: "Luz", accountEmail: "luz@correo.com", message: "Mi nombre es <Luz María>", afterDelivery: false, crisis: false, replyBy: new Date("2026-12-16T10:00:00Z"), url: "https://x/admin/personalizadas/1" });
+  assert.equal(m.subject, "Pedido de cambio de la meditación de Luz");
+  assert.match(m.html, /Mi nombre es &lt;Luz María&gt;/);
+  assert.match(m.html, /16 de diciembre de 2026/);
+  assert.match(m.text, /todavía sin entregar/);
+  assert.match(m.html, /href="https:\/\/x\/admin\/personalizadas\/1"/);
+  const urgent = customChangeNoticeEmail({ callName: "Luz", accountEmail: "luz@correo.com", message: "x", afterDelivery: true, crisis: true, replyBy: new Date(), url: "https://x" });
+  assert.match(urgent.subject, /^PRIORIDAD/);
+});

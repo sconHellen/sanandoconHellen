@@ -267,6 +267,7 @@ export async function erasePerson(db: Db, actor: string, userId: string, now: Da
     // Personalised meditations: the text and the audio carry personal data (the audio files are
     // deleted from storage by the calling action, with the keys from customMediaKeys()).
     await tx.update(customMeditations).set({ callName: "", intention: "", answers: null, moderation: null, mediaKey: null, player: null, updatedAt: now }).where(eq(customMeditations.userId, userId));
+    await tx.update(schema.customChangeRequests).set({ message: "", moderation: null }).where(eq(schema.customChangeRequests.userId, userId));
     await tx.update(subscriptions).set({ status: "revoked", updatedAt: now }).where(and(eq(subscriptions.userId, userId), inArray(subscriptions.status, ["active", "past_due", "canceled"])));
     // Stored Hotmart notices: drop the buyer's email and name, keep the billing facts.
     await tx
