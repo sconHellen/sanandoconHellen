@@ -1,4 +1,8 @@
 /** Spanish labels and formatting for the admin panel. */
+
+/** Subscriber code of a courtesy plan given from the panel (no Hotmart behind it). */
+export const COURTESY_PREFIX = "cortesia:";
+export const isCourtesy = (code: string | null | undefined) => Boolean(code?.startsWith(COURTESY_PREFIX));
 export const fmtDate = (d: Date | string | null | undefined, withTime = true) =>
   d ? new Date(d).toLocaleString("es-ES", { dateStyle: "medium", ...(withTime ? { timeStyle: "short" } : {}), timeZone: "Europe/Malta" }) : "—";
 
@@ -101,3 +105,36 @@ export const ACTION_LABEL: Record<string, string> = {
 };
 export const label = (map: Record<string, string>, key: string | null | undefined) => (key ? map[key] ?? key : "—");
 export const formatMoney = (n: number) => n.toLocaleString("es-ES", { style: "currency", currency: "USD" });
+
+/** The plan or purchase a personalised meditation comes from, as the admin panel shows it. */
+export interface CustomAccess {
+  source: "order" | "premium";
+  /** Order status (shop) or subscription status (plan). */
+  status: string;
+  courtesy: boolean;
+  planKey: string | null;
+  periodEnd: Date | null;
+}
+
+/** "Cortesía · Premium anual", "Comprada · Premium anual" or "Compra en la tienda" (owners, 2026-12-22). */
+export function customOriginLabel(a: CustomAccess): string {
+  if (a.source === "order") return "Compra en la tienda";
+  const plan = a.planKey ? PLAN_LABEL[a.planKey] ?? a.planKey : "Premium";
+  return a.courtesy ? `Cortesía · ${plan}` : `Comprada con su plan · ${plan}`;
+}
+
+/**
+ * The real state of that plan or purchase. A courtesy is stored as a plan that does not renew
+ * ("canceled" in the database) but is active until it ends, so it never reads "Cancelada".
+ */
+export function customAccessState(a: CustomAccess, now: Date): string {
+  if (a.source === "order") return a.status === "approved" ? "Pago aprobado" : label(ORDER_STATUS_LABEL, a.status);
+  const live = a.periodEnd !== null && a.periodEnd > now;
+  const until = fmtDate(a.periodEnd, false);
+  if (a.status === "revoked") return a.courtesy ? "Cortesía quitada" : "Revocada (reembolso o contracargo)";
+  if (a.courtesy) return live ? `Activa hasta el ${until}` : `Terminada el ${until}`;
+  if (a.status === "active") return "Activa";
+  if (a.status === "past_due") return "Pago atrasado";
+  if (a.status === "canceled") return live ? `Cancelada · con acceso hasta el ${until}` : `Cancelada · terminó el ${until}`;
+  return label(SUB_STATUS_LABEL, a.status);
+}
