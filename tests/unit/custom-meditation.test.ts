@@ -141,3 +141,37 @@ test("an MP4 with images is shown as video; one with only sound is stored as aud
   assert.equal(storedExtension("mp4", false), "m4a");
   assert.equal(storedExtension("mp3", false), "mp3");
 });
+
+test("panel labels: courtesy is never «Cancelada»; a paid plan shows its real state", async () => {
+  const { customAccessState, customOriginLabel } = await import("../../lib/admin/format.ts");
+  const now = new Date("2026-12-22T12:00:00Z");
+  const later = new Date("2027-12-13T12:00:00Z");
+  const past = new Date("2026-12-01T12:00:00Z");
+  const plan = (status: string, courtesy: boolean, periodEnd: Date | null) => ({ source: "premium" as const, status, courtesy, planKey: "premium_yearly", periodEnd });
+  assert.equal(customOriginLabel(plan("canceled", true, later)), "Cortesía · Premium anual");
+  assert.equal(customOriginLabel(plan("active", false, later)), "Comprada con su plan · Premium anual");
+  assert.equal(customOriginLabel({ source: "order", status: "approved", courtesy: false, planKey: null, periodEnd: null }), "Compra en la tienda");
+  assert.match(customAccessState(plan("canceled", true, later), now), /^Activa hasta el /);
+  assert.match(customAccessState(plan("canceled", true, past), now), /^Terminada el /);
+  assert.equal(customAccessState(plan("revoked", true, later), now), "Cortesía quitada");
+  assert.equal(customAccessState(plan("active", false, later), now), "Activa");
+  assert.equal(customAccessState(plan("past_due", false, later), now), "Pago atrasado");
+  assert.match(customAccessState(plan("canceled", false, later), now), /^Cancelada · con acceso hasta el /);
+  assert.match(customAccessState(plan("canceled", false, past), now), /^Cancelada · terminó el /);
+  assert.equal(customAccessState(plan("revoked", false, later), now), "Revocada (reembolso o contracargo)");
+  assert.equal(customAccessState({ source: "order", status: "approved", courtesy: false, planKey: null, periodEnd: null }, now), "Pago aprobado");
+  assert.equal(customAccessState({ source: "order", status: "refunded", courtesy: false, planKey: null, periodEnd: null }, now), "Reembolsado");
+});
+
+test("archive: a delivered meditation moves to «Archivadas» once the same person asks for a newer one", async () => {
+  const { archivedIds } = await import("../../lib/custom-meditation/service.ts");
+  const d = (n: number) => new Date(2026, 11, n);
+  const ids = archivedIds([
+    { id: "a1", userId: "a", briefAt: d(1), deliveredAt: d(3) },
+    { id: "a2", userId: "a", briefAt: d(10), deliveredAt: null },
+    { id: "b1", userId: "b", briefAt: d(1), deliveredAt: d(2) },
+    { id: "c1", userId: "c", briefAt: d(1), deliveredAt: null },
+    { id: "c2", userId: "c", briefAt: d(5), deliveredAt: null },
+  ]);
+  assert.deepEqual([...ids], ["a1"]);
+});
