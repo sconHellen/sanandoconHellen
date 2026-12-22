@@ -4,7 +4,7 @@ import { formsList } from "../../lib/account/forms.ts";
 import { maskEmail } from "../../lib/account/email-change.ts";
 
 const d = (s: string) => new Date(`2026-12-${s}T10:00:00Z`);
-const brief = (id: string, day: string, delivered = false) => ({ id, callName: "Sol", intention: "Dormir mejor", answers: null, briefAt: d(day), dueAt: d(day), deliveredAt: delivered ? d(day) : null, crisis: false, scene: false });
+const brief = (id: string, day: string, delivered = false) => ({ id, callName: "Sol", intention: "Dormir mejor", answers: null, briefAt: d(day), dueAt: d(day), deliveredAt: delivered ? d(day) : null, crisis: false, scene: false, video: false });
 
 test("forms: the ones to fill in first, each with its own link; sent ones newest first", () => {
   const rows = formsList(

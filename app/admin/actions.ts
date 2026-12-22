@@ -16,7 +16,7 @@ import { sendAccessLink, sendCustomReady } from "@/lib/auth/mailer";
 import { unpackPackage } from "@/lib/custom-meditation/package";
 import { answerChange } from "@/lib/custom-meditation/changes";
 import { customById, deliver, packageKeys, uploadKey } from "@/lib/custom-meditation/service";
-import { uploadExtension } from "@/lib/custom-meditation/validate";
+import { storedExtension, uploadExtension } from "@/lib/custom-meditation/validate";
 import { deleteMedia, mediaExists, putMedia, readMedia, uploadTarget } from "@/lib/media/storage";
 import { sendEmail } from "@/lib/email/send";
 import { adminCodeEmail } from "@/lib/email/templates";
@@ -237,7 +237,7 @@ const formEmailOf = (answers: unknown) => {
 export type UploadTicket = { ok: true; url: string; key: string; contentType: string } | { ok: false; error: string };
 
 /** Step 1 of a delivery: checks the file and returns where the browser uploads it. */
-export async function prepareCustomUpload(id: string, fileName: string, size: number): Promise<UploadTicket> {
+export async function prepareCustomUpload(id: string, fileName: string, size: number, hasVideo = true): Promise<UploadTicket> {
   await requireAdmin();
   const row = await customById(getDb(), id);
   if (!row) return { ok: false, error: "No encontramos este pedido." };
@@ -247,10 +247,12 @@ export async function prepareCustomUpload(id: string, fileName: string, size: nu
   if (!Number.isFinite(size) || size <= 0 || size > CUSTOM_MEDITATION.maxUploadBytes) {
     return { ok: false, error: `El archivo debe pesar menos de ${Math.round(CUSTOM_MEDITATION.maxUploadBytes / 1048576)} MB.` };
   }
-  const key = uploadKey(id, ext, randomBytes(8).toString("hex"));
+  // An MP4 without images is kept as audio (.m4a); one with images is shown as video.
+  const stored = storedExtension(ext, hasVideo);
+  const key = uploadKey(id, stored, randomBytes(8).toString("hex"));
   const url = uploadTarget(key);
   if (!url) return { ok: false, error: "El almacenamiento no está configurado. Avísale a Keyron." };
-  return { ok: true, url, key, contentType: CUSTOM_MEDITATION.uploadTypes[ext]! };
+  return { ok: true, url, key, contentType: CUSTOM_MEDITATION.uploadTypes[stored]! };
 }
 
 /** Step 2: the file is in storage → mark delivered and email the person. */

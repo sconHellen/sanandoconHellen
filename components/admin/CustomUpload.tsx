@@ -28,12 +28,31 @@ export function CustomUpload({ id, replacing }: { id: string; replacing: boolean
       xhr.send(file);
     });
 
+  /** Whether an MP4 has images (the browser reads its metadata); unsure → treated as video. */
+  const hasVideo = (file: File) =>
+    new Promise<boolean>((resolve) => {
+      if (!/\.mp4$/i.test(file.name)) return resolve(false);
+      const url = URL.createObjectURL(file);
+      const v = document.createElement("video");
+      const done = (r: boolean) => {
+        clearTimeout(timer);
+        URL.revokeObjectURL(url);
+        resolve(r);
+      };
+      const timer = setTimeout(() => done(true), 8000);
+      v.preload = "metadata";
+      v.muted = true;
+      v.onloadedmetadata = () => done(v.videoWidth > 0);
+      v.onerror = () => done(true);
+      v.src = url;
+    });
+
   const go = async () => {
     const file = input.current?.files?.[0];
     if (!file) return setMessage("Elige primero el paquete .zip o el audio.");
     setMessage(null);
     setProgress(0);
-    const ticket = await prepareCustomUpload(id, file.name, file.size);
+    const ticket = await prepareCustomUpload(id, file.name, file.size, await hasVideo(file));
     if (!ticket.ok) {
       setProgress(null);
       return setMessage(ticket.error);
@@ -56,11 +75,12 @@ export function CustomUpload({ id, replacing }: { id: string; replacing: boolean
   return (
     <div className={styles.card}>
       <div className={styles.field}>
-        <label htmlFor="audio">{replacing ? "Reemplazar la meditación (no se vuelve a enviar el correo)" : "Paquete de la meditación (.zip) o solo el audio"}</label>
-        <input id="audio" ref={input} type="file" accept=".zip,.mp3,.m4a,.mp4,.wav,application/zip,audio/*" aria-describedby="audio-ayuda" />
+        <label htmlFor="audio">{replacing ? "Reemplazar la meditación (no se vuelve a enviar el correo)" : "Paquete de la meditación (.zip), el video (MP4) o solo el audio"}</label>
+        <input id="audio" ref={input} type="file" accept=".zip,.mp3,.m4a,.mp4,.wav,application/zip,audio/*,video/mp4" aria-describedby="audio-ayuda" />
         <span id="audio-ayuda" className={styles.muted}>
           El .zip es el mismo paquete de las meditaciones del catálogo (index.html, voz y música): la persona la ve con su escena. Con solo el audio
-          (MP3, M4A, MP4 o WAV) la escucha con un reproductor sencillo.
+          (MP3, M4A o WAV) la escucha con un reproductor sencillo. Un MP4 con imagen (por ejemplo, la animación de la meditación) lo ve como
+          video, sin botón de descarga.
         </span>
       </div>
       <p>
