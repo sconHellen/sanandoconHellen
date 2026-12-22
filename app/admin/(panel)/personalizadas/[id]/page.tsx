@@ -4,10 +4,10 @@ import { notFound } from "next/navigation";
 import { CustomUpload } from "@/components/admin/CustomUpload";
 import buttons from "@/components/Button.module.css";
 import { getDb } from "@/db/client";
-import { fmtDate, label, ORDER_STATUS_LABEL, SUB_STATUS_LABEL } from "@/lib/admin/format";
+import { customAccessState, customOriginLabel, fmtDate } from "@/lib/admin/format";
 import { requireAdmin } from "@/lib/admin/session";
 import { changesOf, replyBy } from "@/lib/custom-meditation/changes";
-import { customById } from "@/lib/custom-meditation/service";
+import { customById, personCustomSummary } from "@/lib/custom-meditation/service";
 import { answerChangeAction } from "../../../actions";
 import { daysLeft, isVideoKey } from "@/lib/custom-meditation/validate";
 import type { Answers } from "@/lib/custom-meditation/form";
@@ -28,8 +28,11 @@ export default async function CustomDetail({ params }: { params: Promise<{ id: s
   if (!row) notFound();
   const b = row.brief;
   const pkg = b.player as PackagePlayer | null;
-  const left = daysLeft(b.dueAt, new Date());
-  const payLabel = row.source === "premium" ? label(SUB_STATUS_LABEL, row.payStatus) : label(ORDER_STATUS_LABEL, row.payStatus);
+  const now = new Date();
+  const left = daysLeft(b.dueAt, now);
+  const person = await personCustomSummary(db, b.userId, now);
+  const others = person.briefs.filter((o) => o.id !== b.id);
+  const thisArchived = person.briefs.find((o) => o.id === b.id)?.archived ?? false;
   return (
     <>
       <p>
@@ -58,10 +61,45 @@ export default async function CustomDetail({ params }: { params: Promise<{ id: s
           {b.deliveredAt ? "" : left < 0 ? ` (atrasada ${-left} día(s))` : ` (faltan ${left} día(s))`}
         </dd>
         <dt>Origen</dt>
-        <dd>{row.source === "premium" ? `Incluida en Premium (mes desde el ${b.cycleStart ? fmtDate(b.cycleStart, false) : "—"})` : "Compra en la tienda"}</dd>
-        <dt>{row.source === "premium" ? "Suscripción" : "Pago"}</dt>
-        <dd>{payLabel}</dd>
+        <dd data-origin>{customOriginLabel(row.access)}</dd>
+        <dt>{row.source === "premium" ? "Estado del plan" : "Pago"}</dt>
+        <dd data-access-state>{customAccessState(row.access, now)}</dd>
+        {thisArchived ? (
+          <>
+            <dt>Archivo</dt>
+            <dd>Archivada: la persona ya pidió una meditación más nueva.</dd>
+          </>
+        ) : null}
       </dl>
+
+      <section aria-labelledby="persona-titulo" className={styles.card}>
+        <h2 id="persona-titulo">Meditaciones de esta persona</h2>
+        <div className={styles.stats}>
+          <div className={styles.stat} data-person-count="delivered">
+            <strong>{person.delivered}</strong>
+            <span>entregadas</span>
+          </div>
+          <div className={styles.stat} data-person-count="to-create">
+            <strong>{person.toCreate}</strong>
+            <span>por crear</span>
+          </div>
+          <div className={styles.stat} data-person-count="to-ask">
+            <strong>{person.toAsk}</strong>
+            <span>le quedan por pedir</span>
+          </div>
+        </div>
+        {others.length ? (
+          <ul className={styles.muted}>
+            {others.map((o) => (
+              <li key={o.id}>
+                <Link href={`/admin/personalizadas/${o.id}`}>Para {o.callName}</Link> · pedida el {fmtDate(o.briefAt, false)} ·{" "}
+                {o.deliveredAt ? `entregada el ${fmtDate(o.deliveredAt, false)}` : `por crear (límite ${fmtDate(o.dueAt, false)})`}
+                {o.archived ? " · archivada" : ""}
+              </li>
+            ))}
+          </ul>
+        ) : null}
+      </section>
       {changes.length ? (
         <section id="cambios" aria-labelledby="cambios-titulo">
           <h2 id="cambios-titulo">Pedidos de cambio</h2>
@@ -131,7 +169,7 @@ export default async function CustomDetail({ params }: { params: Promise<{ id: s
       {row.payOk ? (
         <CustomUpload id={b.id} replacing={Boolean(b.deliveredAt)} />
       ) : (
-        <p className={styles.muted}>El pago ya no está aprobado ({payLabel}); no se puede entregar.</p>
+        <p className={styles.muted}>El pago ya no está aprobado ({customAccessState(row.access, now)}); no se puede entregar.</p>
       )}
     </>
   );

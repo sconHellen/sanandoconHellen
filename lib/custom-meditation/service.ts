@@ -17,6 +17,7 @@ import { addMonths, premiumAllowance, type PremiumAllowance } from "./allowance.
 import { customBalance, type Balance } from "./balance.ts";
 import { dueDate, isVideoKey } from "./validate.ts";
 import { eraseOldChanges } from "./changes.ts";
+import { isCourtesy, type CustomAccess } from "../admin/format.ts";
 
 const { auditLog, customMeditations, orders, subscriptions, users } = schema;
 /** Shop services that give personalised meditations: one alone, or a pack (config/custom-meditation.ts). */
@@ -255,6 +256,8 @@ export interface AdminCustomRow {
   name: string | null;
   userId: string;
   brief: (typeof customMeditations.$inferSelect) | null;
+  /** Where it comes from (courtesy, paid plan or shop) and that plan's or purchase's real state. */
+  access: CustomAccess;
 }
 
 const rank = (r: AdminCustomRow) =>
@@ -264,6 +267,45 @@ const rank = (r: AdminCustomRow) =>
  * Hellen's list: crisis first, then the ones to make (closest deadline first), then the shop
  * orders waiting for the buyer's brief, then the delivered ones, then the refunded ones.
  */
+const orderAccess = (status: string): CustomAccess => ({ source: "order", status, courtesy: false, planKey: null, periodEnd: null });
+const planAccess = (s: typeof subscriptions.$inferSelect): CustomAccess => ({
+  source: "premium",
+  status: s.status,
+  courtesy: isCourtesy(s.hotmartSubscriberCode),
+  planKey: s.planKey,
+  periodEnd: s.currentPeriodEnd,
+});
+
+/**
+ * A delivered meditation is archived once the same person asks for a newer one (owners,
+ * 2026-12-22): the panel shows the newest first and keeps the older ones under «Archivadas».
+ * Retention does not change (answers erased 6 months after delivery, files kept).
+ */
+export function archivedIds(briefs: { id: string; userId: string; briefAt: Date; deliveredAt: Date | null }[]): Set<string> {
+  const newest = new Map<string, number>();
+  for (const b of briefs) newest.set(b.userId, Math.max(newest.get(b.userId) ?? 0, b.briefAt.getTime()));
+  return new Set(briefs.filter((b) => b.deliveredAt && b.briefAt.getTime() < newest.get(b.userId)!).map((b) => b.id));
+}
+
+/** Every personalised meditation of one person, newest first, with what is left to ask for. */
+export async function personCustomSummary(db: Db, userId: string, now: Date) {
+  const [briefs, balance] = await Promise.all([
+    db
+      .select({ id: customMeditations.id, userId: customMeditations.userId, callName: customMeditations.callName, briefAt: customMeditations.briefAt, dueAt: customMeditations.dueAt, deliveredAt: customMeditations.deliveredAt })
+      .from(customMeditations)
+      .where(eq(customMeditations.userId, userId))
+      .orderBy(desc(customMeditations.briefAt)),
+    customBalanceFor(db, userId, now),
+  ]);
+  const archived = archivedIds(briefs);
+  return {
+    briefs: briefs.map((b) => ({ ...b, archived: archived.has(b.id) })),
+    delivered: briefs.filter((b) => b.deliveredAt).length,
+    toCreate: briefs.filter((b) => !b.deliveredAt).length,
+    toAsk: balance.left,
+  };
+}
+
 export async function adminCustomList(db: Db): Promise<AdminCustomRow[]> {
   const [shop, premium] = await Promise.all([
     db
@@ -275,7 +317,7 @@ export async function adminCustomList(db: Db): Promise<AdminCustomRow[]> {
       .orderBy(desc(orders.createdAt))
       .limit(200),
     db
-      .select({ brief: customMeditations, subStatus: subscriptions.status, email: users.email, name: users.name })
+      .select({ brief: customMeditations, sub: subscriptions, email: users.email, name: users.name })
       .from(customMeditations)
       .innerJoin(users, eq(users.id, customMeditations.userId))
       .innerJoin(subscriptions, eq(subscriptions.id, customMeditations.subscriptionId))
@@ -283,15 +325,15 @@ export async function adminCustomList(db: Db): Promise<AdminCustomRow[]> {
       .limit(200),
   ]);
   const rows: AdminCustomRow[] = [
-    ...shop.map((r) => ({ key: `o:${r.order.id}:${r.brief?.id ?? ""}`, source: "order" as const, payOk: r.order.status === "approved", payStatus: r.order.status, boughtAt: r.order.createdAt, email: r.email, name: r.name, userId: r.order.userId, brief: r.brief })),
-    ...premium.map((r) => ({ key: `p:${r.brief.id}`, source: "premium" as const, payOk: r.subStatus !== "revoked", payStatus: r.subStatus, boughtAt: r.brief.briefAt, email: r.email, name: r.name, userId: r.brief.userId, brief: r.brief })),
+    ...shop.map((r) => ({ key: `o:${r.order.id}:${r.brief?.id ?? ""}`, source: "order" as const, payOk: r.order.status === "approved", payStatus: r.order.status, boughtAt: r.order.createdAt, email: r.email, name: r.name, userId: r.order.userId, brief: r.brief, access: orderAccess(r.order.status) })),
+    ...premium.map((r) => ({ key: `p:${r.brief.id}`, source: "premium" as const, payOk: r.sub.status !== "revoked", payStatus: r.sub.status, boughtAt: r.brief.briefAt, email: r.email, name: r.name, userId: r.brief.userId, brief: r.brief, access: planAccess(r.sub) })),
   ];
   return rows.sort((x, y) => rank(x) - rank(y) || (x.brief?.dueAt.getTime() ?? Infinity) - (y.brief?.dueAt.getTime() ?? Infinity) || y.boughtAt.getTime() - x.boughtAt.getTime());
 }
 
 export async function customById(db: Db, id: string) {
   const rows = await db
-    .select({ brief: customMeditations, email: users.email, name: users.name, orderStatus: orders.status, subStatus: subscriptions.status })
+    .select({ brief: customMeditations, email: users.email, name: users.name, orderStatus: orders.status, sub: subscriptions })
     .from(customMeditations)
     .innerJoin(users, eq(users.id, customMeditations.userId))
     .leftJoin(orders, eq(orders.id, customMeditations.orderId))
@@ -301,9 +343,10 @@ export async function customById(db: Db, id: string) {
   const r = rows[0];
   if (!r) return null;
   const source = r.brief.orderId ? ("order" as const) : ("premium" as const);
-  const payStatus = (source === "order" ? r.orderStatus : r.subStatus) ?? "unknown";
+  const payStatus = (source === "order" ? r.orderStatus : r.sub?.status) ?? "unknown";
   const payOk = source === "order" ? payStatus === "approved" : payStatus !== "revoked" && payStatus !== "unknown";
-  return { brief: r.brief, email: r.email, name: r.name, source, payStatus, payOk };
+  const access = source === "order" || !r.sub ? orderAccess(payStatus) : planAccess(r.sub);
+  return { brief: r.brief, email: r.email, name: r.name, source, payStatus, payOk, access };
 }
 
 /** Storage key for a new upload (a fresh name each time, so a replaced file is never cached). */

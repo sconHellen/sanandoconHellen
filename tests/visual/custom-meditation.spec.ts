@@ -217,9 +217,14 @@ test("Premium yearly: counter, 15 days between requests, private to the member",
   await adminContext(admin, baseURL!);
   const panel = await admin.newPage();
   await panel.goto("/admin/personalizadas");
-  await expect(panel.getByRole("row", { name: new RegExp(m.email) })).toContainText("Premium");
+  await expect(panel.getByRole("row", { name: new RegExp(m.email) })).toContainText("Plan comprado");
   const [brief] = await testDb().select().from(schema.customMeditations).where(eq(schema.customMeditations.userId, m.id));
   await panel.goto(`/admin/personalizadas/${brief!.id}`);
+  await expect(panel.locator("[data-origin]")).toHaveText("Comprada con su plan · Premium anual");
+  await expect(panel.locator("[data-access-state]")).toHaveText("Activa");
+  await expect(panel.locator("[data-person-count=delivered] strong")).toHaveText("0");
+  await expect(panel.locator("[data-person-count=to-create] strong")).toHaveText("1");
+  await expect(panel.locator("[data-person-count=to-ask] strong")).toHaveText("2");
   await expect(panel.getByText("solo lectura")).toBeVisible();
   await expect(panel.getByText("Quiero recuperar la calma antes de dormir.")).toBeVisible();
   await Promise.all([context.close(), admin.close()]);
@@ -485,4 +490,54 @@ test("an MP4 with images is delivered as video; one with only sound stays an aud
   await expect(audio.page.locator("#personalizada audio")).toBeVisible();
   await expect(audio.page.locator("#personalizada video")).toHaveCount(0);
   await Promise.all([admin.close(), video.member.close(), audio.member.close()]);
+});
+
+test("panel: a courtesy reads as courtesy (not «Cancelada»), counts per person, and an older delivered one is archived", async ({ browser, baseURL }) => {
+  const m = await createMember({ keys: ["catalog", "breathing", "sounds", "custom_meditation"] });
+  const now = Date.now();
+  const [sub] = await testDb()
+    .insert(schema.subscriptions)
+    .values({ userId: m.id, planKey: "premium_yearly", tier: "premium", period: "yearly", status: "canceled", hotmartSubscriberCode: `cortesia:${m.id}`, currentPeriodEnd: new Date(now + 300 * 86_400_000), createdAt: new Date(now - 40 * 86_400_000) })
+    .returning({ id: schema.subscriptions.id });
+  const day = 86_400_000;
+  const [older, newer] = await testDb()
+    .insert(schema.customMeditations)
+    .values([
+      { subscriptionId: sub!.id, userId: m.id, callName: "Andrea", intention: "La primera", cycleStart: new Date(now - 40 * day), briefAt: new Date(now - 30 * day), dueAt: new Date(now - 22 * day), deliveredAt: new Date(now - 25 * day), mediaKey: "personalizadas/x/a.mp4" },
+      { subscriptionId: sub!.id, userId: m.id, callName: "Andrea", intention: "La segunda", cycleStart: new Date(now - 39 * day), briefAt: new Date(now - day), dueAt: new Date(now + 7 * day) },
+    ])
+    .returning({ id: schema.customMeditations.id });
+  const admin = await browser.newContext();
+  await adminContext(admin, baseURL!);
+  const panel = await admin.newPage();
+
+  await panel.goto(`/admin/personalizadas/${newer!.id}`);
+  await expect(panel.locator("[data-origin]")).toHaveText("Cortesía · Premium anual");
+  await expect(panel.locator("[data-access-state]")).toHaveText(/^Activa hasta el /);
+  await expect(panel.getByText("Cancelada", { exact: false })).toHaveCount(0);
+  await expect(panel.locator("[data-person-count=delivered] strong")).toHaveText("1");
+  await expect(panel.locator("[data-person-count=to-create] strong")).toHaveText("1");
+  await expect(panel.locator("[data-person-count=to-ask] strong")).toHaveText("1");
+  await expect(panel.getByRole("link", { name: "Para Andrea" })).toHaveAttribute("href", `/admin/personalizadas/${older!.id}`);
+
+  // The main list shows the new one; the older delivered one is under «Archivadas».
+  await panel.goto("/admin/personalizadas");
+  await expect(panel.locator(`a[href="/admin/personalizadas/${newer!.id}"]`)).toHaveCount(1);
+  await expect(panel.locator(`a[href="/admin/personalizadas/${older!.id}"]`)).toHaveCount(0);
+  await expect(panel.getByRole("row", { name: new RegExp(m.email) })).toContainText("Cortesía");
+  await panel.getByRole("link", { name: /^Archivadas/ }).click();
+  await expect(panel).toHaveURL(/vista=archivadas/);
+  await expect(panel.locator(`a[href="/admin/personalizadas/${older!.id}"]`)).toHaveCount(1);
+  await expect(panel.locator(`a[href="/admin/personalizadas/${newer!.id}"]`)).toHaveCount(0);
+  await panel.goto(`/admin/personalizadas/${older!.id}`);
+  await expect(panel.getByText("Archivada: la persona ya pidió una meditación más nueva.")).toBeVisible();
+
+  // The member still has both.
+  const member = await browser.newContext();
+  await signInContext(member, baseURL!, m.id);
+  const page = await member.newPage();
+  await page.goto("/miembros#personalizada");
+  await expect(page.locator("#personalizada")).toContainText("Hellen está creando tu meditación");
+  await expect(page.locator("#personalizada video, #personalizada audio")).toHaveCount(1);
+  await Promise.all([admin.close(), member.close()]);
 });

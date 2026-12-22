@@ -19,8 +19,8 @@ export const PAGE_SIZE = 50;
  * Hotmart: its code starts with this prefix, its status is "canceled" and it ends at
  * current_period_end, so it expires on its own through the normal entitlement rules.
  */
-export const COURTESY_PREFIX = "cortesia:";
-export const isCourtesy = (code: string | null | undefined) => Boolean(code?.startsWith(COURTESY_PREFIX));
+import { COURTESY_PREFIX, isCourtesy } from "./format.ts";
+export { COURTESY_PREFIX, isCourtesy };
 const startOfMonth = (now: Date) => new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1));
 
 async function audit(db: Db, actor: string, action: string, subjectType: string, subjectId: string, metadata?: Record<string, unknown>) {
