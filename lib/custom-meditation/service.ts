@@ -15,7 +15,7 @@ import { currentPlan } from "../members/plan.ts";
 import { CUSTOM_MEDITATION } from "../../config/custom-meditation.ts";
 import { addMonths, premiumAllowance, type PremiumAllowance } from "./allowance.ts";
 import { customBalance, type Balance } from "./balance.ts";
-import { dueDate } from "./validate.ts";
+import { dueDate, isVideoKey } from "./validate.ts";
 import { eraseOldChanges } from "./changes.ts";
 
 const { auditLog, customMeditations, orders, subscriptions, users } = schema;
@@ -37,7 +37,7 @@ export interface MemberCustomOrder {
   /** Pack only: what is left and until when. */
   pack: { size: number; left: number; expiresAt: Date } | null;
   /** null: a meditation of this order still to ask for (the form's slot is the order id). */
-  brief: { id: string; callName: string; intention: string; answers: Answers | null; briefAt: Date; dueAt: Date; deliveredAt: Date | null; crisis: boolean; scene: boolean } | null;
+  brief: { id: string; callName: string; intention: string; answers: Answers | null; briefAt: Date; dueAt: Date; deliveredAt: Date | null; crisis: boolean; scene: boolean; video: boolean } | null;
 }
 
 /**
@@ -69,7 +69,7 @@ export async function memberCustomOrders(db: Db, userId: string, now: Date = new
         orderId: order.id,
         boughtAt: order.createdAt,
         pack,
-        brief: { id: b.id, callName: b.callName, intention: b.intention, answers: (b.answers as Answers | null) ?? null, briefAt: b.briefAt, dueAt: b.dueAt, deliveredAt: b.deliveredAt, crisis: b.crisis, scene: Boolean(b.player) },
+        brief: { id: b.id, callName: b.callName, intention: b.intention, answers: (b.answers as Answers | null) ?? null, briefAt: b.briefAt, dueAt: b.dueAt, deliveredAt: b.deliveredAt, crisis: b.crisis, scene: Boolean(b.player), video: !b.player && isVideoKey(b.mediaKey) },
       });
     }
   }
@@ -110,6 +110,8 @@ export interface MemberPremiumBrief {
   crisis: boolean;
   /** Delivered as Hellen's package (scene, voice and music). */
   scene: boolean;
+  /** Delivered as a plain MP4 with images: shown with a video player. */
+  video: boolean;
 }
 
 export interface PremiumCustomState {
@@ -144,7 +146,7 @@ export async function memberPremiumBriefs(db: Db, userId: string): Promise<Membe
     .innerJoin(subscriptions, eq(subscriptions.id, customMeditations.subscriptionId))
     .where(and(eq(customMeditations.userId, userId), ne(subscriptions.status, "revoked")))
     .orderBy(desc(customMeditations.briefAt));
-  return rows.map(({ b }) => ({ id: b.id, callName: b.callName, intention: b.intention, answers: (b.answers as Answers | null) ?? null, briefAt: b.briefAt, dueAt: b.dueAt, deliveredAt: b.deliveredAt, crisis: b.crisis, scene: Boolean(b.player) }));
+  return rows.map(({ b }) => ({ id: b.id, callName: b.callName, intention: b.intention, answers: (b.answers as Answers | null) ?? null, briefAt: b.briefAt, dueAt: b.dueAt, deliveredAt: b.deliveredAt, crisis: b.crisis, scene: Boolean(b.player), video: !b.player && isVideoKey(b.mediaKey) }));
 }
 
 export type PremiumSubmitResult = { ok: true; id: string; crisis: boolean } | { ok: false; reason: "not_premium" | "already_sent" | "waiting_payment" };

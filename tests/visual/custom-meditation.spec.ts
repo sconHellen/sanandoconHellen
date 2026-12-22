@@ -137,7 +137,7 @@ test("the buyer tells Hellen, Hellen uploads the audio, the buyer listens", asyn
   await expect(panel.getByRole("heading", { name: "Meditación para Anita" })).toBeVisible();
   await expect(panel.getByText("Quiero soltar el miedo a empezar de nuevo en otro país.")).toBeVisible();
   await expect(panel.getByRole("group", { name: "¿Cómo te sientes hoy?" }).getByRole("checkbox", { name: "Miedo" })).toBeChecked();
-  await panel.getByLabel("Paquete de la meditación (.zip) o solo el audio").setInputFiles("tests/fixtures/media/respiraciones/cierre.mp3");
+  await panel.getByLabel("Paquete de la meditación (.zip), el video (MP4) o solo el audio").setInputFiles("tests/fixtures/media/respiraciones/cierre.mp3");
   await panel.getByRole("button", { name: "Subir y entregar" }).click();
   await expect(panel.getByText("¡Entregada! Le enviamos un correo a la persona.")).toBeVisible();
   expect((await lastEmailTo(b.email, /está lista/)).text).toMatch(/\/miembros#personalizada/);
@@ -314,10 +314,10 @@ test("Hellen delivers her package (.zip): the buyer hears it with its scene, lik
   const panel = await admin.newPage();
   await panel.goto(`/admin/personalizadas/${row!.id}`);
   // A broken package is explained and nothing is delivered.
-  await panel.getByLabel("Paquete de la meditación (.zip) o solo el audio").setInputFiles({ name: "mal.zip", mimeType: "application/zip", buffer: makeZip({ "index.html": html }) });
+  await panel.getByLabel("Paquete de la meditación (.zip), el video (MP4) o solo el audio").setInputFiles({ name: "mal.zip", mimeType: "application/zip", buffer: makeZip({ "index.html": html }) });
   await panel.getByRole("button", { name: "Subir y entregar" }).click();
   await expect(panel.getByRole("status")).toHaveText("El .zip no tiene la voz (voz.mp4).");
-  await panel.getByLabel("Paquete de la meditación (.zip) o solo el audio").setInputFiles({ name: "Para Lucía.zip", mimeType: "application/zip", buffer: zip });
+  await panel.getByLabel("Paquete de la meditación (.zip), el video (MP4) o solo el audio").setInputFiles({ name: "Para Lucía.zip", mimeType: "application/zip", buffer: zip });
   await panel.getByRole("button", { name: "Subir y entregar" }).click();
   await expect(panel.getByText("¡Entregada! Le enviamos un correo a la persona.")).toBeVisible();
   await expect(panel.getByText("Entregada con su escena")).toBeVisible();
@@ -443,4 +443,46 @@ test("pedir un cambio: the person writes it, Hellen gets it by email, marks it a
   await box.getByText("Tus pedidos anteriores (1)").click();
   await expect(box).toContainText("quiero que me llames Luz María");
   await Promise.all([context.close(), admin.close()]);
+});
+
+test("an MP4 with images is delivered as video; one with only sound stays an audio player", async ({ browser, baseURL }) => {
+  const admin = await browser.newContext();
+  await adminContext(admin, baseURL!);
+  const panel = await admin.newPage();
+  const deliverFile = async (file: string) => {
+    const b = await buyer();
+    const now = Date.now();
+    const [row] = await testDb()
+      .insert(schema.customMeditations)
+      .values({ orderId: b.orderId, orderSlot: 1, userId: b.id, callName: "Andrea", intention: "Quiero soltar el miedo", briefAt: new Date(now), dueAt: new Date(now + 8 * 86_400_000) })
+      .returning({ id: schema.customMeditations.id });
+    await panel.goto(`/admin/personalizadas/${row!.id}`);
+    await panel.getByLabel("Paquete de la meditación (.zip), el video (MP4) o solo el audio").setInputFiles(file);
+    await panel.getByRole("button", { name: "Subir y entregar" }).click();
+    await expect(panel.getByText("¡Entregada! Le enviamos un correo a la persona.")).toBeVisible();
+    const [saved] = await testDb().select().from(schema.customMeditations).where(eq(schema.customMeditations.id, row!.id));
+    const member = await browser.newContext();
+    await signInContext(member, baseURL!, b.id);
+    const page = await member.newPage();
+    await page.goto("/miembros#personalizada");
+    await expect(page.getByRole("heading", { name: "Tu meditación, Andrea" })).toBeVisible();
+    return { key: saved!.mediaKey!, page, member, id: row!.id };
+  };
+
+  const video = await deliverFile("tests/fixtures/upload/video-corto.mp4");
+  expect(video.key).toMatch(/\.mp4$/);
+  const player = video.page.locator("#personalizada video[data-custom-video]");
+  await expect(player).toBeVisible();
+  await expect(player).toHaveAttribute("controlslist", /nodownload/);
+  await expect(video.page.locator("#personalizada audio")).toHaveCount(0);
+  // It really plays: the browser reads its picture.
+  await expect.poll(() => player.evaluate((v: HTMLVideoElement) => v.videoWidth)).toBeGreaterThan(0);
+  await panel.goto(`/admin/personalizadas/${video.id}`);
+  await expect(panel.locator("video")).toBeVisible();
+
+  const audio = await deliverFile("tests/fixtures/upload/solo-audio.mp4");
+  expect(audio.key).toMatch(/\.m4a$/);
+  await expect(audio.page.locator("#personalizada audio")).toBeVisible();
+  await expect(audio.page.locator("#personalizada video")).toHaveCount(0);
+  await Promise.all([admin.close(), video.member.close(), audio.member.close()]);
 });

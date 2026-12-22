@@ -30,6 +30,8 @@ export interface CustomItemView {
     crisis: boolean;
     /** Delivered as Hellen's package: it opens in its own page, with its scene. */
     scene: boolean;
+    /** Delivered as an MP4 with images: a video player instead of the audio one. */
+    video: boolean;
   } | null;
 }
 
@@ -181,6 +183,20 @@ export function CustomMeditation({ items, premium, defaultName }: { items: Custo
                     Escuchar tu meditación
                   </Link>
                 </p>
+              ) : o.brief.video ? (
+                <video
+                  className={styles.video}
+                  controls
+                  controlsList="nodownload noremoteplayback"
+                  disableRemotePlayback
+                  playsInline
+                  preload="metadata"
+                  onContextMenu={(e) => e.preventDefault()}
+                  src={`/api/media/personalizada/${o.brief.id}`}
+                  data-custom-video
+                >
+                  Tu navegador no puede reproducir este video.
+                </video>
               ) : (
                 <audio className={styles.audio} controls controlsList="nodownload" preload="none" src={`/api/media/personalizada/${o.brief.id}`}>
                   Tu navegador no puede reproducir este audio.

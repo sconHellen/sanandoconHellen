@@ -139,3 +139,12 @@
   line-height: 1.1;
   color: var(--sky-gold-soft, #ffe7a8);
 }
+
+/* A personalised meditation delivered as an MP4 with images (owners, 2026-12-22). */
+.video {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border-radius: var(--radius-card-sm);
+  background: #000;
+}
