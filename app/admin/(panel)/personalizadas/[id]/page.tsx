@@ -9,7 +9,7 @@ import { requireAdmin } from "@/lib/admin/session";
 import { changesOf, replyBy } from "@/lib/custom-meditation/changes";
 import { customById } from "@/lib/custom-meditation/service";
 import { answerChangeAction } from "../../../actions";
-import { daysLeft } from "@/lib/custom-meditation/validate";
+import { daysLeft, isVideoKey } from "@/lib/custom-meditation/validate";
 import type { Answers } from "@/lib/custom-meditation/form";
 import type { PackagePlayer } from "@/lib/custom-meditation/package";
 import { FormView } from "@/components/custom/FormView";
@@ -119,7 +119,11 @@ export default async function CustomDetail({ params }: { params: Promise<{ id: s
           />
         </div>
       ) : null}
-      {b.deliveredAt ? (
+      {b.deliveredAt && !pkg && isVideoKey(b.mediaKey) ? (
+        <video controls preload="metadata" playsInline src={`/api/media/personalizada/${b.id}`} style={{ width: "100%", aspectRatio: "16 / 9", borderRadius: 14, background: "#000" }}>
+          Tu navegador no puede reproducir este video.
+        </video>
+      ) : b.deliveredAt ? (
         <audio controls preload="none" src={`/api/media/personalizada/${b.id}`} style={{ width: "100%" }}>
           Tu navegador no puede reproducir este audio.
         </audio>

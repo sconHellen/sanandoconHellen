@@ -130,3 +130,14 @@ test("the form PDF carries every answer, in Spanish characters", async () => {
     assert.ok(raw.slice(off).startsWith(`${n} 0 obj`), `object ${n}`);
   }
 });
+
+test("an MP4 with images is shown as video; one with only sound is stored as audio", async () => {
+  const { isVideoKey, storedExtension } = await import("../../lib/custom-meditation/validate.ts");
+  assert.equal(isVideoKey("personalizadas/x/abc.mp4"), true);
+  assert.equal(isVideoKey("personalizadas/x/abc.m4a"), false);
+  assert.equal(isVideoKey("personalizadas/x/abc.mp3"), false);
+  assert.equal(isVideoKey(null), false);
+  assert.equal(storedExtension("mp4", true), "mp4");
+  assert.equal(storedExtension("mp4", false), "m4a");
+  assert.equal(storedExtension("mp3", false), "mp3");
+});

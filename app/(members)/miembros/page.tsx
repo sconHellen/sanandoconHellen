@@ -48,7 +48,7 @@ export default async function PersonalPage() {
     memberPremiumBriefs(db, member.userId),
     premiumCustomState(db, member.userId, now),
   ]);
-  const briefView = (b: { id: string; callName: string; intention: string; answers: Answers | null; dueAt: Date; deliveredAt: Date | null; crisis: boolean; scene: boolean }) => ({
+  const briefView = (b: { id: string; callName: string; intention: string; answers: Answers | null; dueAt: Date; deliveredAt: Date | null; crisis: boolean; scene: boolean; video: boolean }) => ({
     id: b.id,
     callName: b.callName,
     intention: b.intention,
@@ -57,6 +57,7 @@ export default async function PersonalPage() {
     delivered: Boolean(b.deliveredAt),
     crisis: b.crisis,
     scene: b.scene,
+    video: b.video,
   });
   const custom: CustomItemView[] = [
     ...premiumBriefs.map((b) => ({ key: b.id, orderId: null, pack: false, meta: `Incluida en Premium · pedida el ${fmtDate(b.briefAt, false)}`, brief: briefView(b) })),
