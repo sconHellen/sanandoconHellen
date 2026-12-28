@@ -63,6 +63,7 @@ export const DEVICE_STATUS_LABEL: Record<string, string> = {
   pending_review: "En revisión",
 };
 export const ACTION_LABEL: Record<string, string> = {
+  admin_free_access_changed: "Cambió las meditaciones gratis",
   login: "Entró",
   device_changed: "Cambió de dispositivo",
   device_change_pending: "Cambio de dispositivo en revisión",

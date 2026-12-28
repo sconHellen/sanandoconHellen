@@ -6,6 +6,8 @@ import { JsonLd } from "@/components/JsonLd";
 import { spaceOfGroup } from "@/content/spaces";
 import { descriptionOf } from "@/content/meditations";
 import { PUBLIC_MEDITATIONS, meditationBySlug, plain } from "@/content/public-catalog";
+import { availabilityOf } from "@/content/catalog";
+import { freeAccess } from "@/lib/catalog/server";
 import { SITE_URL } from "@/lib/site";
 import styles from "../../catalogo.module.css";
 
@@ -13,6 +15,8 @@ export function generateStaticParams() {
   return PUBLIC_MEDITATIONS.map((m) => ({ slug: m.slug }));
 }
 export const dynamicParams = false;
+// Which ones are free is chosen in the panel (Admin › Gratis): read on each request.
+export const dynamic = "force-dynamic";
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const m = meditationBySlug((await params).slug);
@@ -30,6 +34,7 @@ export default async function MeditationPage({ params }: { params: Promise<{ slu
   const m = meditationBySlug((await params).slug);
   if (!m) notFound();
   const { item, group, data } = m;
+  const availability = availabilityOf(item, (await freeAccess()).free);
   const sky = data ? { background: `linear-gradient(160deg, rgb(${data.top.join(",")}), rgb(${data.bot.join(",")}))`, color: data.a } : undefined;
   const siblings = PUBLIC_MEDITATIONS.filter((x) => x.group.slug === group.slug && x.slug !== m.slug);
   const url = `${SITE_URL}/meditaciones/${m.slug}`;
@@ -48,7 +53,7 @@ export default async function MeditationPage({ params }: { params: Promise<{ slu
             inLanguage: "es",
             genre: group.title,
             author: { "@type": "Person", name: "Hellen" },
-            isAccessibleForFree: item.availability === "free",
+            isAccessibleForFree: availability === "free",
           },
           {
             "@context": "https://schema.org",
@@ -94,7 +99,7 @@ export default async function MeditationPage({ params }: { params: Promise<{ slu
           <p className={styles.note}>Las meditaciones acompañan tu bienestar, pero no sustituyen la atención médica o psicológica.</p>
         </article>
         <aside className={styles.aside} aria-label="Cómo escucharla">
-          {item.availability === "free" ? (
+          {availability === "free" ? (
             <>
               <h2>Escúchala gratis</h2>
               <p>Es la meditación gratuita de su espacio: sin registro ni tarjeta.</p>
@@ -103,7 +108,7 @@ export default async function MeditationPage({ params }: { params: Promise<{ slu
               </Link>
               <Link href="/#planes">O ábrelas todas con un plan</Link>
             </>
-          ) : item.availability === "soon" ? (
+          ) : availability === "soon" ? (
             <>
               <h2>Muy pronto</h2>
               <p>Llega pronto a los planes.</p>

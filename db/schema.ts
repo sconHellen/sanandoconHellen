@@ -174,6 +174,19 @@ export const customChangeRequests = pgTable("custom_change_requests", {
   uniqueIndex("custom_change_requests_open_uq").on(t.customMeditationId).where(sql`${t.answeredAt} is null`),
 ]);
 
+/**
+ * Which meditations anyone can hear for free, and which one the landing offers as its free trial
+ * (owners, 2026-12-28): Hellen and Keyron choose them in the panel. One row (id = 1); while it
+ * does not exist the defaults in lib/catalog/free-access.ts apply.
+ */
+export const catalogSettings = pgTable("catalog_settings", {
+  id: smallint("id").primaryKey().default(1),
+  freeMeditations: text("free_meditations").array().notNull(),
+  trialMeditation: text("trial_meditation").notNull(),
+  updatedBy: uuid("updated_by").references(() => users.id, { onDelete: "set null" }),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+}, () => [check("catalog_settings_single_row", sql`id = 1`)]);
+
 // ---------- Access ----------
 export const accessTokens = pgTable("access_tokens", {
   id: id(),

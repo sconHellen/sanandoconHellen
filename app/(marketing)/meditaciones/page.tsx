@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { JsonLd } from "@/components/JsonLd";
 import { PUBLIC_MEDITATIONS } from "@/content/public-catalog";
-import { MEDITATION_GROUPS } from "@/content/catalog";
+import { MEDITATION_GROUPS, availabilityOf } from "@/content/catalog";
+import { freeAccess } from "@/lib/catalog/server";
 import { SITE_URL } from "@/lib/site";
 import styles from "../catalogo.module.css";
 
@@ -14,7 +15,11 @@ export const metadata: Metadata = {
 
 const tagOf = (a: string) => (a === "free" ? "Gratis, sin registro" : a === "soon" ? "Próximamente" : "Con tu plan");
 
-export default function MeditationsIndex() {
+// Which ones are free is chosen in the panel (Admin › Gratis): read on each request.
+export const dynamic = "force-dynamic";
+
+export default async function MeditationsIndex() {
+  const { free } = await freeAccess();
   return (
     <div className={`container ${styles.page}`}>
       <JsonLd
@@ -41,7 +46,7 @@ export default function MeditationsIndex() {
             {PUBLIC_MEDITATIONS.filter((m) => m.group.slug === g.slug).map((m) => (
               <li key={m.slug}>
                 <Link className={styles.card} href={`/meditaciones/${m.slug}`}>
-                  <span className={styles.tag}>{tagOf(m.item.availability)}</span>
+                  <span className={styles.tag}>{tagOf(availabilityOf(m.item, free))}</span>
                   <h3>{m.item.title}</h3>
                   <span className={styles.meta}>
                     {m.item.minutes} minutos · {m.item.purpose}

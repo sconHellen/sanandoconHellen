@@ -17,7 +17,7 @@ import { FAQ } from "@/content/faq";
 import { MEDITATIONS, MEDITATION_GROUP_LIST, descriptionOf } from "@/content/meditations";
 import { sceneUrl } from "@/lib/media/scenes";
 import { CALM_SOUNDS } from "@/lib/members/sounds";
-import { FREE_TRIAL_MEDITATION } from "@/content/spaces";
+import { freeAccess } from "@/lib/catalog/server";
 import { landingStructuredData } from "@/content/structured-data";
 import { Testimonials } from "@/components/landing/Testimonials";
 import { TESTIMONIALS } from "@/content/testimonials";
@@ -60,9 +60,9 @@ function SectionHead({ eyebrow, title, id, text }: { eyebrow: string; title: str
 }
 
 export default async function HomePage() {
-  const access = await getViewerAccess();
+  const [access, free] = await Promise.all([getViewerAccess(), freeAccess()]);
   const meditationCount = Object.keys(MEDITATIONS).length;
-  const trial = MEDITATIONS[FREE_TRIAL_MEDITATION]!;
+  const trial = MEDITATIONS[free.trial]!;
   const store = STORE.filter((i) => i.visible);
 
   return (
@@ -98,7 +98,7 @@ export default async function HomePage() {
       </section>
 
       {/* 02 · ¿Qué necesitas hoy? (night sky, Hellen's proposal 2026-12-08) */}
-      <NeedsSection />
+      <NeedsSection free={free.free} />
 
       {/* 03 · Experiencia gratuita */}
       <section id="gratis" className={`container ${styles.section} ${styles.narrow}`} aria-labelledby="gratis-titulo">

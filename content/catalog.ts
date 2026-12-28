@@ -4,7 +4,6 @@
  * content/breathing.ts.
  */
 import { MEDITATIONS, MEDITATION_GROUP_LIST, minutesOf } from "./meditations";
-import { FREE_MEDITATIONS } from "./spaces";
 
 export type Availability = "free" | "locked" | "soon";
 
@@ -35,9 +34,14 @@ export const MEDITATION_GROUPS: CatalogGroup[] = MEDITATION_GROUP_LIST.map((g) =
   items: g.items.map((id): CatalogItem => {
     const m = MEDITATIONS[id];
     if (m) {
-      return { slug: id, title: m.n, availability: FREE_MEDITATIONS.includes(id) ? "free" : "locked", minutes: minutesOf(m), purpose: m.p };
+      // "free" is decided at request time (Admin › Gratis): pages call availabilityOf.
+      return { slug: id, title: m.n, availability: "locked", minutes: minutesOf(m), purpose: m.p };
     }
     const p = g.pending.find((x) => x.id === id)!;
     return { slug: id, title: p.n, availability: "soon", minutes: p.min, purpose: p.p };
   }),
 }));
+
+/** An item's availability today, given the meditations chosen as free in the panel. */
+export const availabilityOf = (item: CatalogItem, free: readonly string[]): Availability =>
+  item.availability === "soon" ? "soon" : free.includes(item.slug) ? "free" : "locked";

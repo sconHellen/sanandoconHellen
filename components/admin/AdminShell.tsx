@@ -15,6 +15,7 @@ const ITEMS = [
   { href: "/admin/personalizadas", label: "Personalizadas", icon: "personalizadas" },
   { href: "/admin/pedidos", label: "Pedidos", icon: "pedidos" },
   { href: "/admin/hotmart", label: "Hotmart", icon: "hotmart" },
+  { href: "/admin/gratis", label: "Gratis", icon: "gratis" },
   { href: "/admin/regalo", label: "Regalo", icon: "regalo" },
   { href: "/admin/historico", label: "Histórico", icon: "historico" },
   { href: "/admin/actividad", label: "Actividad", icon: "actividad" },
