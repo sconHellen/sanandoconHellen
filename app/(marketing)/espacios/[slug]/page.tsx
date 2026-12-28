@@ -2,7 +2,9 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { SpaceView, type SpaceMeditation } from "@/components/spaces/SpaceView";
 import { MEDITATION_GROUP_LIST, MEDITATIONS, descriptionOf } from "@/content/meditations";
-import { FREE_MEDITATIONS, SPACES, spaceBySlug } from "@/content/spaces";
+import { SPACES, spaceBySlug } from "@/content/spaces";
+import { freeOfGroup } from "@/lib/catalog/free-access";
+import { freeAccess } from "@/lib/catalog/server";
 import { getMember } from "@/lib/auth/session";
 import { getViewerAccess } from "@/lib/media/viewer";
 import { progressFor } from "@/lib/members/catalog";
@@ -31,6 +33,7 @@ export default async function SpacePage({ params, searchParams }: { params: Prom
   if (!space) notFound();
   const { m: wanted } = await searchParams;
   const group = MEDITATION_GROUP_LIST.find((g) => g.title === space.group)!;
+  const { free } = await freeAccess();
   const meditations: SpaceMeditation[] = group.items
     .map((id) => MEDITATIONS[id])
     .filter((x) => x !== undefined)
@@ -51,7 +54,7 @@ export default async function SpacePage({ params, searchParams }: { params: Prom
       description: descriptionOf(x),
       ben: x.ben,
       dato: x.dato,
-      free: FREE_MEDITATIONS.includes(x.id),
+      free: free.includes(x.id),
     }));
 
   const [access, member] = await Promise.all([getViewerAccess(), getMember().catch(() => null)]);
@@ -59,7 +62,7 @@ export default async function SpacePage({ params, searchParams }: { params: Prom
   const progress = member && hasPlan ? Object.fromEntries([...(await progressFor(await syncedDb(), member.userId))].filter(([, p]) => !p.completed).map(([k, p]) => [k, p.position])) : {};
   // Scenes only for what this visitor may open (the scene route checks it again).
   for (const x of meditations) if (hasPlan || x.free) x.scene = sceneUrl(x.id);
-  const initialId = meditations.some((x) => x.id === wanted) ? wanted! : (space.free ?? meditations[0]!.id);
+  const initialId = meditations.some((x) => x.id === wanted) ? wanted! : (freeOfGroup(group.items, free) ?? meditations[0]!.id);
 
   return (
     <NightArea>

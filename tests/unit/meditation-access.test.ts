@@ -71,14 +71,23 @@ test("gift opens only 'Gratitud' and its suggested sound; a plan opens everythin
   for (const id of Object.keys(index.voices)) assert.equal(canAccess(voz(id), plan), true);
 });
 
-test("spaces: six needs, each mapped to a group, with its free sample inside that group", async () => {
-  const { SPACES, FREE_MEDITATIONS, FREE_TRIAL_MEDITATION } = await import("../../content/spaces.ts");
+test("spaces: six needs, each mapped to a group; the default free one is a real meditation", async () => {
+  const { SPACES } = await import("../../content/spaces.ts");
+  const { DEFAULT_FREE_ACCESS, freeOfGroup } = await import("../../lib/catalog/free-access.ts");
   assert.equal(SPACES.length, 6);
   assert.deepEqual(new Set(SPACES.map((s) => s.group)), new Set(data.groups.map((g: { title: string }) => g.title)));
-  for (const s of SPACES) {
-    const g = data.groups.find((x: { title: string }) => x.title === s.group);
-    if (s.free) assert.ok(g.items.includes(s.free), `${s.slug}: free sample belongs to ${s.group}`);
-  }
-  assert.ok(FREE_MEDITATIONS.includes(FREE_TRIAL_MEDITATION));
+  for (const id of DEFAULT_FREE_ACCESS.free) assert.ok(data.meditations[id], `${id} exists`);
+  assert.ok(DEFAULT_FREE_ACCESS.free.includes(DEFAULT_FREE_ACCESS.trial));
+  const sanar = data.groups.find((x: { title: string }) => x.title === "Sanar");
+  assert.equal(freeOfGroup(sanar.items, DEFAULT_FREE_ACCESS.free), "amor");
   assert.equal(new Set(SPACES.map((s) => s.slug)).size, 6);
+});
+
+test("free access chosen in the panel: at least one, the landing's one among them, only real meditations", async () => {
+  const { validateFreeAccess } = await import("../../lib/catalog/free-access.ts");
+  const known = Object.keys(data.meditations);
+  assert.deepEqual(validateFreeAccess(["amor", "dormir", "amor"], "dormir", known), { ok: true, value: { free: ["amor", "dormir"], trial: "dormir" } });
+  assert.equal(validateFreeAccess([], "amor", known).ok, false);
+  assert.match((validateFreeAccess(["amor"], "dormir", known) as { error: string }).error, /portada/);
+  assert.match((validateFreeAccess(["amor", "no-existe"], "amor", known) as { error: string }).error, /no existe/);
 });

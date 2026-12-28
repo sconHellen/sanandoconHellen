@@ -20,10 +20,12 @@ test("sitemap lists every catalogue page and each one renders for search engines
 });
 
 test("from a detail page the visitor reaches the free sample or the plans", async ({ page }) => {
-  await page.goto("/meditaciones/encontrando-tu-proposito");
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Encontrando tu propósito");
+  await page.goto("/meditaciones/amor-propio");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Amor propio");
   await page.getByRole("link", { name: "Escuchar gratis" }).click();
-  await expect(page).toHaveURL(/\/espacios\/manifestar-mis-suenos\?m=proposito$/);
+  await expect(page).toHaveURL(/\/espacios\/sanar-mis-emociones\?m=amor$/);
+  await page.goto("/meditaciones/encontrando-tu-proposito");
+  await expect(page.getByRole("link", { name: "Escuchar gratis" })).toHaveCount(0);
 
   await page.goto("/meditaciones/sanando-a-mama");
   await expect(page.getByRole("heading", { name: "El recorrido" })).toBeVisible();
