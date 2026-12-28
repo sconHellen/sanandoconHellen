@@ -40,6 +40,12 @@ const P: Record<string, React.ReactNode> = {
       <path d="M12 3c1 3.5 5 5.5 5 10a5 5 0 0 1-10 0c0-2.3 1.2-3.7 2.3-4.8C9.5 10 10.5 11 11.5 11 11.5 8 11 5 12 3z" />
     </>
   ),
+  gratis: (
+    <>
+      <circle cx="12" cy="12" r="8.5" />
+      <path d="M10 8.5v7l5.5-3.5z" />
+    </>
+  ),
   regalo: (
     <>
       <rect x="3.5" y="8.5" width="17" height="4" rx="1" />

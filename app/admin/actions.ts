@@ -24,6 +24,7 @@ import { processStoredEvent } from "@/lib/hotmart/repo";
 import { rateLimit } from "@/lib/rate-limit";
 import { EMAIL } from "@/lib/signups/validate";
 import { SITE_URL } from "@/lib/site";
+import { updateFreeAccess } from "@/lib/catalog/server";
 
 // Server Actions: POST only, Origin checked by Next.js (CSRF). Every action re-checks the admin.
 
@@ -293,4 +294,18 @@ export async function confirmCustomDelivery(id: string, key: string): Promise<{ 
   }
   revalidatePath("/admin/personalizadas", "layout");
   return { ok: true };
+}
+
+export type FreeAccessState = { status: "idle" | "done" | "error"; message?: string };
+
+/** Admin › Gratis: which meditations anyone can hear, and which one the landing plays. */
+export async function saveFreeAccessAction(_prev: FreeAccessState, formData: FormData): Promise<FreeAccessState> {
+  const admin = await requireAdmin();
+  const free = formData.getAll("free").map(String).slice(0, 100);
+  const trial = String(formData.get("trial") ?? "");
+  const result = await updateFreeAccess(admin.userId, free, trial);
+  if (!result.ok) return { status: "error", message: result.error };
+  revalidatePath("/", "layout");
+  const n = result.value.free.length;
+  return { status: "done", message: `Guardado: ${n === 1 ? "1 meditación gratis" : `${n} meditaciones gratis`}. Ya se ve así en la página.` };
 }

@@ -12,6 +12,11 @@ export default defineConfig({
   reporter: [["list"]],
   expect: { toHaveScreenshot: { maxDiffPixelRatio: 0.01, animations: "disabled" } },
   use: { baseURL: `http://localhost:${PORT}`, trace: "off" },
+  projects: [
+    { name: "site", testIgnore: /free-access\.spec\.ts/ },
+    // Changes what is free for the whole site: runs alone, after everything else.
+    { name: "free-access", testMatch: /free-access\.spec\.ts/, dependencies: ["site"] },
+  ],
   webServer: {
     command: `npx next start -p ${PORT}`,
     // Breathing audio served from tiny silent fixtures (no real media in tests).

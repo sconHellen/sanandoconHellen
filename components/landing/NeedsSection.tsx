@@ -25,13 +25,14 @@ const LOOK: Record<string, { glow: string; icon: string }> = {
 // Widths of the blurred placeholders, so locked titles do not all look the same.
 const WIDTHS = ["78%", "64%", "86%", "70%", "58%"];
 
-function rowsOf(group: string, free: string | undefined) {
-  const ids = MEDITATION_GROUP_LIST.find((g) => g.title === group)?.items ?? [];
-  const ordered = (free ? [free, ...ids.filter((id) => id !== free)] : ids).filter((id) => MEDITATIONS[id]);
-  return ordered.map((id) => ({ id, title: MEDITATIONS[id]!.n, minutes: minutesOf(MEDITATIONS[id]!), free: id === free }));
+/** The space's meditations, the free ones first (chosen in the panel, Admin › Gratis). */
+function rowsOf(group: string, free: readonly string[]) {
+  const ids = (MEDITATION_GROUP_LIST.find((g) => g.title === group)?.items ?? []).filter((id) => MEDITATIONS[id]);
+  const ordered = [...ids.filter((id) => free.includes(id)), ...ids.filter((id) => !free.includes(id))];
+  return ordered.map((id) => ({ id, title: MEDITATIONS[id]!.n, minutes: minutesOf(MEDITATIONS[id]!), free: free.includes(id) }));
 }
 
-export function NeedsSection() {
+export function NeedsSection({ free }: { free: readonly string[] }) {
   return (
     <section id="que-necesitas" className={styles.sky} aria-labelledby="necesitas-titulo">
       <div className={styles.inner}>
@@ -41,7 +42,7 @@ export function NeedsSection() {
           <p>Elige un espacio y mira lo que te espera adentro. Empieza con una meditación y una respiración gratuitas, sin registro.</p>
         </div>
 
-        <SpacesGrid />
+        <SpacesGrid free={free} />
       </div>
     </section>
   );
@@ -51,14 +52,15 @@ export function NeedsSection() {
  * The six spaces and the breathing space. `locked` (Mi espacio of someone who only bought a
  * personalised meditation, Hellen 2026-12-11): everything behind a padlock, leading to the plans.
  */
-export function SpacesGrid({ locked = false, lockedHref = "/#planes" }: { locked?: boolean; lockedHref?: string }) {
+export function SpacesGrid({ free = [], locked = false, lockedHref = "/#planes" }: { free?: readonly string[]; locked?: boolean; lockedHref?: string }) {
   const freeBreathing = BREATHINGS.find((b) => b.id === FREE_BREATHING_ID);
   return (
     <div className={styles.spaces}>
       <ul className={styles.grid}>
         {SPACES.map((s) => {
           const look = LOOK[s.slug] ?? { glow: "#d8c3ff", icon: "" };
-          const rows = rowsOf(s.group, locked ? undefined : s.free);
+          const rows = rowsOf(s.group, locked ? [] : free);
+          const freeCount = rows.filter((r) => r.free).length;
           return (
             <li key={s.slug}>
               <Link className={styles.card} href={locked ? lockedHref : `/espacios/${s.slug}`} style={{ "--glow": look.glow } as React.CSSProperties}>
@@ -102,7 +104,7 @@ export function SpacesGrid({ locked = false, lockedHref = "/#planes" }: { locked
                 </span>
                 <span className={styles.foot}>
                   <span className={styles.count}>
-                    {`${rows.length} ${rows.length === 1 ? "meditación" : "meditaciones"} · ${s.free && !locked ? "1 gratis" : "con tu plan"}`}
+                    {`${rows.length} ${rows.length === 1 ? "meditación" : "meditaciones"} · ${freeCount ? `${freeCount} gratis` : "con tu plan"}`}
                   </span>
                   <span className={styles.cta}>{locked ? "Con un plan →" : "Entrar al espacio →"}</span>
                 </span>

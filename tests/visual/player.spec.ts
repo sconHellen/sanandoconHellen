@@ -83,7 +83,8 @@ test("scenes: locked without a plan, free samples open, isolated and frameable o
   expect((await request.get("/api/escenas/escalera")).status()).toBe(403);
   expect((await request.get("/api/escenas/no-existe")).status()).toBe(404);
   expect((await request.get("/api/escenas/gratitud")).status()).toBe(403); // free until 2026-12-08
-  const free = await request.get("/api/escenas/proposito"); // the only free sample (Manifestar)
+  expect((await request.get("/api/escenas/proposito")).status()).toBe(403); // free until 2026-12-28
+  const free = await request.get("/api/escenas/amor"); // the free one by default (Sanar)
   expect(free.status()).toBe(200);
   expect(free.headers()["content-security-policy"]).toContain("sandbox allow-scripts");
   expect(free.headers()["x-frame-options"]).toBe("SAMEORIGIN");

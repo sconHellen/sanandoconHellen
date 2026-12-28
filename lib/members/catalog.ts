@@ -15,7 +15,6 @@ export interface CatalogSource {
   group: string;
   seconds: number;
   description: string;
-  free: boolean;
   order: number;
 }
 
@@ -31,8 +30,9 @@ export async function ensureCatalog(db: Db, items: CatalogSource[]): Promise<voi
       group: m.group,
       durationSeconds: Math.round(m.seconds),
       description: m.description,
-      availability: m.free ? ("free" as const) : ("locked" as const),
-      minTier: m.free ? null : ("basic" as const),
+      // What is free is chosen in the panel (catalog_settings, lib/catalog/free-access.ts), not here.
+      availability: "locked" as const,
+      minTier: "basic" as const,
       sortOrder: m.order,
     };
     await db.insert(meditations).values(values).onConflictDoUpdate({ target: meditations.slug, set: values });

@@ -16,8 +16,8 @@ let userId = "";
 const T0 = new Date("2026-12-02T10:00:00Z");
 const at = (m: number) => new Date(T0.getTime() + m * 60_000);
 const SOURCE = [
-  { id: "piedra", title: "Soltar un dolor muy grande", group: "Sanar", seconds: 724.77, description: "x", free: false, order: 0 },
-  { id: "gratitud", title: "Gratitud antes de abrir los ojos", group: "Mañanas cortas", seconds: 420, description: "y", free: true, order: 1 },
+  { id: "piedra", title: "Soltar un dolor muy grande", group: "Sanar", seconds: 724.77, description: "x", order: 0 },
+  { id: "gratitud", title: "Gratitud antes de abrir los ojos", group: "Mañanas cortas", seconds: 420, description: "y", order: 1 },
 ];
 
 before(async () => {
@@ -33,7 +33,7 @@ after(async () => {
   if (client) await client.end();
 });
 
-test("catalogue mirror: idempotent, updates titles, free gift has no minimum plan", { skip: !url }, async () => {
+test("catalogue mirror: idempotent, updates titles (what is free lives in catalog_settings)", { skip: !url }, async () => {
   resetCatalogSync();
   await ensureCatalog(db, SOURCE);
   resetCatalogSync();
@@ -42,8 +42,7 @@ test("catalogue mirror: idempotent, updates titles, free gift has no minimum pla
   assert.equal(rows.length, 2);
   assert.equal(rows[0]!.title, "Nuevo título");
   assert.equal(rows[0]!.durationSeconds, 725);
-  assert.equal(rows[1]!.availability, "free");
-  assert.equal(rows[1]!.minTier, null);
+  assert.equal(rows[1]!.availability, "locked");
 });
 
 test("progress: saved on the server, resume picks the latest unfinished one, 95% counts as finished", { skip: !url }, async () => {
